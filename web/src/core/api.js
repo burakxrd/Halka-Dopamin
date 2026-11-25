@@ -1,4 +1,6 @@
 const TOKEN_KEY = 'halka.token';
+// Web'de bos (Vite /api'yi yonlendirir). Telefon uygulamasinda sunucunun tam adresi: VITE_API_URL=https://...
+const API_BASE = import.meta.env.VITE_API_URL ?? '';
 
 export const tokenStore = {
   get: () => localStorage.getItem(TOKEN_KEY),
@@ -21,7 +23,7 @@ async function request(path, { method = 'GET', body } = {}) {
 
   let res;
   try {
-    res = await fetch(`/api${path}`, { method, headers, body: body && JSON.stringify(body) });
+    res = await fetch(`${API_BASE}/api${path}`, { method, headers, body: body && JSON.stringify(body) });
   } catch {
     throw new ApiError('Sunucuya ulaşılamadı. Bağlantını kontrol et.', 0);
   }

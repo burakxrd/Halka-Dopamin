@@ -13,6 +13,20 @@ export const createApp = ({ useCases, tokens, appleConfig = {} }) => {
   const app = express();
   app.use(express.json({ limit: '20kb' }));
 
+  // Android/iPhone uygulamasi (Capacitor) web gorunumunden istek atar; yalnizca bu kokenlere izin verilir
+  const NATIVE_ORIGINS = ['https://localhost', 'capacitor://localhost'];
+  app.use('/api', (req, res, next) => {
+    if (!NATIVE_ORIGINS.includes(req.headers.origin)) return next();
+    res.set({
+      'Access-Control-Allow-Origin': req.headers.origin,
+      'Access-Control-Allow-Headers': 'Authorization, Content-Type',
+      'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE',
+      Vary: 'Origin',
+    });
+    if (req.method === 'OPTIONS') return res.sendStatus(204);
+    next();
+  });
+
   app.get('/api/health', (_req, res) => res.json({ ok: true }));
   const requireAuth = makeRequireAuth(tokens);
   app.use('/api/auth', makeAuthRoutes({ useCases, requireAuth, appleConfig }));

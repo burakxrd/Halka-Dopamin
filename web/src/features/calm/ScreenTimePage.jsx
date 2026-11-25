@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { usePrefs } from '../../core/PrefsContext.jsx';
-import { BackLink, Screen, Sheet, Switch } from '../../ui/components.jsx';
+import { formatMinutes, screenTime, screenTimePlatform } from '../../core/screenTime.js';
+import { Alert, BackLink, Screen, Sheet, Switch } from '../../ui/components.jsx';
 
 const APPS = [
   ['pauseInstagram', 'Instagram'],
@@ -10,11 +11,49 @@ const APPS = [
   ['pauseX', 'X'],
 ];
 
-// Ekran Suresi yalnizca iPhone'da (Apple'in Screen Time API'si) baglanabilir.
-// Web'de ayarlar hesaba kaydedilir; iPhone uygulamasi baglandiginda bunlari uygular.
+// Ekran Suresi telefonun kendi API'siyle okunur (Android: Kullanim erisimi, iPhone: Screen Time).
+// Web'de baglanilamaz; ayarlar hesaba kaydedilir, telefon uygulamasi bunlari kullanir.
 export default function ScreenTimePage() {
   const { prefs, update } = usePrefs();
   const [info, setInfo] = useState(false);
+  const [granted, setGranted] = useState(false);
+  const [usage, setUsage] = useState(null); // yalnizca Android
+  const [error, setError] = useState('');
+  const native = screenTimePlatform !== 'web';
+
+  const refresh = useCallback(async () => {
+    if (!native) return;
+    try {
+      const { granted: ok } = await screenTime.status();
+      setGranted(ok);
+      if (ok && screenTimePlatform === 'android') setUsage(await screenTime.today());
+    } catch {
+      setError('Ekran süresi okunamadı. Biraz sonra tekrar dene.');
+    }
+  }, [native]);
+
+  // Android'de izin Ayarlar'dan verilir: kullanici uygulamaya donunce tekrar bakilir
+  useEffect(() => {
+    refresh();
+    const onVisible = () => document.visibilityState === 'visible' && refresh();
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, [refresh]);
+
+  async function onConnect() {
+    if (!native) return setInfo(true);
+    setError('');
+    try {
+      if (granted && screenTimePlatform === 'ios') return await screenTime.showReport();
+      const res = await screenTime.connect();
+      if (res.supported === false) return setError('Ekran Süresi için iOS 16 veya üstü gerekli.');
+      await refresh();
+    } catch {
+      setError('Bağlanılamadı. Biraz sonra tekrar dene.');
+    }
+  }
+
+  const buttonLabel = !granted ? 'Ekran Süresi’ne Bağlan' : screenTimePlatform === 'ios' ? 'Bugünkü Raporu Aç' : null;
 
   return (
     <Screen>
@@ -22,20 +61,49 @@ export default function ScreenTimePage() {
       <div>
         <h1 className="h1">Ekran Süresi</h1>
         <div className="sub">
-          “Daha az ekran” hedefin için iPhone’un Ekran Süresi verisini okuyabilir ve istediğin saatlerde uygulamaları kilitleyebiliriz. Veriler telefonda kalır.
+          “Daha az ekran” hedefin için telefonunun ekran süresi verisini okuyabilir ve istediğin saatlerde uygulamaları kilitleyebiliriz. Veriler telefonda kalır.
         </div>
       </div>
 
-      <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <div className="sub" style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 15 }}>
-          <span>• Bugünkü ekran süreni Bugün ekranında görürsün.</span>
-          <span>• Seçtiğin saatlerde uygulamalar kilitlenir; kilidi sen açarsın.</span>
-          <span>• Halka hangi uygulamayı ne kadar kullandığını sunucuya göndermez.</span>
+      {error && <Alert>{error}</Alert>}
+
+      {usage && (
+        <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <span className="small">Bugünkü ekran süren</span>
+          <span style={{ fontSize: 34, fontWeight: 700 }}>{formatMinutes(usage.totalMinutes)}</span>
         </div>
-        <button className="btn btn-primary" onClick={() => setInfo(true)}>
-          Ekran Süresi’ne Bağlan
-        </button>
-      </div>
+      )}
+      {usage?.apps.length > 0 && (
+        <>
+          <div className="section-label">EN ÇOK KULLANILANLAR</div>
+          <div className="list-card">
+            {usage.apps.slice(0, 8).map((a) => (
+              <div key={a.id} className="setting-row">
+                <span>{a.name}</span>
+                <span className="small">{formatMinutes(a.minutes)}</span>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+
+      {buttonLabel && (
+        <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {!granted && (
+            <div className="sub" style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 15 }}>
+              <span>• Bugünkü ekran süreni ve en çok kullandığın uygulamaları görürsün.</span>
+              <span>• Seçtiğin saatlerde uygulamalar kilitlenir; kilidi sen açarsın.</span>
+              <span>• Halka hangi uygulamayı ne kadar kullandığını sunucuya göndermez.</span>
+              {screenTimePlatform === 'android' && (
+                <span>• Açılan listede Halka’yı bul ve “Kullanım erişimi”ne izin ver, sonra geri dön.</span>
+              )}
+            </div>
+          )}
+          <button className="btn btn-primary" onClick={onConnect}>
+            {buttonLabel}
+          </button>
+        </div>
+      )}
 
       <div className="section-label">DURAKLAMA</div>
       <div className="small" style={{ padding: '0 4px', marginTop: -6 }}>
@@ -81,14 +149,14 @@ export default function ScreenTimePage() {
         </div>
       </div>
       <div className="small" style={{ padding: '0 4px' }}>
-        Bu ayarlar hesabına kaydedilir; iPhone uygulamasında Ekran Süresi’ne bağlandığında uygulanır.
+        Bu ayarlar hesabına kaydedilir; telefon uygulamasında Ekran Süresi’ne bağlandığında uygulanır.
       </div>
 
       {info && (
-        <Sheet title="iPhone gerekli" onClose={() => setInfo(false)}>
+        <Sheet title="Telefon uygulaması gerekli" onClose={() => setInfo(false)}>
           <div className="sub">
-            Ekran Süresi bağlantısı Apple’ın iPhone’a özel izniyle çalışır; web’den bağlanılamaz. Halka’nın iPhone uygulamasında bu düğme Ekran Süresi iznini ister ve
-            buradaki ayarlarını kullanır.
+            Ekran süresi telefonun kendi izniyle okunur; web’den bağlanılamaz. Halka’nın Android ya da iPhone uygulamasında bu düğme gerekli izni ister ve buradaki
+            ayarlarını kullanır.
           </div>
         </Sheet>
       )}
