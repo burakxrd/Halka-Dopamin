@@ -1,0 +1,274 @@
+import { Habit, overallStreak } from '../../domain/Habit.js';
+import { Prefs } from '../../domain/Prefs.js';
+import { ValidationError } from '../../domain/errors.js';
+import { addDays, daysInMonth, diffDays, isDay, todayIn, weekday } from '../../domain/dates.js';
+
+const EDITABLE_DAYS_BACK = 2; // "Unuttugun bir gunu 2 gun icinde duzeltebilirsin"
+const HISTORY_DAYS = 400; // seri hesaplari icin geriye bakilan sure
+const DEFAULT_CATEGORIES = ['Sabah rutini', 'Sağlık', 'Zihin ve odak', 'Dijital denge', 'Akşam'];
+const MOODS = ['hard', 'flat', 'good', 'great']; // Zor / Durgun / Iyi / Harika
+const MISS_REASONS = ['tired', 'forgot', 'plans', 'private']; // Yorgundum / Unuttum / Planim degisti / Soylemek istemiyorum
+
+const notFound = () => ValidationError('Alışkanlık bulunamadı.');
+
+const publicHabit = (h) => {
+  const { createdDay, ...rest } = h;
+  return rest;
+};
+
+// habitId -> basarili gunler
+const successByHabit = (logs) => {
+  const map = new Map();
+  for (const l of logs) {
+    if (!Habit.isSuccess(l)) continue;
+    if (!map.has(l.habitId)) map.set(l.habitId, new Set());
+    map.get(l.habitId).add(l.day);
+  }
+  return map;
+};
+
+export const makeHabitUseCases = ({ habits, prefs, timezone }) => {
+  const today = () => todayIn(timezone);
+
+  const assertEditableDay = (day, t) => {
+    if (!isDay(day) || day > t || diffDays(t, day) > EDITABLE_DAYS_BACK) {
+      throw ValidationError('Yalnızca son 2 günü düzenleyebilirsin.');
+    }
+  };
+
+  // Yeni kullaniciya varsayilan kategoriler bir kez eklenir (silerse geri gelmez)
+  const categories = async (userId) => {
+    const list = await habits.listCategories(userId);
+    if (list.length) return list;
+    const p = await prefs.get(userId);
+    if (p.categoriesSeeded) return list;
+    for (const name of DEFAULT_CATEGORIES) await habits.createCategory(userId, name);
+    await prefs.merge(userId, { categoriesSeeded: true });
+    return habits.listCategories(userId);
+  };
+
+  const validated = async (userId, input) => {
+    const data = Habit.validate(input ?? {});
+    if (data.categoryId && !(await habits.categoryExists(userId, data.categoryId))) throw ValidationError('Kategori bulunamadı.');
+    return data;
+  };
+
+  // Genel seri icin sayilan gunler: basarili kaydi olan ya da kurtarilan gunler
+  const countedDays = async (userId, from, to, logs) => {
+    const set = new Set(logs.filter(Habit.isSuccess).map((l) => l.day));
+    for (const n of await habits.dayNotes(userId, from, to)) if (n.repaired) set.add(n.day);
+    return set;
+  };
+
+  // Bir gunun yuzdesi: o gun vadesi gelen aliskanliklardan kaci yapildi
+  const dayProgress = (list, success, day) => {
+    const due = list.filter((h) => Habit.isDue(h, day, success.get(h.id) ?? new Set()));
+    const done = due.filter((h) => success.get(h.id)?.has(day)).length;
+    return { done, total: due.length };
+  };
+
+  const api = {
+    // ---- Bugun ----
+    async today(userId, day) {
+      const t = today();
+      const d = day || t;
+      assertEditableDay(d, t);
+      const from = addDays(t, -HISTORY_DAYS);
+      const [cats, list, logs, p] = await Promise.all([categories(userId), habits.list(userId), habits.logs(userId, from, t), prefs.get(userId)]);
+      const success = successByHabit(logs);
+      const logOf = new Map(logs.filter((l) => l.day === d).map((l) => [l.habitId, l]));
+
+      const items = list
+        .filter((h) => Habit.isDue(h, d, success.get(h.id) ?? new Set()))
+        .map((h) => {
+          const s = success.get(h.id) ?? new Set();
+          const log = logOf.get(h.id);
+          return {
+            ...publicHabit(h),
+            log: log ? { value: log.value, status: log.status, updatedAt: log.updatedAt } : null,
+            streak: Habit.streaks(h, s, t).current,
+          };
+        });
+
+      return {
+        day: d,
+        today: t,
+        categories: cats,
+        habits: items,
+        streak: overallStreak(await countedDays(userId, from, t, logs), t),
+        prefs: Prefs.withDefaults(p),
+      };
+    },
+
+    async setLog(userId, habitId, { day, value, status } = {}) {
+      const t = today();
+      const d = day || t;
+      assertEditableDay(d, t);
+      const habit = await habits.get(userId, habitId);
+      if (!habit || habit.archivedAt) throw notFound();
+      if (d < habit.createdDay) throw ValidationError('Bu alışkanlık o günden sonra eklendi.');
+      const log = await habits.upsertLog(userId, habitId, d, Habit.validateLog({ value, status }));
+      return { value: log.value, status: log.status, updatedAt: log.updatedAt };
+    },
+
+    // "Bu hafta" penceresi: son 5 gunun yuzdesi
+    async week(userId) {
+      const t = today();
+      const from = addDays(t, -HISTORY_DAYS);
+      const [list, logs] = await Promise.all([habits.list(userId), habits.logs(userId, from, t)]);
+      const success = successByHabit(logs);
+      return Array.from({ length: 5 }, (_, i) => {
+        const d = addDays(t, -i);
+        const { done, total } = dayProgress(list, success, d);
+        return { day: d, done, total, editable: i > 0 && i <= EDITABLE_DAYS_BACK };
+      });
+    },
+
+    // ---- Aliskanlik yonetimi ----
+    categories,
+    async createCategory(userId, { name } = {}) {
+      const value = String(name ?? '').trim();
+      if (!value || value.length > 30) throw ValidationError('Kategori adı 1-30 karakter olmalı.');
+      return habits.createCategory(userId, value);
+    },
+
+    async list(userId) {
+      const [cats, list] = await Promise.all([categories(userId), habits.list(userId)]);
+      return { categories: cats, habits: list.map(publicHabit) };
+    },
+
+    async archived(userId) {
+      const list = await habits.list(userId, { archived: true });
+      const logs = list.length ? await habits.logs(userId, addDays(today(), -HISTORY_DAYS * 3), today()) : [];
+      const success = successByHabit(logs);
+      return list.map((h) => ({ ...publicHabit(h), successDays: success.get(h.id)?.size ?? 0 }));
+    },
+
+    // Detay: seriler + secilen ayin takvimi
+    async detail(userId, id, month) {
+      const habit = await habits.get(userId, id);
+      if (!habit) throw notFound();
+      const t = today();
+      const m = /^\d{4}-\d{2}$/.test(month ?? '') ? month : t.slice(0, 7);
+      const logs = await habits.logs(userId, addDays(t, -HISTORY_DAYS * 2), t, id);
+      const success = successByHabit(logs).get(id) ?? new Set();
+      const status = new Map(logs.map((l) => [l.day, l.status]));
+
+      const days = [];
+      let due = 0;
+      let hit = 0;
+      let mini = 0;
+      const missByWeekday = Array(7).fill(0);
+      for (let i = 1; i <= daysInMonth(m); i++) {
+        const d = `${m}-${String(i).padStart(2, '0')}`;
+        const future = d > t;
+        const st = future ? 'future' : status.get(d) === 'done' ? 'done' : status.get(d) === 'mini' ? 'mini' : 'none';
+        days.push({ day: d, status: st });
+        if (future || !Habit.isDue(habit, d, success)) continue;
+        if (d === t && st === 'none') continue; // bugun henuz bitmedi
+        due++;
+        if (st === 'done' || st === 'mini') hit++;
+        else missByWeekday[weekday(d)]++;
+        if (st === 'mini') mini++;
+      }
+      const worst = Math.max(...missByWeekday);
+
+      return {
+        habit: publicHabit(habit),
+        ...Habit.streaks(habit, success, t),
+        month: m,
+        days,
+        monthRate: due ? Math.round((hit / due) * 100) : null,
+        miniCount: mini,
+        weakestWeekday: worst > 0 ? missByWeekday.indexOf(worst) : null,
+      };
+    },
+
+    async create(userId, input) {
+      return { id: await habits.create(userId, await validated(userId, input)) };
+    },
+
+    // Kutuphaneden toplu ekleme: kategori adiyla gelir, yoksa olusturulur
+    async createMany(userId, { items } = {}) {
+      if (!Array.isArray(items) || !items.length || items.length > 40) throw ValidationError('Geçersiz liste.');
+      const cats = await categories(userId);
+      const byName = new Map(cats.map((c) => [c.name, c.id]));
+      const ids = [];
+      for (const item of items) {
+        let categoryId = null;
+        if (item.categoryName) {
+          if (!byName.has(item.categoryName)) byName.set(item.categoryName, (await api.createCategory(userId, { name: item.categoryName })).id);
+          categoryId = byName.get(item.categoryName);
+        }
+        ids.push(await habits.create(userId, Habit.validate({ ...item, categoryId })));
+      }
+      return { ids };
+    },
+
+    async update(userId, id, input) {
+      if (!(await habits.update(userId, id, await validated(userId, input)))) throw notFound();
+    },
+    async archive(userId, id) {
+      if (!(await habits.setArchived(userId, id, true))) throw notFound();
+    },
+    async restore(userId, id) {
+      if (!(await habits.setArchived(userId, id, false))) throw notFound();
+    },
+    async remove(userId, id) {
+      if (!(await habits.remove(userId, id))) throw notFound();
+    },
+
+    // ---- Gunu kapat, seri ----
+    async closeDay(userId, { day, mood, intention } = {}) {
+      const t = today();
+      const d = day || t;
+      assertEditableDay(d, t);
+      if (mood != null && !MOODS.includes(mood)) throw ValidationError('Geçersiz ruh hali.');
+      const clean = String(intention ?? '').trim();
+      if (clean.length > 100) throw ValidationError('Niyet en fazla 100 karakter olabilir.');
+      await habits.upsertDayNote(userId, d, { mood: mood ?? null, intention: clean || null });
+    },
+
+    // Dun halka bos kaldiysa ve oncesinde seri varsa "seri kirildi" ani
+    async streakStatus(userId) {
+      const t = today();
+      const y = addDays(t, -1);
+      const from = addDays(t, -HISTORY_DAYS);
+      const [logs, notes, repairs] = await Promise.all([
+        habits.logs(userId, from, t),
+        habits.dayNotes(userId, y, y),
+        habits.repairsInMonth(userId, t.slice(0, 7)),
+      ]);
+      const counted = await countedDays(userId, from, t, logs);
+      const broken = !counted.has(y) && counted.has(addDays(y, -1));
+      return {
+        current: overallStreak(counted, t),
+        broken,
+        previous: broken ? overallStreak(counted, addDays(y, -1)) : 0,
+        canRepair: broken && repairs < 1, // ayda bir kez
+        missReason: notes[0]?.missReason ?? null,
+      };
+    },
+
+    async repairYesterday(userId) {
+      const s = await api.streakStatus(userId);
+      if (!s.canRepair) throw ValidationError('Bu ay seri kurtarma hakkını kullandın.');
+      await habits.upsertDayNote(userId, addDays(today(), -1), { repaired: true });
+      return { streak: s.previous + 1 };
+    },
+
+    async setMissReason(userId, { reason } = {}) {
+      if (!MISS_REASONS.includes(reason)) throw ValidationError('Geçersiz seçim.');
+      await habits.upsertDayNote(userId, addDays(today(), -1), { missReason: reason });
+    },
+
+    // ---- Tercihler ----
+    async getPrefs(userId) {
+      return Prefs.withDefaults(await prefs.get(userId));
+    },
+    async updatePrefs(userId, patch) {
+      return Prefs.withDefaults(await prefs.merge(userId, Prefs.validatePatch(patch)));
+    },
+  };
+  return api;
+};

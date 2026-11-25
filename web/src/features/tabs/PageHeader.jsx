@@ -1,0 +1,21 @@
+import { Link } from 'react-router-dom';
+import { useAuth } from '../../core/AuthContext.jsx';
+
+// Sekme ekranlarinin ortak basligi: ust yazi + buyuk baslik + (istege bagli dugmeler) + profil
+export default function PageHeader({ eyebrow, title, actions }) {
+  const { user } = useAuth();
+  return (
+    <div className="page-head">
+      <div>
+        {eyebrow && <div className="sub">{eyebrow}</div>}
+        <h1 className="h1">{title}</h1>
+      </div>
+      <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+        {actions}
+        <Link to="/profil" className="avatar" aria-label="Profil">
+          {user.name.charAt(0).toLocaleUpperCase('tr-TR')}
+        </Link>
+      </div>
+    </div>
+  );
+}

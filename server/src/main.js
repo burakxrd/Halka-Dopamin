@@ -1,0 +1,65 @@
+// Composition root: tum bagimliliklar burada birbirine baglanir.
+import { config } from './infrastructure/config.js';
+import { pool } from './infrastructure/db/pool.js';
+import { makeUserRepository } from './infrastructure/repositories/PgUserRepository.js';
+import { makePasswordResetRepository } from './infrastructure/repositories/PgPasswordResetRepository.js';
+import { bcryptHasher } from './infrastructure/security/bcryptHasher.js';
+import { makeJwtTokenService } from './infrastructure/security/jwtTokenService.js';
+import { makeMailer } from './infrastructure/mail/mailer.js';
+import { makeAppleIdentityVerifier } from './infrastructure/security/appleIdentityVerifier.js';
+import { makeAppleSignIn } from './application/auth/appleSignIn.js';
+import { makeCravingRepository } from './infrastructure/repositories/PgCravingRepository.js';
+import { makeGetCravingSummary, makeLogCraving, makeSaveCravingNote } from './application/cravings/cravingUseCases.js';
+import { makeFocusRepository } from './infrastructure/repositories/PgFocusRepository.js';
+import { makeGetFocusSummary, makeLogFocusSession, makeSetFocusTaskDone } from './application/focus/focusUseCases.js';
+import { makeHabitRepository } from './infrastructure/repositories/PgHabitRepository.js';
+import { makePrefsRepository } from './infrastructure/repositories/PgPrefsRepository.js';
+import { makeHabitUseCases } from './application/habits/habitUseCases.js';
+import { makeProgressUseCases } from './application/progress/progressUseCases.js';
+import { makeProfileUseCases } from './application/profile/profileUseCases.js';
+import { makeCircleRepository } from './infrastructure/repositories/PgCircleRepository.js';
+import { makeCircleUseCases } from './application/circle/circleUseCases.js';
+import { makeRegister } from './application/auth/register.js';
+import { makeLogin } from './application/auth/login.js';
+import { makeGetCurrentUser } from './application/auth/getCurrentUser.js';
+import { makeRequestPasswordReset, makeResetPassword } from './application/auth/passwordReset.js';
+import { createApp } from './presentation/http/app.js';
+
+const deps = {
+  users: makeUserRepository(pool),
+  resets: makePasswordResetRepository(pool),
+  cravings: makeCravingRepository(pool, { timezone: config.timezone }),
+  focus: makeFocusRepository(pool, { timezone: config.timezone }),
+  habits: makeHabitRepository(pool, { timezone: config.timezone }),
+  prefs: makePrefsRepository(pool),
+  circles: makeCircleRepository(pool),
+  timezone: config.timezone,
+  hasher: bcryptHasher,
+  tokens: makeJwtTokenService({ secret: config.jwtSecret, expiresIn: config.jwtExpiresIn }),
+  mailer: makeMailer(config.smtp),
+  apple: makeAppleIdentityVerifier({ clientId: config.apple.clientId }),
+  appUrl: config.appUrl,
+};
+
+const useCases = {
+  register: makeRegister(deps),
+  login: makeLogin(deps),
+  getCurrentUser: makeGetCurrentUser(deps),
+  requestPasswordReset: makeRequestPasswordReset(deps),
+  resetPassword: makeResetPassword(deps),
+  appleSignIn: makeAppleSignIn(deps),
+  logCraving: makeLogCraving(deps),
+  getCravingSummary: makeGetCravingSummary(deps),
+  saveCravingNote: makeSaveCravingNote(deps),
+  logFocusSession: makeLogFocusSession(deps),
+  setFocusTaskDone: makeSetFocusTaskDone(deps),
+  getFocusSummary: makeGetFocusSummary(deps),
+  habits: makeHabitUseCases(deps),
+  progress: makeProgressUseCases(deps),
+  profile: makeProfileUseCases(deps),
+  circle: makeCircleUseCases(deps),
+};
+
+createApp({ useCases, tokens: deps.tokens, appleConfig: config.apple }).listen(config.port, config.host, () => {
+  console.log(`Halka API: http://localhost:${config.port}`);
+});

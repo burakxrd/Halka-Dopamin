@@ -1,0 +1,78 @@
+import { User } from '../../domain/User.js';
+import { Habit, longestRun } from '../../domain/Habit.js';
+import { UnauthorizedError, ValidationError } from '../../domain/errors.js';
+import { todayIn } from '../../domain/dates.js';
+
+const EPOCH = '2000-01-01';
+
+export const makeProfileUseCases = ({ users, habits, cravings, focus, circles, hasher, timezone }) => ({
+  // Profil ekranindaki sayilar
+  async summary(userId) {
+    const t = todayIn(timezone);
+    const [user, active, logs, cravingList, focusList] = await Promise.all([
+      users.findById(userId),
+      habits.list(userId),
+      habits.logs(userId, EPOCH, t),
+      cravings.listAll(userId),
+      focus.listAll(userId),
+    ]);
+    const counted = new Set(logs.filter(Habit.isSuccess).map((l) => l.day));
+    return {
+      rings: counted.size,
+      longestStreak: longestRun(counted),
+      focusMinutes: focusList.reduce((s, f) => s + f.actual_minutes, 0),
+      cravingsPassed: cravingList.filter((c) => c.outcome === 'passed').length,
+      habitCount: active.length,
+      appleLinked: Boolean(user?.appleSub),
+      hasPassword: Boolean(user?.passwordHash),
+    };
+  },
+
+  async rename(userId, { name } = {}) {
+    await users.updateName(userId, User.validateName(name));
+    return (await users.findById(userId)).toPublic();
+  },
+
+  async changePassword(userId, { current, next } = {}) {
+    const user = await users.findById(userId);
+    // Yalnizca Apple ile acilan hesap ilk sifresini mevcut sifre sormadan belirler
+    if (user.passwordHash && !(await hasher.compare(String(current ?? ''), user.passwordHash))) {
+      throw UnauthorizedError('Mevcut şifre hatalı.');
+    }
+    await users.updatePassword(userId, await hasher.hash(User.validatePassword(next)));
+  },
+
+  async deleteAccount(userId, { confirm } = {}) {
+    if (confirm !== true) throw ValidationError('Silme onayı gerekli.');
+    // Once cemberden ayril: son uyeysen cember de kalkar, geride bos cember kalmaz
+    const m = await circles.membershipOf(userId);
+    if (m) await circles.removeMember(m.circleId, userId);
+    await users.remove(userId);
+  },
+
+  // "Verilerimi indir": kullanicinin tum verileri tek JSON
+  async exportData(userId) {
+    const t = todayIn(timezone);
+    const [user, cats, active, archived, logs, notes, cravingList, focusList] = await Promise.all([
+      users.findById(userId),
+      habits.listCategories(userId),
+      habits.list(userId),
+      habits.list(userId, { archived: true }),
+      habits.logs(userId, EPOCH, t),
+      habits.dayNotes(userId, EPOCH, t),
+      cravings.listAll(userId),
+      focus.listAll(userId),
+    ]);
+    const strip = ({ createdDay, ...h }) => h;
+    return {
+      exportedAt: new Date().toISOString(),
+      user: user.toPublic(),
+      categories: cats,
+      habits: [...active, ...archived].map(strip),
+      habitLogs: logs,
+      dayNotes: notes,
+      cravings: cravingList,
+      focusSessions: focusList,
+    };
+  },
+});

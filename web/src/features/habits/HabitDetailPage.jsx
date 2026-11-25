@@ -1,0 +1,170 @@
+import { useEffect, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { habitApi } from '../../core/api.js';
+import { BackLink, Screen, Sheet, useToast } from '../../ui/components.jsx';
+import { Sf } from '../../ui/sf.jsx';
+import { ICONS, WEEKDAYS_LONG, listSubtitle } from './habitMeta.js';
+
+const shiftMonth = (m, n) => {
+  const [y, mo] = m.split('-').map(Number);
+  const d = new Date(Date.UTC(y, mo - 1 + n, 1));
+  return d.toISOString().slice(0, 7);
+};
+const monthTitle = (m) => new Date(m + '-15T12:00').toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' });
+
+export default function HabitDetailPage() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const [month, setMonth] = useState(null);
+  const [data, setData] = useState(null);
+  const [error, setError] = useState('');
+  const [confirm, setConfirm] = useState(false);
+  const [toast, toastView] = useToast({ low: true });
+
+  useEffect(() => {
+    habitApi
+      .detail(id, month)
+      .then(setData)
+      .catch((e) => setError(e.message));
+  }, [id, month]);
+
+  if (error) {
+    return (
+      <Screen>
+        <BackLink to="/aliskanliklar">Alışkanlıklar</BackLink>
+        <div className="card empty sub">{error}</div>
+      </Screen>
+    );
+  }
+  if (!data) return <Screen />;
+
+  const { habit: h } = data;
+  const thisMonth = new Date().toISOString().slice(0, 7);
+  const lead = (new Date(data.month + '-01T12:00').getDay() + 6) % 7; // ayin ilk gunu hangi haftaici
+  const counted = ['daily', 'days'].includes(h.frequency);
+
+  const archive = async () => {
+    try {
+      await habitApi.archive(h.id);
+      toast('Arşivlendi · Alışkanlıklar › Arşiv’den geri getirebilirsin');
+      setTimeout(() => navigate('/aliskanliklar'), 1200);
+    } catch (e) {
+      toast(e.message);
+    }
+  };
+  const remove = async () => {
+    await habitApi.remove(h.id).catch(() => {});
+    navigate('/aliskanliklar', { replace: true });
+  };
+
+  return (
+    <Screen>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <BackLink to="/aliskanliklar">Alışkanlıklar</BackLink>
+        <Link to={`/aliskanlik/${h.id}/duzenle`} className="nav-btn" style={{ display: 'flex', alignItems: 'center' }}>
+          Düzenle
+        </Link>
+      </div>
+
+      <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
+        <span className="badge" style={{ background: h.color, width: 52, height: 52, borderRadius: 14 }}>
+          <Sf name={ICONS[h.icon]} size={26} />
+        </span>
+        <div style={{ minWidth: 0 }}>
+          <h1 className="h1" style={{ fontSize: 28 }}>
+            {h.name}
+          </h1>
+          <div className="sub">{listSubtitle(h)}</div>
+        </div>
+      </div>
+
+      <div className="stat3">
+        <div className="mini-stat">
+          <b>{counted ? `${data.current} gün` : '—'}</b>
+          <span>şu anki seri</span>
+        </div>
+        <div className="mini-stat">
+          <b>{counted ? `${data.longest} gün` : '—'}</b>
+          <span>en uzun seri</span>
+        </div>
+        <div className="mini-stat">
+          <b>{data.monthRate != null ? `%${data.monthRate}` : '—'}</b>
+          <span>{data.month === thisMonth ? 'bu ay' : 'o ay'}</span>
+        </div>
+      </div>
+
+      <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <button className="step-btn" aria-label="Önceki ay" onClick={() => setMonth(shiftMonth(data.month, -1))}>
+            <Sf name="chevron.left" size={16} stroke={2.4} />
+          </button>
+          <b style={{ textTransform: 'capitalize' }}>{monthTitle(data.month)}</b>
+          <button
+            className="step-btn"
+            aria-label="Sonraki ay"
+            disabled={data.month >= thisMonth}
+            style={{ opacity: data.month >= thisMonth ? 0.35 : 1 }}
+            onClick={() => setMonth(shiftMonth(data.month, 1))}
+          >
+            <Sf name="chevron.right" size={16} stroke={2.4} />
+          </button>
+        </div>
+        <div className="cal" style={{ '--c': h.color }}>
+          {['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz'].map((d) => (
+            <span key={d} className="cal-head">
+              {d}
+            </span>
+          ))}
+          {Array.from({ length: lead }, (_, i) => (
+            <span key={'b' + i} />
+          ))}
+          {data.days.map((d) => (
+            <span key={d.day} className={`cal-day ${d.status}`} title={{ done: 'Tamam', mini: 'Mini hal', none: 'Boş', future: '' }[d.status]}>
+              {Number(d.day.slice(8))}
+            </span>
+          ))}
+        </div>
+        <div className="cal-legend" style={{ '--c': h.color }}>
+          <span className="done">Tamam</span>
+          <span className="mini">Mini hal</span>
+          <span className="none">Boş</span>
+        </div>
+      </div>
+
+      {data.miniCount > 0 || data.weakestWeekday != null ? (
+        <div className="card sub" style={{ fontSize: 15, lineHeight: 1.45 }}>
+          {data.miniCount > 0 && (
+            <>
+              Bu ay mini hali <b style={{ color: 'var(--text)' }}>{data.miniCount} kez</b> kullandın; hepsi seriyi korudu.{' '}
+            </>
+          )}
+          {data.weakestWeekday != null && (
+            <>
+              En çok <b style={{ color: 'var(--text)' }}>{WEEKDAYS_LONG[data.weakestWeekday].toLocaleLowerCase('tr-TR')} günleri</b> boş kalıyor.
+            </>
+          )}
+        </div>
+      ) : null}
+
+      <div className="section-label">YÖNET</div>
+      <div className="list-card">
+        <button className="list-row" onClick={archive}>
+          Arşivle
+        </button>
+        <button className="list-row" style={{ color: 'var(--red)' }} onClick={() => setConfirm(true)}>
+          Alışkanlığı Sil
+        </button>
+      </div>
+
+      {confirm && (
+        <Sheet title="Alışkanlık silinsin mi?" action="Vazgeç" onClose={() => setConfirm(false)}>
+          <div className="sub">“{h.name}” ve tüm geçmişi silinir. Ara vermek istiyorsan arşivlemek daha iyi; geçmişin kalır.</div>
+          <button className="btn" style={{ background: 'var(--red)', color: '#fff' }} onClick={remove}>
+            Kalıcı Olarak Sil
+          </button>
+        </Sheet>
+      )}
+      {toastView}
+    </Screen>
+  );
+}

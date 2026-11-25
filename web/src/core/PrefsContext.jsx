@@ -1,0 +1,33 @@
+import { createContext, useContext, useEffect, useState } from 'react';
+import { prefsApi } from './api.js';
+import { useAuth } from './AuthContext.jsx';
+
+// Kullanici tercihleri (Bugun'u duzenle, moduller, bildirimler). Tum ekranlar buradan okur.
+const PrefsContext = createContext(null);
+
+export function PrefsProvider({ children }) {
+  const { user } = useAuth();
+  const [prefs, setPrefs] = useState(null);
+
+  useEffect(() => {
+    if (!user) return setPrefs(null);
+    prefsApi.get().then(setPrefs).catch(() => setPrefs({}));
+  }, [user]);
+
+  // Iyimser guncelleme; sunucu reddederse sunucudaki hale doner
+  const update = async (patch) => {
+    setPrefs((p) => ({ ...p, ...patch }));
+    try {
+      setPrefs(await prefsApi.update(patch));
+    } catch {
+      prefsApi.get().then(setPrefs).catch(() => {});
+    }
+  };
+
+  return <PrefsContext.Provider value={{ prefs: prefs ?? {}, loaded: Boolean(prefs), update }}>{children}</PrefsContext.Provider>;
+}
+
+export const usePrefs = () => useContext(PrefsContext);
+
+// Modul acik mi? Tercih yuklenmeden once varsayilan acik kabul edilir.
+export const useModule = (key) => usePrefs().prefs[key] !== false;

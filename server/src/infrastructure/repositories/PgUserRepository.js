@@ -1,0 +1,48 @@
+import { User } from '../../domain/User.js';
+
+const toUser = (row) =>
+  row &&
+  new User({
+    id: row.id,
+    name: row.name,
+    email: row.email,
+    passwordHash: row.password_hash,
+    appleSub: row.apple_sub,
+    createdAt: row.created_at,
+  });
+
+/** @returns {import('../../application/ports.js').UserRepository} */
+export const makeUserRepository = (pool) => ({
+  async findByEmail(email) {
+    const { rows } = await pool.query('select * from users where email = $1', [email]);
+    return toUser(rows[0]) ?? null;
+  },
+  async findById(id) {
+    const { rows } = await pool.query('select * from users where id = $1', [id]);
+    return toUser(rows[0]) ?? null;
+  },
+  async findByAppleSub(sub) {
+    const { rows } = await pool.query('select * from users where apple_sub = $1', [sub]);
+    return toUser(rows[0]) ?? null;
+  },
+  async create({ name, email, passwordHash = null, appleSub = null }) {
+    const { rows } = await pool.query(
+      'insert into users (name, email, password_hash, apple_sub) values ($1, $2, $3, $4) returning *',
+      [name, email, passwordHash, appleSub],
+    );
+    return toUser(rows[0]);
+  },
+  async updatePassword(id, passwordHash) {
+    await pool.query('update users set password_hash = $2 where id = $1', [id, passwordHash]);
+  },
+  async updateName(id, name) {
+    await pool.query('update users set name = $2 where id = $1', [id, name]);
+  },
+  // Tum veriler (aliskanliklar, kayitlar, durtuler, seanslar...) "on delete cascade" ile birlikte silinir
+  async remove(id) {
+    await pool.query('delete from users where id = $1', [id]);
+  },
+  async linkApple(id, appleSub) {
+    await pool.query('update users set apple_sub = $2 where id = $1', [id, appleSub]);
+  },
+});

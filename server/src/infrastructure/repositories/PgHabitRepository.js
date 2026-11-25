@@ -1,0 +1,163 @@
+const UUID_RE = /^[0-9a-f-]{36}$/i;
+const okId = (id) => typeof id === 'string' && UUID_RE.test(id);
+
+const HABIT_COLS = `h.id, h.category_id, h.name, h.icon, h.color, h.kind, h.measure, h.target, h.unit, h.frequency,
+  h.freq_days, h.freq_count, h.anchor, h.mini, h.reminder_time, h.archived_at, h.created_at`;
+
+const toHabit = (r) => ({
+  id: r.id,
+  categoryId: r.category_id,
+  name: r.name,
+  icon: r.icon,
+  color: r.color,
+  kind: r.kind,
+  measure: r.measure,
+  target: r.target,
+  unit: r.unit,
+  frequency: r.frequency,
+  freqDays: r.freq_days,
+  freqCount: r.freq_count,
+  anchor: r.anchor,
+  mini: r.mini,
+  reminderTime: r.reminder_time,
+  archivedAt: r.archived_at,
+  createdAt: r.created_at,
+  createdDay: r.created_day,
+});
+
+const toLog = (r) => ({ habitId: r.habit_id, day: r.day, value: r.value, status: r.status, updatedAt: r.updated_at });
+
+/** @returns {import('../../application/ports.js').HabitRepository} */
+export const makeHabitRepository = (pool, { timezone }) => {
+  const createdDay = `(h.created_at at time zone '${timezone.replace(/'/g, '')}')::date as created_day`;
+
+  return {
+    // ---- Kategoriler ----
+    async listCategories(userId) {
+      const { rows } = await pool.query('select id, name from habit_categories where user_id = $1 order by sort, created_at', [userId]);
+      return rows;
+    },
+    async createCategory(userId, name) {
+      const { rows } = await pool.query(
+        `insert into habit_categories (user_id, name, sort)
+         values ($1, $2, (select coalesce(max(sort), 0) + 1 from habit_categories where user_id = $1))
+         on conflict (user_id, name) do update set name = excluded.name
+         returning id, name`,
+        [userId, name],
+      );
+      return rows[0];
+    },
+    async categoryExists(userId, id) {
+      if (!okId(id)) return false;
+      const { rowCount } = await pool.query('select 1 from habit_categories where id = $1 and user_id = $2', [id, userId]);
+      return rowCount > 0;
+    },
+
+    // ---- Aliskanliklar ----
+    async list(userId, { archived = false } = {}) {
+      const { rows } = await pool.query(
+        `select ${HABIT_COLS}, ${createdDay} from habits h
+          where h.user_id = $1 and (h.archived_at is not null) = $2
+          order by h.created_at`,
+        [userId, archived],
+      );
+      return rows.map(toHabit);
+    },
+    async get(userId, id) {
+      if (!okId(id)) return null;
+      const { rows } = await pool.query(`select ${HABIT_COLS}, ${createdDay} from habits h where h.id = $1 and h.user_id = $2`, [
+        id,
+        userId,
+      ]);
+      return rows[0] ? toHabit(rows[0]) : null;
+    },
+    async create(userId, d) {
+      const { rows } = await pool.query(
+        `insert into habits (user_id, category_id, name, icon, color, kind, measure, target, unit, frequency,
+           freq_days, freq_count, anchor, mini, reminder_time)
+         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) returning id`,
+        [userId, d.categoryId, d.name, d.icon, d.color, d.kind, d.measure, d.target, d.unit, d.frequency,
+          d.freqDays, d.freqCount, d.anchor, d.mini, d.reminderTime],
+      );
+      return rows[0].id;
+    },
+    async update(userId, id, d) {
+      if (!okId(id)) return false;
+      const { rowCount } = await pool.query(
+        `update habits set category_id=$3, name=$4, icon=$5, color=$6, kind=$7, measure=$8, target=$9, unit=$10,
+           frequency=$11, freq_days=$12, freq_count=$13, anchor=$14, mini=$15, reminder_time=$16
+         where id = $1 and user_id = $2`,
+        [id, userId, d.categoryId, d.name, d.icon, d.color, d.kind, d.measure, d.target, d.unit, d.frequency,
+          d.freqDays, d.freqCount, d.anchor, d.mini, d.reminderTime],
+      );
+      return rowCount > 0;
+    },
+    async setArchived(userId, id, archived) {
+      if (!okId(id)) return false;
+      const { rowCount } = await pool.query(
+        `update habits set archived_at = ${archived ? 'now()' : 'null'} where id = $1 and user_id = $2`,
+        [id, userId],
+      );
+      return rowCount > 0;
+    },
+    async remove(userId, id) {
+      if (!okId(id)) return false;
+      const { rowCount } = await pool.query('delete from habits where id = $1 and user_id = $2', [id, userId]);
+      return rowCount > 0;
+    },
+
+    // ---- Gunluk kayitlar ----
+    async logs(userId, from, to, habitId = null) {
+      const { rows } = await pool.query(
+        `select habit_id, day, value, status, updated_at from habit_logs
+          where user_id = $1 and day between $2 and $3 and ($4::uuid is null or habit_id = $4)`,
+        [userId, from, to, habitId],
+      );
+      return rows.map(toLog);
+    },
+    async upsertLog(userId, habitId, day, { value, status }) {
+      const { rows } = await pool.query(
+        `insert into habit_logs (habit_id, user_id, day, value, status) values ($1, $2, $3, $4, $5)
+         on conflict (habit_id, day) do update set value = excluded.value, status = excluded.status, updated_at = now()
+         returning habit_id, day, value, status, updated_at`,
+        [habitId, userId, day, value, status],
+      );
+      return toLog(rows[0]);
+    },
+    // Basarili (tamam/mini) en az bir kaydi olan gunler
+    async successDays(userId, from, to) {
+      const { rows } = await pool.query(
+        `select distinct day from habit_logs where user_id = $1 and day between $2 and $3 and status in ('done','mini')`,
+        [userId, from, to],
+      );
+      return rows.map((r) => r.day);
+    },
+
+    // ---- Gun notlari ----
+    async dayNotes(userId, from, to) {
+      const { rows } = await pool.query(
+        'select day, mood, intention, miss_reason, repaired from day_notes where user_id = $1 and day between $2 and $3',
+        [userId, from, to],
+      );
+      return rows.map((r) => ({ day: r.day, mood: r.mood, intention: r.intention, missReason: r.miss_reason, repaired: r.repaired }));
+    },
+    async upsertDayNote(userId, day, patch) {
+      const cols = { mood: 'mood', intention: 'intention', missReason: 'miss_reason', repaired: 'repaired' };
+      const keys = Object.keys(patch).filter((k) => k in cols);
+      if (!keys.length) return;
+      const names = keys.map((k) => cols[k]);
+      await pool.query(
+        `insert into day_notes (user_id, day, ${names.join(', ')}) values ($1, $2, ${keys.map((_, i) => '$' + (i + 3)).join(', ')})
+         on conflict (user_id, day) do update set ${names.map((n) => `${n} = excluded.${n}`).join(', ')}, updated_at = now()`,
+        [userId, day, ...keys.map((k) => patch[k])],
+      );
+    },
+    async repairsInMonth(userId, month) {
+      const { rows } = await pool.query(
+        `select count(*)::int as n from day_notes where user_id = $1 and repaired and to_char(day, 'YYYY-MM') = $2`,
+        [userId, month],
+      );
+      return rows[0].n;
+    },
+  };
+};

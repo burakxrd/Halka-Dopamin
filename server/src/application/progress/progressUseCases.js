@@ -1,0 +1,207 @@
+import { Habit, overallStreak } from '../../domain/Habit.js';
+import { ValidationError } from '../../domain/errors.js';
+import { addDays, daysInMonth, monthStart, todayIn, weekday, weekStart } from '../../domain/dates.js';
+
+const PERIODS = ['week', 'month', 'year'];
+const WEEKDAYS = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
+const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+const BUCKETS = ['Sabah', 'Öğle', 'Akşam', '22+'];
+const bucketOf = (h) => (h >= 5 && h < 11 ? 0 : h >= 11 && h < 17 ? 1 : h >= 17 && h < 22 ? 2 : 3);
+const BUCKET_TEXT = ['sabahları', 'öğlenleri', 'akşamları', 'geceleri'];
+const avg = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
+const pct = (v) => (v == null ? null : Math.round(v * 100));
+
+export const makeProgressUseCases = ({ habits, cravings, focus, timezone }) => ({
+  // "Zinciri kirma": yilin her gunu bir halka. full = en az bir tam, mini = yalnizca mini hal, missed = kacan gun
+  async chain(userId) {
+    const t = todayIn(timezone);
+    const year = t.slice(0, 4);
+    const start = `${year}-01-01`;
+    const logs = await habits.logs(userId, start, t);
+    const byDay = new Map();
+    for (const l of logs) {
+      if (l.status === 'done') byDay.set(l.day, 'full');
+      else if (l.status === 'mini' && byDay.get(l.day) !== 'full') byDay.set(l.day, 'mini');
+    }
+    const first = [...byDay.keys()].sort()[0] ?? t; // ilk aktif gunden once "bos" sayilmaz
+    const days = [];
+    let longest = 0;
+    let run = 0;
+    for (let d = start; d.startsWith(year); d = addDays(d, 1)) {
+      const status = d > t ? 'future' : byDay.get(d) ?? (d < first ? 'before' : d === t ? 'today' : 'missed');
+      days.push({ day: d, status });
+      if (status === 'full' || status === 'mini') longest = Math.max(longest, ++run);
+      else if (status === 'missed') run = 0;
+    }
+    const counted = new Set(byDay.keys());
+    return {
+      year,
+      today: t,
+      days,
+      rings: counted.size,
+      miniSaved: [...byDay.values()].filter((s) => s === 'mini').length,
+      longest,
+      streak: overallStreak(counted, t),
+      remaining: days.filter((d) => d.status === 'future').length,
+    };
+  },
+
+  async progress(userId, period = 'week') {
+    if (!PERIODS.includes(period)) throw ValidationError('Geçersiz dönem.');
+    const t = todayIn(timezone);
+    const year = t.slice(0, 4);
+
+    // Donem ve bir onceki donem
+    let start, prevStart, prevEnd, slots;
+    if (period === 'week') {
+      start = weekStart(t);
+      prevStart = addDays(start, -7);
+      slots = Array.from({ length: 7 }, (_, i) => ({ from: addDays(start, i), to: addDays(start, i), label: ['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz'][i], name: WEEKDAYS[i] }));
+    } else if (period === 'month') {
+      start = monthStart(t);
+      prevStart = monthStart(addDays(start, -1));
+      const n = daysInMonth(t.slice(0, 7));
+      const mName = MONTHS[Number(t.slice(5, 7)) - 1];
+      slots = Array.from({ length: n }, (_, i) => {
+        const d = addDays(start, i);
+        return { from: d, to: d, label: i === 0 || (i + 1) % 5 === 0 ? String(i + 1) : '', name: `${i + 1} ${mName}` };
+      });
+    } else {
+      start = `${year}-01-01`;
+      prevStart = `${Number(year) - 1}-01-01`;
+      slots = MONTHS.map((name, i) => {
+        const m = `${year}-${String(i + 1).padStart(2, '0')}`;
+        return { from: `${m}-01`, to: `${m}-${daysInMonth(m)}`, label: name[0], name };
+      });
+    }
+    prevEnd = addDays(start, -1);
+
+    const [active, archived, logs, cravingRows] = await Promise.all([
+      habits.list(userId),
+      habits.list(userId, { archived: true }),
+      habits.logs(userId, addDays(prevStart, -400), t),
+      cravings.listSince(userId, start),
+    ]);
+    const all = [...active, ...archived];
+    const status = new Map(logs.map((l) => [`${l.habitId}|${l.day}`, l.status]));
+    const success = new Map();
+    for (const l of logs) if (Habit.isSuccess(l)) (success.get(l.habitId) ?? success.set(l.habitId, new Set()).get(l.habitId)).add(l.day);
+
+    // Gunluk skor: vadesi gelen aliskanliklarin tamamlanma orani; mini hal yarim puan
+    const score = (d) => {
+      const due = all.filter((h) => (!h.archivedAt || h.archivedAt.toISOString().slice(0, 10) > d) && Habit.isDue(h, d, success.get(h.id) ?? new Set()));
+      if (!due.length || d > t) return null;
+      const s = due.reduce((acc, h) => acc + ({ done: 1, mini: 0.5 }[status.get(`${h.id}|${d}`)] ?? 0), 0);
+      return s / due.length;
+    };
+    const scoresBetween = (from, to) => {
+      const out = [];
+      for (let d = from; d <= to && d <= t; d = addDays(d, 1)) {
+        const s = score(d);
+        if (s != null && !(d === t && s === 0)) out.push(s); // bugun henuz bos ise ortalamayi dusurmesin
+      }
+      return out;
+    };
+
+    const bars = slots.map((s) => ({ label: s.label, name: s.name, value: pct(avg(scoresBetween(s.from, s.to))), future: s.from > t }));
+    const average = pct(avg(scoresBetween(start, t)));
+    const previous = pct(avg(scoresBetween(prevStart, prevEnd)));
+    const best = bars.filter((b) => b.value != null).sort((a, b) => b.value - a.value)[0];
+
+    // Aliskanlik bazinda: donem orani, son 7 gun vs onceki 7 gun, son 7 gunun cizgisi
+    const rate = (h, from, to) => {
+      let due = 0;
+      let hit = 0;
+      for (let d = from; d <= to && d <= t; d = addDays(d, 1)) {
+        if (!Habit.isDue(h, d, success.get(h.id) ?? new Set())) continue;
+        const ok = success.get(h.id)?.has(d);
+        if (d === t && !ok) continue;
+        due++;
+        if (ok) hit++;
+      }
+      return due ? hit / due : null;
+    };
+    const habitRows = active.map((h) => {
+      const now = rate(h, addDays(t, -6), t);
+      const before = rate(h, addDays(t, -13), addDays(t, -7));
+      return {
+        id: h.id,
+        name: h.name,
+        color: h.color,
+        rate: pct(rate(h, start, t)),
+        trend: now != null && before != null ? pct(now) - pct(before) : null,
+        spark: Array.from({ length: 7 }, (_, i) => (success.get(h.id)?.has(addDays(t, i - 6)) ? 100 : 0)),
+      };
+    });
+
+    // Durtu haritasi (donem icinde)
+    const heat = BUCKETS.map(() => Array(7).fill(0));
+    const types = new Map();
+    for (const c of cravingRows) {
+      heat[bucketOf(c.hour)][weekday(c.day)]++;
+      const e = types.get(c.type) ?? { type: c.type, count: 0, passed: 0 };
+      e.count++;
+      if (c.outcome === 'passed') e.passed++;
+      types.set(c.type, e);
+    }
+    let peak = null;
+    heat.forEach((row, b) => row.forEach((n, d) => (!peak || n > peak.n) && n > 0 && (peak = { n, b, d })));
+    const passed = cravingRows.filter((c) => c.outcome === 'passed').length;
+
+    // Senin icin: son 4 haftada en cok bos kalan gun
+    let insight = null;
+    for (const h of active) {
+      const miss = Array(7).fill(0);
+      const due = Array(7).fill(0);
+      for (let i = 1; i <= 28; i++) {
+        const d = addDays(t, -i);
+        if (!Habit.isDue(h, d, success.get(h.id) ?? new Set())) continue;
+        due[weekday(d)]++;
+        if (!success.get(h.id)?.has(d)) miss[weekday(d)]++;
+      }
+      const w = miss.indexOf(Math.max(...miss));
+      if (miss[w] >= 2 && due[w] >= 2 && (!insight || miss[w] > insight.misses)) {
+        insight = {
+          habitId: h.id,
+          misses: miss[w],
+          text: `${WEEKDAYS[w]} günleri “${h.name}” çoğu zaman boş kalıyor. ${h.mini ? 'Mini halini daha da küçültelim mi?' : 'Bir mini hal ekleyelim mi?'}`,
+          action: h.mini ? 'Mini Hali Küçült' : 'Mini Hal Ekle',
+        };
+      }
+    }
+
+    const result = {
+      period,
+      average,
+      change: average != null && previous != null ? average - previous : null,
+      best: best ? best.name : null,
+      bars,
+      habits: habitRows,
+      insight,
+      cravings: {
+        total: cravingRows.length,
+        passed,
+        heat: heat.map((row, i) => ({ label: BUCKETS[i], cells: row })),
+        peak: peak ? `${WEEKDAYS[peak.d].toLocaleLowerCase('tr-TR')} ${BUCKET_TEXT[peak.b]}` : null,
+        types: [...types.values()].sort((a, b) => b.count - a.count),
+      },
+    };
+
+    if (period === 'month') {
+      const pages = logs
+        .filter((l) => l.day >= start && all.find((h) => h.id === l.habitId)?.unit === 'sayfa')
+        .reduce((s, l) => s + Number(l.value), 0);
+      result.mirror = {
+        cravingsPassed: passed,
+        focusMinutes: await focus.minutesSince(userId, start),
+        pages,
+        perfectDays: scoresBetween(start, t).filter((s) => s === 1).length,
+      };
+    }
+    if (period === 'year') {
+      const counted = new Set(logs.filter(Habit.isSuccess).map((l) => l.day));
+      result.chain = { daysThisYear: [...counted].filter((d) => d >= start).length, streak: overallStreak(counted, t) };
+    }
+    return result;
+  },
+});

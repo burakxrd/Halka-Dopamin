@@ -1,0 +1,109 @@
+const TOKEN_KEY = 'halka.token';
+
+export const tokenStore = {
+  get: () => localStorage.getItem(TOKEN_KEY),
+  set: (token) => localStorage.setItem(TOKEN_KEY, token),
+  clear: () => localStorage.removeItem(TOKEN_KEY),
+};
+
+export class ApiError extends Error {
+  constructor(message, status) {
+    super(message);
+    this.status = status;
+  }
+}
+
+async function request(path, { method = 'GET', body } = {}) {
+  const token = tokenStore.get();
+  const headers = {};
+  if (body) headers['Content-Type'] = 'application/json';
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  let res;
+  try {
+    res = await fetch(`/api${path}`, { method, headers, body: body && JSON.stringify(body) });
+  } catch {
+    throw new ApiError('Sunucuya ulaşılamadı. Bağlantını kontrol et.', 0);
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new ApiError(data.error || 'Bir şeyler ters gitti. Biraz sonra tekrar dene.', res.status);
+  return data;
+}
+
+const post = (path, body) => request(path, { method: 'POST', body });
+
+export const habitApi = {
+  today: (day) => request(`/habits/today${day ? `?day=${day}` : ''}`),
+  setLog: (id, body) => request(`/habits/${id}/log`, { method: 'PUT', body }),
+  list: () => request('/habits'),
+  archived: () => request('/habits/archived'),
+  detail: (id, month) => request(`/habits/${id}${month ? `?month=${month}` : ''}`),
+  create: (body) => post('/habits', body),
+  createMany: (items) => post('/habits/bulk', { items }),
+  update: (id, body) => request(`/habits/${id}`, { method: 'PUT', body }),
+  archive: (id) => post(`/habits/${id}/archive`),
+  restore: (id) => post(`/habits/${id}/restore`),
+  remove: (id) => request(`/habits/${id}`, { method: 'DELETE' }),
+  categories: () => request('/categories'),
+  createCategory: (name) => post('/categories', { name }),
+};
+
+export const dayApi = {
+  week: () => request('/days/week'),
+  close: (body) => request('/days/close', { method: 'PUT', body }),
+  streak: () => request('/streak'),
+  repair: () => post('/streak/repair'),
+  setReason: (reason) => request('/streak/reason', { method: 'PUT', body: { reason } }),
+};
+
+export const circleApi = {
+  get: () => request('/circle'),
+  create: () => post('/circle'),
+  newInvite: () => post('/circle/invites'),
+  invite: (code) => request(`/circle/invites/${encodeURIComponent(code)}`),
+  join: (code) => post('/circle/join', { code }),
+  support: (to, on) => post('/circle/support', { to, on }),
+  mark: (on) => post('/circle/mark', { on }),
+  updateMe: (patch) => request('/circle/me', { method: 'PATCH', body: patch }),
+  leave: () => request('/circle/me', { method: 'DELETE' }),
+};
+
+export const profileApi = {
+  summary: () => request('/profile/summary'),
+  rename: (name) => request('/profile', { method: 'PATCH', body: { name } }),
+  changePassword: (current, next) => post('/profile/password', { current, next }),
+  exportData: () => request('/profile/export'),
+  remove: () => request('/profile', { method: 'DELETE', body: { confirm: true } }),
+};
+
+export const progressApi = {
+  get: (period) => request(`/progress?period=${period}`),
+  chain: () => request('/progress/chain'),
+};
+
+export const prefsApi = {
+  get: () => request('/prefs'),
+  update: (patch) => request('/prefs', { method: 'PATCH', body: patch }),
+};
+
+export const focusApi = {
+  summary: () => request('/focus/summary'),
+  log: (body) => post('/focus', body),
+  setTaskDone: (id, taskDone) => request(`/focus/${id}`, { method: 'PATCH', body: { taskDone } }),
+};
+
+export const cravingApi = {
+  summary: () => request('/cravings/summary'),
+  log: (body) => post('/cravings', body),
+  saveNote: (note) => request('/cravings/note', { method: 'PUT', body: { note } }),
+};
+
+export const authApi = {
+  login: (body) => post('/auth/login', body),
+  register: (body) => post('/auth/register', body),
+  me: () => request('/auth/me'),
+  forgotPassword: (body) => post('/auth/forgot-password', body),
+  resetPassword: (body) => post('/auth/reset-password', body),
+  appleConfig: () => request('/auth/apple/config'),
+  appleSignIn: (body) => post('/auth/apple', body),
+};

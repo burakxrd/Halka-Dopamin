@@ -1,0 +1,66 @@
+import { ValidationError } from './errors.js';
+
+// Kullanicinin degistirebildigi tercihler ve varsayilanlari. Listede olmayan alan kaydedilmez.
+export const PREF_DEFAULTS = {
+  // Bugun'u duzenle
+  showCraving: true,
+  showCircle: true,
+  showEvening: true,
+  showCompleted: true,
+  // Bildirimler (Profil > Bildirimler)
+  notifMorning: true,
+  notifWarning: true,
+  notifStreak: true,
+  notifEvening: true,
+  notifCircle: false,
+  // Moduller (Profil > Uygulamani duzenle). Kapatilan modul her yerden kalkar, verisi silinmez.
+  modCraving: true,
+  modPause: true,
+  modFocus: true,
+  modCircle: true,
+  modCategories: true,
+  modEvening: true,
+  modPrograms: true,
+  modDetailed: true,
+  // Ilk acilis: tamamlandi mi, en zor saat
+  onboarded: false,
+  hardHour: '',
+  // 21 gunluk program: tamamlanan gun sayisi, son tamamlanan gun, ara verildi mi
+  programDone: 0,
+  programLastDay: '',
+  programPaused: false,
+  // Ekran Suresi / Duraklama (iPhone uygulamasi bu ayarlari kullanir)
+  pauseInstagram: true,
+  pauseTiktok: true,
+  pauseYoutube: false,
+  pauseX: false,
+  pauseWait: 5,
+  nightLock: true,
+  focusMute: false,
+};
+
+// Sayi ve metin alanlari icin ek kurallar
+const RULES = {
+  programDone: (v) => Number.isInteger(v) && v >= 0 && v <= 21,
+  programLastDay: (v) => v === '' || /^\d{4}-\d{2}-\d{2}$/.test(v),
+  pauseWait: (v) => [3, 5, 10].includes(v),
+  hardHour: (v) => ['', 'morning', 'afternoon', 'evening', 'night'].includes(v),
+};
+
+export const Prefs = {
+  withDefaults: (data) => {
+    const out = { ...PREF_DEFAULTS };
+    for (const k of Object.keys(PREF_DEFAULTS)) if (k in (data ?? {})) out[k] = data[k];
+    return out;
+  },
+
+  validatePatch(patch) {
+    const out = {};
+    for (const [k, v] of Object.entries(patch ?? {})) {
+      if (!(k in PREF_DEFAULTS)) throw ValidationError(`Bilinmeyen tercih: ${k}`);
+      if (typeof v !== typeof PREF_DEFAULTS[k] || (RULES[k] && !RULES[k](v))) throw ValidationError(`Geçersiz değer: ${k}`);
+      out[k] = v;
+    }
+    return out;
+  },
+};

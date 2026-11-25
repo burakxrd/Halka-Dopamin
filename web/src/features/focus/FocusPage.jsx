@@ -1,0 +1,262 @@
+import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { focusApi } from '../../core/api.js';
+import { useAuth } from '../../core/AuthContext.jsx';
+import { Screen } from '../../ui/components.jsx';
+import { ChevronRightIcon, PauseIcon, PlayIcon } from '../../ui/icons.jsx';
+import PageHeader from '../tabs/PageHeader.jsx';
+import { useFocusTimer } from './useFocusTimer.js';
+
+const DURATIONS = [15, 25, 50];
+const R = 104;
+const CIRC = 2 * Math.PI * R; // 653.5
+const TASK_FALLBACK = 'Odak seansı';
+
+const mmss = (sec) => `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+const hours = (min) => (min < 60 ? `${min} dk` : `${(min / 60).toFixed(1).replace(/\.0$/, '').replace('.', ',')} sa`);
+const clock = (iso) => new Date(iso).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+
+function Segmented({ value, onChange, options, tall }) {
+  return (
+    <div className={`segmented in-card ${tall ? 'tall' : ''}`} role="group">
+      {options.map((o) => (
+        <button key={o.value} type="button" aria-pressed={value === o.value} onClick={() => onChange(o.value)}>
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+const durationOptions = DURATIONS.map((m) => ({ value: m, label: `${m} dk` }));
+
+// Hazirlik: gorev + sure + istatistikler + son seanslar
+function ReadyView({ timer, summary }) {
+  return (
+    <div className="phase" style={{ marginTop: 6 }}>
+      <div className="card" style={{ padding: '20px 16px', display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <label htmlFor="gorev" style={{ fontSize: 20, fontWeight: 700 }}>
+          Ne üzerinde çalışacaksın?
+        </label>
+        <input
+          id="gorev"
+          className="input-plain"
+          maxLength={100}
+          placeholder="Örn. Sunum taslağını bitir"
+          value={timer.task}
+          onChange={(e) => timer.setTask(e.target.value)}
+        />
+        <div className="sub">Süre</div>
+        <Segmented value={timer.minutes} onChange={timer.setMinutes} options={durationOptions} />
+        <div className="sub" style={{ fontSize: 14, lineHeight: 1.45 }}>
+          Seans boyunca bildirimler susar. Bitince tek bir titreşim gelir.
+        </div>
+      </div>
+      <button className="btn btn-indigo" onClick={timer.start}>
+        Odaklanmayı Başlat
+      </button>
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 6 }}>
+        <div className="stat3">
+          <div className="mini-stat">
+            <b>{summary ? `${summary.todayMinutes} dk` : '—'}</b>
+            <span>bugün</span>
+          </div>
+          <div className="mini-stat">
+            <b>{summary ? hours(summary.weekMinutes) : '—'}</b>
+            <span>bu hafta</span>
+          </div>
+          <div className="mini-stat">
+            <b>{summary?.bestHour != null ? `${String(summary.bestHour).padStart(2, '0')}:00` : '—'}</b>
+            <span>en verimli saat</span>
+          </div>
+        </div>
+
+        <h2 className="h2" style={{ margin: '8px 0 0' }}>
+          Son seanslar
+        </h2>
+        <div className="list-card">
+          {summary?.recent.length ? (
+            summary.recent.map((r) => (
+              <div key={r.id} className="session-row">
+                <span className="session-dot" />
+                <span style={{ flex: 1, fontSize: 16, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  {r.task || TASK_FALLBACK}
+                </span>
+                <span style={{ fontSize: 14, color: 'var(--sub2)', whiteSpace: 'nowrap' }}>
+                  {clock(r.startedAt)} · {r.minutes} dk
+                </span>
+              </div>
+            ))
+          ) : (
+            <div className="session-row sub">Henüz seans yok. İlkini başlat.</div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Seans suruyor: halka, gorev, duraklat/devam
+function RunningView({ timer, sessionIndex, onEditTask }) {
+  const running = timer.status === 'running';
+  const frac = 1 - timer.remaining / timer.total;
+  const a = frac * 2 * Math.PI;
+
+  return (
+    <div className="phase" style={{ gap: 18 }}>
+      <div className="card" style={{ padding: '26px 16px 18px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16, marginTop: 6 }}>
+        <div className="focus-ring">
+          <svg width="236" height="236" viewBox="0 0 236 236" aria-hidden="true">
+            <defs>
+              <linearGradient id="og" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stopColor="#5e8bff" />
+                <stop offset="1" stopColor="#2a5bff" />
+              </linearGradient>
+            </defs>
+            <circle cx="118" cy="118" r={R} fill="none" stroke="var(--track)" strokeWidth="12" />
+            <circle
+              cx="118"
+              cy="118"
+              r={R}
+              fill="none"
+              stroke="url(#og)"
+              strokeWidth="12"
+              strokeLinecap="round"
+              transform="rotate(-90 118 118)"
+              strokeDasharray={CIRC}
+              strokeDashoffset={CIRC * (1 - frac)}
+              style={{ transition: 'stroke-dashoffset 1s linear' }}
+            />
+            <circle cx="118" cy="118" r="84" fill="var(--focus-inner)" stroke="var(--edge)" />
+            <circle cx={118 + R * Math.sin(a)} cy={118 - R * Math.cos(a)} r="8" fill="#fff" style={{ transition: 'cx 1s linear, cy 1s linear' }} />
+          </svg>
+          <div className="focus-ring-label" role="timer" aria-label={`${mmss(timer.remaining)} kaldı`}>
+            <b>{mmss(timer.remaining)}</b>
+            <div className="sub">{running ? 'Odaklanma zamanı' : 'Duraklatıldı'}</div>
+          </div>
+        </div>
+
+        {/* 4'lu seans dongusunde bugun kacinci seanstasin */}
+        <div className="dots" aria-label={`Bugünün ${sessionIndex + 1}. seansı`}>
+          {[0, 1, 2, 3].map((i) => (
+            <span key={i} className={i === sessionIndex % 4 ? 'on' : undefined} />
+          ))}
+        </div>
+
+        <button className="text-btn" onClick={onEditTask}>
+          Görev: <b style={{ color: 'var(--text)' }}>{timer.task || TASK_FALLBACK}</b>
+          <ChevronRightIcon />
+        </button>
+      </div>
+
+      <div style={{ alignSelf: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
+        <button className="play-btn" aria-label={running ? 'Duraklat' : 'Devam et'} onClick={timer.toggle}>
+          {running ? <PauseIcon /> : <PlayIcon />}
+        </button>
+        <button className="text-btn" onClick={timer.finish}>
+          Seansı Bitir
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// Seans bitti: ozet + gorev bitti mi?
+function DoneView({ timer }) {
+  const answer = (value) => {
+    timer.setAnswer(value);
+    if (timer.result?.id) focusApi.setTaskDone(timer.result.id, value === 'done').catch(() => {});
+  };
+  return (
+    <div className="card phase" style={{ padding: 22, marginTop: 10 }}>
+      <div style={{ fontSize: 13, color: '#6f8cff', fontWeight: 700, letterSpacing: 0.4 }}>SEANS TAMAM</div>
+      <div style={{ fontSize: 28, fontWeight: 700, lineHeight: 1.2 }}>{timer.result?.minutes} dakika derin odak.</div>
+      <div className="sub" style={{ fontSize: 16 }}>
+        {timer.task ? `“${timer.task}” bitti mi?` : 'Görevin bitti mi?'}
+      </div>
+      <Segmented
+        tall
+        value={timer.result?.answer}
+        onChange={answer}
+        options={[
+          { value: 'done', label: 'Bitti' },
+          { value: 'later', label: 'Yarın devam' },
+        ]}
+      />
+      <button className="btn btn-indigo" style={{ marginTop: 4 }} onClick={timer.reset}>
+        Yeni Seans Hazırla
+      </button>
+      <Link to="/gelisim" className="link" style={{ alignSelf: 'center', fontSize: 16, minHeight: 40, display: 'flex', alignItems: 'center' }}>
+        Gelişim’de Gör
+      </Link>
+    </div>
+  );
+}
+
+// Seans sirasinda gorev ve sureyi degistirme penceresi
+function TaskSheet({ timer, onClose }) {
+  return (
+    <div className="sheet-layer">
+      <button className="sheet-scrim" aria-label="Kapat" onClick={onClose} />
+      <div className="sheet" role="dialog" aria-label="Görev">
+        <div className="grabber" />
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div style={{ fontSize: 20, fontWeight: 600 }}>Görev</div>
+          <button className="nav-btn" style={{ fontWeight: 600 }} onClick={onClose}>
+            Bitti
+          </button>
+        </div>
+        <input
+          aria-label="Görev"
+          className="input-plain"
+          maxLength={100}
+          placeholder="Örn. Sunum taslağını bitir"
+          value={timer.task}
+          onChange={(e) => timer.setTask(e.target.value)}
+        />
+        <div className="sub">Süre</div>
+        <Segmented value={timer.minutes} onChange={timer.setMinutes} options={durationOptions} />
+        <button className="btn btn-indigo" style={{ height: 54, borderRadius: 27 }} onClick={onClose}>
+          Kaydet
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export default function FocusPage() {
+  const { user } = useAuth();
+  const [summary, setSummary] = useState(null);
+  const [sheet, setSheet] = useState(false);
+
+  const refresh = useCallback(() => focusApi.summary().then(setSummary).catch(() => {}), []);
+  useEffect(() => {
+    refresh();
+  }, [refresh]);
+
+  const timer = useFocusTimer(user.id, async (session) => {
+    navigator.vibrate?.(200); // "Bitince tek bir titresim gelir"
+    try {
+      const { id } = await focusApi.log(session);
+      timer.setResultId(id);
+    } catch {
+      // Kayit basarisiz olsa da ozet ekrani gosterilir
+    }
+    refresh();
+  });
+
+  const active = timer.status === 'running' || timer.status === 'paused';
+
+  return (
+    <Screen className="with-tabs">
+      <PageHeader eyebrow={`Bugün ${summary?.todayCount ?? 0} seans · ${summary?.todayMinutes ?? 0} dk`} title="Odak" />
+
+      {timer.status === 'ready' && <ReadyView timer={timer} summary={summary} />}
+      {active && <RunningView timer={timer} sessionIndex={summary?.todayCount ?? 0} onEditTask={() => setSheet(true)} />}
+      {timer.status === 'done' && <DoneView timer={timer} />}
+
+      {sheet && active && <TaskSheet timer={timer} onClose={() => setSheet(false)} />}
+    </Screen>
+  );
+}

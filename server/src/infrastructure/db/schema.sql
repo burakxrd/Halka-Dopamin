@@ -1,0 +1,177 @@
+create table if not exists public.users (
+  id            uuid primary key default gen_random_uuid(),
+  name          text not null,
+  email         text not null unique,
+  password_hash text not null,
+  created_at    timestamptz not null default now()
+);
+
+create table if not exists public.password_resets (
+  token_hash text primary key,
+  user_id    uuid not null references public.users(id) on delete cascade,
+  expires_at timestamptz not null,
+  used_at    timestamptz
+);
+
+create index if not exists password_resets_user_id_idx on public.password_resets(user_id);
+
+-- Apple ile giris: Apple kimligi saklanir; yalnizca Apple ile acilan hesaplarin sifresi olmaz.
+alter table public.users add column if not exists apple_sub text unique;
+alter table public.users alter column password_hash drop not null;
+
+-- Canim cekiyor: her dalganin sonucu ve kullanicinin kendine notu
+create table if not exists public.cravings (
+  id            uuid primary key default gen_random_uuid(),
+  user_id       uuid not null references public.users(id) on delete cascade,
+  type          text not null,
+  outcome       text not null,
+  alternative   text,
+  notify_circle boolean not null default false,
+  created_at    timestamptz not null default now()
+);
+create index if not exists cravings_user_created_idx on public.cravings(user_id, created_at desc);
+
+create table if not exists public.craving_notes (
+  user_id    uuid primary key references public.users(id) on delete cascade,
+  note       text not null,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.cravings enable row level security;
+alter table public.craving_notes enable row level security;
+
+-- Odak seanslari
+create table if not exists public.focus_sessions (
+  id              uuid primary key default gen_random_uuid(),
+  user_id         uuid not null references public.users(id) on delete cascade,
+  task            text,
+  planned_minutes int not null,
+  actual_minutes  int not null,
+  task_done       boolean, -- "Bitti" / "Yarin devam"; cevaplanmadiysa null
+  started_at      timestamptz not null,
+  created_at      timestamptz not null default now()
+);
+create index if not exists focus_sessions_user_started_idx on public.focus_sessions(user_id, started_at desc);
+
+alter table public.focus_sessions enable row level security;
+
+-- Aliskanliklar: kategoriler, aliskanliklar, gunluk kayitlar
+create table if not exists public.habit_categories (
+  id         uuid primary key default gen_random_uuid(),
+  user_id    uuid not null references public.users(id) on delete cascade,
+  name       text not null,
+  sort       int not null default 0,
+  created_at timestamptz not null default now(),
+  unique (user_id, name)
+);
+
+create table if not exists public.habits (
+  id            uuid primary key default gen_random_uuid(),
+  user_id       uuid not null references public.users(id) on delete cascade,
+  category_id   uuid references public.habit_categories(id) on delete set null,
+  name          text not null,
+  icon          text not null,
+  color         text not null,
+  kind          text not null,      -- build / quit
+  measure       text not null,      -- check / count / duration / max / average
+  target        numeric,
+  unit          text,
+  frequency     text not null,      -- daily / days / weekly / monthly / interval
+  freq_days     smallint[],         -- 0 = pazartesi
+  freq_count    int,
+  anchor        text,               -- "Sundan sonra yap"
+  mini          text,
+  reminder_time text,               -- 'HH:MM'
+  archived_at   timestamptz,
+  created_at    timestamptz not null default now()
+);
+create index if not exists habits_user_idx on public.habits(user_id);
+
+create table if not exists public.habit_logs (
+  habit_id   uuid not null references public.habits(id) on delete cascade,
+  user_id    uuid not null references public.users(id) on delete cascade,
+  day        date not null,
+  value      numeric not null default 0,
+  status     text,                  -- done / mini / null (sayac henuz dolmadi)
+  updated_at timestamptz not null default now(),
+  primary key (habit_id, day)
+);
+create index if not exists habit_logs_user_day_idx on public.habit_logs(user_id, day);
+
+-- Gun notlari: gunu kapat (ruh hali, niyet), seri kirilinca neden, "dun aslinda yaptim"
+create table if not exists public.day_notes (
+  user_id     uuid not null references public.users(id) on delete cascade,
+  day         date not null,
+  mood        text,
+  intention   text,
+  miss_reason text,
+  repaired    boolean not null default false,
+  updated_at  timestamptz not null default now(),
+  primary key (user_id, day)
+);
+
+-- Kullanici tercihleri (Bugun'u duzenle, moduller, bildirimler ...)
+create table if not exists public.user_prefs (
+  user_id    uuid primary key references public.users(id) on delete cascade,
+  data       jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.habit_categories enable row level security;
+alter table public.habits enable row level security;
+alter table public.habit_logs enable row level security;
+alter table public.day_notes enable row level security;
+alter table public.user_prefs enable row level security;
+
+-- Kucuk cember: sessiz destek. Uyeler birbirinin yalnizca gun durumunu gorur.
+create table if not exists public.circles (
+  id         uuid primary key default gen_random_uuid(),
+  goal       text not null default 'Telefon 22:00’de yatak odasının dışında',
+  created_by uuid references public.users(id) on delete set null,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.circle_members (
+  circle_id       uuid not null references public.circles(id) on delete cascade,
+  user_id         uuid not null references public.users(id) on delete cascade,
+  paused          boolean not null default false,  -- "Bu hafta ara veriyorum"
+  notify_struggle boolean not null default true,   -- "Zorlanirsam haber ver"
+  joined_at       timestamptz not null default now(),
+  primary key (circle_id, user_id),
+  unique (user_id)                                  -- bir kisi ayni anda tek cemberde
+);
+
+create table if not exists public.circle_invites (
+  code       text primary key,
+  circle_id  uuid not null references public.circles(id) on delete cascade,
+  created_by uuid not null references public.users(id) on delete cascade,
+  expires_at timestamptz not null,
+  used_at    timestamptz
+);
+
+create table if not exists public.circle_supports (
+  circle_id  uuid not null references public.circles(id) on delete cascade,
+  from_user  uuid not null references public.users(id) on delete cascade,
+  to_user    uuid not null references public.users(id) on delete cascade,
+  day        date not null,
+  created_at timestamptz not null default now(),
+  primary key (circle_id, from_user, to_user, day)
+);
+
+create table if not exists public.circle_goal_marks (
+  circle_id uuid not null references public.circles(id) on delete cascade,
+  user_id   uuid not null references public.users(id) on delete cascade,
+  day       date not null,
+  primary key (circle_id, user_id, day)
+);
+
+alter table public.circles enable row level security;
+alter table public.circle_members enable row level security;
+alter table public.circle_invites enable row level security;
+alter table public.circle_supports enable row level security;
+alter table public.circle_goal_marks enable row level security;
+
+-- Supabase public semasini REST API ile disari acar. RLS acik ve policy yokken
+-- anon/authenticated roller bu tablolara erisemez; sunucumuz postgres rolüyle baglandigi icin etkilenmez.
+alter table public.users enable row level security;
+alter table public.password_resets enable row level security;

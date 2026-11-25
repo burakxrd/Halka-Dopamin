@@ -1,0 +1,58 @@
+// Uygulama katmaninin disariya bagimliliklari (port'lar).
+// Altyapi katmani bu sozlesmeleri uygular; use-case'ler yalnizca bunlari bilir.
+
+/**
+ * @typedef {import('../domain/User.js').User} User
+ *
+ * @typedef {Object} UserRepository
+ * @property {(email: string) => Promise<User|null>} findByEmail
+ * @property {(id: string) => Promise<User|null>} findById
+ * @property {(sub: string) => Promise<User|null>} findByAppleSub
+ * @property {(data: {name: string, email: string, passwordHash?: string|null, appleSub?: string|null}) => Promise<User>} create
+ * @property {(id: string, passwordHash: string) => Promise<void>} updatePassword
+ * @property {(id: string, appleSub: string) => Promise<void>} linkApple
+ *
+ * @typedef {Object} CravingRepository
+ * @property {(data: {userId: string, type: string, outcome: string, alternative: string|null, notifyCircle: boolean}) => Promise<void>} create
+ * @property {(userId: string) => Promise<{weekPassed: number, total: number, passed: number}>} stats
+ * @property {(userId: string) => Promise<string|null>} getNote
+ * @property {(userId: string, note: string|null) => Promise<void>} setNote  null ise siler
+ *
+ * @typedef {Object} FocusRepository
+ * @property {(data: {userId: string, task: string|null, plannedMinutes: number, actualMinutes: number, startedAt: Date}) => Promise<string>} create  id doner
+ * @property {(userId: string, id: string, taskDone: boolean) => Promise<boolean>} setTaskDone  Seans bulunduysa true
+ * @property {(userId: string) => Promise<{todayCount: number, todayMinutes: number, weekMinutes: number, bestHour: number|null, recent: Array<{id: string, task: string|null, minutes: number, startedAt: Date}>}>} summary
+ *
+ * @typedef {Object} HabitRepository  Aliskanliklar, kategoriler, gunluk kayitlar ve gun notlari
+ *   (ayrintili imzalar: infrastructure/repositories/PgHabitRepository.js)
+ * @property {Function} listCategories @property {Function} createCategory @property {Function} categoryExists
+ * @property {Function} list @property {Function} get @property {Function} create @property {Function} update
+ * @property {Function} setArchived @property {Function} remove
+ * @property {Function} logs @property {Function} upsertLog @property {Function} successDays
+ * @property {Function} dayNotes @property {Function} upsertDayNote @property {Function} repairsInMonth
+ *
+ * @typedef {Object} PrefsRepository
+ * @property {(userId: string) => Promise<object>} get
+ * @property {(userId: string, patch: object) => Promise<object>} merge  Alanlari birlestirir
+ *
+ * @typedef {Object} AppleIdentityVerifier
+ * @property {boolean} enabled  Apple ayarlari yapilmis mi
+ * @property {(idToken: string, nonce: string) => Promise<{sub: string, email: string|null}>} verify  Gecersizse hata firlatir.
+ *
+ * @typedef {Object} PasswordResetRepository
+ * @property {(data: {tokenHash: string, userId: string, expiresAt: Date}) => Promise<void>} create
+ * @property {(tokenHash: string) => Promise<{userId: string}|null>} consume  Gecerli ve kullanilmamis token'i tuketir.
+ *
+ * @typedef {Object} PasswordHasher
+ * @property {(plain: string) => Promise<string>} hash
+ * @property {(plain: string, hash: string) => Promise<boolean>} compare
+ *
+ * @typedef {Object} TokenService
+ * @property {(userId: string) => string} sign
+ * @property {(token: string) => string|null} verify  Gecerliyse userId dondurur.
+ *
+ * @typedef {Object} Mailer
+ * @property {(to: string, link: string) => Promise<void>} sendPasswordReset
+ */
+
+export {};

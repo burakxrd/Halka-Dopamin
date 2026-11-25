@@ -1,0 +1,61 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useAuth } from '../../core/AuthContext.jsx';
+import { useAction } from '../../core/useAction.js';
+import { Alert, AppleButton, Field, LogoRing, PasswordField, Screen } from '../../ui/components.jsx';
+import { EnvelopeIcon } from '../../ui/icons.jsx';
+
+export default function LoginPage() {
+  const { login, appleSignIn } = useAuth();
+  const [form, setForm] = useState({ email: '', password: '' });
+  const { run, busy, error } = useAction(() => login(form));
+  const apple = useAction(appleSignIn);
+  const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
+
+  return (
+    <Screen className="center-stack">
+      <LogoRing />
+      <div className="wordmark">halka</div>
+      <div className="sub" style={{ fontSize: 16 }}>Küçük adımlar, dengeli dopamin.</div>
+
+      <form
+        className="card"
+        style={{ alignSelf: 'stretch', marginTop: 14, padding: '22px 20px', display: 'flex', flexDirection: 'column', gap: 16 }}
+        onSubmit={(e) => {
+          e.preventDefault();
+          run();
+        }}
+      >
+        <div>
+          <div className="title">Tekrar hoş geldin</div>
+          <div className="sub" style={{ fontSize: 16, marginTop: 2 }}>Kaldığın yerden devam et.</div>
+        </div>
+
+        <Field
+          label="E-posta"
+          icon={<EnvelopeIcon />}
+          type="email"
+          autoComplete="email"
+          placeholder="ornek@posta.com"
+          value={form.email}
+          onChange={set('email')}
+          required
+        />
+        <PasswordField autoComplete="current-password" placeholder="••••••••" value={form.password} onChange={set('password')} required />
+
+        <Link to="/sifremi-unuttum" className="link" style={{ alignSelf: 'flex-end', fontSize: 14, marginTop: -6, minHeight: 28, display: 'flex', alignItems: 'center' }}>
+          Şifremi Unuttum
+        </Link>
+
+        <Alert>{error || apple.error}</Alert>
+        <button className="btn btn-primary" disabled={busy}>
+          {busy ? 'Giriş yapılıyor…' : 'Giriş Yap'}
+        </button>
+        <AppleButton busy={apple.busy} onClick={() => apple.run()} />
+        <Link to="/kayit" className="btn btn-soft">
+          Hesabın yok mu? <span style={{ color: 'var(--acc)' }}>Kayıt Ol</span>
+        </Link>
+      </form>
+    </Screen>
+  );
+}

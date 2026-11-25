@@ -1,0 +1,148 @@
+import { ValidationError } from './errors.js';
+import { addDays, diffDays, monthStart, weekday, weekStart } from './dates.js';
+
+export const HABIT_ICONS = ['book', 'drop', 'walk', 'moon', 'sun', 'phone', 'mind', 'clock', 'list', 'pencil', 'leaf'];
+export const HABIT_KINDS = ['build', 'quit']; // kazanmak / birakmak
+export const HABIT_MEASURES = ['check', 'count', 'duration', 'max', 'average']; // yaptim / miktar / sure / en fazla / ortalama
+export const HABIT_FREQUENCIES = ['daily', 'days', 'weekly', 'monthly', 'interval']; // her gun / belirli gunler / haftada X / ayda X / X gunde bir
+export const LOG_STATUSES = ['done', 'mini'];
+const COLOR_RE = /^#[0-9a-fA-F]{6}$/;
+const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+const text = (v, max, label, required = false) => {
+  const value = String(v ?? '').trim();
+  if (required && !value) throw ValidationError(`${label} boş olamaz.`);
+  if (value.length > max) throw ValidationError(`${label} en fazla ${max} karakter olabilir.`);
+  return value || null;
+};
+
+const oneOf = (v, list, label) => {
+  if (!list.includes(v)) throw ValidationError(`Geçersiz ${label}.`);
+  return v;
+};
+
+export const Habit = {
+  validate(input) {
+    const measure = oneOf(input.measure ?? 'check', HABIT_MEASURES, 'ölçüm');
+    const frequency = oneOf(input.frequency ?? 'daily', HABIT_FREQUENCIES, 'sıklık');
+    const target = measure === 'check' ? null : Number(input.target);
+    if (target !== null && !(target > 0 && target <= 100_000)) throw ValidationError('Hedef sıfırdan büyük olmalı.');
+
+    let freqDays = null;
+    if (frequency === 'days') {
+      freqDays = [...new Set(input.freqDays ?? [])].filter((d) => Number.isInteger(d) && d >= 0 && d <= 6).sort();
+      if (!freqDays.length) throw ValidationError('En az bir gün seç.');
+    }
+    let freqCount = null;
+    if (['weekly', 'monthly', 'interval'].includes(frequency)) {
+      freqCount = Number(input.freqCount);
+      const max = frequency === 'monthly' ? 30 : 7;
+      if (!Number.isInteger(freqCount) || freqCount < 1 || freqCount > max) throw ValidationError('Geçersiz sıklık sayısı.');
+    }
+
+    const color = String(input.color ?? '');
+    const reminder = input.reminderTime ?? null;
+    if (reminder !== null && !TIME_RE.test(reminder)) throw ValidationError('Geçersiz hatırlatma saati.');
+
+    return {
+      name: text(input.name, 60, 'Ad', true),
+      icon: oneOf(input.icon ?? 'book', HABIT_ICONS, 'ikon'),
+      color: COLOR_RE.test(color) ? color : '#8b5cf6',
+      categoryId: input.categoryId ?? null,
+      kind: oneOf(input.kind ?? 'build', HABIT_KINDS, 'tür'),
+      measure,
+      target,
+      unit: measure === 'check' ? null : text(input.unit, 20, 'Birim'),
+      frequency,
+      freqDays,
+      freqCount,
+      anchor: text(input.anchor, 40, 'Zincir'),
+      mini: text(input.mini, 60, 'Mini hali'),
+      reminderTime: reminder,
+    };
+  },
+
+  validateLog({ value, status }) {
+    const v = Number(value ?? 0);
+    if (!(v >= 0 && v <= 100_000)) throw ValidationError('Geçersiz değer.');
+    if (status != null && !LOG_STATUSES.includes(status)) throw ValidationError('Geçersiz durum.');
+    return { value: v, status: status ?? null };
+  },
+
+  isSuccess: (log) => log?.status === 'done' || log?.status === 'mini',
+
+  // O gun Bugun ekraninda gorunmeli mi? successDays: alışkanligin basarili oldugu gunler (Set)
+  isDue(habit, day, successDays) {
+    if (day < habit.createdDay) return false;
+    switch (habit.frequency) {
+      case 'daily':
+        return true;
+      case 'days':
+        return habit.freqDays.includes(weekday(day));
+      case 'weekly':
+      case 'monthly': {
+        // Kota dolana kadar her gun gorunur; doldugu gun de (tamamlandi olarak) gorunur
+        const start = habit.frequency === 'weekly' ? weekStart(day) : monthStart(day);
+        let count = 0;
+        for (const d of successDays) if (d >= start && d < day) count++;
+        return count < habit.freqCount || successDays.has(day);
+      }
+      case 'interval': {
+        // Son basaridan bu yana N gun gectiyse gorunur
+        for (let i = 1; i < habit.freqCount; i++) if (successDays.has(addDays(day, -i))) return successDays.has(day);
+        return true;
+      }
+      default:
+        return true;
+    }
+  },
+
+  // Seri yalnizca gunluk ve belirli gunlerde anlamli; digerlerinde null
+  streaks(habit, successDays, today) {
+    if (!['daily', 'days'].includes(habit.frequency)) return { current: null, longest: null };
+    const due = (d) => habit.frequency === 'daily' || habit.freqDays.includes(weekday(d));
+
+    let current = 0;
+    for (let d = today; d >= habit.createdDay; d = addDays(d, -1)) {
+      if (!due(d)) continue;
+      if (successDays.has(d)) current++;
+      else if (d !== today) break; // bugun henuz bitmedi, seriyi bozmaz
+    }
+
+    let longest = 0;
+    let run = 0;
+    const span = Math.min(diffDays(today, habit.createdDay), 800);
+    for (let i = span; i >= 0; i--) {
+      const d = addDays(today, -i);
+      if (!due(d)) continue;
+      if (successDays.has(d)) longest = Math.max(longest, ++run);
+      else if (d !== today) run = 0;
+    }
+    return { current, longest };
+  },
+};
+
+// Sayilan gunlerdeki en uzun ardisik seri
+export function longestRun(countedDays) {
+  const days = [...countedDays].sort();
+  let best = 0;
+  let run = 0;
+  let prev = null;
+  for (const d of days) {
+    run = prev && diffDays(d, prev) === 1 ? run + 1 : 1;
+    best = Math.max(best, run);
+    prev = d;
+  }
+  return best;
+}
+
+// Genel seri: en az bir alışkanlığın yapildigi (ya da "dun aslinda yaptim" ile kurtarilan) ardisik gunler
+export function overallStreak(countedDays, today) {
+  let current = 0;
+  let d = countedDays.has(today) ? today : addDays(today, -1);
+  while (countedDays.has(d)) {
+    current++;
+    d = addDays(d, -1);
+  }
+  return current;
+}

@@ -1,0 +1,99 @@
+import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
+import { useAuth } from './core/AuthContext.jsx';
+import { OfflineBanner, Splash } from './ui/components.jsx';
+import LoginPage from './features/auth/LoginPage.jsx';
+import RegisterPage from './features/auth/RegisterPage.jsx';
+import ForgotPasswordPage from './features/auth/ForgotPasswordPage.jsx';
+import ResetPasswordPage from './features/auth/ResetPasswordPage.jsx';
+import TabsLayout from './features/tabs/TabsLayout.jsx';
+import TodayPage from './features/tabs/TodayPage.jsx';
+import CalmPage from './features/tabs/CalmPage.jsx';
+import ProgressPage from './features/tabs/ProgressPage.jsx';
+import CravingPage from './features/craving/CravingPage.jsx';
+import FocusPage from './features/focus/FocusPage.jsx';
+import HabitsPage from './features/habits/HabitsPage.jsx';
+import HabitFormPage from './features/habits/HabitFormPage.jsx';
+import HabitDetailPage from './features/habits/HabitDetailPage.jsx';
+import ArchivePage from './features/habits/ArchivePage.jsx';
+import LibraryPage from './features/habits/LibraryPage.jsx';
+import CelebrationPage from './features/moments/CelebrationPage.jsx';
+import StreakBrokenPage from './features/moments/StreakBrokenPage.jsx';
+import ProfilePage from './features/profile/ProfilePage.jsx';
+import NotificationsPage from './features/profile/NotificationsPage.jsx';
+import ModulesPage from './features/profile/ModulesPage.jsx';
+import ProgramPage from './features/calm/ProgramPage.jsx';
+import ScreenTimePage from './features/calm/ScreenTimePage.jsx';
+import PausePreviewPage from './features/calm/PausePreviewPage.jsx';
+import CirclePage from './features/circle/CirclePage.jsx';
+import InvitePage from './features/circle/InvitePage.jsx';
+import OnboardingPage from './features/onboarding/OnboardingPage.jsx';
+import ChainPage from './features/progress/ChainPage.jsx';
+import WidgetPage from './features/profile/WidgetPage.jsx';
+
+// Oturumsuz biri korumali bir sayfaya (or. davet baglantisi) gelirse, giris/kayit sonrasi oraya doner
+const RETURN_TO = 'halka.returnTo';
+
+function Private() {
+  const { user } = useAuth();
+  const location = useLocation();
+  if (user) return <Outlet />;
+  if (location.pathname !== '/') sessionStorage.setItem(RETURN_TO, location.pathname + location.search);
+  return <Navigate to="/giris" replace />;
+}
+
+function GuestOnly() {
+  if (!useAuth().user) return <Outlet />;
+  const to = sessionStorage.getItem(RETURN_TO) || '/';
+  sessionStorage.removeItem(RETURN_TO);
+  return <Navigate to={to} replace />;
+}
+
+export default function App() {
+  if (!useAuth().ready) return <Splash />;
+
+  return (
+    <>
+    <OfflineBanner />
+    <Routes>
+      <Route element={<GuestOnly />}>
+        <Route path="/giris" element={<LoginPage />} />
+        <Route path="/kayit" element={<RegisterPage />} />
+        <Route path="/sifremi-unuttum" element={<ForgotPasswordPage />} />
+      </Route>
+      <Route path="/sifre-yenile" element={<ResetPasswordPage />} />
+
+      <Route element={<Private />}>
+        <Route element={<TabsLayout />}>
+          <Route index element={<TodayPage />} />
+          <Route path="/sakinles" element={<CalmPage />} />
+          <Route path="/sakinles/odak" element={<FocusPage />} />
+          <Route path="/gelisim" element={<ProgressPage />} />
+        </Route>
+        {/* Tam ekran akislar (sekme cubugu yok) */}
+        <Route path="/canim-cekiyor" element={<CravingPage />} />
+        <Route path="/aliskanliklar" element={<HabitsPage />} />
+        <Route path="/aliskanliklar/arsiv" element={<ArchivePage />} />
+        <Route path="/aliskanlik/yeni" element={<HabitFormPage />} />
+        <Route path="/aliskanlik/:id" element={<HabitDetailPage />} />
+        <Route path="/aliskanlik/:id/duzenle" element={<HabitFormPage />} />
+        <Route path="/kutuphane" element={<LibraryPage />} />
+        <Route path="/kutlama" element={<CelebrationPage />} />
+        <Route path="/seri" element={<StreakBrokenPage />} />
+        <Route path="/profil" element={<ProfilePage />} />
+        <Route path="/bildirimler" element={<NotificationsPage />} />
+        <Route path="/moduller" element={<ModulesPage />} />
+        <Route path="/program" element={<ProgramPage />} />
+        <Route path="/ekran-suresi" element={<ScreenTimePage />} />
+        <Route path="/duraklama" element={<PausePreviewPage />} />
+        <Route path="/cember" element={<CirclePage />} />
+        <Route path="/cember/davet/:code" element={<InvitePage />} />
+        <Route path="/baslangic" element={<OnboardingPage />} />
+        <Route path="/bahce" element={<ChainPage />} />
+        <Route path="/widget" element={<WidgetPage />} />
+      </Route>
+
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+    </>
+  );
+}

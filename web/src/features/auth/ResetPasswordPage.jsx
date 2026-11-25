@@ -1,0 +1,61 @@
+import { useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { authApi } from '../../core/api.js';
+import { useAction } from '../../core/useAction.js';
+import { Alert, BackLink, PASSWORD_MIN, PasswordField, PasswordRule, Screen } from '../../ui/components.jsx';
+import { CheckIcon } from '../../ui/icons.jsx';
+
+// E-postadaki baglanti buraya gelir: /sifre-yenile?token=...
+export default function ResetPasswordPage() {
+  const [params] = useSearchParams();
+  const token = params.get('token');
+  const [password, setPassword] = useState('');
+  const [done, setDone] = useState(false);
+  const { run, busy, error } = useAction(async () => {
+    await authApi.resetPassword({ token, password });
+    setDone(true);
+  });
+
+  return (
+    <Screen>
+      <BackLink />
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+        <h1 className="h1">Yeni şifre belirle</h1>
+        <div className="sub">Hesabın için yeni bir şifre seç.</div>
+      </div>
+
+      {!token && <Alert>Bağlantı geçersiz. Lütfen e-postadaki bağlantıyı yeniden aç.</Alert>}
+
+      {token && !done && (
+        <form
+          style={{ display: 'flex', flexDirection: 'column', gap: 16 }}
+          onSubmit={(e) => {
+            e.preventDefault();
+            run();
+          }}
+        >
+          <PasswordField label="Yeni şifre" autoComplete="new-password" placeholder="En az 8 karakter" value={password} onChange={(e) => setPassword(e.target.value)} required />
+          <PasswordRule password={password} />
+          <Alert>{error}</Alert>
+          <button className="btn btn-primary" style={{ marginTop: 6 }} disabled={password.length < PASSWORD_MIN || busy}>
+            {busy ? 'Kaydediliyor…' : 'Şifreyi Güncelle'}
+          </button>
+        </form>
+      )}
+
+      {done && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, animation: 'tin .3s ease both' }}>
+          <div className="card" style={{ display: 'flex', gap: 12, alignItems: 'center' }} role="status">
+            <span className="badge" style={{ width: 36, height: 36, borderRadius: 10, background: 'var(--green)' }}>
+              <CheckIcon size={19} />
+            </span>
+            <div style={{ fontSize: 17, fontWeight: 600 }}>Şifren güncellendi</div>
+          </div>
+          <Link to="/giris" className="btn btn-primary">
+            Giriş Yap
+          </Link>
+        </div>
+      )}
+    </Screen>
+  );
+}

@@ -1,0 +1,282 @@
+import { useEffect, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { cravingApi } from '../../core/api.js';
+import { Screen, Switch } from '../../ui/components.jsx';
+import {
+  BagIcon,
+  BookIcon,
+  CheckIcon,
+  DropIcon,
+  EllipsisIcon,
+  IphoneIcon,
+  PlayRectIcon,
+  SmokeIcon,
+  WalkIcon,
+} from '../../ui/icons.jsx';
+
+const DURATION = 90; // Durtuler cogu zaman 90 saniye icinde soner
+
+const TYPES = [
+  { id: 'social', label: 'Sosyal medya', Icon: IphoneIcon },
+  { id: 'snack', label: 'Atıştırmalık', Icon: BagIcon },
+  { id: 'video', label: 'Video / oyun', Icon: PlayRectIcon },
+  { id: 'shopping', label: 'Alışveriş', Icon: BagIcon },
+  { id: 'smoking', label: 'Sigara', Icon: SmokeIcon },
+  { id: 'other', label: 'Başka bir şey', Icon: EllipsisIcon },
+];
+
+const OUTCOMES = [
+  { id: 'passed', label: 'Geçti' },
+  { id: 'still', label: 'Hâlâ istiyorum' },
+  { id: 'did', label: 'Yaptım, sorun değil' },
+];
+
+const ALTERNATIVES = [
+  { id: 'walk', label: '5 dakika yürü', color: '#30c48d', Icon: WalkIcon },
+  { id: 'read', label: '1 sayfa kitap oku', color: '#8b5cf6', Icon: BookIcon },
+  { id: 'water', label: 'Bir bardak su iç', color: '#0a84ff', Icon: DropIcon },
+];
+
+const Check = () => (
+  <span className="check">
+    <CheckIcon size={20} stroke={2.4} />
+  </span>
+);
+
+// 1. adim: ne cekiyor? + kendine not + haftalik ozet
+function SelectPhase({ onPick }) {
+  const [summary, setSummary] = useState(null);
+  const [note, setNote] = useState('');
+  const [editing, setEditing] = useState(false);
+
+  useEffect(() => {
+    cravingApi
+      .summary()
+      .then((s) => {
+        setSummary(s);
+        setNote(s.note ?? '');
+      })
+      .catch(() => setSummary({ weekPassed: null, passRate: null }));
+  }, []);
+
+  const toggleEdit = () => {
+    if (editing) cravingApi.saveNote(note).catch(() => {});
+    setEditing(!editing);
+  };
+
+  return (
+    <div className="phase">
+      <div style={{ marginTop: 8 }}>
+        <h1 style={{ fontSize: 30, fontWeight: 700 }}>Ne çekiyor canını?</h1>
+        <div className="sub" style={{ fontSize: 16, marginTop: 6 }}>
+          Yargı yok. Sadece fark et ve adını koy.
+        </div>
+      </div>
+
+      <div className="note-card">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <span className="eyebrow">KENDİNE NOTUN</span>
+          <button className="note-btn" onClick={toggleEdit}>
+            {editing ? 'Bitti' : note ? 'Düzenle' : 'Ekle'}
+          </button>
+        </div>
+        {editing ? (
+          <textarea
+            aria-label="Kendine not"
+            rows={2}
+            maxLength={200}
+            autoFocus
+            placeholder="Dürtü geldiğinde kendine ne hatırlatmak istersin?"
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+          />
+        ) : note ? (
+          <div className="note-text">“{note}”</div>
+        ) : (
+          <div className="sub">Dürtü geldiğinde kendine ne hatırlatmak istersin?</div>
+        )}
+      </div>
+
+      <div className="tile-grid">
+        {TYPES.map(({ id, label, Icon }) => (
+          <button key={id} className="type-tile" onClick={() => onPick(id)}>
+            <span className="icon-chip">
+              <Icon />
+            </span>
+            {label}
+          </button>
+        ))}
+      </div>
+
+      <div className="tile-grid" style={{ marginTop: 6 }}>
+        <div className="stat">
+          <b style={{ color: 'var(--green)' }}>{summary?.weekPassed ?? '—'}</b>
+          <span className="small">bu hafta yenilen dürtü</span>
+        </div>
+        <div className="stat">
+          <b>{summary?.passRate != null ? `%${summary.passRate}` : '—'}</b>
+          <span className="small">dalgayı geçirme oranı</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const hint = (t) =>
+  t < 10
+    ? 'İlk 10 saniye en zoru. Buradayım.'
+    : t >= 35 && t <= 50
+      ? 'Şu an tepedesin. Buradan sonrası iniş.'
+      : t > 50
+        ? 'Dalga iniyor. Az kaldı.'
+        : 'Nefesini izle; dürtü bir his, emir değil.';
+
+// 2. adim: 90 saniyelik nefes (4 sn al, 4 sn ver)
+function BreathePhase({ typeLabel, onDone }) {
+  const [t, setT] = useState(0);
+
+  useEffect(() => {
+    if (t >= DURATION) return onDone();
+    const id = setTimeout(() => setT((x) => x + 1), 1000);
+    return () => clearTimeout(id);
+  }, [t, onDone]);
+
+  const peak = t >= 35 && t <= 50; // dalganin tepesi: halka hafifce titrer
+
+  return (
+    <div className="phase breathe">
+      <div className="eyebrow" style={{ fontSize: 13, marginTop: 8 }}>
+        {typeLabel.toLocaleUpperCase('tr-TR')}
+      </div>
+      <div style={{ fontSize: 28, fontWeight: 700, lineHeight: 1.15 }}>Dalga yükselir, sonra iner.</div>
+      <div className="sub" style={{ fontSize: 14, marginTop: -6 }}>
+        Dürtüler çoğu zaman 90 saniye içinde söner.
+      </div>
+      <div className="sub" style={{ fontSize: 16, minHeight: 22 }} aria-live="polite">
+        {hint(t)}
+      </div>
+
+      <div className={`breathe-wrap ${peak ? 'peak' : ''}`}>
+        <div className="breathe-ring">
+          <div className="breathe-hole" role="timer" aria-label={`${DURATION - t} saniye kaldı`}>
+            <div style={{ fontSize: 22, fontWeight: 600 }}>{Math.floor(t / 4) % 2 === 0 ? 'Nefes al' : 'Nefes ver'}</div>
+            <b>{DURATION - t}</b>
+            <div className="sub" style={{ fontSize: 14 }}>
+              saniye
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="progress">
+        <div style={{ width: `${Math.round((t / DURATION) * 100)}%` }} />
+      </div>
+      <div style={{ display: 'flex', gap: 10, alignSelf: 'stretch', marginTop: 8 }}>
+        <button className="btn" style={{ background: 'var(--card)', color: 'var(--text)' }} onClick={onDone}>
+          Geçti
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// 3. adim: dalga nasil gecti? + alternatifler + cembere haber
+function ResultPhase({ result, setResult, onFinish }) {
+  const set = (patch) => setResult((r) => ({ ...r, ...patch }));
+  return (
+    <div className="phase" style={{ gap: 12 }}>
+      <h1 style={{ margin: '8px 0 0', fontSize: 30, fontWeight: 700 }}>Dalga nasıl geçti?</h1>
+      {OUTCOMES.map((o) => (
+        <button key={o.id} className="choice" aria-pressed={result.outcome === o.id} onClick={() => set({ outcome: o.id })}>
+          {o.label}
+          <Check />
+        </button>
+      ))}
+
+      {result.outcome && (
+        <div className="phase" style={{ gap: 12 }}>
+          <div className="section-label">ONUN YERİNE · KİŞİSEL LİSTEN</div>
+          <div className="list-card">
+            {ALTERNATIVES.map(({ id, label, color, Icon }) => (
+              <button key={id} className="list-row" aria-pressed={result.alternative === id} onClick={() => set({ alternative: id })}>
+                <span className="row-icon" style={{ background: color }}>
+                  <Icon />
+                </span>
+                <span style={{ flex: 1 }}>{label}</span>
+                <Check />
+              </button>
+            ))}
+          </div>
+
+          <div className="card" style={{ padding: '14px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+            <div>
+              <div style={{ fontSize: 17 }}>Çemberine haber ver</div>
+              <div className="small">Yalnızca “zor bir an geçirdim” gider. Dürtünün türü paylaşılmaz.</div>
+            </div>
+            <Switch checked={result.notifyCircle} onChange={(v) => set({ notifyCircle: v })} label="Çemberine haber ver" />
+          </div>
+
+          <button className="btn btn-primary" style={{ height: 56, borderRadius: 28, marginTop: 4 }} onClick={onFinish}>
+            Bugün’e Dön
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function CravingPage() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [phase, setPhase] = useState('select');
+  const [type, setType] = useState(null);
+  const [result, setResult] = useState({ outcome: null, alternative: null, notifyCircle: false });
+  const saved = useRef(false);
+
+  // Sonuc secildiyse ekrandan cikarken bir kez kaydet
+  const save = () => {
+    if (saved.current || !result.outcome) return;
+    saved.current = true;
+    cravingApi.log({ type, ...result }).catch(() => {});
+  };
+
+  const close = () => {
+    save();
+    // Uygulama icinden gelindiyse geri don, dogrudan acildiysa Bugun'e git
+    location.key !== 'default' ? navigate(-1) : navigate('/');
+  };
+
+  const typeLabel = TYPES.find((x) => x.id === type)?.label ?? '';
+
+  return (
+    <Screen className="craving">
+      <div className="nav-bar">
+        <button className="nav-btn" onClick={close}>
+          Kapat
+        </button>
+        <div className="nav-title">Canım çekiyor</div>
+        <div />
+      </div>
+
+      {phase === 'select' && (
+        <SelectPhase
+          onPick={(id) => {
+            setType(id);
+            setPhase('breathe');
+          }}
+        />
+      )}
+      {phase === 'breathe' && <BreathePhase typeLabel={typeLabel} onDone={() => setPhase('result')} />}
+      {phase === 'result' && (
+        <ResultPhase
+          result={result}
+          setResult={setResult}
+          onFinish={() => {
+            save();
+            navigate('/');
+          }}
+        />
+      )}
+    </Screen>
+  );
+}
