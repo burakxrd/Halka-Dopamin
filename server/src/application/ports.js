@@ -28,7 +28,7 @@
  * @property {Function} listCategories @property {Function} createCategory @property {Function} categoryExists
  * @property {Function} list @property {Function} get @property {Function} create @property {Function} update
  * @property {Function} setArchived @property {Function} remove
- * @property {Function} logs @property {Function} upsertLog @property {Function} successDays
+ * @property {Function} logs @property {Function} upsertLog @property {Function} successLogs
  * @property {Function} dayNotes @property {Function} upsertDayNote @property {Function} repairsInMonth
  *
  * @typedef {Object} PrefsRepository

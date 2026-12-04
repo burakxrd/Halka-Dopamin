@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { authApi, tokenStore } from './api.js';
 import { getAppleCredential } from './appleAuth.js';
+import { clearQueryCache } from './useQuery.js';
 
 const AuthContext = createContext(null);
 
@@ -19,6 +20,7 @@ export function AuthProvider({ children }) {
   }, []);
 
   const start = ({ token, user }) => {
+    clearQueryCache(); // onceki hesabin verisi gorunmesin
     tokenStore.set(token);
     setUser(user);
   };
@@ -34,6 +36,7 @@ export function AuthProvider({ children }) {
     },
     updateUser: setUser,
     logout: () => {
+      clearQueryCache();
       tokenStore.clear();
       setUser(null);
     },
