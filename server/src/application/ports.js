@@ -31,6 +31,10 @@
  * @property {Function} logs @property {Function} upsertLog @property {Function} successDays
  * @property {Function} dayNotes @property {Function} upsertDayNote @property {Function} repairsInMonth
  *
+ * @typedef {Object} GameRepository
+ * @property {Function} listFor @property {Function} get @property {Function} findActive @property {Function} create
+ * @property {(game: object) => Promise<boolean>} save  Surum eskiyse false
+ *
  * @typedef {Object} PrefsRepository
  * @property {(userId: string) => Promise<object>} get
  * @property {(userId: string, patch: object) => Promise<object>} merge  Alanlari birlestirir

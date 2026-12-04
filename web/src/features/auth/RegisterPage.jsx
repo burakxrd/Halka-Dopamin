@@ -17,7 +17,7 @@ export default function RegisterPage() {
       <BackLink />
       <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
         <h1 className="h1">Hesap Oluştur</h1>
-        <div className="sub">Ücretsiz. Verilerin yalnızca senin.</div>
+        <div className="sub">Ücretsiz. Birkaç saniye sürer.</div>
       </div>
 
       <div style={{ marginTop: 6 }}>

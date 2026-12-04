@@ -1,0 +1,57 @@
+const UUID_RE = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+const SELECT = `select g.*, a.name as name1, b.name as name2 from games g
+  join users a on a.id = g.player1 join users b on b.id = g.player2`;
+
+const toGame = (r) => ({
+  id: r.id,
+  type: r.type,
+  players: [r.player1, r.player2],
+  names: [r.name1, r.name2],
+  turn: r.turn,
+  status: r.status,
+  winner: r.winner,
+  reason: r.reason,
+  state: r.state,
+  version: r.version,
+});
+
+/** @returns {import('../../application/ports.js').GameRepository} */
+export const makeGameRepository = (pool) => ({
+  async listFor(userId) {
+    const { rows } = await pool.query(
+      `${SELECT} where $1 in (g.player1, g.player2) and (g.status = 'active' or g.updated_at > now() - interval '3 days')
+        order by g.status, g.updated_at desc limit 20`,
+      [userId],
+    );
+    return rows.map(toGame);
+  },
+  async get(id) {
+    if (!UUID_RE.test(id)) return null;
+    const { rows } = await pool.query(`${SELECT} where g.id = $1`, [id]);
+    return rows[0] ? toGame(rows[0]) : null;
+  },
+  async findActive(type, a, b) {
+    const { rows } = await pool.query(
+      `select id from games where type = $1 and status = 'active'
+          and ((player1 = $2 and player2 = $3) or (player1 = $3 and player2 = $2)) limit 1`,
+      [type, a, b],
+    );
+    return rows[0]?.id ?? null;
+  },
+  async create({ circleId, type, players, state }) {
+    const { rows } = await pool.query(
+      'insert into games (circle_id, type, player1, player2, turn, state) values ($1, $2, $3, $4, $3, $5) returning id',
+      [circleId, type, players[0], players[1], state],
+    );
+    return rows[0].id;
+  },
+  async save({ id, version, state, turn, status, winner, reason }) {
+    const { rowCount } = await pool.query(
+      `update games set state = $3, turn = $4, status = $5, winner = $6, reason = $7, version = version + 1, updated_at = now()
+        where id = $1 and version = $2`,
+      [id, version, state, turn, status, winner, reason],
+    );
+    return rowCount > 0;
+  },
+});

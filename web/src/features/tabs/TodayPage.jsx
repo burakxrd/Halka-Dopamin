@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { circleApi, dayApi, habitApi } from '../../core/api.js';
-import { MEMBER_COLORS } from '../circle/CirclePage.jsx';
+import { Link, useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
+import { dayApi, habitApi } from '../../core/api.js';
 import { usePrefs } from '../../core/PrefsContext.jsx';
 import { useAuth } from '../../core/AuthContext.jsx';
 import { Screen, Sheet, Skeleton, Switch, useToast } from '../../ui/components.jsx';
@@ -92,10 +91,8 @@ function HabitRow({ h, menuOpen, onMenu, onTap, onFull, onMini, onArchive, chain
     : counter
       ? `+${stepOf(h)} ${unitOf(h)}`
       : isShield(h)
-        ? h.kind === 'quit'
-          ? 'Bugün uzak durdum'
-          : 'Sınırda kaldım'
-        : 'Seçenekler';
+        ? 'Bugün başardım'
+        : `${h.name} tamamla`;
 
   return (
     <>
@@ -116,7 +113,7 @@ function HabitRow({ h, menuOpen, onMenu, onTap, onFull, onMini, onArchive, chain
           ) : counter ? (
             <CounterRing frac={frac} />
           ) : isShield(h) ? (
-            <span className="shield">{h.kind === 'quit' ? 'Uzak Durdum' : 'Sınırda Kaldım'}</span>
+            <span className="shield">Başardım</span>
           ) : (
             <span className="empty-circle" />
           )}
@@ -126,11 +123,11 @@ function HabitRow({ h, menuOpen, onMenu, onTap, onFull, onMini, onArchive, chain
             <button className="click-away" aria-label="Menüyü kapat" onClick={onMenu} />
             <div className="row-menu" role="menu">
               <button role="menuitem" className="strong" onClick={onFull}>
-                Tamamını Yaptım
+                Yaptım
               </button>
               {h.kind === 'build' && (
                 <button role="menuitem" onClick={onMini}>
-                  Mini Halini Yaptım
+                  Kolay Halini Yaptım
                 </button>
               )}
               <Link role="menuitem" to={`/aliskanlik/${h.id}/duzenle`}>
@@ -151,7 +148,7 @@ function HabitRow({ h, menuOpen, onMenu, onTap, onFull, onMini, onArchive, chain
 // ---- Pencereler ----
 const MOODS = [
   { id: 'hard', label: 'Zor', color: '#ff453a' },
-  { id: 'flat', label: 'Durgun', color: '#8e8e93' },
+  { id: 'flat', label: 'Orta', color: '#8e8e93' },
   { id: 'good', label: 'İyi', color: '#30d158' },
   { id: 'great', label: 'Harika', color: '#0A84FF' },
 ];
@@ -170,7 +167,7 @@ function CloseDaySheet({ day, onClose, onDone }) {
     }
   };
   return (
-    <Sheet title="Günü Kapat" onClose={onClose}>
+    <Sheet title="Günü Değerlendir" onClose={onClose}>
       <div className="sub" style={{ fontSize: 16 }}>
         Bugün nasıl geçti?
       </div>
@@ -183,11 +180,11 @@ function CloseDaySheet({ day, onClose, onDone }) {
         ))}
       </div>
       <label htmlFor="niyet" className="sub" style={{ fontSize: 16 }}>
-        Yarın için tek niyet
+        Yarın yapmak istediğin en önemli şey
       </label>
-      <input id="niyet" className="input-plain" maxLength={100} placeholder="Örn. Sabah ilk saat ekransız" value={intention} onChange={(e) => setIntention(e.target.value)} />
+      <input id="niyet" className="input-plain" maxLength={100} placeholder="Örn. 10 sayfa kitap okumak" value={intention} onChange={(e) => setIntention(e.target.value)} />
       <button className="btn btn-primary" style={{ height: 56, borderRadius: 28 }} disabled={busy} onClick={submit}>
-        Günü Kapat
+        Kaydet
       </button>
     </Sheet>
   );
@@ -226,15 +223,14 @@ function CategorySheet({ existing, onClose, onCreated }) {
     const value = name.trim();
     if (!value) return onClose();
     try {
-      await habitApi.createCategory(value);
-      onCreated(value);
+      onCreated(await habitApi.createCategory(value));
     } catch {
       onClose();
     }
   };
   return (
     <Sheet title="Yeni Kategori" action="Vazgeç" onClose={onClose}>
-      <div className="sub">Kendi kategorini oluştur; alışkanlıklarını istediğin gruba ekleyebilirsin.</div>
+      <div className="sub">Kategoriyi ekledikten sonra içine ilk alışkanlığını eklersin.</div>
       <input className="input-plain" maxLength={30} placeholder="Kategori adı" value={name} onChange={(e) => setName(e.target.value)} />
       <div className="chips">
         {suggestions.map((s) => (
@@ -252,8 +248,7 @@ function CategorySheet({ existing, onClose, onCreated }) {
 
 const TODAY_TOGGLES = [
   ['showCraving', 'Canım çekiyor düğmesi'],
-  ['showCircle', 'Çember satırı'],
-  ['showEvening', 'Akşam kapanışı'],
+  ['showEvening', 'Günü değerlendir'],
   ['showCompleted', 'Tamamlananları göster'],
 ];
 
@@ -270,7 +265,7 @@ function LayoutSheet({ prefs, onChange, onClose }) {
         ))}
       </div>
       <Link to="/moduller" className="link" style={{ alignSelf: 'center', fontSize: 16, minHeight: 44, display: 'flex', alignItems: 'center' }}>
-        Tüm Modüller ve Uygulama Düzeni
+        Uygulamanın Bölümlerini Düzenle
       </Link>
     </Sheet>
   );
@@ -289,11 +284,11 @@ export default function TodayPage() {
   const [toast, toastView] = useToast();
   const { prefs: p, loaded: prefsLoaded, update: updatePrefs } = usePrefs();
   const { user } = useAuth();
+  const news = useOutletContext(); // arkadaslardan gelenler (TabsLayout)
   // "Bugun'u duzenle" ayari ve modul birlikte acik olmali
   const prefs = {
     ...p,
     showCraving: p.showCraving !== false && p.modCraving !== false,
-    showCircle: p.showCircle !== false && p.modCircle !== false,
     showEvening: p.showEvening !== false && p.modEvening !== false,
     showCompleted: p.showCompleted !== false,
     categories: p.modCategories !== false,
@@ -315,17 +310,7 @@ export default function TodayPage() {
     if (prefsLoaded && !p.onboarded && data && !data.habits.length && data.day === data.today) navigate('/baslangic', { replace: true });
   }, [prefsLoaded, p.onboarded, data, navigate]);
 
-  // Cember satiri: diger uyelerin bas harfleri
-  const [circle, setCircle] = useState(null);
-  useEffect(() => {
-    if (!prefs.showCircle) return;
-    circleApi
-      .get()
-      .then((d) => setCircle(d.circle))
-      .catch(() => {});
-  }, [prefs.showCircle]);
-
-  // Dun halka bos kaldiysa (gunde bir kez) "seri kirildi" anini goster
+  // Dun halka bos kaldiysa (gunde bir kez) "seri bitti" ekranini goster
   useEffect(() => {
     if (pastDay) return;
     const today = new Date().toLocaleDateString('en-CA');
@@ -373,8 +358,8 @@ export default function TodayPage() {
       const full = n >= h.target;
       return saveLog(h, { value: n, status: full ? 'done' : null }, full ? `${h.name} tamamlandı` : `+${stepOf(h)} ${unitOf(h)} · ${n} / ${h.target}`);
     }
-    if (isShield(h)) return saveLog(h, { value, status: 'done' }, h.kind === 'quit' ? 'Bugün de uzak durdun' : 'Sınırda kaldın');
-    setMenu(menu === h.id ? null : h.id);
+    if (isShield(h)) return saveLog(h, { value, status: 'done' }, 'Bugün başardın');
+    saveLog(h, { value, status: 'done' }, `${h.name} tamamlandı`);
   };
 
   const archive = async (h) => {
@@ -424,7 +409,7 @@ export default function TodayPage() {
       );
       return { ...c, list, visible, chain, doneCount: list.filter((h) => isSuccess(h.log)).length };
     })
-    .filter((g) => g.id !== null || g.list.length);
+    .filter((g) => g.list.length); // bos kategoriler aliskanlik formunda secilir
 
   return (
     <Screen className="with-tabs">
@@ -457,6 +442,15 @@ export default function TodayPage() {
         </div>
       )}
 
+      {isToday && news.pokes.length > 0 && (
+        <Link to="/arkadaslar" className="banner">
+          <span>
+            <b>{news.pokes.join(', ')}</b> seni dürttü.
+          </span>
+          <Sf name="chevron.right" size={16} stroke={2.2} style={{ color: 'var(--sub2)' }} />
+        </Link>
+      )}
+
       <div className="card ring-card">
         <DayRing done={done} total={habits.length} />
         <div className="ring-links">
@@ -464,27 +458,6 @@ export default function TodayPage() {
             <Sf name="flame" size={18} stroke={2.2} />
             {data.streak} gün seri
           </Link>
-          {prefs.showCircle && (
-            <Link to="/cember">
-              <span className="avatars" aria-hidden="true">
-                {circle?.members.some((m) => !m.me) ? (
-                  circle.members
-                    .map((m, i) => ({ ...m, color: MEMBER_COLORS[i % MEMBER_COLORS.length] }))
-                    .filter((m) => !m.me)
-                    .slice(0, 3)
-                    .map((m) => (
-                      <span key={m.id} style={{ background: m.color }}>
-                        {m.name.charAt(0).toLocaleUpperCase('tr-TR')}
-                      </span>
-                    ))
-                ) : (
-                  <span style={{ background: '#ff375f' }}>+</span>
-                )}
-              </span>
-              {circle ? 'Çemberin' : 'Çember kur'}
-              {circle?.supportReceived > 0 && <i className="dot" style={{ background: '#ff375f' }} aria-label="yeni yanındayım" />}
-            </Link>
-          )}
         </div>
       </div>
 
@@ -494,9 +467,9 @@ export default function TodayPage() {
             <Sf name="moon" size={20} />
           </span>
           <span style={{ flex: 1 }}>
-            <span style={{ display: 'block', fontSize: 19, fontWeight: 600 }}>Akşam kapanışı</span>
+            <span style={{ display: 'block', fontSize: 19, fontWeight: 600 }}>Günü değerlendir</span>
             <span className="sub" style={{ display: 'block' }}>
-              19:00’dan sonra · 1 dakika sürer
+              Bugün nasıl geçti? · 1 dakika
             </span>
           </span>
           <span style={{ color: 'var(--sub2)', display: 'flex' }}>
@@ -520,23 +493,23 @@ export default function TodayPage() {
 
       {!habits.length && (
         <div className="card empty" style={{ gap: 8 }}>
-          <div style={{ fontSize: 20, fontWeight: 700 }}>{isToday ? 'Halkan seni bekliyor' : 'Bu gün için alışkanlık yok'}</div>
-          <div className="sub">Küçük bir şeyle başla: bir bardak su, bir sayfa kitap ya da beş dakikalık yürüyüş.</div>
+          <div style={{ fontSize: 20, fontWeight: 700 }}>{isToday ? 'Henüz alışkanlık eklemedin' : 'Bu gün için alışkanlık yok'}</div>
+          <div className="sub">Örneğin su içmek, kitap okumak ya da yürümek. Eklediğin alışkanlıkları her gün burada işaretlersin.</div>
           <Link to="/aliskanlik/yeni" className="btn btn-primary" style={{ marginTop: 8 }}>
             İlk Alışkanlığını Ekle
           </Link>
-          <Link to="/baslangic" className="nav-btn" style={{ alignSelf: 'center', display: 'flex', alignItems: 'center' }}>
+          <Link to="/baslangic?bolum=hedef" className="nav-btn" style={{ alignSelf: 'center', display: 'flex', alignItems: 'center' }}>
             Bana Öneri Ver
           </Link>
         </div>
       )}
 
-      {/* Ilk gun ipucu: mini hal de seriyi korur */}
+      {/* Ilk gun ipucu: kolay hali de seriyi korur */}
       {isToday && habits.length > 0 && done === 0 && user.createdAt?.slice(0, 10) === new Date().toISOString().slice(0, 10) && (
         <div className="banner" style={{ alignItems: 'flex-start' }}>
           <Sf name="lightbulb" size={20} stroke={2} style={{ color: '#ff9f0a', flex: 'none' }} />
           <span>
-            <b>İpucu:</b> Zor bir günde satırın adına dokun ve “Mini Halini Yaptım” de. Mini hal de seriyi korur.
+            <b>İpucu:</b> Yapınca sağdaki yuvarlağa dokun. Az vaktin varsa alışkanlığın adına dokunup “Kolay Halini Yaptım” seçeneğini kullan.
           </span>
         </div>
       )}
@@ -544,25 +517,20 @@ export default function TodayPage() {
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         {groups.map((g) => {
           const key = g.id ?? 'other';
-          const open = !closed[key] && g.list.length > 0;
+          const open = !closed[key];
           return (
             <div key={key} style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 6 }}>
               {g.name && (
                 <button className="group-head" aria-expanded={open} onClick={() => setClosed((c) => ({ ...c, [key]: open }))}>
                   <span className="name">
                     {g.name}
-                    {g.chain && <span className="chain-badge">⛓ zincir</span>}
+                    {g.chain && <span className="chain-badge">sıralı</span>}
                   </span>
-                  <span className="count">{g.list.length ? `${g.doneCount}/${g.list.length}` : 'boş'}</span>
+                  <span className="count">{`${g.doneCount}/${g.list.length}`}</span>
                   <span className="chev" style={{ transform: `rotate(${open ? 0 : -90}deg)` }}>
                     <Sf name="chevron.down" size={16} stroke={2.6} />
                   </span>
                 </button>
-              )}
-              {!g.list.length && g.id && g.id !== 'all' && (
-                <Link to={`/aliskanlik/yeni?kategori=${g.id}`} className="dashed-btn" style={{ borderRadius: 22, padding: 16, fontSize: 15 }}>
-                  + Bu kategoriye alışkanlık ekle
-                </Link>
               )}
               {open && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -574,7 +542,7 @@ export default function TodayPage() {
                       onMenu={() => setMenu(menu === h.id ? null : h.id)}
                       onTap={() => onTap(h)}
                       onFull={() => saveLog(h, { value: isCounter(h) ? h.target : h.log?.value ?? 0, status: 'done' }, `${h.name} tamamlandı`)}
-                      onMini={() => saveLog(h, { value: h.log?.value ?? 0, status: 'mini' }, 'Mini hal de sayılır')}
+                      onMini={() => saveLog(h, { value: h.log?.value ?? 0, status: 'mini' }, `${h.name}: kolay hali yapıldı`)}
                       onArchive={() => archive(h)}
                       chainTo={g.chain && i < g.visible.length - 1 ? g.visible[i + 1].color : null}
                     />
@@ -609,11 +577,7 @@ export default function TodayPage() {
         <CategorySheet
           existing={categories.map((c) => c.name)}
           onClose={() => setSheet(null)}
-          onCreated={(name) => {
-            setSheet(null);
-            toast(`${name} kategorisi eklendi`);
-            load();
-          }}
+          onCreated={(c) => navigate(`/aliskanlik/yeni?kategori=${c.id}`)}
         />
       )}
       {sheet === 'layout' && (

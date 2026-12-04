@@ -1,4 +1,5 @@
-import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
+import { useLayoutEffect } from 'react';
+import { Navigate, Outlet, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
 import { useAuth } from './core/AuthContext.jsx';
 import { OfflineBanner, Splash } from './ui/components.jsx';
 import LoginPage from './features/auth/LoginPage.jsx';
@@ -24,8 +25,9 @@ import ModulesPage from './features/profile/ModulesPage.jsx';
 import ProgramPage from './features/calm/ProgramPage.jsx';
 import ScreenTimePage from './features/calm/ScreenTimePage.jsx';
 import PausePreviewPage from './features/calm/PausePreviewPage.jsx';
-import CirclePage from './features/circle/CirclePage.jsx';
-import InvitePage from './features/circle/InvitePage.jsx';
+import FriendsPage from './features/friends/FriendsPage.jsx';
+import InvitePage from './features/friends/InvitePage.jsx';
+import GamePage from './features/games/GamePage.jsx';
 import OnboardingPage from './features/onboarding/OnboardingPage.jsx';
 import ChainPage from './features/progress/ChainPage.jsx';
 import WidgetPage from './features/profile/WidgetPage.jsx';
@@ -48,11 +50,22 @@ function GuestOnly() {
   return <Navigate to={to} replace />;
 }
 
+// Yeni sayfa en ustten acilir; geri tusunda tarayicinin hatirladigi konum korunur
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  const type = useNavigationType();
+  useLayoutEffect(() => {
+    if (type !== 'POP') window.scrollTo(0, 0);
+  }, [pathname, type]);
+  return null;
+}
+
 export default function App() {
   if (!useAuth().ready) return <Splash />;
 
   return (
     <>
+    <ScrollToTop />
     <OfflineBanner />
     <Routes>
       <Route element={<GuestOnly />}>
@@ -67,6 +80,7 @@ export default function App() {
           <Route index element={<TodayPage />} />
           <Route path="/sakinles" element={<CalmPage />} />
           <Route path="/sakinles/odak" element={<FocusPage />} />
+          <Route path="/arkadaslar" element={<FriendsPage />} />
           <Route path="/gelisim" element={<ProgressPage />} />
         </Route>
         {/* Tam ekran akislar (sekme cubugu yok) */}
@@ -85,8 +99,8 @@ export default function App() {
         <Route path="/program" element={<ProgramPage />} />
         <Route path="/ekran-suresi" element={<ScreenTimePage />} />
         <Route path="/duraklama" element={<PausePreviewPage />} />
-        <Route path="/cember" element={<CirclePage />} />
-        <Route path="/cember/davet/:code" element={<InvitePage />} />
+        <Route path="/arkadaslar/davet/:code" element={<InvitePage />} />
+        <Route path="/oyun/:id" element={<GamePage />} />
         <Route path="/baslangic" element={<OnboardingPage />} />
         <Route path="/bahce" element={<ChainPage />} />
         <Route path="/widget" element={<WidgetPage />} />

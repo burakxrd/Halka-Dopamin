@@ -1,0 +1,148 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { addDays, daysInMonth, diffDays, isDay, monthStart, todayIn, weekday, weekStart } from '../src/domain/dates.js';
+import { Habit, longestRun, overallStreak } from '../src/domain/Habit.js';
+import { Prefs, PREF_DEFAULTS } from '../src/domain/Prefs.js';
+import { Circle } from '../src/domain/Circle.js';
+import { Craving } from '../src/domain/Craving.js';
+import { FocusSession } from '../src/domain/FocusSession.js';
+import { User } from '../src/domain/User.js';
+import { DomainError } from '../src/domain/errors.js';
+
+const rejects = (fn) => assert.throws(fn, DomainError);
+
+test('dates: gun aritmetigi ve hafta/ay baslangici', () => {
+  assert.equal(addDays('2026-02-28', 1), '2026-03-01');
+  assert.equal(addDays('2024-02-28', 1), '2024-02-29'); // artik yil
+  assert.equal(addDays('2026-01-01', -1), '2025-12-31');
+  assert.equal(diffDays('2026-03-01', '2026-02-27'), 2);
+  assert.equal(weekday('2026-11-30'), 0); // pazartesi
+  assert.equal(weekday('2026-12-06'), 6); // pazar
+  assert.equal(weekStart('2026-12-03'), '2026-11-30');
+  assert.equal(monthStart('2026-11-30'), '2026-11-01');
+  assert.equal(daysInMonth('2026-02'), 28);
+  assert.equal(daysInMonth('2024-02'), 29);
+  assert.ok(isDay('2026-11-30'));
+  assert.ok(!isDay('2026-13-01'));
+  assert.ok(!isDay('30.11.2026'));
+  assert.ok(!isDay(undefined));
+  // UTC 22:30 Istanbul'da ertesi gun
+  assert.equal(todayIn('Europe/Istanbul', new Date('2026-11-30T22:30:00Z')), '2026-12-01');
+});
+
+test('Habit.validate: varsayilanlar ve kurallar', () => {
+  const h = Habit.validate({ name: '  Kitap oku ' });
+  assert.equal(h.name, 'Kitap oku');
+  assert.equal(h.measure, 'check');
+  assert.equal(h.target, null);
+  assert.equal(h.frequency, 'daily');
+  assert.equal(h.color, '#8b5cf6');
+
+  const c = Habit.validate({ name: 'Su', measure: 'count', target: 8, unit: 'bardak', frequency: 'days', freqDays: [4, 0, 0, 9] });
+  assert.equal(c.target, 8);
+  assert.deepEqual(c.freqDays, [0, 4]);
+
+  rejects(() => Habit.validate({ name: '' }));
+  rejects(() => Habit.validate({ name: 'x', measure: 'count', target: 0 }));
+  rejects(() => Habit.validate({ name: 'x', frequency: 'days', freqDays: [] }));
+  rejects(() => Habit.validate({ name: 'x', frequency: 'weekly', freqCount: 8 }));
+  rejects(() => Habit.validate({ name: 'x', reminderTime: '25:00' }));
+  rejects(() => Habit.validate({ name: 'x', icon: 'yok' }));
+  rejects(() => Habit.validateLog({ value: -1 }));
+  rejects(() => Habit.validateLog({ status: 'bitti' }));
+});
+
+test('Habit.isDue: siklik turleri', () => {
+  const base = { createdDay: '2026-11-01' };
+  const none = new Set();
+  assert.equal(Habit.isDue({ ...base, frequency: 'daily' }, '2026-10-31', none), false); // eklenmeden once
+  assert.equal(Habit.isDue({ ...base, frequency: 'daily' }, '2026-11-02', none), true);
+  assert.equal(Habit.isDue({ ...base, frequency: 'days', freqDays: [0] }, '2026-11-30', none), true);
+  assert.equal(Habit.isDue({ ...base, frequency: 'days', freqDays: [0] }, '2026-12-01', none), false);
+
+  // Haftada 2: iki basari sonrasi gizlenir, basarili gun ise gorunur kalir
+  const weekly = { ...base, frequency: 'weekly', freqCount: 2 };
+  const s = new Set(['2026-11-30', '2026-12-01']);
+  assert.equal(Habit.isDue(weekly, '2026-12-01', s), true);
+  assert.equal(Habit.isDue(weekly, '2026-12-02', s), false);
+  assert.equal(Habit.isDue(weekly, '2026-12-07', s), true); // yeni hafta
+
+  // 3 gunde bir
+  const interval = { ...base, frequency: 'interval', freqCount: 3 };
+  const i = new Set(['2026-11-10']);
+  assert.equal(Habit.isDue(interval, '2026-11-11', i), false);
+  assert.equal(Habit.isDue(interval, '2026-11-12', i), false);
+  assert.equal(Habit.isDue(interval, '2026-11-13', i), true);
+});
+
+test('Habit.streaks: bugun bos olsa da seri bozulmaz', () => {
+  const h = { createdDay: '2026-11-01', frequency: 'daily' };
+  const s = new Set(['2026-11-27', '2026-11-28', '2026-11-29', '2026-11-20', '2026-11-21', '2026-11-22', '2026-11-23']);
+  assert.deepEqual(Habit.streaks(h, s, '2026-11-30'), { current: 3, longest: 4 });
+  assert.deepEqual(Habit.streaks({ ...h, frequency: 'weekly' }, s, '2026-11-30'), { current: null, longest: null });
+
+  // Yalnizca pazartesi: aradaki gunler seriyi bozmaz
+  const mondays = { createdDay: '2026-11-01', frequency: 'days', freqDays: [0] };
+  assert.equal(Habit.streaks(mondays, new Set(['2026-11-16', '2026-11-23', '2026-11-30']), '2026-11-30').current, 3);
+});
+
+test('overallStreak ve longestRun', () => {
+  const days = new Set(['2026-11-28', '2026-11-29']);
+  assert.equal(overallStreak(days, '2026-11-30'), 2); // bugun henuz yok, dunden say
+  days.add('2026-11-30');
+  assert.equal(overallStreak(days, '2026-11-30'), 3);
+  assert.equal(overallStreak(new Set(['2026-11-27']), '2026-11-30'), 0);
+  assert.equal(longestRun(new Set(['2026-01-01', '2026-01-02', '2026-01-05', '2026-01-06', '2026-01-07'])), 3);
+  assert.equal(longestRun(new Set()), 0);
+});
+
+test('Prefs: varsayilanlar ve yama dogrulama', () => {
+  const p = Prefs.withDefaults({ showCraving: false, gizli: 1 });
+  assert.equal(p.showCraving, false);
+  assert.equal(p.notifMorning, PREF_DEFAULTS.notifMorning);
+  assert.ok(!('gizli' in p));
+  assert.deepEqual(Prefs.validatePatch({ pauseWait: 10, hardHour: 'night' }), { pauseWait: 10, hardHour: 'night' });
+  rejects(() => Prefs.validatePatch({ bilinmeyen: true }));
+  rejects(() => Prefs.validatePatch({ showCraving: 'evet' }));
+  rejects(() => Prefs.validatePatch({ pauseWait: 7 }));
+  rejects(() => Prefs.validatePatch({ programDone: 22 }));
+});
+
+test('Circle: davet kodu ve durum etiketi', () => {
+  assert.match(Circle.newInviteCode(), /^HLK-[A-HJ-KMNP-Z2-9]{4}$/);
+  assert.equal(Circle.normalizeCode('hlk-ab2c'), 'HLK-AB2C');
+  assert.equal(Circle.normalizeCode('ab2c'), 'HLK-AB2C');
+  assert.equal(Circle.normalizeCode('HLK-ABC'), null);
+  assert.equal(Circle.normalizeCode(null), null);
+
+  const d = (done, total) => ({ done, total });
+  assert.equal(Circle.status({ paused: true, days: [] }).kind, 'paused');
+  assert.equal(Circle.status({ hardMoment: true, days: [] }).kind, 'hard');
+  assert.equal(Circle.status({ days: [d(1, 3), d(0, 3), d(0, 3)] }).label, '2 gündür zorlanıyor');
+  assert.equal(Circle.status({ days: [d(0, 3), d(3, 3)] }).kind, 'quiet');
+  assert.equal(Circle.status({ days: [d(2, 3), d(3, 3)] }).kind, 'good');
+});
+
+test('Craving ve FocusSession dogrulama', () => {
+  assert.deepEqual(Craving.validate({ type: 'social', outcome: 'passed' }), { type: 'social', outcome: 'passed', alternative: null, notifyCircle: false });
+  rejects(() => Craving.validate({ type: 'x', outcome: 'passed' }));
+  rejects(() => Craving.validateNote('a'.repeat(201)));
+  assert.equal(Craving.passRate({ total: 4, passed: 3 }), 75);
+  assert.equal(Craving.passRate({ total: 0, passed: 0 }), null);
+
+  const ok = FocusSession.validate({ task: ' Rapor ', plannedMinutes: 25, actualMinutes: 20, startedAt: new Date().toISOString() });
+  assert.equal(ok.task, 'Rapor');
+  rejects(() => FocusSession.validate({ plannedMinutes: 30, actualMinutes: 20, startedAt: new Date() }));
+  rejects(() => FocusSession.validate({ plannedMinutes: 25, actualMinutes: 0, startedAt: new Date() }));
+  rejects(() => FocusSession.validate({ plannedMinutes: 25, actualMinutes: 5, startedAt: new Date(Date.now() + 3_600_000) }));
+  rejects(() => FocusSession.validate({ plannedMinutes: 25, actualMinutes: 5, startedAt: 'dun' }));
+});
+
+test('User dogrulama', () => {
+  assert.equal(User.normalizeEmail('  Ali@Ornek.COM '), 'ali@ornek.com');
+  rejects(() => User.normalizeEmail('ali@'));
+  rejects(() => User.validateName('   '));
+  rejects(() => User.validatePassword('1234567'));
+  const u = new User({ id: '1', name: 'A', email: 'a@b.co', passwordHash: 'gizli' });
+  assert.ok(!('passwordHash' in u.toPublic()));
+});

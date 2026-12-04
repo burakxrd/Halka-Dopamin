@@ -1,0 +1,121 @@
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { createApp } from '../src/presentation/http/app.js';
+import { makeJwtTokenService } from '../src/infrastructure/security/jwtTokenService.js';
+import { ValidationError } from '../src/domain/errors.js';
+
+const tokens = makeJwtTokenService({ secret: 'test-secret-'.padEnd(40, 'x'), expiresIn: '1h' });
+const USER = '11111111-1111-1111-1111-111111111111';
+const auth = { Authorization: `Bearer ${tokens.sign(USER)}` };
+
+const staticDir = mkdtempSync(join(tmpdir(), 'halka-web-'));
+writeFileSync(join(staticDir, 'index.html'), '<!doctype html><title>halka</title>');
+
+const useCases = {
+  login: async ({ email }) => {
+    if (email !== 'a@b.co') throw ValidationError('hayir');
+    return { token: 't', user: { id: USER } };
+  },
+  getCurrentUser: async (id) => ({ id }),
+  habits: {
+    create: async () => {
+      throw Object.assign(new Error('fk'), { code: '23503', constraint: 'habits_user_id_fkey' });
+    },
+    list: async (userId) => ({ userId, habits: [] }),
+    today: async () => {
+      const err = new Error('invalid input syntax for type uuid');
+      err.code = '22P02';
+      throw err;
+    },
+  },
+  progress: {},
+  profile: {},
+  circle: {},
+};
+
+let base;
+let server;
+let pingOk = true;
+before(async () => {
+  const app = createApp({
+    useCases,
+    tokens,
+    staticDir,
+    ping: async () => {
+      if (!pingOk) throw new Error('baglanti yok');
+    },
+    authLimit: { windowMs: 60_000, max: 3 },
+  });
+  await new Promise((r) => (server = app.listen(0, '127.0.0.1', r)));
+  base = `http://127.0.0.1:${server.address().port}`;
+});
+after(() => server.close());
+
+const call = (path, opts = {}) =>
+  fetch(base + path, { ...opts, headers: { 'Content-Type': 'application/json', ...opts.headers } }).then(async (r) => ({
+    status: r.status,
+    headers: r.headers,
+    body: r.headers.get('content-type')?.includes('json') ? await r.json() : await r.text(),
+  }));
+
+test('saglik kontrolu ve veritabani denemesi', async () => {
+  assert.deepEqual((await call('/api/health')).body, { ok: true });
+  assert.deepEqual((await call('/api/health?db=1')).body, { ok: true, db: true });
+  pingOk = false;
+  const down = await call('/api/health?db=1');
+  assert.equal(down.status, 503);
+  pingOk = true;
+});
+
+test('oturum: token yoksa ya da bozuksa 401', async () => {
+  assert.equal((await call('/api/habits')).status, 401);
+  assert.equal((await call('/api/habits', { headers: { Authorization: 'Bearer bozuk' } })).status, 401);
+  const ok = await call('/api/habits', { headers: auth });
+  assert.equal(ok.status, 200);
+  assert.equal(ok.body.userId, USER);
+  assert.equal(ok.headers.get('cache-control'), 'no-store');
+});
+
+test('hata eslemesi: bilinmeyen yol 404, bozuk JSON 400, pg gecersiz girdi 400', async () => {
+  assert.equal((await call('/api/yok', { headers: auth })).status, 404);
+  assert.equal((await call('/api/auth/login', { method: 'POST', body: '{bozuk' })).status, 400);
+  const pg = await call('/api/habits/today', { headers: auth });
+  assert.equal(pg.status, 400);
+  assert.equal(pg.body.error, 'Geçersiz istek.');
+});
+
+test('govdesiz istek 400, silinmis hesabin tokeni 401', async () => {
+  assert.equal((await call('/api/auth/login', { method: 'POST' })).status, 400);
+  assert.equal((await call('/api/habits', { method: 'POST', headers: auth, body: '{}' })).status, 401);
+});
+
+test('CORS: yalnizca Capacitor kokenleri', async () => {
+  const pre = await call('/api/habits', { method: 'OPTIONS', headers: { Origin: 'capacitor://localhost' } });
+  assert.equal(pre.status, 204);
+  assert.equal(pre.headers.get('access-control-allow-origin'), 'capacitor://localhost');
+  const evil = await call('/api/health', { headers: { Origin: 'https://kotu.site' } });
+  assert.equal(evil.headers.get('access-control-allow-origin'), null);
+});
+
+test('guvenlik basliklari', async () => {
+  const r = await call('/api/health');
+  assert.equal(r.headers.get('x-content-type-options'), 'nosniff');
+  assert.equal(r.headers.get('x-powered-by'), null);
+});
+
+test('web arayuzu: SPA yonlendirmeleri index.htmle duser', async () => {
+  const r = await call('/aliskanlik/123');
+  assert.equal(r.status, 200);
+  assert.match(r.body, /halka/);
+});
+
+test('giris denemeleri sinirlanir (en son calisir)', async () => {
+  const body = JSON.stringify({ email: 'x@y.co', password: 'p' });
+  const statuses = [];
+  for (let i = 0; i < 4; i++) statuses.push((await call('/api/auth/login', { method: 'POST', body })).status);
+  // sinir 3: dorduncu deneme reddedilir (bozuk JSON govde okunurken elendigi icin sayilmaz)
+  assert.equal(statuses.at(-1), 429);
+});

@@ -10,7 +10,7 @@ export const makeCircleUseCases = ({ circles, habits, cravings, timezone }) => {
 
   const requireMembership = async (userId) => {
     const m = await circles.membershipOf(userId);
-    if (!m) throw ValidationError('Henüz bir çemberde değilsin.');
+    if (!m) throw ValidationError('Henüz bir arkadaş grubunda değilsin.');
     return m;
   };
 
@@ -36,10 +36,13 @@ export const makeCircleUseCases = ({ circles, habits, cravings, timezone }) => {
       if (!m) return { circle: null };
       const t = today();
       const ws = weekStart(t);
-      const [members, supports, marks] = await Promise.all([
+      const [members, supports, marks, activity, pokes, poked] = await Promise.all([
         circles.members(m.circleId),
         circles.supportsOn(m.circleId, t),
         circles.marksBetween(m.circleId, ws, addDays(ws, 6)),
+        circles.activityOn(m.circleId, t),
+        circles.unseenPokes(userId),
+        circles.recentlyPoked(userId),
       ]);
 
       const people = await Promise.all(
@@ -50,8 +53,10 @@ export const makeCircleUseCases = ({ circles, habits, cravings, timezone }) => {
             id: p.userId,
             name: firstName(p.name),
             me: p.userId === userId,
-            status: Circle.status({ paused: p.paused, hardMoment, days }),
+            status: Circle.status({ paused: p.paused, notifyStruggle: p.notifyStruggle, hardMoment, days }),
             closedToday: todayScore.total > 0 && todayScore.done === todayScore.total,
+            pokedByMe: poked.includes(p.userId),
+            done: activity.filter((a) => a.userId === p.userId).map(({ userId: _u, ...a }) => a),
             supportedByMe: supports.some((s) => s.from === userId && s.to === p.userId),
           };
         }),
@@ -68,20 +73,22 @@ export const makeCircleUseCases = ({ circles, habits, cravings, timezone }) => {
           markedToday: marks.some((x) => x.userId === userId && x.day === t),
           paused: m.paused,
           notifyStruggle: m.notifyStruggle,
+          shareHabits: m.shareHabits,
+          pokes: pokes.map((x) => ({ id: x.userId, name: firstName(x.name) })),
           spots: CIRCLE_MAX_MEMBERS - members.length,
         },
       };
     },
 
     async create(userId) {
-      if (await circles.membershipOf(userId)) throw ValidationError('Zaten bir çemberdesin.');
+      if (await circles.membershipOf(userId)) throw ValidationError('Zaten bir arkadaş grubundasın.');
       const circleId = await circles.createCircle(userId);
       return createInvite(circleId, userId);
     },
 
     async newInvite(userId) {
       const m = await requireMembership(userId);
-      if ((await circles.countMembers(m.circleId)) >= CIRCLE_MAX_MEMBERS) throw ValidationError('Çember dolu.');
+      if ((await circles.countMembers(m.circleId)) >= CIRCLE_MAX_MEMBERS) throw ValidationError('Grup dolu. En fazla 6 kişi olabilir.');
       return createInvite(m.circleId, userId);
     },
 
@@ -95,21 +102,36 @@ export const makeCircleUseCases = ({ circles, habits, cravings, timezone }) => {
     },
 
     async join(userId, { code } = {}) {
-      if (await circles.membershipOf(userId)) throw ValidationError('Zaten bir çemberdesin. Önce ondan ayrılman gerekir.');
+      if (await circles.membershipOf(userId)) throw ValidationError('Zaten bir arkadaş grubundasın. Başka bir gruba katılmak için önce ondan ayrılmalısın.');
       const c = Circle.normalizeCode(code);
       const preview = c && (await circles.findInvite(c));
-      if (preview && (await circles.countMembers(preview.circleId)) >= CIRCLE_MAX_MEMBERS) throw ValidationError('Bu çember dolu.');
+      if (preview && (await circles.countMembers(preview.circleId)) >= CIRCLE_MAX_MEMBERS) throw ValidationError('Bu grup dolu.');
       const circleId = c && (await circles.consumeInvite(c));
       if (!circleId) throw ValidationError('Bu davet kodu geçersiz ya da süresi dolmuş.');
       await circles.addMember(circleId, userId);
     },
 
+    // Alt menudeki isaret ve ustteki bildirim icin hafif ozet
+    async news(userId) {
+      const [pokes, turns] = await Promise.all([circles.unseenPokes(userId), circles.gamesWaiting(userId)]);
+      return { pokes: pokes.map((x) => firstName(x.name)), turns };
+    },
+
+    async poke(userId, { to } = {}) {
+      const m = await requireMembership(userId);
+      if (to === userId) throw ValidationError('Kendini dürtemezsin.');
+      const members = await circles.members(m.circleId);
+      if (!members.some((p) => p.userId === to)) throw ValidationError('Bu kişi arkadaş grubunda değil.');
+      if (!(await circles.poke(m.circleId, userId, to))) throw ValidationError('Bu arkadaşını az önce dürttün. 30 dakikada bir dürtebilirsin.');
+    },
+    seePokes: (userId) => circles.seePokes(userId),
+
     // "Yanindayim": kisi basina gunde bir kez; geri alinabilir
     async support(userId, { to, on = true } = {}) {
       const m = await requireMembership(userId);
-      if (to === userId) throw ValidationError('Kendine gönderemezsin.');
+      if (to === userId) throw ValidationError('Kendine destek gönderemezsin.');
       const members = await circles.members(m.circleId);
-      if (!members.some((p) => p.userId === to)) throw ValidationError('Bu kişi çemberinde değil.');
+      if (!members.some((p) => p.userId === to)) throw ValidationError('Bu kişi arkadaş grubunda değil.');
       await circles.setSupport(m.circleId, userId, to, today(), Boolean(on));
     },
 
@@ -119,12 +141,12 @@ export const makeCircleUseCases = ({ circles, habits, cravings, timezone }) => {
       await circles.setMark(m.circleId, userId, today(), Boolean(on));
     },
 
-    async updateMe(userId, { paused, notifyStruggle } = {}) {
+    async updateMe(userId, { paused, notifyStruggle, shareHabits } = {}) {
       const m = await requireMembership(userId);
-      if ((paused != null && typeof paused !== 'boolean') || (notifyStruggle != null && typeof notifyStruggle !== 'boolean')) {
+      if ([paused, notifyStruggle, shareHabits].some((v) => v != null && typeof v !== 'boolean')) {
         throw ValidationError('Geçersiz değer.');
       }
-      await circles.setMemberFlags(m.circleId, userId, { paused, notifyStruggle });
+      await circles.setMemberFlags(m.circleId, userId, { paused, notifyStruggle, shareHabits });
     },
 
     // Sessizce ayril: kimseye bildirim gitmez

@@ -164,8 +164,8 @@ export const makeProgressUseCases = ({ habits, cravings, focus, timezone }) => (
         insight = {
           habitId: h.id,
           misses: miss[w],
-          text: `${WEEKDAYS[w]} günleri “${h.name}” çoğu zaman boş kalıyor. ${h.mini ? 'Mini halini daha da küçültelim mi?' : 'Bir mini hal ekleyelim mi?'}`,
-          action: h.mini ? 'Mini Hali Küçült' : 'Mini Hal Ekle',
+          text: `${WEEKDAYS[w]} günleri “${h.name}” alışkanlığını çoğunlukla yapmıyorsun. ${h.mini ? 'Kolay halini daha da kısaltabilirsin.' : 'Zor günler için daha kolay bir hali ekleyebilirsin.'}`,
+          action: h.mini ? 'Kolay Halini Değiştir' : 'Kolay Hali Ekle',
         };
       }
     }

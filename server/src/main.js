@@ -18,6 +18,8 @@ import { makeHabitUseCases } from './application/habits/habitUseCases.js';
 import { makeProgressUseCases } from './application/progress/progressUseCases.js';
 import { makeProfileUseCases } from './application/profile/profileUseCases.js';
 import { makeCircleRepository } from './infrastructure/repositories/PgCircleRepository.js';
+import { makeGameRepository } from './infrastructure/repositories/PgGameRepository.js';
+import { makeGameUseCases } from './application/games/gameUseCases.js';
 import { makeCircleUseCases } from './application/circle/circleUseCases.js';
 import { makeRegister } from './application/auth/register.js';
 import { makeLogin } from './application/auth/login.js';
@@ -33,6 +35,7 @@ const deps = {
   habits: makeHabitRepository(pool, { timezone: config.timezone }),
   prefs: makePrefsRepository(pool),
   circles: makeCircleRepository(pool),
+  games: makeGameRepository(pool),
   timezone: config.timezone,
   hasher: bcryptHasher,
   tokens: makeJwtTokenService({ secret: config.jwtSecret, expiresIn: config.jwtExpiresIn }),
@@ -58,8 +61,38 @@ const useCases = {
   progress: makeProgressUseCases(deps),
   profile: makeProfileUseCases(deps),
   circle: makeCircleUseCases(deps),
+  games: makeGameUseCases(deps),
 };
 
-createApp({ useCases, tokens: deps.tokens, appleConfig: config.apple }).listen(config.port, config.host, () => {
+const app = createApp({
+  useCases,
+  tokens: deps.tokens,
+  appleConfig: config.apple,
+  ping: () => pool.query('select 1').then(() => {}),
+  staticDir: config.staticDir,
+  trustProxy: config.trustProxy,
+});
+
+const server = app.listen(config.port, config.host, () => {
   console.log(`Halka API: http://localhost:${config.port}`);
 });
+
+// Acilista veritabanini dene: Supabase ayarlari yanlissa hemen ve anlasilir sekilde soyle
+pool
+  .query("select to_regclass('public.habits') is not null as migrated")
+  .then(({ rows }) => {
+    console.log('Veritabani baglantisi tamam.');
+    if (!rows[0].migrated) console.warn('Tablolar henuz yok. Bir kez calistir: npm run db:migrate');
+  })
+  .catch((err) => {
+    console.error(`Veritabanina baglanilamadi: ${err.message}`);
+    console.error('.env icindeki DATABASE_URL ve DB_PASSWORD degerlerini kontrol et (Supabase > Connect > Session pooler).');
+  });
+
+// Duzgun kapanis: acik istekler bitsin, baglanti havuzu kapansin
+const shutdown = () => {
+  server.close(() => pool.end().finally(() => process.exit(0)));
+  setTimeout(() => process.exit(1), 10_000).unref();
+};
+process.on('SIGTERM', shutdown);
+process.on('SIGINT', shutdown);

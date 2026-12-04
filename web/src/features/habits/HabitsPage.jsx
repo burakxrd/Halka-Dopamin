@@ -37,7 +37,7 @@ function Section({ title, list, editing, onArchive }) {
   );
 }
 
-// Tum aliskanliklar: kazanmak / birakmak istediklerim
+// Tum aliskanliklar: yapmak / birakmak istediklerim
 export default function HabitsPage() {
   const [data, setData] = useState(null);
   const [archivedCount, setArchivedCount] = useState(0);
@@ -77,10 +77,10 @@ export default function HabitsPage() {
       {data && !list.length && (
         <div className="card empty">
           <div style={{ fontSize: 17, fontWeight: 600 }}>Henüz alışkanlık yok</div>
-          <div className="sub">Küçük bir adımla başla.</div>
+          <div className="sub">Aşağıdan ilk alışkanlığını ekle.</div>
         </div>
       )}
-      <Section title="KAZANMAK İSTEDİKLERİM" list={list.filter((h) => h.kind === 'build')} editing={editing} onArchive={archive} />
+      <Section title="YAPMAK İSTEDİKLERİM" list={list.filter((h) => h.kind === 'build')} editing={editing} onArchive={archive} />
       <Section title="BIRAKMAK İSTEDİKLERİM" list={list.filter((h) => h.kind === 'quit')} editing={editing} onArchive={archive} />
 
       <Link to="/aliskanlik/yeni" className="row-card" style={{ color: 'var(--acc)', fontSize: 17, marginTop: 6 }}>
@@ -95,7 +95,7 @@ export default function HabitsPage() {
         </span>
       </Link>
       <div className="small" style={{ padding: '0 4px' }}>
-        Arşivlenen alışkanlıklar silinmez; geçmişleri Gelişim’de kalır, istediğinde geri getirebilirsin.
+        Arşivlenen alışkanlıklar silinmez; istediğin zaman geri getirebilirsin.
       </div>
       {toastView}
     </Screen>

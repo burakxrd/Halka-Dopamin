@@ -49,7 +49,7 @@ function ReadyView({ timer, summary }) {
         <div className="sub">Süre</div>
         <Segmented value={timer.minutes} onChange={timer.setMinutes} options={durationOptions} />
         <div className="sub" style={{ fontSize: 14, lineHeight: 1.45 }}>
-          Seans boyunca bildirimler susar. Bitince tek bir titreşim gelir.
+          Süre bitince telefonun titrer. Rahatsız edilmemek için telefonunu sessize al.
         </div>
       </div>
       <button className="btn btn-indigo" onClick={timer.start}>
@@ -68,7 +68,7 @@ function ReadyView({ timer, summary }) {
           </div>
           <div className="mini-stat">
             <b>{summary?.bestHour != null ? `${String(summary.bestHour).padStart(2, '0')}:00` : '—'}</b>
-            <span>en verimli saat</span>
+            <span>en çok odaklandığın saat</span>
           </div>
         </div>
 
@@ -89,7 +89,7 @@ function ReadyView({ timer, summary }) {
               </div>
             ))
           ) : (
-            <div className="session-row sub">Henüz seans yok. İlkini başlat.</div>
+            <div className="session-row sub">Henüz odak seansı yapmadın.</div>
           )}
         </div>
       </div>
@@ -171,7 +171,7 @@ function DoneView({ timer }) {
   return (
     <div className="card phase" style={{ padding: 22, marginTop: 10 }}>
       <div style={{ fontSize: 13, color: '#6f8cff', fontWeight: 700, letterSpacing: 0.4 }}>SEANS TAMAM</div>
-      <div style={{ fontSize: 28, fontWeight: 700, lineHeight: 1.2 }}>{timer.result?.minutes} dakika derin odak.</div>
+      <div style={{ fontSize: 28, fontWeight: 700, lineHeight: 1.2 }}>{timer.result?.minutes} dakika odaklandın.</div>
       <div className="sub" style={{ fontSize: 16 }}>
         {timer.task ? `“${timer.task}” bitti mi?` : 'Görevin bitti mi?'}
       </div>
@@ -181,7 +181,7 @@ function DoneView({ timer }) {
         onChange={answer}
         options={[
           { value: 'done', label: 'Bitti' },
-          { value: 'later', label: 'Yarın devam' },
+          { value: 'later', label: 'Bitmedi' },
         ]}
       />
       <button className="btn btn-indigo" style={{ marginTop: 4 }} onClick={timer.reset}>
@@ -236,7 +236,7 @@ export default function FocusPage() {
   }, [refresh]);
 
   const timer = useFocusTimer(user.id, async (session) => {
-    navigator.vibrate?.(200); // "Bitince tek bir titresim gelir"
+    navigator.vibrate?.(200); // sure bitti
     try {
       const { id } = await focusApi.log(session);
       timer.setResultId(id);

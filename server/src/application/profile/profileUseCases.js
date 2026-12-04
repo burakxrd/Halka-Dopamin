@@ -5,7 +5,15 @@ import { todayIn } from '../../domain/dates.js';
 
 const EPOCH = '2000-01-01';
 
-export const makeProfileUseCases = ({ users, habits, cravings, focus, circles, hasher, timezone }) => ({
+export const makeProfileUseCases = ({ users, habits, cravings, focus, circles, hasher, timezone }) => {
+  // Token gecerli ama hesap silinmis olabilir
+  const existing = async (userId) => {
+    const user = await users.findById(userId);
+    if (!user) throw UnauthorizedError('Oturum geçersiz.');
+    return user;
+  };
+
+  return {
   // Profil ekranindaki sayilar
   async summary(userId) {
     const t = todayIn(timezone);
@@ -29,17 +37,20 @@ export const makeProfileUseCases = ({ users, habits, cravings, focus, circles, h
   },
 
   async rename(userId, { name } = {}) {
-    await users.updateName(userId, User.validateName(name));
-    return (await users.findById(userId)).toPublic();
+    const clean = User.validateName(name);
+    await existing(userId);
+    await users.updateName(userId, clean);
+    return (await existing(userId)).toPublic();
   },
 
   async changePassword(userId, { current, next } = {}) {
-    const user = await users.findById(userId);
+    const user = await existing(userId);
     // Yalnizca Apple ile acilan hesap ilk sifresini mevcut sifre sormadan belirler
     if (user.passwordHash && !(await hasher.compare(String(current ?? ''), user.passwordHash))) {
-      throw UnauthorizedError('Mevcut şifre hatalı.');
+      throw ValidationError('Mevcut şifre hatalı.');
     }
-    await users.updatePassword(userId, await hasher.hash(User.validatePassword(next)));
+    const plain = User.validatePassword(next);
+    await users.updatePassword(userId, await hasher.hash(plain));
   },
 
   async deleteAccount(userId, { confirm } = {}) {
@@ -53,8 +64,8 @@ export const makeProfileUseCases = ({ users, habits, cravings, focus, circles, h
   // "Verilerimi indir": kullanicinin tum verileri tek JSON
   async exportData(userId) {
     const t = todayIn(timezone);
-    const [user, cats, active, archived, logs, notes, cravingList, focusList] = await Promise.all([
-      users.findById(userId),
+    const user = await existing(userId);
+    const [cats, active, archived, logs, notes, cravingList, focusList] = await Promise.all([
       habits.listCategories(userId),
       habits.list(userId),
       habits.list(userId, { archived: true }),
@@ -75,4 +86,5 @@ export const makeProfileUseCases = ({ users, habits, cravings, focus, circles, h
       focusSessions: focusList,
     };
   },
-});
+};
+};

@@ -4,7 +4,6 @@ import { ValidationError } from './errors.js';
 export const PREF_DEFAULTS = {
   // Bugun'u duzenle
   showCraving: true,
-  showCircle: true,
   showEvening: true,
   showCompleted: true,
   // Bildirimler (Profil > Bildirimler)
@@ -17,7 +16,7 @@ export const PREF_DEFAULTS = {
   modCraving: true,
   modPause: true,
   modFocus: true,
-  modCircle: true,
+  modFriends: true,
   modCategories: true,
   modEvening: true,
   modPrograms: true,

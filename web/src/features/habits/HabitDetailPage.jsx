@@ -119,15 +119,15 @@ export default function HabitDetailPage() {
             <span key={'b' + i} />
           ))}
           {data.days.map((d) => (
-            <span key={d.day} className={`cal-day ${d.status}`} title={{ done: 'Tamam', mini: 'Mini hal', none: 'Boş', future: '' }[d.status]}>
+            <span key={d.day} className={`cal-day ${d.status}`} title={{ done: 'Yapıldı', mini: 'Kolay hali', none: 'Yapılmadı', future: '' }[d.status]}>
               {Number(d.day.slice(8))}
             </span>
           ))}
         </div>
         <div className="cal-legend" style={{ '--c': h.color }}>
-          <span className="done">Tamam</span>
-          <span className="mini">Mini hal</span>
-          <span className="none">Boş</span>
+          <span className="done">Yapıldı</span>
+          <span className="mini">Kolay hali</span>
+          <span className="none">Yapılmadı</span>
         </div>
       </div>
 
@@ -135,12 +135,12 @@ export default function HabitDetailPage() {
         <div className="card sub" style={{ fontSize: 15, lineHeight: 1.45 }}>
           {data.miniCount > 0 && (
             <>
-              Bu ay mini hali <b style={{ color: 'var(--text)' }}>{data.miniCount} kez</b> kullandın; hepsi seriyi korudu.{' '}
+              Bu ay <b style={{ color: 'var(--text)' }}>{data.miniCount} kez</b> kolay halini yaptın.{' '}
             </>
           )}
           {data.weakestWeekday != null && (
             <>
-              En çok <b style={{ color: 'var(--text)' }}>{WEEKDAYS_LONG[data.weakestWeekday].toLocaleLowerCase('tr-TR')} günleri</b> boş kalıyor.
+              Bu alışkanlığı en az <b style={{ color: 'var(--text)' }}>{WEEKDAYS_LONG[data.weakestWeekday].toLocaleLowerCase('tr-TR')} günleri</b> yapıyorsun.
             </>
           )}
         </div>
@@ -158,7 +158,7 @@ export default function HabitDetailPage() {
 
       {confirm && (
         <Sheet title="Alışkanlık silinsin mi?" action="Vazgeç" onClose={() => setConfirm(false)}>
-          <div className="sub">“{h.name}” ve tüm geçmişi silinir. Ara vermek istiyorsan arşivlemek daha iyi; geçmişin kalır.</div>
+          <div className="sub">“{h.name}” ve tüm geçmişi silinir. Yalnızca ara vermek istiyorsan arşivle; geçmişi silinmez.</div>
           <button className="btn" style={{ background: 'var(--red)', color: '#fff' }} onClick={remove}>
             Kalıcı Olarak Sil
           </button>

@@ -1,30 +1,108 @@
 # halka
 
+Alışkanlık ve dijital denge uygulaması: günlük halka, seriler, "canım çekiyor" nefes egzersizi, odak seansları, arkadaş grubu, birlikte oynanan oyunlar ve Ekran Süresi.
+
 ```
 server/   Node + Express API (Clean Architecture) → Supabase Postgres
 web/      React + Vite arayüzü (port 8080, /api isteklerini 3000'e yönlendirir)
-.env      Tüm ayarlar (git'e girmez)
+web/android, web/ios   Capacitor ile telefon uygulamaları (aynı web arayüzü + yerel Ekran Süresi eklentisi)
+.env      Tüm sunucu ayarları (git'e girmez)
 ```
 
-## Çalıştırma
+## Hızlı başlangıç
+
+Gerekenler: Node 20.6 veya üstü (`--env-file` için), bir Supabase projesi.
 
 ```bash
 npm run install:all   # bağımlılıklar
-npm run db:migrate    # users + password_resets tablolarını oluşturur (bir kez)
+cp .env.example .env  # (zaten varsa atla) ardından JWT_SECRET için: npm run secret
+npm run db:migrate    # tabloları oluşturur; tekrar çalıştırmak güvenli
 npm run dev:server    # http://localhost:3000
 npm run dev:web       # http://localhost:8080  (ayrı terminalde)
 ```
 
-SMTP ayarları `.env` içinde boşsa şifre sıfırlama bağlantısı sunucu konsoluna yazılır.
+### Supabase'i bağlamak
+
+1. Supabase'de projeyi aç → **Connect** → **Session pooler** bağlantı adresini kopyala.
+2. `.env` içinde `DATABASE_URL` alanına yapıştır. Adresteki `[YOUR-PASSWORD]` kısmını sil. Şifreyi `DB_PASSWORD='...'` alanına yaz; özel karakterleri kod kendisi kodlar.
+3. `npm run db:migrate` → "Veritabani semasi hazir." görmelisin.
+4. `npm run dev:server` → konsolda "Veritabani baglantisi tamam." çıkar. Tarayıcıdan `http://localhost:3000/api/health?db=1` adresi `{"ok":true,"db":true}` dönmeli.
+
+Notlar:
+- Sunucu, Supabase'e `postgres` rolüyle doğrudan bağlanır. Supabase Auth ve REST API kullanılmaz.
+- Tüm tablolarda RLS açık ve politika yok. Bu sayede Supabase'in herkese açık REST API'si bu tablolara erişemez. Sunucu bundan etkilenmez.
+- Kullanıcı verisinin sahibi sunucudur. Her sorgu `user_id` ile filtrelenir.
+
+## Komutlar
+
+| Komut | Ne yapar |
+|---|---|
+| `npm test` | Sunucu testleri (domain, use-case, HTTP). Veritabanı gerekmez. |
+| `npm run lint` | Web arayüzünde ESLint (React hooks kuralları dahil) |
+| `npm run build` | Web arayüzünü `web/dist` klasörüne derler |
+| `npm run check` | test + lint + build, hepsi birden |
+| `npm start` | Üretim sunucusu. `web/dist` varsa arayüzü de aynı adresten sunar. |
+| `npm run secret` | `JWT_SECRET` için rastgele değer üretir |
+
+## Yayına alma (tek sunucu)
+
+```bash
+npm run install:all && npm run build && npm start
+```
+
+`.env` içinde şunları ayarla:
+- `APP_URL`: sitenin gerçek adresi (şifre sıfırlama e-postasındaki bağlantı için).
+- `TRUST_PROXY=1`: Render, Railway, Fly ya da Nginx gibi bir vekilin arkasındaysan. Böylece giriş denemesi sınırlaması gerçek IP'yi görür.
+- `SMTP_*`: boşsa şifre sıfırlama bağlantısı sadece sunucu konsoluna yazılır.
+
+## Telefon uygulamaları (Capacitor)
+
+```bash
+# web/.env.production içine: VITE_API_URL="https://api.senin-adresin.com"  (HTTPS şart)
+npm run cap:sync --prefix web     # derler ve android/ios projelerine kopyalar
+npx cap open android --prefix web # Android Studio
+npx cap open ios --prefix web     # Xcode (macOS)
+```
+
+Sunucu, Capacitor kökenlerine (`https://localhost`, `capacitor://localhost`) CORS izni verir.
+
+**Ekran Süresi**
+- Android: `ScreenTimePlugin.java` UsageStatsManager'ı kullanır. Kullanıcı izni Ayarlar > Kullanım erişimi'nden verir.
+- iPhone: `ScreenTimePlugin.swift` FamilyControls ve DeviceActivity'yi kullanır (iOS 16+). Apple ham süreleri uygulamaya vermez. Süreler yalnızca bir **Device Activity Report** uzantısının çizdiği görünümde gösterilebilir. Bu uzantının kodu `web/ios/App/HalkaReport/` klasöründe hazır, ama Xcode hedefi olarak bir kez elle eklenmesi gerekir:
+  1. Xcode → File → New → Target → **Device Activity Report Extension**, adı `HalkaReport`.
+  2. Xcode'un oluşturduğu örnek dosyaları sil. `HalkaReport/` klasöründeki `HalkaReport.swift`, `Info.plist` ve `HalkaReport.entitlements` dosyalarını hedefe ekle.
+  3. `App/ReportContext.swift` dosyasının Target Membership ayarında **HalkaReport** kutusunu da işaretle.
+  4. İki hedefte de Signing & Capabilities → **Family Controls** ekle. App Store dağıtımı için Apple'dan Family Controls (Distribution) izni istenmeli.
+
+**Apple ile giriş** şu an web üzerinden (Apple JS) çalışır. Telefon uygulamasında yerel Apple girişi için ayrı bir Capacitor eklentisi gerekir.
 
 ## Katmanlar (server/src)
 
 | Katman | Görevi |
 |---|---|
-| `domain/` | Varlıklar ve kurallar (User, doğrulama, hatalar). Hiçbir şeye bağımlı değil. |
-| `application/` | Use-case'ler (kayıt, giriş, şifre sıfırlama) ve `ports.js` sözleşmeleri. |
-| `infrastructure/` | Postgres repo'ları, bcrypt, JWT, e-posta, config. |
-| `presentation/http/` | Express rotaları, auth middleware, hata eşleme. |
-| `main.js` | Composition root: hepsini birbirine bağlar. |
+| `domain/` | Varlıklar ve kurallar (User, Habit, Circle, Craving, FocusSession, Prefs, tarih hesapları). Hiçbir şeye bağımlı değil. |
+| `application/` | Use-case'ler (auth, habits, progress, circle, cravings, focus, profile) ve `ports.js` sözleşmeleri |
+| `infrastructure/` | Postgres repo'ları, bcrypt, JWT, Apple doğrulama, e-posta, config, şema |
+| `presentation/http/` | Express rotaları, auth middleware, hız sınırlama, hata eşleme |
+| `main.js` | Composition root: her şeyi birbirine bağlar |
 
-API: `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`, `POST /api/auth/forgot-password`, `POST /api/auth/reset-password`
+## API
+
+Tüm uçlar `/api` altındadır. `auth` dışındaki her uç `Authorization: Bearer <token>` ister.
+
+| Alan | Uçlar |
+|---|---|
+| Sağlık | `GET /health` (`?db=1` veritabanını da dener) |
+| Auth | `POST /auth/register`, `POST /auth/login`, `GET /auth/me`, `POST /auth/forgot-password`, `POST /auth/reset-password`, `GET /auth/apple/config`, `POST /auth/apple` |
+| Bugün | `GET /habits/today?day=`, `PUT /habits/:id/log` |
+| Alışkanlıklar | `GET/POST /habits`, `POST /habits/bulk`, `GET /habits/archived`, `GET/PUT/DELETE /habits/:id`, `POST /habits/:id/archive`, `POST /habits/:id/restore`, `GET/POST /categories` |
+| Gün ve seri | `GET /days/week`, `PUT /days/close`, `GET /streak`, `POST /streak/repair`, `PUT /streak/reason` |
+| Tercihler | `GET/PATCH /prefs` |
+| Gelişim | `GET /progress?period=week\|month\|year`, `GET /progress/chain` |
+| Canım çekiyor | `GET /cravings/summary`, `POST /cravings`, `PUT /cravings/note` |
+| Odak | `GET /focus/summary`, `POST /focus`, `PATCH /focus/:id` |
+| Arkadaşlar | `GET/POST /circle`, `POST /circle/invites`, `GET /circle/invites/:code`, `POST /circle/join`, `GET /circle/news`, `POST /circle/poke`, `POST /circle/pokes/seen`, `POST /circle/support`, `POST /circle/mark`, `PATCH/DELETE /circle/me` |
+| Oyunlar | `GET/POST /games`, `GET /games/:id`, `POST /games/:id/move`, `POST /games/:id/resign` |
+| Profil | `GET /profile/summary`, `PATCH /profile`, `POST /profile/password`, `GET /profile/export`, `DELETE /profile` |
+
+Giriş, kayıt, şifre sıfırlama, Apple girişi, şifre değiştirme, hesap silme ve davet kodu uçları IP başına 15 dakikada 20 istekle sınırlıdır.

@@ -1,0 +1,380 @@
+import { useCallback, useState } from 'react';
+import { useNavigate, useOutletContext } from 'react-router-dom';
+import { circleApi, gameApi } from '../../core/api.js';
+import { usePoll } from '../../core/usePoll.js';
+import { Alert, Screen, Sheet, Skeleton, Switch, useToast } from '../../ui/components.jsx';
+import { Sf } from '../../ui/sf.jsx';
+import { GAMES } from '../games/gameMeta.js';
+import { ICONS } from '../habits/habitMeta.js';
+import PageHeader from '../tabs/PageHeader.jsx';
+
+export const MEMBER_COLORS = ['#ff375f', '#5e5ce6', '#20b8a0', '#ff9f0a', '#30b0c7', '#bf5af2'];
+const STATUS_COLOR = { good: 'var(--green)', hard: '#F4A06B', quiet: 'var(--sub2)', paused: 'var(--sub2)' };
+
+const initial = (name) => name.charAt(0).toLocaleUpperCase('tr-TR');
+const inviteLink = (code) => `${location.origin}/arkadaslar/davet/${code}`;
+
+function CodeBox({ code }) {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied(true);
+    } catch {
+      // kopyalanamazsa kod ekranda yazili
+    }
+  };
+  const share = async () => {
+    try {
+      await navigator.share({ title: 'Halka', text: `Halka’da arkadaş grubuma katıl. Davet kodu: ${code}`, url: inviteLink(code) });
+    } catch {
+      // paylasim iptal edildi
+    }
+  };
+  return (
+    <>
+      <div className="invite-code">{code}</div>
+      <div style={{ display: 'flex', gap: 8 }}>
+        <button className="btn" style={{ background: 'var(--field)', color: 'var(--text)' }} onClick={copy}>
+          <Sf name="doc.on.doc" size={18} stroke={2} />
+          {copied ? 'Kopyalandı' : 'Kodu Kopyala'}
+        </button>
+        {navigator.share && (
+          <button className="btn btn-primary" onClick={share}>
+            Paylaş
+          </button>
+        )}
+      </div>
+      <div className="small">Kod 48 saat geçerlidir ve bir kişi kullanabilir. Her arkadaşın için yeni bir kod oluştur.</div>
+    </>
+  );
+}
+
+// Grup yokken: tanitim + kur / katil
+function Setup({ onCreated }) {
+  const navigate = useNavigate();
+  const [joining, setJoining] = useState(false);
+  const [code, setCode] = useState('');
+  const [error, setError] = useState('');
+
+  const create = async () => {
+    setError('');
+    try {
+      onCreated(await circleApi.create());
+    } catch (e) {
+      setError(e.message);
+    }
+  };
+
+  return (
+    <>
+      <div className="sub" style={{ fontSize: 16 }}>
+        En fazla 6 kişilik bir arkadaş grubu kur.
+      </div>
+      <div className="list-card">
+        {[
+          ['checkmark', 'Birbirinizi takip edin', 'Arkadaşlarının bugün hangi alışkanlıklarını yaptığını gör.'],
+          ['hand.point', 'Birbirinizi dürtün', 'Alışkanlıklarını yapmayı unutan arkadaşını dürt.'],
+          ['square.grid.2x2', 'Birlikte oynayın', 'Satranç, Kart Eşleştirme ve Gizli Kelime oyna.'],
+          ['lock', 'Neyi göstereceğini seç', 'Alışkanlıklarını istediğin zaman gizleyebilirsin. Notların ve “Canım Çekiyor” seçimlerin hiç görünmez.'],
+        ].map(([icon, t, d]) => (
+          <div key={t} className="list-row" style={{ alignItems: 'flex-start', padding: '14px 16px' }}>
+            <span className="row-icon" style={{ background: 'var(--glass2)', color: 'var(--text)' }}>
+              <Sf name={icon} size={16} stroke={2} />
+            </span>
+            <span>
+              <span style={{ display: 'block', fontWeight: 600 }}>{t}</span>
+              <span className="small">{d}</span>
+            </span>
+          </div>
+        ))}
+      </div>
+      <Alert>{error}</Alert>
+      <button className="btn btn-primary" onClick={create}>
+        Grup Kur
+      </button>
+      <button className="btn" style={{ background: 'var(--card)', color: 'var(--acc)' }} onClick={() => setJoining(true)}>
+        Davet Koduyla Katıl
+      </button>
+      {joining && (
+        <Sheet title="Davet Koduyla Katıl" action="Vazgeç" onClose={() => setJoining(false)}>
+          <input className="input-plain" aria-label="Davet kodu" placeholder="HLK-0000" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} />
+          <button
+            className="btn btn-primary"
+            disabled={code.replace(/[^a-z0-9]/gi, '').length < 7}
+            onClick={() => navigate(`/arkadaslar/davet/${code.replace(/[^A-Z0-9]/g, '')}`)}
+          >
+            Devam
+          </button>
+        </Sheet>
+      )}
+    </>
+  );
+}
+
+function Friend({ m, color, onPoke, onSupport }) {
+  return (
+    <div className="friend">
+      <div className="friend-head">
+        <span className="row-icon" style={{ background: color, borderRadius: '50%', fontWeight: 700, width: 38, height: 38 }}>
+          {initial(m.name)}
+        </span>
+        <span style={{ flex: 1, minWidth: 0 }}>
+          <b style={{ display: 'block', fontSize: 17 }}>{m.me ? 'Sen' : m.name}</b>
+          <span className="small" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <i className="dot" style={{ background: STATUS_COLOR[m.status.kind] }} />
+            {m.status.label}
+          </span>
+        </span>
+      </div>
+      {m.done.length > 0 && (
+        <div className="done-list" aria-label="Bugün yaptıkları">
+          {m.done.map((h, i) => (
+            <span key={i}>
+              <Sf name={ICONS[h.icon]} size={15} style={{ color: h.color }} />
+              {h.name}
+            </span>
+          ))}
+        </div>
+      )}
+      {!m.me && (
+        <div className="friend-actions">
+          <button className={`btn ${m.pokedByMe ? 'sent' : ''}`} disabled={m.pokedByMe} onClick={onPoke}>
+            <Sf name={m.pokedByMe ? 'checkmark' : 'hand.point'} size={17} />
+            {m.pokedByMe ? 'Dürttün' : 'Dürt'}
+          </button>
+          <button className={`btn ${m.supportedByMe ? 'sent' : ''}`} aria-pressed={m.supportedByMe} onClick={onSupport}>
+            <Sf name={m.supportedByMe ? 'checkmark' : 'heart'} size={17} />
+            {m.supportedByMe ? 'Destek Oldun' : 'Destek Ol'}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function FriendsPage() {
+  const navigate = useNavigate();
+  const { refresh: refreshNews } = useOutletContext();
+  const [c, setCircle] = useState(undefined); // undefined: yukleniyor, null: grup yok
+  const [games, setGames] = useState([]);
+  const [error, setError] = useState('');
+  const [sheet, setSheet] = useState(null); // 'invite' | 'privacy' | 'leave' | oyun turu
+  const [invite, setInvite] = useState(null);
+  const [toast, toastView] = useToast();
+
+  const load = useCallback(async () => {
+    try {
+      const [d, g] = await Promise.all([circleApi.get(), gameApi.list()]);
+      setCircle(d.circle);
+      setGames(g);
+      setError('');
+    } catch (e) {
+      setError(e.message);
+    }
+  }, []);
+  usePoll(load, 30_000);
+
+  const act = async (fn, msg) => {
+    try {
+      await fn();
+      if (msg) toast(msg);
+    } catch (e) {
+      toast(e.message);
+    }
+    await load();
+    refreshNews();
+  };
+
+  const showInvite = (i) => {
+    setInvite(i);
+    setSheet('invite');
+  };
+  const openInvite = () => circleApi.newInvite().then(showInvite).catch((e) => toast(e.message));
+  const play = (type, friend) =>
+    gameApi
+      .create(type, friend)
+      .then((g) => navigate(`/oyun/${g.id}`))
+      .catch((e) => toast(e.message));
+
+  const friends = c?.members.filter((m) => !m.me) ?? [];
+  const poke = (m) => act(() => circleApi.poke(m.id), `${m.name} dürtüldü`);
+
+  return (
+    <Screen className="with-tabs">
+      <PageHeader
+        title="Arkadaşlar"
+        actions={
+          c && (
+            <button className="avatar" aria-label="Gizlilik" onClick={() => setSheet('privacy')}>
+              <Sf name="lock" size={19} stroke={2} />
+            </button>
+          )
+        }
+      />
+      <Alert>{error}</Alert>
+      {c === undefined && !error && <Skeleton height={110} count={3} />}
+      {c === null && (
+        <Setup
+          onCreated={(i) => {
+            showInvite(i);
+            load();
+          }}
+        />
+      )}
+
+      {c && (
+        <>
+          {c.pokes.length > 0 && (
+            <div className="banner">
+              <span>
+                <b>{c.pokes.map((p) => p.name).join(', ')}</b> seni dürttü.
+              </span>
+              <button className="nav-btn" style={{ fontSize: 15, minHeight: 32 }} onClick={() => act(circleApi.seePokes)}>
+                Tamam
+              </button>
+            </div>
+          )}
+          {c.supportReceived > 0 && (
+            <div className="banner">
+              <span>Bugün {c.supportReceived} arkadaşın sana destek oldu.</span>
+              <Sf name="heart" size={18} stroke={2} style={{ color: '#ff375f' }} />
+            </div>
+          )}
+
+          <div className="section-label">BUGÜN YAPILANLAR</div>
+          <div className="list-card">
+            {c.members.map((m, i) => (
+              <Friend
+                key={m.id}
+                m={m}
+                color={MEMBER_COLORS[i % MEMBER_COLORS.length]}
+                onPoke={() => poke(m)}
+                onSupport={() => act(() => circleApi.support(m.id, !m.supportedByMe))}
+              />
+            ))}
+          </div>
+          {c.spots > 0 && (
+            <button className="dashed-btn" onClick={openInvite}>
+              + Arkadaşını Davet Et
+            </button>
+          )}
+
+          <div className="section-label">OYUNLAR</div>
+          <div className="game-tiles">
+            {Object.entries(GAMES).map(([type, g]) => (
+              <button key={type} onClick={() => (friends.length === 1 ? play(type, friends[0].id) : setSheet(type))}>
+                <span className="badge game-icon" style={{ background: g.color }} aria-hidden="true">
+                  {g.icon}
+                </span>
+                {g.name}
+              </button>
+            ))}
+          </div>
+          {games.length > 0 && (
+            <div className="list-card">
+              {games.map((g) => (
+                <button key={g.id} className="list-row" style={{ minHeight: 60 }} onClick={() => navigate(`/oyun/${g.id}`)}>
+                  <span style={{ flex: 1 }}>
+                    <span style={{ display: 'block' }}>{GAMES[g.type].name}</span>
+                    <span className="small">Rakibin: {g.friend.name}</span>
+                  </span>
+                  <span style={{ fontSize: 15, fontWeight: 600, color: g.myTurn ? 'var(--acc)' : 'var(--sub)' }}>
+                    {g.active ? (g.myTurn ? 'Sıra sende' : 'Sıra rakibinde') : { won: 'Kazandın', lost: 'Kaybettin', draw: 'Berabere' }[g.result]}
+                  </span>
+                  <Sf name="chevron.right" size={14} stroke={2.2} style={{ color: 'var(--sub2)' }} />
+                </button>
+              ))}
+            </div>
+          )}
+
+          <div className="section-label">BU HAFTANIN ORTAK HEDEFİ</div>
+          <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <div>
+              <div style={{ fontSize: 17, fontWeight: 600 }}>{c.goal}</div>
+              <div className="small">Grupça bu hafta toplam {c.goalMarks} kez yaptınız.</div>
+            </div>
+            <div className="progress">
+              <div style={{ width: `${(c.goalMarks / c.goalTotal) * 100}%` }} />
+            </div>
+            <button
+              className="btn"
+              style={{ background: 'var(--field)', color: c.markedToday ? 'var(--green)' : 'var(--acc)' }}
+              onClick={() => act(() => circleApi.mark(!c.markedToday))}
+            >
+              {c.markedToday ? 'Bugün Yaptın · Geri Al' : 'Bugün Yaptım'}
+            </button>
+          </div>
+        </>
+      )}
+
+      {sheet === 'invite' && invite && (
+        <Sheet title="Arkadaşını Davet Et" onClose={() => setSheet(null)}>
+          <div className="sub">Bu kodu arkadaşına gönder. Arkadaşın “Davet Koduyla Katıl” düğmesine dokunup kodu yazsın.</div>
+          <CodeBox code={invite.code} />
+        </Sheet>
+      )}
+      {GAMES[sheet] && (
+        <Sheet title={GAMES[sheet].name} action="Vazgeç" onClose={() => setSheet(null)}>
+          <div className="sub">{GAMES[sheet].rule}</div>
+          {friends.length ? (
+            <div className="list-card" style={{ background: 'var(--field)' }}>
+              {friends.map((m) => (
+                <button key={m.id} className="list-row" onClick={() => play(sheet, m.id)}>
+                  <span style={{ flex: 1 }}>{m.name}</span>
+                  <span style={{ color: 'var(--acc)', fontWeight: 600 }}>Oyna</span>
+                </button>
+              ))}
+            </div>
+          ) : (
+            <>
+              <div className="sub">Oynamak için önce bir arkadaşını gruba davet et.</div>
+              <button className="btn btn-primary" onClick={openInvite}>
+                Arkadaşını Davet Et
+              </button>
+            </>
+          )}
+        </Sheet>
+      )}
+      {sheet === 'privacy' && c && (
+        <Sheet title="Gizlilik" onClose={() => setSheet(null)}>
+          <div className="sub">Bırakmak istediğin alışkanlıklar, sınır koyduğun alışkanlıklar, notların ve canının ne çektiği arkadaşlarına hiç gösterilmez.</div>
+          <div className="list-card" style={{ background: 'var(--field)' }}>
+            {[
+              ['shareHabits', 'Yaptığım alışkanlıkları göster', 'Arkadaşların bugün yaptığın alışkanlıkların adını görür.'],
+              ['notifyStruggle', 'Zorlandığımı göster', 'Üst üste birkaç gün az alışkanlık yaparsan adının altında yazar.'],
+              ['paused', 'Ara ver', 'Adının altında yalnızca “Ara verdi” yazar.'],
+            ].map(([key, t, d]) => (
+              <div key={key} className="setting-row" style={{ padding: '10px 16px' }}>
+                <span>
+                  <span style={{ display: 'block' }}>{t}</span>
+                  <span className="small">{d}</span>
+                </span>
+                <Switch checked={c[key]} onChange={(v) => act(() => circleApi.updateMe({ [key]: v }))} label={t} />
+              </div>
+            ))}
+          </div>
+          <button className="nav-btn" style={{ alignSelf: 'center', color: 'var(--red)' }} onClick={() => setSheet('leave')}>
+            Gruptan Ayrıl
+          </button>
+        </Sheet>
+      )}
+      {sheet === 'leave' && (
+        <Sheet title="Gruptan ayrılmak istiyor musun?" action="Vazgeç" onClose={() => setSheet(null)}>
+          <div className="sub">Bu gruptaki oyunların silinir. Alışkanlıkların silinmez.</div>
+          <button
+            className="btn"
+            style={{ background: 'var(--red)', color: '#fff' }}
+            onClick={() => {
+              setSheet(null);
+              act(circleApi.leave);
+            }}
+          >
+            Gruptan Ayrıl
+          </button>
+        </Sheet>
+      )}
+      {toastView}
+    </Screen>
+  );
+}

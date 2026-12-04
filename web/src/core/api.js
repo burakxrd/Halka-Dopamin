@@ -1,4 +1,5 @@
 const TOKEN_KEY = 'halka.token';
+export const SESSION_EXPIRED = 'halka:session-expired';
 // Web'de bos (Vite /api'yi yonlendirir). Telefon uygulamasinda sunucunun tam adresi: VITE_API_URL=https://...
 const API_BASE = import.meta.env.VITE_API_URL ?? '';
 
@@ -28,6 +29,11 @@ async function request(path, { method = 'GET', body } = {}) {
     throw new ApiError('Sunucuya ulaşılamadı. Bağlantını kontrol et.', 0);
   }
   const data = await res.json().catch(() => ({}));
+  // Oturum suresi doldu ya da hesap silindi: token'i birak, AuthContext girise yonlendirir
+  if (res.status === 401 && token && (!path.startsWith('/auth/') || path === '/auth/me')) {
+    tokenStore.clear();
+    window.dispatchEvent(new Event(SESSION_EXPIRED));
+  }
   if (!res.ok) throw new ApiError(data.error || 'Bir şeyler ters gitti. Biraz sonra tekrar dene.', res.status);
   return data;
 }
@@ -64,10 +70,21 @@ export const circleApi = {
   newInvite: () => post('/circle/invites'),
   invite: (code) => request(`/circle/invites/${encodeURIComponent(code)}`),
   join: (code) => post('/circle/join', { code }),
+  news: () => request('/circle/news'),
+  poke: (to) => post('/circle/poke', { to }),
+  seePokes: () => post('/circle/pokes/seen'),
   support: (to, on) => post('/circle/support', { to, on }),
   mark: (on) => post('/circle/mark', { on }),
   updateMe: (patch) => request('/circle/me', { method: 'PATCH', body: patch }),
   leave: () => request('/circle/me', { method: 'DELETE' }),
+};
+
+export const gameApi = {
+  list: () => request('/games'),
+  create: (type, friend) => post('/games', { type, friend }),
+  get: (id) => request(`/games/${id}`),
+  move: (id, move) => post(`/games/${id}/move`, move),
+  resign: (id) => post(`/games/${id}/resign`),
 };
 
 export const profileApi = {

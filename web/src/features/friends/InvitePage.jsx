@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { circleApi } from '../../core/api.js';
 import { Alert, BackLink, Screen } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
-import { MEMBER_COLORS } from './CirclePage.jsx';
+import { MEMBER_COLORS } from './FriendsPage.jsx';
 
 // Davetle gelen: kim davet etti, iceride kimler var, katil ya da reddet
 export default function InvitePage() {
@@ -24,7 +24,7 @@ export default function InvitePage() {
     setBusy(true);
     try {
       await circleApi.join(invite.code);
-      navigate('/cember', { replace: true });
+      navigate('/arkadaslar', { replace: true });
     } catch (e) {
       setError(e.message);
       setBusy(false);
@@ -35,7 +35,7 @@ export default function InvitePage() {
 
   return (
     <Screen>
-      <BackLink to="/cember">Geri</BackLink>
+      <BackLink to="/arkadaslar">Arkadaşlar</BackLink>
       {error && !invite && (
         <div className="card empty">
           <div style={{ fontSize: 17, fontWeight: 600 }}>Davet açılamadı</div>
@@ -53,16 +53,16 @@ export default function InvitePage() {
             <span style={{ width: 52, height: 52, fontSize: 20, background: 'var(--glass2)', color: 'var(--text)' }}>+</span>
           </div>
           <h1 className="h1" style={{ fontSize: 30 }}>
-            {invite.inviter} seni küçük çemberine davet etti
+            {invite.inviter} seni arkadaş grubuna davet etti
           </h1>
           <div className="sub" style={{ fontSize: 16 }}>
-            {others.length ? `${invite.inviter} ve ${others.join(', ')} zaten içeride.` : `${invite.inviter} içeride.`} Birbirinizin yalnızca gün durumunu görürsünüz.
+            Gruptakiler: {[invite.inviter, ...others].join(', ')}
           </div>
           <div className="list-card">
             {[
-              ['Yalnızca gün durumu', 'Yüzde, alışkanlık ve dürtüler hiç görünmez.'],
-              ['Tek dokunuşla destek', '“Yanındayım” der, cevap beklemezsin.'],
-              ['İstediğin an ayrıl', 'Kimseye haber gitmez.'],
+              ['Yaptıkların görünür', 'Arkadaşların bugün yaptığın alışkanlıkların adını ve gününün nasıl gittiğini görür. Bunu Gizlilik bölümünden kapatabilirsin.'],
+              ['Birbirinizi dürtebilir ve oyun oynayabilirsiniz', 'Satranç, Kart Eşleştirme ve Gizli Kelime.'],
+              ['Notların gizli kalır', 'Notların ve canının ne çektiği hiç gösterilmez.'],
             ].map(([t, d]) => (
               <div key={t} className="list-row" style={{ alignItems: 'flex-start', padding: '12px 16px' }}>
                 <Sf name="checkmark" size={18} stroke={2.4} style={{ color: 'var(--green)', marginTop: 2 }} />
@@ -75,7 +75,7 @@ export default function InvitePage() {
           </div>
           <Alert>{error}</Alert>
           <button className="btn btn-primary" disabled={busy} onClick={join}>
-            Katıl ve Başla
+            Gruba Katıl
           </button>
           <Link to="/" className="nav-btn" style={{ alignSelf: 'center', display: 'flex', alignItems: 'center' }}>
             Daveti Reddet

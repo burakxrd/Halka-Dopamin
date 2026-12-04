@@ -30,7 +30,7 @@ export const Habit = {
 
     let freqDays = null;
     if (frequency === 'days') {
-      freqDays = [...new Set(input.freqDays ?? [])].filter((d) => Number.isInteger(d) && d >= 0 && d <= 6).sort();
+      freqDays = [...new Set(Array.isArray(input.freqDays) ? input.freqDays : [])].filter((d) => Number.isInteger(d) && d >= 0 && d <= 6).sort();
       if (!freqDays.length) throw ValidationError('En az bir gün seç.');
     }
     let freqCount = null;
@@ -56,8 +56,8 @@ export const Habit = {
       frequency,
       freqDays,
       freqCount,
-      anchor: text(input.anchor, 40, 'Zincir'),
-      mini: text(input.mini, 60, 'Mini hali'),
+      anchor: text(input.anchor, 40, 'Ne zaman'),
+      mini: text(input.mini, 60, 'Kolay hali'),
       reminderTime: reminder,
     };
   },

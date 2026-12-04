@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url';
+
 const required = (name) => {
   const value = process.env[name];
   if (!value) throw new Error(`.env icinde ${name} tanimli degil.`);
@@ -8,12 +10,27 @@ const required = (name) => {
 const withPassword = (url, password) =>
   password ? url.replace(/^(postgres(?:ql)?:\/\/[^:@/]+)(?::[^@]*)?@/, (_, user) => `${user}:${encodeURIComponent(password)}@`) : url;
 
+// JWT anahtari tahmin edilemez olmali: ornek deger ya da kisa bir metin kabul edilmez
+const jwtSecret = () => {
+  const value = required('JWT_SECRET');
+  if (value.length < 32 || value === 'uzun-rastgele-bir-deger') {
+    throw new Error('.env icindeki JWT_SECRET en az 32 karakterlik rastgele bir deger olmali. Uretmek icin: npm run secret');
+  }
+  return value;
+};
+
+// TRUST_PROXY: "true", "false", sayi (vekil adedi) ya da adres listesi
+const trustProxy = (v) => (v === undefined || v === '' || v === 'false' ? false : v === 'true' ? true : /^\d+$/.test(v) ? Number(v) : v);
+
 export const config = {
   databaseUrl: withPassword(required('DATABASE_URL'), process.env.DB_PASSWORD),
-  jwtSecret: required('JWT_SECRET'),
+  jwtSecret: jwtSecret(),
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '30d',
   host: process.env.HOST || '0.0.0.0',
   port: Number(process.env.PORT) || 3000,
+  trustProxy: trustProxy(process.env.TRUST_PROXY),
+  // Derlenmis web arayuzunun klasoru; varsa API ile ayni adresten sunulur
+  staticDir: process.env.STATIC_DIR || fileURLToPath(new URL('../../../web/dist', import.meta.url)),
   appUrl: (process.env.APP_URL || 'http://localhost:8080').replace(/\/$/, ''),
   timezone: process.env.APP_TIMEZONE || 'Europe/Istanbul', // "bu hafta" gibi hesaplar icin
   // Apple ile giris (opsiyonel). Bos birakilirsa buton "yapilandirilmadi" mesaji gosterir.

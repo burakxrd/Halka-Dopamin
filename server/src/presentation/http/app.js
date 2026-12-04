@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import express from 'express';
 import { makeAuthRoutes } from './authRoutes.js';
 import { makeCravingRoutes } from './cravingRoutes.js';
@@ -6,12 +8,35 @@ import { makeHabitRoutes } from './habitRoutes.js';
 import { makeProgressRoutes } from './progressRoutes.js';
 import { makeProfileRoutes } from './profileRoutes.js';
 import { makeCircleRoutes } from './circleRoutes.js';
+import { makeGameRoutes } from './gameRoutes.js';
 import { makeRequireAuth } from './requireAuth.js';
+import { makeRateLimit } from './rateLimit.js';
 import { errorHandler } from './errorHandler.js';
 
-export const createApp = ({ useCases, tokens, appleConfig = {} }) => {
+/**
+ * @param {object} o
+ * @param {object} o.useCases
+ * @param {object} o.tokens
+ * @param {object} [o.appleConfig]
+ * @param {() => Promise<void>} [o.ping]  Veritabani erisilebilir mi (saglik kontrolu icin)
+ * @param {string} [o.staticDir]  Derlenmis web arayuzu (web/dist); varsa ayni sunucudan sunulur
+ * @param {boolean|number|string} [o.trustProxy]  Sunucu bir vekilin (Render, Railway, Nginx) arkasindaysa
+ * @param {{windowMs: number, max: number}} [o.authLimit]
+ */
+export const createApp = ({ useCases, tokens, appleConfig = {}, ping, staticDir, trustProxy, authLimit = { windowMs: 15 * 60_000, max: 20 } }) => {
   const app = express();
+  app.disable('x-powered-by');
+  if (trustProxy !== undefined && trustProxy !== false) app.set('trust proxy', trustProxy);
+
+  app.use((_req, res, next) => {
+    res.set({ 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'same-origin', 'X-Frame-Options': 'DENY' });
+    next();
+  });
   app.use(express.json({ limit: '20kb' }));
+  app.use((req, _res, next) => {
+    req.body ??= {}; // govdesiz istek 500 degil, dogrulama hatasi versin
+    next();
+  });
 
   // Android/iPhone uygulamasi (Capacitor) web gorunumunden istek atar; yalnizca bu kokenlere izin verilir
   const NATIVE_ORIGINS = ['https://localhost', 'capacitor://localhost'];
@@ -21,22 +46,46 @@ export const createApp = ({ useCases, tokens, appleConfig = {} }) => {
       'Access-Control-Allow-Origin': req.headers.origin,
       'Access-Control-Allow-Headers': 'Authorization, Content-Type',
       'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE',
+      'Access-Control-Max-Age': '600',
       Vary: 'Origin',
     });
     if (req.method === 'OPTIONS') return res.sendStatus(204);
     next();
   });
+  app.use('/api', (_req, res, next) => {
+    res.set('Cache-Control', 'no-store'); // kisisel veri; vekiller ve tarayici saklamasin
+    next();
+  });
 
-  app.get('/api/health', (_req, res) => res.json({ ok: true }));
+  // ?db=1 ile veritabani baglantisi da denenir (Supabase'i bagladiktan sonra kontrol icin)
+  app.get('/api/health', async (req, res) => {
+    if (req.query.db === undefined || !ping) return res.json({ ok: true });
+    try {
+      await ping();
+      res.json({ ok: true, db: true });
+    } catch (err) {
+      console.error('Saglik kontrolu:', err.message); // ayrinti disariya verilmez
+      res.status(503).json({ ok: false, db: false });
+    }
+  });
+
   const requireAuth = makeRequireAuth(tokens);
-  app.use('/api/auth', makeAuthRoutes({ useCases, requireAuth, appleConfig }));
+  const limit = makeRateLimit(authLimit);
+  app.use('/api/auth', makeAuthRoutes({ useCases, requireAuth, appleConfig, limit }));
   app.use('/api/cravings', requireAuth, makeCravingRoutes({ useCases }));
   app.use('/api/focus', requireAuth, makeFocusRoutes({ useCases }));
-  app.use('/api/circle', requireAuth, makeCircleRoutes({ circle: useCases.circle }));
-  app.use('/api/profile', requireAuth, makeProfileRoutes({ profile: useCases.profile }));
+  app.use('/api/circle', requireAuth, makeCircleRoutes({ circle: useCases.circle, limit }));
+  app.use('/api/games', requireAuth, makeGameRoutes({ games: useCases.games }));
+  app.use('/api/profile', requireAuth, makeProfileRoutes({ profile: useCases.profile, limit }));
   app.use('/api/progress', requireAuth, makeProgressRoutes({ progress: useCases.progress }));
   app.use('/api', requireAuth, makeHabitRoutes({ habits: useCases.habits }));
   app.use('/api', (_req, res) => res.status(404).json({ error: 'Bulunamadı.' }));
+
+  // Uretimde: web arayuzu ayni adresten sunulur; React yonlendirmeleri icin bilinmeyen yollar index.html'e duser
+  if (staticDir && existsSync(join(staticDir, 'index.html'))) {
+    app.use(express.static(staticDir, { index: false, maxAge: '1h' }));
+    app.get(/^\/(?!api\/).*/, (_req, res) => res.sendFile(join(staticDir, 'index.html')));
+  }
 
   app.use(errorHandler);
   return app;

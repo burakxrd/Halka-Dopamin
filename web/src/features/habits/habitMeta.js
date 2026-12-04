@@ -36,9 +36,9 @@ export const MEASURES = [
 export const FREQUENCIES = [
   { id: 'daily', label: 'Her gün' },
   { id: 'days', label: 'Belirli günler' },
-  { id: 'weekly', label: 'Haftada X' },
-  { id: 'monthly', label: 'Ayda X' },
-  { id: 'interval', label: 'X günde bir' },
+  { id: 'weekly', label: 'Haftada birkaç kez' },
+  { id: 'monthly', label: 'Ayda birkaç kez' },
+  { id: 'interval', label: 'Birkaç günde bir' },
 ];
 
 export const ANCHORS = ['Uyanınca', 'Kahveden sonra', 'Sabah planından sonra', 'Meditasyondan sonra', 'Öğle yemeğinden sonra', 'Günlükten sonra', 'Yatmadan önce'];
@@ -71,13 +71,13 @@ export function listSubtitle(h) {
   const parts = [frequencyText(h)];
   if (h.anchor) parts.push(h.anchor.toLocaleLowerCase('tr-TR'));
   if (h.target && h.measure !== 'check') parts.push(amount(h, h.target));
-  if (h.mini) parts.push(`mini: ${h.mini}`);
+  if (h.mini) parts.push(`kolay hali: ${h.mini}`);
   return parts.join(' · ');
 }
 
 // Sayacla ilerleyen aliskanlik mi (her dokunus +1 / +5 dk)
 export const isCounter = (h) => h.kind === 'build' && (h.measure === 'count' || h.measure === 'duration');
-// "Uzak Durdum" / "Sinirda Kaldim" dugmesi
+// "Basardim" dugmesi
 export const isShield = (h) => h.kind === 'quit' || h.measure === 'max';
 export const stepOf = (h) => (h.measure === 'duration' ? 5 : 1);
 export const isSuccess = (log) => log?.status === 'done' || log?.status === 'mini';
@@ -86,18 +86,18 @@ const clock = (iso) => new Date(iso).toLocaleTimeString('tr-TR', { hour: '2-digi
 
 // Bugun ekranindaki alt satir
 export function todaySubtitle(h, log) {
-  if (log?.status === 'mini') return 'Mini hali yapıldı · seri korundu';
+  if (log?.status === 'mini') return 'Kolay hali yapıldı';
   if (log?.status === 'done') {
-    if (isShield(h)) return h.kind === 'quit' ? `Bu gün de uzak · ${h.streak} gün` : 'Sınırın altında kaldın';
+    if (isShield(h)) return h.kind === 'quit' ? `${h.streak} gündür yapmıyorsun` : 'Sınırı aşmadın';
     return `${clock(log.updatedAt)} · tamamlandı`;
   }
   if (isCounter(h)) return `${fmt(log?.value ?? 0)} / ${amount(h, h.target)}`;
   if (isShield(h)) {
     if (h.measure === 'max') return `En fazla ${amount(h, h.target)}`;
-    return h.streak ? `Bırakıyorum · ${h.streak} gündür uzak` : 'Bırakıyorum';
+    return h.streak ? `Bırakıyorum · ${h.streak} gündür yapmadım` : 'Bırakıyorum';
   }
   const when = h.anchor ?? h.reminderTime;
-  return `${when ? when + ' · ' : ''}dokun ve tamamla`;
+  return `${when ? when + ' · ' : ''}yapınca yuvarlağa dokun`;
 }
 
 // Gun basligi: "Perşembe, 12 Kasım"
@@ -114,56 +114,56 @@ const max = (target, unit) => ({ measure: 'max', target, unit });
 
 export const LIBRARY = {
   'Sabah rutini': [
-    c('Yatağını topla', 'Tek dakika · günü bir zaferle aç', '#ff9f43', 'sun'),
+    c('Yatağını topla', '1 dakika sürer', '#ff9f43', 'sun'),
     c('Uyanınca bir bardak su', 'Su şişesini başucuna koy', '#0a84ff', 'drop', { anchor: 'Uyanınca' }),
-    c('10 dk gün ışığı', 'Ritmini ayarlar, uykuyu düzeltir', '#ffb340', 'sun', dur(10)),
-    c('5 dk esneme', 'Mini hali: 1 hareket', '#30c48d', 'mind', { ...dur(5), mini: '1 hareket' }),
-    c('Günün tek önceliği', 'Bugün tek bir şey olsa ne olurdu?', '#0A84FF', 'list'),
-    c('Telefonsuz kahvaltı', 'İlk öğün ekransız', '#bf5af2', 'phone'),
+    c('10 dk gün ışığı', 'Daha iyi uyumana yardım eder', '#ffb340', 'sun', dur(10)),
+    c('5 dk esneme', 'Kolay hali: 1 hareket', '#30c48d', 'mind', { ...dur(5), mini: '1 hareket' }),
+    c('Günün en önemli işini seç', 'Bugün mutlaka bitirmek istediğin iş', '#0A84FF', 'list'),
+    c('Telefonsuz kahvaltı', 'Kahvaltıda telefona bakma', '#bf5af2', 'phone'),
   ],
   Sağlık: [
     c('2 litre su', '8 bardak', '#0a84ff', 'drop', count(8, 'bardak')),
     c('10 bin adım', 'Yürüyüş, merdiven, her adım sayılır', '#34c759', 'walk', count(10, 'bin adım')),
-    c('Sebze ağırlıklı öğün', 'Tabağın yarısı yeşil', '#5fbf5f', 'leaf'),
-    c('Şeker en fazla 1 kez', 'Tatlıyı yasaklama, sınırla', '#ff6482', 'leaf', max(1, 'kez')),
-    c('Haftalık ortalama 7 sa uyku', 'Tek gece değil, ortalama önemli', '#5856d6', 'moon', { measure: 'average', target: 7, unit: 'sa' }),
-    c('Haftada 3 antrenman', 'Hangi gün olduğu fark etmez', '#ff375f', 'walk', { frequency: 'weekly', freqCount: 3 }),
+    c('Sebze ağırlıklı öğün', 'Tabağının yarısı sebze olsun', '#5fbf5f', 'leaf'),
+    c('Şeker en fazla 1 kez', 'Günde en fazla bir tatlı', '#ff6482', 'leaf', max(1, 'kez')),
+    c('Haftalık ortalama 7 sa uyku', 'Haftanın ortalaması hesaplanır', '#5856d6', 'moon', { measure: 'average', target: 7, unit: 'sa' }),
+    c('Haftada 3 antrenman', 'Günleri sen seçersin', '#ff375f', 'walk', { frequency: 'weekly', freqCount: 3 }),
   ],
   'Zihin ve odak': [
-    c('20 sayfa kitap', 'Mini hali: 1 sayfa', '#8b5cf6', 'book', { ...count(20, 'sayfa'), mini: '1 sayfa' }),
-    c('25 dk derin çalışma', 'Bildirimler kapalı', '#5e5ce6', 'clock', dur(25)),
-    c('10 dk meditasyon', 'Nefese odaklan', '#30c48d', 'mind', dur(10)),
-    c('Yeni bir dil 15 dk', 'Az ama her gün', '#64d2ff', 'pencil', dur(15)),
-    c('Günlük: 3 satır', 'Ne oldu, ne hissettin, ne öğrendin', '#ac8e68', 'pencil'),
-    c('Podcast yerine sessizlik', 'Yürürken kulaklıksız', '#8e8e93', 'walk'),
+    c('20 sayfa kitap', 'Kolay hali: 1 sayfa', '#8b5cf6', 'book', { ...count(20, 'sayfa'), mini: '1 sayfa' }),
+    c('25 dk odaklanarak çalış', 'Bildirimler kapalı', '#5e5ce6', 'clock', dur(25)),
+    c('10 dk meditasyon', 'Nefesine odaklan', '#30c48d', 'mind', dur(10)),
+    c('Yeni bir dil 15 dk', 'Her gün kısa çalışma', '#64d2ff', 'pencil', dur(15)),
+    c('Günlüğe 3 satır yaz', 'Bugün ne yaptın, ne hissettin, ne öğrendin?', '#ac8e68', 'pencil'),
+    c('Kulaklıksız yürüyüş', 'Müzik ya da podcast dinlemeden yürü', '#8e8e93', 'walk'),
   ],
-  'Dijital denge': [
-    c('Sosyal medya en fazla 30 dk', 'Duraklama ile birlikte çalışır', '#ff6482', 'phone', max(30, 'dk')),
-    c('Bildirimsiz ilk saat', 'Sabahı başkasına verme', '#bf5af2', 'phone'),
+  'Telefon kullanımı': [
+    c('Sosyal medya en fazla 30 dk', 'Günlük süre sınırı', '#ff6482', 'phone', max(30, 'dk')),
+    c('Uyanınca 1 saat telefona bakma', 'Sabaha telefonsuz başla', '#bf5af2', 'phone'),
     c('Yatakta telefon yok', 'Şarjı başka odaya koy', '#ff375f', 'phone', { kind: 'quit' }),
-    c('Yemekte telefon yok', 'Masa telefonsuz', '#ff9f43', 'phone', { kind: 'quit' }),
-    c('Gri ton akşamları', '21:00 sonrası renksiz ekran', '#8e8e93', 'moon'),
+    c('Yemekte telefon yok', 'Yemek yerken telefonu uzağa koy', '#ff9f43', 'phone', { kind: 'quit' }),
+    c('Akşam siyah beyaz ekran', '21:00’den sonra ekranın renklerini kapat', '#8e8e93', 'moon'),
     c('Haber en fazla 2 kez', 'Sabah ve akşam', '#64d2ff', 'list', max(2, 'kez')),
   ],
   Akşam: [
-    c('23:30’da yatakta', 'Hedef saat', '#5856d6', 'moon'),
+    c('23:30’da yatakta', 'Her gece aynı saatte yat', '#5856d6', 'moon'),
     c('Ertesi günü planla', '3 maddelik liste', '#0A84FF', 'list'),
-    c('Ekransız son saat', 'Kitap, sohbet, duş', '#bf5af2', 'moon', dur(60)),
-    c('Şükran: 3 şey', 'Küçük olanlar da sayılır', '#ffb340', 'pencil'),
+    c('Yatmadan önce 1 saat ekransız', 'Kitap oku, sohbet et ya da duş al', '#bf5af2', 'moon', dur(60)),
+    c('Seni mutlu eden 3 şeyi yaz', 'Küçük şeyler de olabilir', '#ffb340', 'pencil'),
     c('Akşam yürüyüşü', '15 dk, telefonsuz', '#34c759', 'walk', dur(15)),
-    c('Kafeinsiz öğleden sonra', '14:00 sonrası kahve yok', '#ac8e68', 'leaf', { kind: 'quit' }),
+    c('Öğleden sonra kahve yok', '14:00’ten sonra kahve içme', '#ac8e68', 'leaf', { kind: 'quit' }),
   ],
   Sosyal: [
     c('Birine teşekkür et', 'Mesaj, sesli not ya da yüz yüze', '#ff6482', 'pencil'),
-    c('Ailenle 10 dk sohbet', 'Ekransız', '#ff9f43', 'clock', dur(10)),
-    c('Haftada 1 arkadaş buluşması', 'Planla, erteleme', '#30c48d', 'walk', { frequency: 'weekly', freqCount: 1 }),
-    c('Çemberine yanındayım de', 'Günde bir kez', '#5e5ce6', 'pencil'),
+    c('Ailenle 10 dk sohbet', 'Telefona bakmadan', '#ff9f43', 'clock', dur(10)),
+    c('Haftada 1 arkadaş buluşması', 'Gününü önceden belirle', '#30c48d', 'walk', { frequency: 'weekly', freqCount: 1 }),
+    c('Bir arkadaşına destek ol', 'Günde bir kez', '#5e5ce6', 'pencil'),
   ],
 };
 
 // Kutuphane satirindaki tur etiketi
 export function libraryTag(item) {
   if (item.kind === 'quit') return 'Bırakmak';
-  if (item.frequency === 'weekly') return 'Haftada X';
+  if (item.frequency === 'weekly') return 'Haftalık';
   return { check: 'Yaptım', count: 'Miktar', duration: 'Süre', max: 'En fazla', average: 'Ortalama' }[item.measure];
 }

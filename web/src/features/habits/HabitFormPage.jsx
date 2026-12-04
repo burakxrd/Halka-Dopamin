@@ -12,17 +12,17 @@ const COUNT_DEFAULT = { weekly: 3, monthly: 10, interval: 2 };
 const TARGET_LABEL = { count: 'Günlük hedef', duration: 'Günlük süre', max: 'Üst sınır', average: 'Haftalık ortalama' };
 const MEASURE_HELP = {
   check: 'Tek dokunuşla tamamlanır.',
-  count: 'Kart, hedefe yaklaştıkça dolar. Her dokunuş +1.',
-  duration: 'Her dokunuş +5 dk; süre dolunca kendiliğinden tamamlanır.',
-  max: 'Sınırın altında kaldığın her gün başarı sayılır. Bırakmak istediklerin için ideal.',
-  average: 'Tek bir gün değil, haftanın ortalaması önemli. Kötü bir gece seriyi bozmaz.',
+  count: '+ düğmesine her dokunduğunda 1 eklenir.',
+  duration: '+ düğmesine her dokunduğunda 5 dakika eklenir. Süre dolunca alışkanlık tamamlanır.',
+  max: 'Bu sınırı aşmadığın günler başarılı sayılır.',
+  average: 'Haftanın ortalaması hesaplanır.',
 };
 const FREQ_HELP = {
-  daily: 'Her gün · seri her gün sayılır',
-  days: 'Seçtiğin günler · diğer günler seriyi bozmaz',
-  weekly: 'İstediğin gün · hafta dolunca seri sürer',
-  monthly: 'Ay içinde esnek',
-  interval: 'Sonraki gün Bugün’de kendiliğinden belirir',
+  daily: 'her gün listende görünür',
+  days: 'yalnızca bu günlerde listende görünür',
+  weekly: 'günlerini sen seçersin',
+  monthly: 'günlerini sen seçersin',
+  interval: 'zamanı gelince listende görünür',
 };
 
 const EMPTY = {
@@ -82,9 +82,8 @@ export default function HabitFormPage() {
   const editing = Boolean(id);
   const [f, setF] = useState({ ...EMPTY, categoryId: params.get('kategori') });
   const [categories, setCategories] = useState([]);
-  const [more, setMore] = useState(editing);
+  const [more, setMore] = useState(editing || params.has('kategori'));
   const [newCat, setNewCat] = useState(null); // yaziliyorsa metin
-  const [notifDenied, setNotifDenied] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -103,18 +102,7 @@ export default function HabitFormPage() {
     set({ measure, target: measure === 'check' ? null : TARGET_DEFAULT[measure], unit: UNIT_DEFAULT[measure] ?? '' });
   const setFrequency = (frequency) => set({ frequency, freqCount: COUNT_DEFAULT[frequency] ?? null });
 
-  const toggleReminder = async (on) => {
-    if (!on) return set({ reminderTime: null });
-    // Hatirlatma icin tarayicinin bildirim iznini iste; reddedilirse aliskanlik yine de hatirlatmasiz calisir
-    if ('Notification' in window && Notification.permission === 'default') {
-      const r = await Notification.requestPermission();
-      if (r !== 'granted') return setNotifDenied(true);
-    } else if ('Notification' in window && Notification.permission === 'denied') {
-      return setNotifDenied(true);
-    }
-    setNotifDenied(false);
-    set({ reminderTime: '21:30' });
-  };
+  const toggleReminder = (on) => set({ reminderTime: on ? '21:30' : null });
 
   const addCategory = async () => {
     const name = (newCat ?? '').trim();
@@ -144,7 +132,7 @@ export default function HabitFormPage() {
   };
 
   const quit = f.kind === 'quit';
-  const summary = [frequencyText(f), f.anchor?.toLocaleLowerCase('tr-TR'), quit ? 'bırakıyorum' : f.mini ? `mini: ${f.mini}` : null]
+  const summary = [frequencyText(f), f.anchor?.toLocaleLowerCase('tr-TR'), quit ? 'bırakıyorum' : f.mini ? `kolay hali: ${f.mini}` : null]
     .filter(Boolean)
     .join(' · ');
 
@@ -231,7 +219,7 @@ export default function HabitFormPage() {
           <div className="section-label">TÜR</div>
           <div className="segmented in-card">
             {[
-              ['build', 'Kazanmak istiyorum'],
+              ['build', 'Yapmak istiyorum'],
               ['quit', 'Bırakmak istiyorum'],
             ].map(([k, label]) => (
               <button key={k} aria-pressed={f.kind === k} onClick={() => set({ kind: k })}>
@@ -300,41 +288,38 @@ export default function HabitFormPage() {
 
         {more && (
           <>
-            <span className="form-label">Şundan sonra yap</span>
+            <span className="form-label">Ne zaman yapacaksın?</span>
             <Chips options={[...ANCHORS.map((a) => ({ id: a, label: a })), { id: null, label: 'Yok' }]} value={f.anchor} onChange={(a) => set({ anchor: a })} />
             {f.anchor && (
               <>
                 <div className="chain-preview">
-                  <span style={{ color: 'var(--acc)', fontWeight: 700 }}>⛓ Zincir</span>
                   <span>{f.anchor}</span>
                   <span>→</span>
                   <span>{f.name || 'bu alışkanlık'}</span>
                 </div>
                 <div className="sub" style={{ fontSize: 14 }}>
-                  Önceki halka tamamlanınca bu alışkanlık Bugün’de hemen altında belirir.
+                  Alışkanlıkların Bugün ekranında bu sıraya göre dizilir.
                 </div>
               </>
             )}
 
             <label htmlFor="mini" className="form-label">
-              Mini hali
+              Zor günler için kolay hali
             </label>
             <input id="mini" className="input-plain" maxLength={60} placeholder="Örn. 1 sayfa" value={f.mini} onChange={(e) => set({ mini: e.target.value })} />
 
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
-              <span className="form-label">Hatırlat</span>
+              <span className="form-label">Saat</span>
               <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 {f.reminderTime && (
-                  <input type="time" className="time-input" aria-label="Hatırlatma saati" value={f.reminderTime} onChange={(e) => set({ reminderTime: e.target.value || null })} />
+                  <input type="time" className="time-input" aria-label="Saat" value={f.reminderTime} onChange={(e) => set({ reminderTime: e.target.value || null })} />
                 )}
-                <Switch checked={Boolean(f.reminderTime)} onChange={toggleReminder} label="Hatırlat" />
+                <Switch checked={Boolean(f.reminderTime)} onChange={toggleReminder} label="Saat" />
               </span>
             </div>
-            {notifDenied && (
-              <div className="sub" style={{ fontSize: 14 }}>
-                Bildirim izni kapalı. Tarayıcı ayarlarından açabilirsin; alışkanlık hatırlatmasız da çalışır.
-              </div>
-            )}
+            <div className="sub" style={{ fontSize: 14 }}>
+              Seçtiğin saat Bugün ekranında yazar. Bildirim gönderme özelliği henüz hazır değil.
+            </div>
           </>
         )}
       </div>

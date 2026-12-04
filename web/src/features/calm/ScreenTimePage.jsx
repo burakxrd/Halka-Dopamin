@@ -61,7 +61,7 @@ export default function ScreenTimePage() {
       <div>
         <h1 className="h1">Ekran Süresi</h1>
         <div className="sub">
-          “Daha az ekran” hedefin için telefonunun ekran süresi verisini okuyabilir ve istediğin saatlerde uygulamaları kilitleyebiliriz. Veriler telefonda kalır.
+          Telefonda ne kadar vakit geçirdiğini gör. Bu bilgi telefonunda kalır.
         </div>
       </div>
 
@@ -105,15 +105,15 @@ export default function ScreenTimePage() {
         </div>
       )}
 
-      <div className="section-label">DURAKLAMA</div>
+      <div className="section-label">UYGULAMA AÇILMADAN ÖNCE BEKLE</div>
       <div className="small" style={{ padding: '0 4px', marginTop: -6 }}>
-        Seçtiğin uygulamaları açmadan önce Halka araya girer: kısa bir nefes, sonra karar senin.
+        Seçtiğin uygulamayı açtığında birkaç saniye beklersin. Sonra açıp açmayacağına karar verirsin.
       </div>
       <div className="list-card">
         {APPS.map(([k, name]) => (
           <div key={k} className="setting-row">
             <span>{name}</span>
-            <Switch checked={Boolean(prefs[k])} onChange={(v) => update({ [k]: v })} label={`${name} için duraklama`} />
+            <Switch checked={Boolean(prefs[k])} onChange={(v) => update({ [k]: v })} label={`${name} için bekleme`} />
           </div>
         ))}
         <div className="setting-row">
@@ -128,22 +128,22 @@ export default function ScreenTimePage() {
         </div>
       </div>
       <Link to="/duraklama" className="nav-btn" style={{ alignSelf: 'center', display: 'flex', alignItems: 'center' }}>
-        Duraklamayı Önizle
+        Örneğini Gör
       </Link>
 
       <div className="section-label">SINIRLAR</div>
       <div className="list-card">
         <div className="setting-row" style={{ padding: '10px 16px' }}>
           <span>
-            <span style={{ display: 'block' }}>22:00 sonrası sosyal medya kilitli</span>
-            <span className="small">“Yatakta telefon yok” alışkanlığına bağlı</span>
+            <span style={{ display: 'block' }}>22:00’den sonra sosyal medyayı kilitle</span>
+            <span className="small">Sabaha kadar kilitli kalır</span>
           </span>
           <Switch checked={Boolean(prefs.nightLock)} onChange={(v) => update({ nightLock: v })} label="Gece kilidi" />
         </div>
         <div className="setting-row" style={{ padding: '10px 16px' }}>
           <span>
             <span style={{ display: 'block' }}>Odak seansında bildirimleri sustur</span>
-            <span className="small">Odak modunu Halka açıp kapatır</span>
+            <span className="small">Seans bitince yeniden açılır</span>
           </span>
           <Switch checked={Boolean(prefs.focusMute)} onChange={(v) => update({ focusMute: v })} label="Odak modu" />
         </div>

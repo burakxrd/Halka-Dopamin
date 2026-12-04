@@ -4,9 +4,9 @@ import { usePrefs } from '../../core/PrefsContext.jsx';
 import { Sf } from '../../ui/sf.jsx';
 
 const RESULTS = {
-  skip: ['Dürtüyü geçirdin', 'Birkaç saniyelik bir duraklama yetti. Gerçek uygulamada bu, Gelişim’e geçirilen dürtü olarak yazılır.', '#30B0C7'],
-  swap: ['Harika bir takas', 'Gerçek uygulamada seçtiğin alışkanlık açılır; dürtü de geçirilmiş sayılır.', '#0A84FF'],
-  open: ['5 dakikan başladı', 'Uygulama açılır. Süre dolunca nazikçe haber verilir; kararı yine sen verirsin.', 'rgba(142,142,147,.6)'],
+  skip: ['Vazgeçtin', 'Uygulama açılmaz. Vazgeçtiğin Gelişim ekranına kaydedilir.', '#30B0C7'],
+  swap: ['Kitap okumayı seçtin', 'Uygulama açılmaz. Onun yerine seçtiğin alışkanlık açılır.', '#0A84FF'],
+  open: ['5 dakikan başladı', 'Uygulama açılır. 5 dakika dolunca haber verilir.', 'rgba(142,142,147,.6)'],
 };
 const HINTS = ['Nefes al…', 'Nefes al…', 'Tut…', 'Ver…', 'Ver…'];
 
@@ -40,12 +40,12 @@ export default function PausePreviewPage() {
             <span />
           </div>
           <div style={{ fontSize: 30, fontWeight: 700, lineHeight: 1.2 }}>
-            Şu an gerçekten
+            Bu uygulamayı açmak
             <br />
-            bunu mu istiyorsun?
+            istediğine emin misin?
           </div>
           <div className="sub" style={{ fontSize: 17, minHeight: 24 }} aria-live="polite">
-            {ready ? 'Dalga geçti mi? Karar senin.' : HINTS[Math.min(t, 4)]}
+            {ready ? 'Ne yapmak istersin?' : HINTS[Math.min(t, 4)]}
           </div>
           {!ready && (
             <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'center' }}>
@@ -58,13 +58,13 @@ export default function PausePreviewPage() {
           {ready && (
             <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 10, animation: 'tin .3s ease both' }}>
               <button className="btn btn-primary" onClick={() => setResult('skip')}>
-                Vazgeçtim
+                Açma
               </button>
               <button className="btn" style={{ background: 'var(--card)', color: 'var(--text)' }} onClick={() => setResult('swap')}>
-                Yerine: 10 sayfa kitap
+                Bunun Yerine 10 Sayfa Kitap Oku
               </button>
               <button className="btn" style={{ background: 'transparent', color: 'var(--sub)' }} onClick={() => setResult('open')}>
-                5 dakikalığına aç
+                5 Dakikalığına Aç
               </button>
             </div>
           )}

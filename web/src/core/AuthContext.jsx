@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react';
-import { authApi, tokenStore } from './api.js';
+import { SESSION_EXPIRED, authApi, tokenStore } from './api.js';
 import { getAppleCredential } from './appleAuth.js';
 
 const AuthContext = createContext(null);
@@ -14,8 +14,15 @@ export function AuthProvider({ children }) {
     authApi
       .me()
       .then(({ user }) => setUser(user))
-      .catch((err) => err.status === 401 && tokenStore.clear())
+      .catch(() => {}) // 401 ise api.js token'i zaten temizler; ag hatasinda token kalir, sonra tekrar denenir
       .finally(() => setReady(true));
+  }, []);
+
+  // Herhangi bir istek 401 donerse oturumu kapat
+  useEffect(() => {
+    const onExpired = () => setUser(null);
+    window.addEventListener(SESSION_EXPIRED, onExpired);
+    return () => window.removeEventListener(SESSION_EXPIRED, onExpired);
   }, []);
 
   const start = ({ token, user }) => {

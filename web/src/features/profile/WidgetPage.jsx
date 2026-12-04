@@ -55,6 +55,7 @@ export default function WidgetPage() {
     <Screen>
       <BackLink to="/profil">Profil</BackLink>
       <h1 className="h1">Widget ve Kilit Ekranı</h1>
+      <div className="sub">Bu özellik henüz hazır değil. Burada nasıl görüneceğini önizleyebilirsin.</div>
       <div className="segmented">
         {TABS.map((t, i) => (
           <button key={t} aria-pressed={tab === i} onClick={() => setTab(i)}>
@@ -96,7 +97,7 @@ export default function WidgetPage() {
             </div>
           </div>
           <div className="small" style={{ padding: '0 4px' }}>
-            Küçük widget günün halkasını gösterir. Orta boy widget etkileşimlidir: uygulamayı açmadan dokunarak tamamlarsın; sayaçlı alışkanlıklarda her dokunuş +1.
+            Küçük widget bugünkü ilerlemeni, orta boy widget sıradaki alışkanlıklarını gösterir.
           </div>
         </>
       )}
@@ -130,7 +131,7 @@ export default function WidgetPage() {
             )}
           </div>
           <div className="small" style={{ padding: '0 4px' }}>
-            Kilit ekranında üç yuvarlak widget (halka, seri, canım çekiyor) ve sıradaki alışkanlık. “Çekiyor”a dokununca 90 saniyelik dalga sayacı Canlı Etkinlik olarak kilit ekranında akar.
+            Kilit ekranında ilerlemeni, serini, “Canım Çekiyor” düğmesini ve sıradaki alışkanlığını görürsün.
           </div>
         </>
       )}
@@ -149,7 +150,7 @@ export default function WidgetPage() {
             </div>
           </div>
           <div className="small" style={{ padding: '0 4px' }}>
-            Dalga sayacı ve odak seansı Dynamic Island’da akar; dokununca geniş görünüme geçer. Bu özellikler iPhone uygulamasında çalışır.
+            Nefes egzersizinin ve odak seansının kalan süresini ekranın üstünde görürsün.
           </div>
         </>
       )}

@@ -28,9 +28,9 @@ function Spark({ values, color }) {
 
 function InfoSheet({ onClose }) {
   const rows = [
-    ['Ortalama halka', 'O gün vadesi gelen alışkanlıklarının ne kadarını tamamladığın. Mini hal yarım puan sayılır.'],
-    ['Seri', 'En az bir alışkanlık yaptığın ardışık günler. Ayda bir kez “Dün aslında yaptım” ile kurtarabilirsin.'],
-    ['Dürtü haritası', 'Canım çekiyor’da kaydettiğin dalgalar; hangi gün ve saatte geldikleri ve kaçını geçirdiğin. Yargı yok; yalnızca yön.'],
+    ['Ortalama tamamlama', 'Yapman gereken alışkanlıkların ne kadarını yaptığını gösterir. Bir alışkanlığın kolay halini yaparsan yarım sayılır.'],
+    ['Seri', 'Üst üste kaç gün en az bir alışkanlık yaptığını gösterir. Dün işaretlemeyi unuttuysan ayda bir kez sonradan işaretleyebilirsin.'],
+    ['Canının çektiği zamanlar', '“Canım Çekiyor” düğmesini hangi gün ve saatte kullandığını ve kaç kez vazgeçtiğini gösterir.'],
   ];
   return (
     <Sheet title="Nasıl hesaplanıyor?" onClose={onClose}>
@@ -45,7 +45,7 @@ function InfoSheet({ onClose }) {
 }
 
 function ShareSheet({ data, period, onClose, onShared }) {
-  const text = `Halka · ${period.title}: ortalama halka ${pctText(data.average)}.`;
+  const text = `Halka · ${period.title}: alışkanlıklarımı ortalama ${pctText(data.average)} tamamladım.`;
   const share = async () => {
     try {
       if (navigator.share) await navigator.share({ title: 'Halka', text });
@@ -65,9 +65,9 @@ function ShareSheet({ data, period, onClose, onShared }) {
           HALKA · {period.title}
         </span>
         <b style={{ fontSize: 48 }}>{pctText(data.average)}</b>
-        <span>ortalama halka</span>
+        <span>ortalama tamamlama</span>
         <span className="small" style={{ color: 'rgba(255,255,255,.7)' }}>
-          Alışkanlık adları, dürtüler ve notlar paylaşılmaz.
+          Yalnızca bu oran paylaşılır.
         </span>
       </div>
       <button className="btn btn-primary" onClick={share}>
@@ -126,16 +126,16 @@ export default function ProgressPage() {
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
           <span style={{ fontSize: 48, fontWeight: 700, letterSpacing: -1.5, lineHeight: 1 }}>{pctText(data?.average)}</span>
           <span className="sub" style={{ whiteSpace: 'nowrap' }}>
-            ortalama halka
+            ortalama tamamlama
           </span>
           <span style={{ flex: 1 }} />
           <span style={{ fontSize: 14, color: data?.change > 0 ? 'var(--green)' : 'var(--sub)', fontWeight: 600 }}>{change(data?.change)}</span>
         </div>
         <div style={{ fontSize: 16, lineHeight: 1.4 }}>
-          {data?.average == null ? 'Veri biriktikçe gelişimini burada göreceksin.' : `Halkanı ortalama %${data.average} doldurdun. En iyi ${p.noun} ${data.best?.toLocaleLowerCase('tr-TR')}.`}
+          {data?.average == null ? 'Alışkanlıklarını işaretledikçe gelişimini burada göreceksin.' : `Alışkanlıklarını ortalama %${data.average} oranında tamamladın. En iyi ${p.noun} ${data.best?.toLocaleLowerCase('tr-TR')}.`}
         </div>
         <div className="small" style={{ marginTop: -6, color: 'var(--sub2)' }}>
-          Ortalama halka: günlerinde alışkanlıklarının ne kadarını tamamladığın.
+          Bir güne ait oranı görmek için çubuğuna dokun.
         </div>
         <div className="bars" style={{ gap: period === 'month' ? 3 : 8 }}>
           {bars.map((b, i) => (
@@ -153,14 +153,14 @@ export default function ProgressPage() {
         {bars[sel] && (
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 15 }}>
             <span className="sub">{bars[sel].name}</span>
-            <b>{bars[sel].value == null ? 'veri yok' : `%${bars[sel].value} halka`}</b>
+            <b>{bars[sel].value == null ? 'veri yok' : `%${bars[sel].value} tamamlandı`}</b>
           </div>
         )}
       </div>
 
       {detailed && insight && (
         <>
-          <h2 className="h2">Senin için</h2>
+          <h2 className="h2">Öneri</h2>
           <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <div style={{ display: 'flex', gap: 12 }}>
               <span className="badge" style={{ background: '#a855f7', width: 32, height: 32, borderRadius: 9 }}>
@@ -212,18 +212,18 @@ export default function ProgressPage() {
 
       {detailed && (
       <>
-      <h2 className="h2">Dürtü haritası</h2>
+      <h2 className="h2">Canının çektiği zamanlar</h2>
       <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         <div style={{ fontSize: 15, lineHeight: 1.45 }}>
           {data?.cravings.total ? (
             <>
-              <b>Dürtülerin en çok {data.cravings.peak} geliyor.</b>{' '}
+              <b>Canın en çok {data.cravings.peak} bir şey çekiyor.</b>{' '}
               <span className="sub">
-                Bu dönemde {data.cravings.total} dürtünün {data.cravings.passed}’ini geçirdin.
+                {data.cravings.total} kez canın bir şey çekti, {data.cravings.passed} kez vazgeçtin.
               </span>
             </>
           ) : (
-            <span className="sub">Canım çekiyor’u kullandıkça dürtülerinin ne zaman geldiğini burada göreceksin.</span>
+            <span className="sub">“Canım Çekiyor” düğmesini kullandıkça canının en çok ne zaman bir şey çektiğini burada göreceksin.</span>
           )}
         </div>
         <div className="heat">
@@ -244,7 +244,7 @@ export default function ProgressPage() {
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14 }}>
                   <span>{CRAVING_LABELS[t.type]}</span>
                   <span className="sub">
-                    {t.count} · {t.passed} geçti
+                    {t.count} kez · {t.passed} kez vazgeçtin
                   </span>
                 </div>
                 <div className="split-bar">
@@ -254,8 +254,8 @@ export default function ProgressPage() {
               </div>
             ))}
             <div className="cal-legend" style={{ '--c': 'var(--green)' }}>
-              <span className="done">geçirildi</span>
-              <span>kaçırıldı</span>
+              <span className="done">vazgeçtin</span>
+              <span>vazgeçmedin</span>
             </div>
           </div>
         )}
@@ -266,13 +266,13 @@ export default function ProgressPage() {
 
       {detailed && data?.mirror && (
         <>
-          <h2 className="h2">Bu ayın aynası</h2>
+          <h2 className="h2">Bu ayın özeti</h2>
           <div className="tile-grid">
             {[
-              [data.mirror.cravingsPassed, 'dürtüyü geçirdin'],
-              [`${Math.round(data.mirror.focusMinutes / 6) / 10} sa`.replace('.', ','), 'derin odak'],
+              [data.mirror.cravingsPassed, 'kez vazgeçtin'],
+              [`${Math.round(data.mirror.focusMinutes / 6) / 10} sa`.replace('.', ','), 'odaklandın'],
               [data.mirror.pages, 'sayfa okudun'],
-              [data.mirror.perfectDays, 'gün halka %100'],
+              [data.mirror.perfectDays, 'gün hepsini yaptın'],
             ].map(([v, l]) => (
               <div key={l} className="stat">
                 <b>{v}</b>
@@ -285,13 +285,13 @@ export default function ProgressPage() {
 
       {detailed && data?.chain && (
         <>
-          <h2 className="h2">Zincirin</h2>
+          <h2 className="h2">Yılın günleri</h2>
           <Link to="/bahce" className="row-card">
             <span style={{ flex: 1 }}>
               <b style={{ display: 'block' }}>
-                {data.chain.daysThisYear} halka · seri {data.chain.streak} gün
+                Bu yıl {data.chain.daysThisYear} gün · seri {data.chain.streak} gün
               </b>
-              <span className="small">Yılın her günü bir halka. Zinciri gör</span>
+              <span className="small">Alışkanlık yaptığın günleri takvimde gör</span>
             </span>
             <Sf name="chevron.right" size={16} stroke={2.2} style={{ color: 'var(--sub2)' }} />
           </Link>
@@ -319,7 +319,7 @@ function HeatRow({ row, max }) {
         <span
           key={i}
           role="img"
-          aria-label={`${n} dürtü`}
+          aria-label={`${n} kez`}
           className="heat-cell"
           style={{ background: `rgba(90,200,250,${n === 0 ? 0.08 : Math.min(0.95, 0.15 + (n / max) * 0.8).toFixed(2)})`, color: n / max > 0.6 ? '#fff' : 'var(--text)' }}
         >

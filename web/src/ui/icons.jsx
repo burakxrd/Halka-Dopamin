@@ -143,6 +143,12 @@ export const WindIcon = (p) => (
     <path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7" />
   </Icon>
 );
+export const FriendsIcon = (p) => (
+  <Icon size={22} stroke={1.9} {...p}>
+    <circle cx="9" cy="8" r="3.5" />
+    <path d="M2.5 20a6.5 6.5 0 0 1 13 0M15.5 4.8a3.5 3.5 0 0 1 0 6.4M18 14.2a6.5 6.5 0 0 1 3.5 5.8" />
+  </Icon>
+);
 export const ChartIcon = (p) => (
   <Icon size={22} stroke={1.9} {...p}>
     <path d="M3 17l6-6 4 4 8-8M15 7h6v6" />
