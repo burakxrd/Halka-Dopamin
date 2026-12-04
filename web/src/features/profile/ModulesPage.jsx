@@ -2,14 +2,14 @@ import { usePrefs } from '../../core/PrefsContext.jsx';
 import { BackLink, Screen, Switch } from '../../ui/components.jsx';
 
 export const MODULES = [
-  ['modCraving', 'Canım çekiyor', 'Dürtü düğmesi, 90 sn nefes, dürtü kaydı'],
-  ['modPause', 'Duraklama ve Ekran Süresi', 'Uygulama açılmadan önce kısa bir nefes, gece kilidi'],
-  ['modFocus', 'Odak', 'Odak seansı ve sayaç'],
-  ['modCircle', 'Çember', 'Yakınlarınla sessiz destek, Yanındayım'],
-  ['modCategories', 'Kategoriler ve rutinler', 'Alışkanlıkları gruplar, zincir rutinleri'],
-  ['modEvening', 'Akşam kapanışı', 'Günün sonunda 1 dakikalık kapanış'],
-  ['modPrograms', 'Programlar', '21 günlük dijital denge ve kütüphanedeki programlar'],
-  ['modDetailed', 'Ayrıntılı gelişim', 'Grafikler, dürtü haritası ve öneriler'],
+  ['modCraving', 'Canım çekiyor', '90 saniyelik nefes egzersizi'],
+  ['modPause', 'Ekran Süresi', 'Telefonda geçirdiğin süreyi gör ve sınırla'],
+  ['modFocus', 'Odak', 'Çalışırken süre tut'],
+  ['modFriends', 'Arkadaşlar', 'Arkadaşlarını takip et, dürt ve oyun oyna'],
+  ['modCategories', 'Kategoriler', 'Alışkanlıkları gruplara ayırır'],
+  ['modEvening', 'Günü değerlendir', 'Günün nasıl geçtiğini kaydet'],
+  ['modPrograms', '21 günlük program', 'Telefonu azaltmak için günlük görevler'],
+  ['modDetailed', 'Ayrıntılı gelişim', 'Grafikler ve öneriler'],
 ];
 // Bu modullerin hepsi kapaliysa Sakinles sekmesi gizlenir
 export const CALM_MODULES = ['modCraving', 'modPause', 'modFocus', 'modPrograms'];
@@ -21,20 +21,19 @@ export default function ModulesPage() {
   const calm = CALM_MODULES.some(on);
 
   const preview = [
-    'Halka',
-    on('modCircle') && 'Çember satırı',
-    on('modEvening') && 'Akşam kapanışı',
+    'Günlük ilerleme halkası',
+    on('modEvening') && 'Günü değerlendir',
     on('modCategories') ? 'Alışkanlıklar · kategorilere göre' : 'Alışkanlıklar · tek liste',
     on('modCraving') && 'Canım çekiyor düğmesi',
   ].filter(Boolean);
-  const tabs = ['Bugün', ...(calm ? ['Sakinleş'] : []), 'Gelişim'];
+  const tabs = ['Bugün', ...(calm ? ['Sakinleş'] : []), ...(on('modFriends') ? ['Arkadaşlar'] : []), 'Gelişim'];
 
   return (
     <Screen>
       <BackLink to="/profil">Profil</BackLink>
       <div>
         <h1 className="h1">Uygulamanı düzenle</h1>
-        <div className="sub">Sadece işine yarayanı aç. Kapattığın modül her yerden kaybolur, verisi silinmez; açınca kaldığın yerden devam eder.</div>
+        <div className="sub">Kullanmadığın bölümleri kapatabilirsin. Kapattığın bölümün bilgileri silinmez.</div>
       </div>
 
       <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -54,28 +53,27 @@ export default function ModulesPage() {
           </div>
         </div>
         <span className="small">
-          {tabs.length} sekme · {count} modül açık{count === 0 ? ' · en sade hal' : count === MODULES.length ? ' · uygulamanın tamamı' : ''}
+          {tabs.length} sekme · {count} bölüm açık
         </span>
       </div>
 
-      <div className="section-label">ÇEKİRDEK</div>
+      <div className="section-label">HER ZAMAN AÇIK</div>
       <div className="list-card">
         {[
-          ['Bugün', 'Halka ve alışkanlıkların'],
-          ['Seri ve mini hal', 'Zinciri kırma, zor günde küçük adım'],
+          ['Bugün', 'Alışkanlıkların ve günlük ilerlemen'],
+          ['Seri', 'Üst üste kaç gün alışkanlık yaptığın'],
         ].map(([t, d]) => (
           <div key={t} className="setting-row" style={{ padding: '10px 16px' }}>
             <span>
               <span style={{ display: 'block' }}>{t}</span>
               <span className="small">{d}</span>
             </span>
-            <span className="small">Her zaman açık</span>
           </div>
         ))}
       </div>
 
       <div className="section-label" style={{ display: 'flex', justifyContent: 'space-between' }}>
-        <span>MODÜLLER</span>
+        <span>BÖLÜMLER</span>
         <span>
           {count} / {MODULES.length} açık
         </span>
@@ -94,7 +92,7 @@ export default function ModulesPage() {
 
       <div style={{ display: 'flex', gap: 10 }}>
         <button className="btn" style={{ background: 'var(--card)', color: 'var(--text)' }} onClick={() => update(Object.fromEntries(MODULES.map(([k]) => [k, false])))}>
-          En Sade
+          Hepsini Kapat
         </button>
         <button className="btn btn-primary" onClick={() => update(Object.fromEntries(MODULES.map(([k]) => [k, true])))}>
           Hepsini Aç

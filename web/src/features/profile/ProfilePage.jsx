@@ -6,13 +6,13 @@ import { usePrefs } from '../../core/PrefsContext.jsx';
 import { getThemePref, setThemePref } from '../../core/theme.js';
 import { Alert, BackLink, PasswordField, Screen, Sheet, useToast } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
+import { MODULES } from './ModulesPage.jsx';
 
 const THEMES = [
   { id: 'system', label: 'Sistemle aynı' },
   { id: 'light', label: 'Aydınlık' },
   { id: 'dark', label: 'Karanlık' },
 ];
-const MODULE_KEYS = ['modCraving', 'modPause', 'modFocus', 'modCircle', 'modCategories', 'modEvening', 'modPrograms', 'modDetailed'];
 
 function Row({ icon, label, value, to, onClick, danger }) {
   const content = (
@@ -116,8 +116,8 @@ export default function ProfilePage() {
     }
   };
 
-  const modulesOn = MODULE_KEYS.filter((k) => prefs[k] !== false).length;
-  const notifOn = ['notifMorning', 'notifWarning', 'notifStreak', 'notifEvening', 'notifCircle'].filter((k) => prefs[k]).length;
+  const modulesOn = MODULES.filter(([k]) => prefs[k] !== false).length;
+  const notifOn = ['notifMorning', 'notifStreak', 'notifEvening', 'notifCircle'].filter((k) => prefs[k]).length;
 
   return (
     <Screen>
@@ -129,7 +129,7 @@ export default function ProfilePage() {
         <div style={{ fontSize: 22, fontWeight: 700, marginTop: 6 }}>{user.name}</div>
         <div className="sub">{user.email}</div>
         <Link to="/bahce" className="link" style={{ display: 'flex', alignItems: 'center', gap: 4, minHeight: 36, fontSize: 15 }}>
-          {s?.rings ?? 0} halka · zinciri gör
+          {s?.rings ?? 0} gün alışkanlık yaptın
           <Sf name="chevron.right" size={14} stroke={2.2} />
         </Link>
       </div>
@@ -145,7 +145,7 @@ export default function ProfilePage() {
         </span>
         <span className="mini-stat">
           <b>{s?.cravingsPassed ?? '—'}</b>
-          <span>yenilen dürtü</span>
+          <span>kez vazgeçtin</span>
         </span>
       </Link>
 
@@ -160,11 +160,11 @@ export default function ProfilePage() {
       <div className="section-label">TERCİHLER</div>
       <div className="list-card">
         <Row icon="list.bullet" label="Alışkanlıklar" value={s?.habitCount} to="/aliskanliklar" />
-        <Row icon="square.grid.2x2" label="Uygulamanı düzenle" value={`${modulesOn} modül`} to="/moduller" />
+        <Row icon="square.grid.2x2" label="Uygulamanı düzenle" value={`${modulesOn} bölüm`} to="/moduller" />
         <Row icon="sun.max" label="Görünüm" value={THEMES.find((t) => t.id === theme).label} onClick={() => setSheet('theme')} />
         <Row icon="bell" label="Bildirimler" value={notifOn ? `${notifOn} açık` : 'Kapalı'} to="/bildirimler" />
         <Row icon="square.grid.2x2" label="Widget ve Kilit Ekranı" to="/widget" />
-        {prefs.modCircle !== false && <Row icon="heart" label="Çemberim" to="/cember" />}
+        <Row icon="lightbulb" label="Uygulama tanıtımı" to="/baslangic?bolum=tanitim" />
       </div>
 
       <div className="section-label">VERİ</div>
@@ -198,7 +198,7 @@ export default function ProfilePage() {
               </button>
             ))}
           </div>
-          <div className="small">“Sistemle aynı” seçiliyken Halka cihazının aydınlık / karanlık ayarını izler.</div>
+          <div className="small">“Sistemle aynı” seçiliyken telefonunun aydınlık / karanlık ayarı kullanılır.</div>
         </Sheet>
       )}
       {sheet === 'name' && (
@@ -224,7 +224,7 @@ export default function ProfilePage() {
       )}
       {sheet === 'logout' && (
         <Sheet title="Çıkış yapılsın mı?" action="Vazgeç" onClose={() => setSheet(null)}>
-          <div className="sub">Verilerin hesabında kalır; tekrar giriş yaptığında her şey yerinde olur.</div>
+          <div className="sub">Verilerin hesabında kalır; tekrar giriş yaptığında hepsini görürsün.</div>
           <button className="btn btn-primary" onClick={logout}>
             Çıkış Yap
           </button>
@@ -232,7 +232,7 @@ export default function ProfilePage() {
       )}
       {sheet === 'delete' && (
         <Sheet title="Hesap silinsin mi?" action="Vazgeç" onClose={() => setSheet(null)}>
-          <div className="sub">Hesabın, alışkanlıkların, geçmişin ve çember üyeliğin kalıcı olarak silinir. Bu geri alınamaz. İstersen önce verilerini indir.</div>
+          <div className="sub">Hesabın, alışkanlıkların, geçmişin, oyunların ve arkadaş grubu üyeliğin kalıcı olarak silinir. Bu geri alınamaz. İstersen önce verilerini indir.</div>
           <button className="btn" style={{ background: 'var(--red)', color: '#fff' }} onClick={deleteAccount}>
             Hesabı Kalıcı Olarak Sil
           </button>

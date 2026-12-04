@@ -69,7 +69,7 @@ export default function LibraryPage() {
         </span>
         <span style={{ flex: 1 }}>
           <b style={{ display: 'block' }}>Kendin oluştur</b>
-          <span className="small">Tür, sıklık ve zincir senin elinde</span>
+          <span className="small">Adını, türünü ve günlerini sen belirle</span>
         </span>
         <Sf name="chevron.right" size={16} stroke={2.2} style={{ color: 'var(--sub2)' }} />
       </Link>
@@ -79,8 +79,8 @@ export default function LibraryPage() {
         <span className="eyebrow" style={{ color: 'var(--acc)' }}>
           PROGRAM
         </span>
-        <b style={{ fontSize: 17 }}>21 günlük dijital denge</b>
-        <span className="small">21 gün · her gün küçük bir adım</span>
+        <b style={{ fontSize: 17 }}>21 günde daha az telefon</b>
+        <span className="small">21 gün · her gün küçük bir görev</span>
       </Link>
 
       <div className="scroll-x">

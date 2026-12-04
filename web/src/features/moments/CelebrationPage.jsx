@@ -3,13 +3,13 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Screen } from '../../ui/components.jsx';
 
 const MOMENTS = {
-  day: { title: 'Gün tamam', text: 'Bugünkü halkan doldu. Gerisini yarına bırak.', button: 'Harika' },
-  7: { title: 'Bir hafta', text: 'Yedi gündür kendine verdiğin sözü tutuyorsun.', button: 'Devam' },
-  30: { title: 'Bir ay', text: 'Otuz gün. Artık bu bir deneme değil, senin bir parçan.', button: 'Devam' },
-  100: { title: 'Yüz gün', text: 'Yüz gün boyunca küçük adımlar. Halkan yeni bir renge kavuştu.', button: 'Devam' },
+  day: { title: 'Kaydedildi', text: 'Bugünü değerlendirdin. Yarın görüşürüz.', button: 'Bugün’e Dön' },
+  7: { title: 'Bir hafta', text: '7 gündür her gün en az bir alışkanlığını yapıyorsun.', button: 'Devam' },
+  30: { title: 'Bir ay', text: '30 gündür her gün en az bir alışkanlığını yapıyorsun.', button: 'Devam' },
+  100: { title: 'Yüz gün', text: '100 gündür her gün en az bir alışkanlığını yapıyorsun.', button: 'Devam' },
 };
 
-// Gunu kapatinca gelen an. Seri 7 / 30 / 100 gune ulastiysa o kutlanir. Konfeti yok.
+// Gunu kapatinca gelen an. Seri 7 / 30 / 100 gune ulastiysa o kutlanir.
 export default function CelebrationPage() {
   const [params] = useSearchParams();
   const streak = params.get('seri');
@@ -49,9 +49,6 @@ export default function CelebrationPage() {
         <Link to="/" className="btn btn-primary" style={{ marginTop: 16, height: 56, borderRadius: 28 }}>
           {m.button}
         </Link>
-      </div>
-      <div className="small" style={{ textAlign: 'center', marginTop: 'auto' }}>
-        Halka %100 olunca bir kez yumuşakça parlar, telefon tek kez titrer. Konfeti yok.
       </div>
     </Screen>
   );

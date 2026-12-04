@@ -45,7 +45,7 @@ export default function ArchivePage() {
       <BackLink to="/aliskanliklar">Alışkanlıklar</BackLink>
       <div>
         <h1 className="h1">Arşiv</h1>
-        <div className="sub">Ara verdiğin alışkanlıklar burada bekler. Geçmişleri silinmez.</div>
+        <div className="sub">Ara verdiğin alışkanlıklar burada durur. Geçmişleri silinmez.</div>
       </div>
 
       {list?.length > 0 && (
@@ -60,7 +60,7 @@ export default function ArchivePage() {
                   <span style={{ minWidth: 0 }}>
                     <span style={{ display: 'block' }}>{h.name}</span>
                     <span className="small" style={{ display: 'block' }}>
-                      {h.successDays} gün yapıldı · {monthName(h.archivedAt)}’da ara verildi
+                      {h.successDays} gün yapıldı · arşivlendi: {monthName(h.archivedAt)}
                     </span>
                   </span>
                 </button>
@@ -80,7 +80,7 @@ export default function ArchivePage() {
         <div className="card empty">
           <Sf name="archivebox" size={28} stroke={2} style={{ alignSelf: 'center', color: 'var(--sub2)' }} />
           <div style={{ fontSize: 17, fontWeight: 600 }}>Arşiv boş</div>
-          <div className="sub">Ara verdiğin alışkanlıklar burada bekler.</div>
+          <div className="sub">Arşivlediğin alışkanlıkları burada görürsün.</div>
         </div>
       )}
 

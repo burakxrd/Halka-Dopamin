@@ -175,3 +175,39 @@ alter table public.circle_goal_marks enable row level security;
 -- anon/authenticated roller bu tablolara erisemez; sunucumuz postgres rolüyle baglandigi icin etkilenmez.
 alter table public.users enable row level security;
 alter table public.password_resets enable row level security;
+
+-- Arkadaslar: yapilanlari paylasma, durtme, birlikte oynanan oyunlar
+alter table public.circle_members add column if not exists share_habits boolean not null default true;
+alter table public.circles alter column goal set default 'Saat 22:00’den sonra telefonu yatak odasına almamak';
+update public.circles set goal = 'Saat 22:00’den sonra telefonu yatak odasına almamak' where goal = 'Telefon 22:00’de yatak odasının dışında';
+
+create table if not exists public.circle_pokes (
+  id         uuid primary key default gen_random_uuid(),
+  circle_id  uuid not null references public.circles(id) on delete cascade,
+  from_user  uuid not null references public.users(id) on delete cascade,
+  to_user    uuid not null references public.users(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  seen_at    timestamptz
+);
+create index if not exists circle_pokes_to_idx on public.circle_pokes(to_user, created_at desc);
+
+create table if not exists public.games (
+  id         uuid primary key default gen_random_uuid(),
+  circle_id  uuid not null references public.circles(id) on delete cascade,
+  type       text not null,           -- chess / pairs / word
+  player1    uuid not null references public.users(id) on delete cascade,
+  player2    uuid not null references public.users(id) on delete cascade,
+  turn       uuid,
+  status     text not null default 'active', -- active / finished
+  winner     uuid,                    -- beraberlikte null
+  reason     text,
+  state      jsonb not null,
+  version    int not null default 1,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists games_player1_idx on public.games(player1);
+create index if not exists games_player2_idx on public.games(player2);
+
+alter table public.circle_pokes enable row level security;
+alter table public.games enable row level security;

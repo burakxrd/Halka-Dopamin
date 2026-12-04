@@ -5,6 +5,12 @@
     "install:all": "npm install --prefix server && npm install --prefix web",
     "db:migrate": "npm run db:migrate --prefix server",
     "dev:server": "npm run dev --prefix server",
-    "dev:web": "npm run dev --prefix web"
+    "dev:web": "npm run dev --prefix web",
+    "build": "npm run build --prefix web",
+    "start": "npm start --prefix server",
+    "test": "npm test --prefix server",
+    "lint": "npm run lint --prefix web",
+    "check": "npm test && npm run lint && npm run build",
+    "secret": "npm run secret --prefix server"
   }
 }

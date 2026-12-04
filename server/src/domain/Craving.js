@@ -8,8 +8,8 @@ export const CRAVING_NOTE_MAX = 200;
 
 export const Craving = {
   validate({ type, outcome, alternative, notifyCircle }) {
-    if (!CRAVING_TYPES.includes(type)) throw ValidationError('Geçersiz dürtü türü.');
-    if (!CRAVING_OUTCOMES.includes(outcome)) throw ValidationError('Dalganın nasıl geçtiğini seç.');
+    if (!CRAVING_TYPES.includes(type)) throw ValidationError('Geçersiz istek türü.');
+    if (!CRAVING_OUTCOMES.includes(outcome)) throw ValidationError('İsteğinin geçip geçmediğini seç.');
     if (alternative != null && !CRAVING_ALTERNATIVES.includes(alternative)) throw ValidationError('Geçersiz alternatif.');
     return { type, outcome, alternative: alternative ?? null, notifyCircle: Boolean(notifyCircle) };
   },

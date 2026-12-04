@@ -1,76 +1,126 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { habitApi } from '../../core/api.js';
+import { useAuth } from '../../core/AuthContext.jsx';
 import { usePrefs } from '../../core/PrefsContext.jsx';
-import { Alert, Screen, Switch } from '../../ui/components.jsx';
+import { Alert, LogoMark, Screen } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
-import { MODULES } from '../profile/ModulesPage.jsx';
 
 const GOALS = [
-  { id: 'screen', label: 'Daha az ekran', icon: 'iphone', color: '#5e5ce6' },
-  { id: 'sleep', label: 'Daha iyi uyku', icon: 'moon', color: '#8b5cf6' },
-  { id: 'focus', label: 'Odaklanmak', icon: 'target', color: '#ff9500' },
-  { id: 'move', label: 'Daha hareketli', icon: 'figure.walk', color: '#30c48d' },
-  { id: 'calm', label: 'Sakin bir zihin', icon: 'water.waves', color: '#20b8a0' },
+  { id: 'screen', label: 'Telefonu daha az kullanmak', icon: 'iphone', color: '#5e5ce6' },
+  { id: 'sleep', label: 'Daha iyi uyumak', icon: 'moon', color: '#8b5cf6' },
+  { id: 'focus', label: 'Daha iyi odaklanmak', icon: 'target', color: '#ff9500' },
+  { id: 'move', label: 'Daha çok hareket etmek', icon: 'figure.walk', color: '#30c48d' },
+  { id: 'calm', label: 'Daha sakin olmak', icon: 'water.waves', color: '#20b8a0' },
   { id: 'read', label: 'Daha çok okumak', icon: 'book', color: '#ff375f' },
-];
-
-const HOURS = [
-  ['morning', 'Sabah, uyanınca'],
-  ['afternoon', 'Öğleden sonra'],
-  ['evening', 'Akşam yemeğinden sonra'],
-  ['night', '22:00 sonrası'],
 ];
 
 // Hedefe gore onerilen baslangic aliskanliklari
 const SUGGEST = {
-  screen: [{ name: 'Yatakta telefon yok', sub: 'Bırakıyorum · 22:00 sonrası', icon: 'phone', color: '#ff375f', kind: 'quit', categoryName: 'Dijital denge' }],
-  sleep: [{ name: '23:30’da ekranlar kapalı', sub: 'Her gün · mini: şarjı dışarıda bırak', icon: 'moon', color: '#8b5cf6', mini: 'şarjı dışarıda bırak', categoryName: 'Akşam' }],
+  screen: [{ name: 'Yatakta telefon yok', sub: 'Her gün', icon: 'phone', color: '#ff375f', kind: 'quit', categoryName: 'Telefon kullanımı' }],
+  sleep: [{ name: '23:30’da ekranları kapat', sub: 'Her gün', icon: 'moon', color: '#8b5cf6', mini: 'telefonu başka odada şarj et', categoryName: 'Akşam' }],
   focus: [
-    { name: '25 dk derin çalışma', sub: 'Hafta içi · mini: 5 dakika', icon: 'clock', color: '#5e5ce6', measure: 'duration', target: 25, unit: 'dk', frequency: 'days', freqDays: [0, 1, 2, 3, 4], mini: '5 dakika', categoryName: 'Zihin ve odak' },
-    { name: 'Günün tek önceliği', sub: 'Her sabah · mini: bir cümle', icon: 'list', color: '#ff9500', mini: 'bir cümle', categoryName: 'Sabah rutini' },
+    { name: '25 dk odaklanarak çalış', sub: 'Hafta içi her gün', icon: 'clock', color: '#5e5ce6', measure: 'duration', target: 25, unit: 'dk', frequency: 'days', freqDays: [0, 1, 2, 3, 4], mini: '5 dakika', categoryName: 'Zihin ve odak' },
+    { name: 'Günün en önemli işini seç', sub: 'Her gün', icon: 'list', color: '#ff9500', categoryName: 'Sabah rutini' },
   ],
-  move: [{ name: '10 dk yürüyüş', sub: 'Her gün · mini: kapıya kadar', icon: 'walk', color: '#30c48d', measure: 'duration', target: 10, unit: 'dk', mini: 'kapıya kadar', categoryName: 'Sağlık' }],
-  calm: [{ name: '3 nefes', sub: 'Her gün · öğleden sonra', icon: 'mind', color: '#20b8a0', categoryName: 'Zihin ve odak' }],
-  read: [{ name: '20 sayfa kitap', sub: 'Her gün · mini: 1 sayfa', icon: 'book', color: '#8b5cf6', measure: 'count', target: 20, unit: 'sayfa', mini: '1 sayfa', categoryName: 'Zihin ve odak' }],
+  move: [{ name: '10 dk yürüyüş', sub: 'Her gün', icon: 'walk', color: '#30c48d', measure: 'duration', target: 10, unit: 'dk', mini: '2 dakika', categoryName: 'Sağlık' }],
+  calm: [{ name: '3 derin nefes al', sub: 'Her gün', icon: 'mind', color: '#20b8a0', categoryName: 'Zihin ve odak' }],
+  read: [{ name: '20 sayfa kitap', sub: 'Her gün', icon: 'book', color: '#8b5cf6', measure: 'count', target: 20, unit: 'sayfa', mini: '1 sayfa', categoryName: 'Zihin ve odak' }],
 };
 
-// Hedefe gore acilacak moduller
-const GOAL_MODULES = {
-  screen: ['modCraving', 'modPause'],
-  sleep: ['modEvening'],
-  focus: ['modFocus'],
-  move: ['modCategories'],
-  calm: ['modCraving'],
-  read: ['modPrograms'],
-};
+// Gercek satirin aynisi: kullanici isaretlemeyi burada dener
+function TryRow() {
+  const [done, setDone] = useState(false);
+  return (
+    <>
+      <div className={`habit-row ${done ? 'done' : ''}`} style={{ '--c': '#0a84ff' }}>
+        <span className="fill" style={{ width: done ? '100%' : 0 }} />
+        <span className="ic">
+          <Sf name="drop" size={20} />
+        </span>
+        <span className="txt">
+          <b>Bir bardak su iç</b>
+          <span>{done ? 'tamamlandı' : 'yapınca yuvarlağa dokun'}</span>
+        </span>
+        <button className="tap" aria-label={done ? 'Geri al' : 'Tamamla'} onClick={() => setDone(!done)}>
+          {done ? (
+            <span className="tick">
+              <Sf name="checkmark" size={18} stroke={2.6} />
+            </span>
+          ) : (
+            <span className="empty-circle" />
+          )}
+        </button>
+      </div>
+      <div className="small" aria-live="polite">
+        {done ? 'Harika! İşaretlemek bu kadar kolay.' : 'Denemek için sağdaki yuvarlağa dokun.'}
+      </div>
+    </>
+  );
+}
 
+const Badge = ({ color, children }) => (
+  <span className="badge" style={{ background: color, width: 84, height: 84, borderRadius: 24, fontSize: 44 }}>
+    {children}
+  </span>
+);
+
+const intro = (name) => [
+  { title: `Hoş geldin, ${name}!`, text: 'Halka, iyi alışkanlıklar kazanmana ve telefonda daha az vakit geçirmene yardım eder. Uygulamayı kısaca tanıyalım.', art: <LogoMark size={130} /> },
+  { title: 'Alışkanlıklarını işaretle', text: 'Alışkanlıkların Bugün ekranında listelenir. Yaptıkça işaretlersin ve günlük halkan dolar.', art: <TryRow /> },
+  {
+    title: 'Zorlandığında yardım al',
+    text: 'Canın telefona bakmak, atıştırmak ya da sigara içmek istediğinde “Canım Çekiyor” düğmesine dokun. 90 saniyelik nefes egzersizi sana yardım eder.',
+    art: (
+      <Badge color="#ff375f">
+        <Sf name="water.waves" size={44} />
+      </Badge>
+    ),
+  },
+  {
+    title: 'Arkadaşlarını davet et',
+    text: 'Arkadaşlar ekranında birbirinizin yaptıklarını görebilir, birbirinizi dürtebilir ve satranç gibi oyunlar oynayabilirsiniz.',
+    art: (
+      <div style={{ display: 'flex', gap: 14 }}>
+        <Badge color="#20b8a0">
+          <Sf name="hand.point" size={44} />
+        </Badge>
+        <Badge color="#5e5ce6">{'♞︎'}</Badge>
+      </div>
+    ),
+  },
+];
+
+// Yeni hesap: hos geldin + tanitim, sonra hedef ve ilk aliskanliklar.
+// ?bolum=tanitim yalnizca tanitimi (Profil), ?bolum=hedef yalnizca hedef secimini (Bugun) acar.
 export default function OnboardingPage() {
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const part = params.get('bolum');
+  const { user } = useAuth();
   const { update } = usePrefs();
-  const [step, setStep] = useState(1);
-  const [goals, setGoals] = useState(['screen', 'focus']);
-  const [hour, setHour] = useState('night');
+  const slides = part === 'hedef' ? [] : intro(user.name.trim().split(/\s+/)[0]);
+  const total = slides.length + (part === 'tanitim' ? 0 : 2);
+  const [step, setStep] = useState(0);
+  const [goals, setGoals] = useState([]);
   const [off, setOff] = useState([]); // kapatilan oneriler
-  const [modOverride, setModOverride] = useState({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+
+  const slide = slides[step];
+  const stage = step - slides.length; // 0: hedef, 1: oneriler
+  const last = step === total - 1;
 
   const pickGoal = (id) =>
     setGoals((g) => {
       if (g.includes(id)) return g.filter((x) => x !== id);
-      const next = [...g, id];
-      return next.length > 2 ? next.slice(1) : next; // en fazla iki
+      return [...g, id].slice(-2); // en fazla iki
     });
-
   const suggestions = goals.flatMap((g) => SUGGEST[g]);
-  const defaults = Object.fromEntries(MODULES.map(([k]) => [k, false]));
-  goals.forEach((g) => GOAL_MODULES[g].forEach((k) => (defaults[k] = true)));
-  defaults.modCategories ||= goals.length > 1;
-  defaults.modDetailed = true; // Gelisim ekrani bos kalmasin
-  const modules = { ...defaults, ...modOverride };
+  const chosen = suggestions.filter((s) => !off.includes(s.name));
 
-  const skip = async () => {
+  const leave = async () => {
+    if (part === 'tanitim') return navigate('/profil', { replace: true });
     await update({ onboarded: true });
     navigate('/', { replace: true });
   };
@@ -78,40 +128,51 @@ export default function OnboardingPage() {
   const finish = async () => {
     setBusy(true);
     setError('');
-    // Bildirim izni burada, baglamiyla birlikte istenir; reddedilirse uygulama yine calisir
-    if ('Notification' in window && Notification.permission === 'default') await Notification.requestPermission().catch(() => {});
     try {
-      const items = suggestions.filter((s) => !off.includes(s.name)).map(({ sub, ...h }) => h);
-      if (items.length) await habitApi.createMany(items);
-      await update({ ...modules, hardHour: hour, onboarded: true });
-      navigate('/', { replace: true });
+      if (chosen.length) await habitApi.createMany(chosen.map(({ sub: _sub, ...h }) => h));
+      await leave();
     } catch (e) {
       setError(e.message);
       setBusy(false);
     }
   };
 
+  const next = () => {
+    if (!last) return setStep(step + 1);
+    return part === 'tanitim' ? leave() : finish();
+  };
+
   return (
     <Screen className="craving">
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <div className="steps" aria-label={`Adım ${step} / 3`}>
-          {[1, 2, 3].map((i) => (
+        <div className="steps" aria-label={`Adım ${step + 1} / ${total}`}>
+          {Array.from({ length: total }, (_, i) => (
             <span key={i} className={i <= step ? 'on' : undefined} />
           ))}
         </div>
-        <button className="nav-btn" onClick={skip}>
-          Atla
+        <button className="nav-btn" onClick={() => (slide && part !== 'tanitim' ? setStep(slides.length) : leave())}>
+          {part === 'tanitim' ? 'Kapat' : slide ? 'Tanıtımı Geç' : 'Atla'}
         </button>
       </div>
 
-      {step === 1 && (
+      {slide && (
+        <div key={step} className="phase intro">
+          <div className="intro-art">{slide.art}</div>
+          <h1 className="h1" style={{ fontSize: 30 }}>
+            {slide.title}
+          </h1>
+          <div className="sub">{slide.text}</div>
+        </div>
+      )}
+
+      {stage === 0 && (
         <div className="phase">
           <div>
             <h1 className="h1" style={{ fontSize: 30 }}>
-              Neyi değiştirmek istiyorsun?
+              Hedefin ne?
             </h1>
             <div className="sub" style={{ fontSize: 16, marginTop: 4 }}>
-              En fazla iki tane seç. Sonra her zaman değiştirebilirsin.
+              Bir ya da iki hedef seç. Sana uygun alışkanlıklar önereceğiz.
             </div>
           </div>
           <div className="tile-grid">
@@ -127,37 +188,14 @@ export default function OnboardingPage() {
         </div>
       )}
 
-      {step === 2 && (
+      {stage === 1 && (
         <div className="phase">
           <div>
             <h1 className="h1" style={{ fontSize: 30 }}>
-              En zor saatin hangisi?
+              Sana önerdiğimiz alışkanlıklar
             </h1>
             <div className="sub" style={{ fontSize: 16, marginTop: 4 }}>
-              O saatten 15 dakika önce nazikçe haber veririz.
-            </div>
-          </div>
-          <div className="list-card">
-            {HOURS.map(([id, label]) => (
-              <button key={id} className="list-row" aria-pressed={hour === id} onClick={() => setHour(id)}>
-                <span style={{ flex: 1 }}>{label}</span>
-                <span className="check">
-                  <Sf name="checkmark" size={18} stroke={2.4} />
-                </span>
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {step === 3 && (
-        <div className="phase">
-          <div>
-            <h1 className="h1" style={{ fontSize: 30 }}>
-              Senin için başlangıç
-            </h1>
-            <div className="sub" style={{ fontSize: 16, marginTop: 4 }}>
-              Seçtiğin hedeflere göre küçük adımlar. İstemediğini kapat; sonra ekleyip çıkarabilirsin.
+              İstemediğinin işaretini kaldır. Daha sonra yenilerini ekleyebilirsin.
             </div>
           </div>
           <div className="list-card">
@@ -183,36 +221,16 @@ export default function OnboardingPage() {
               );
             })}
           </div>
-          <div className="banner" style={{ alignItems: 'flex-start' }}>
-            <Sf name="water.waves" size={20} stroke={2} style={{ color: 'var(--acc)', flex: 'none' }} />
-            <span>
-              <b>Canım Çekiyor:</b> Bir dürtü geldiğinde Bugün ekranındaki bu butona dokun; 90 saniyede dalgayı birlikte geçiririz.
-            </span>
-          </div>
-          <div className="section-label">UYGULAMANDA AÇIK OLACAKLAR</div>
-          <div className="list-card">
-            {MODULES.map(([k, t, d]) => (
-              <div key={k} className="setting-row" style={{ padding: '10px 16px' }}>
-                <span>
-                  <span style={{ display: 'block' }}>{t}</span>
-                  <span className="small">{d}</span>
-                </span>
-                <Switch checked={modules[k]} onChange={(v) => setModOverride((o) => ({ ...o, [k]: v }))} label={t} />
-              </div>
-            ))}
-          </div>
-          <div className="small">Hedeflerine göre seçildi. Profil › Uygulamanı düzenle’den istediğin zaman değiştirebilirsin.</div>
         </div>
       )}
 
       <Alert>{error}</Alert>
-      {step < 3 ? (
-        <button className="btn btn-primary" disabled={step === 1 && !goals.length} onClick={() => setStep(step + 1)}>
-          Devam
-        </button>
-      ) : (
-        <button className="btn btn-primary" disabled={busy} onClick={finish}>
-          Bu Alışkanlıklarla Başla
+      <button className="btn btn-primary" disabled={busy || (stage === 0 && !goals.length)} onClick={next}>
+        {!last ? 'Devam' : part === 'tanitim' ? 'Bitti' : chosen.length ? 'Alışkanlıkları Ekle ve Başla' : 'Başla'}
+      </button>
+      {step > 0 && (
+        <button className="nav-btn" style={{ alignSelf: 'center' }} onClick={() => setStep(step - 1)}>
+          Geri
         </button>
       )}
     </Screen>

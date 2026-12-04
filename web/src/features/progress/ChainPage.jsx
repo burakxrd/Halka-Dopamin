@@ -7,7 +7,7 @@ const MONTHS = ['OCAK', 'ŞUBAT', 'MART', 'NİSAN', 'MAYIS', 'HAZİRAN', 'TEMMUZ
 // Her ayin kendi rengi
 const MONTH_COLORS = ['#ff5f8f', '#e9579f', '#c95fd8', '#a066f0', '#7c6cf0', '#5e8bff', '#4fb0f5', '#34c3b5', '#3cc76a', '#9cc84a', '#f2b13c', '#ff8a5b'];
 
-// "Zinciri kirma": yilin her gunu bir halka
+// Yilin gunleri: her gun bir halka
 export default function ChainPage() {
   const [data, setData] = useState(null);
   const [toast, toastView] = useToast({ low: true });
@@ -17,7 +17,7 @@ export default function ChainPage() {
   }, []);
 
   const share = async () => {
-    const text = `Halka · ${data.year}: ${data.rings} halka, en uzun zincir ${data.longest} gün.`;
+    const text = `Halka · ${data.year}: ${data.rings} gün alışkanlıklarımı yaptım, en uzun serim ${data.longest} gün.`;
     try {
       if (navigator.share) await navigator.share({ title: 'Halka', text });
       else {
@@ -30,7 +30,6 @@ export default function ChainPage() {
   };
 
   const months = data ? MONTHS.map((name, m) => ({ name, color: MONTH_COLORS[m], days: data.days.filter((d) => Number(d.day.slice(5, 7)) === m + 1) })) : [];
-  const todayLabel = data ? new Date(data.today + 'T12:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' }) : '';
 
   return (
     <Screen>
@@ -46,44 +45,44 @@ export default function ChainPage() {
       {data && (
         <>
           <div>
-            <div className="sub">Zinciri kırma · {data.year}</div>
-            <h1 className="h1">{data.rings} halka</h1>
+            <div className="sub">Yılın günleri · {data.year}</div>
+            <h1 className="h1">{data.rings} gün</h1>
             <div className="sub">
-              Bugün {todayLabel} · seri {data.streak} gün
+              Bu kadar gün en az bir alışkanlık yaptın. Şu anki serin {data.streak} gün.
             </div>
           </div>
 
           <div className="stat3">
             <div className="mini-stat">
               <b>{data.longest} gün</b>
-              <span>en uzun zincir</span>
+              <span>en uzun seri</span>
             </div>
             <div className="mini-stat">
               <b>{data.miniSaved}</b>
-              <span>mini halle kurtarılan</span>
+              <span>gün kolay hali</span>
             </div>
             <div className="mini-stat">
               <b>{data.remaining}</b>
-              <span>gün kaldı</span>
+              <span>gün kaldı (bu yıl)</span>
             </div>
           </div>
 
           <div className="chain-legend">
             <span>
-              <i className="link-ring full" /> tam gün
+              <i className="link-ring full" /> yapıldı
             </span>
             <span>
-              <i className="link-ring mini" /> mini hal
+              <i className="link-ring mini" /> kolay hali
             </span>
             <span>
-              <i className="link-ring missed" /> kaçan gün
+              <i className="link-ring missed" /> yapılmadı
             </span>
             <span>
-              <i className="link-ring future" /> gelecek
+              <i className="link-ring future" /> gelecek gün
             </span>
           </div>
 
-          <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }} role="img" aria-label={`${data.year} zinciri: ${data.rings} gün tamamlandı`}>
+          <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }} role="img" aria-label={`${data.year}: ${data.rings} gün alışkanlık yapıldı`}>
             {months.map((m) => (
               <div key={m.name} style={{ '--m': m.color }}>
                 <div className="chain-month">{m.name}</div>
@@ -97,10 +96,9 @@ export default function ChainPage() {
           </div>
 
           <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-            <b>Zinciri kırma</b>
+            <b>Bu takvim ne gösteriyor?</b>
             <span className="sub" style={{ lineHeight: 1.45 }}>
-              Her gün bir halka. Bir alışkanlığını tamamladığın her gün halka ayın renginde dolar ve bir öncekine kenetlenir. Mini hal ince halka bırakır, zincir kopmaz. Kaçan gün
-              kesik kalır; ertesi gün kaldığın yerden devam edersin.
+              Her halka bir gündür. O gün en az bir alışkanlık yaptıysan halka renklenir. Yalnızca kolay halini yaptıysan halka ince görünür ve serin devam eder.
             </span>
           </div>
         </>

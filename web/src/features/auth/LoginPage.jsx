@@ -16,7 +16,7 @@ export default function LoginPage() {
     <Screen className="center-stack">
       <LogoRing />
       <div className="wordmark">halka</div>
-      <div className="sub" style={{ fontSize: 16 }}>Küçük adımlar, dengeli dopamin.</div>
+      <div className="sub" style={{ fontSize: 16 }}>İyi alışkanlıklar kazan, telefonda daha az vakit geçir.</div>
 
       <form
         className="card"
@@ -28,7 +28,7 @@ export default function LoginPage() {
       >
         <div>
           <div className="title">Tekrar hoş geldin</div>
-          <div className="sub" style={{ fontSize: 16, marginTop: 2 }}>Kaldığın yerden devam et.</div>
+          <div className="sub" style={{ fontSize: 16, marginTop: 2 }}>Devam etmek için giriş yap.</div>
         </div>
 
         <Field

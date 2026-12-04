@@ -26,9 +26,9 @@ const TYPES = [
 ];
 
 const OUTCOMES = [
-  { id: 'passed', label: 'Geçti' },
-  { id: 'still', label: 'Hâlâ istiyorum' },
-  { id: 'did', label: 'Yaptım, sorun değil' },
+  { id: 'passed', label: 'Hayır, isteğim geçti' },
+  { id: 'still', label: 'Evet, hâlâ istiyorum' },
+  { id: 'did', label: 'İstediğim şeyi yaptım' },
 ];
 
 const ALTERNATIVES = [
@@ -43,7 +43,7 @@ const Check = () => (
   </span>
 );
 
-// 1. adim: ne cekiyor? + kendine not + haftalik ozet
+// 1. adim: cani ne istiyor? + kendine not + haftalik ozet
 function SelectPhase({ onPick }) {
   const [summary, setSummary] = useState(null);
   const [note, setNote] = useState('');
@@ -67,15 +67,15 @@ function SelectPhase({ onPick }) {
   return (
     <div className="phase">
       <div style={{ marginTop: 8 }}>
-        <h1 style={{ fontSize: 30, fontWeight: 700 }}>Ne çekiyor canını?</h1>
+        <h1 style={{ fontSize: 30, fontWeight: 700 }}>Şu an canın ne istiyor?</h1>
         <div className="sub" style={{ fontSize: 16, marginTop: 6 }}>
-          Yargı yok. Sadece fark et ve adını koy.
+          Birini seç. Ardından 90 saniyelik nefes egzersizi başlar.
         </div>
       </div>
 
       <div className="note-card">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <span className="eyebrow">KENDİNE NOTUN</span>
+          <span className="eyebrow">KENDİME NOT</span>
           <button className="note-btn" onClick={toggleEdit}>
             {editing ? 'Bitti' : note ? 'Düzenle' : 'Ekle'}
           </button>
@@ -86,14 +86,14 @@ function SelectPhase({ onPick }) {
             rows={2}
             maxLength={200}
             autoFocus
-            placeholder="Dürtü geldiğinde kendine ne hatırlatmak istersin?"
+            placeholder="Örn. Telefonu bırakınca daha iyi uyuyorum."
             value={note}
             onChange={(e) => setNote(e.target.value)}
           />
         ) : note ? (
           <div className="note-text">“{note}”</div>
         ) : (
-          <div className="sub">Dürtü geldiğinde kendine ne hatırlatmak istersin?</div>
+          <div className="sub">Canın bir şey çektiğinde okumak için kendine bir not yaz.</div>
         )}
       </div>
 
@@ -111,11 +111,11 @@ function SelectPhase({ onPick }) {
       <div className="tile-grid" style={{ marginTop: 6 }}>
         <div className="stat">
           <b style={{ color: 'var(--green)' }}>{summary?.weekPassed ?? '—'}</b>
-          <span className="small">bu hafta yenilen dürtü</span>
+          <span className="small">kez vazgeçtin (bu hafta)</span>
         </div>
         <div className="stat">
           <b>{summary?.passRate != null ? `%${summary.passRate}` : '—'}</b>
-          <span className="small">dalgayı geçirme oranı</span>
+          <span className="small">vazgeçme oranın</span>
         </div>
       </div>
     </div>
@@ -124,12 +124,12 @@ function SelectPhase({ onPick }) {
 
 const hint = (t) =>
   t < 10
-    ? 'İlk 10 saniye en zoru. Buradayım.'
+    ? 'İlk saniyeler en zorudur. Nefesine odaklan.'
     : t >= 35 && t <= 50
-      ? 'Şu an tepedesin. Buradan sonrası iniş.'
+      ? 'Yarısına geldin. Böyle devam et.'
       : t > 50
-        ? 'Dalga iniyor. Az kaldı.'
-        : 'Nefesini izle; dürtü bir his, emir değil.';
+        ? 'Az kaldı. Nefes almaya devam et.'
+        : 'Yavaşça nefes al ve ver.';
 
 // 2. adim: 90 saniyelik nefes (4 sn al, 4 sn ver)
 function BreathePhase({ typeLabel, onDone }) {
@@ -148,9 +148,9 @@ function BreathePhase({ typeLabel, onDone }) {
       <div className="eyebrow" style={{ fontSize: 13, marginTop: 8 }}>
         {typeLabel.toLocaleUpperCase('tr-TR')}
       </div>
-      <div style={{ fontSize: 28, fontWeight: 700, lineHeight: 1.15 }}>Dalga yükselir, sonra iner.</div>
+      <div style={{ fontSize: 28, fontWeight: 700, lineHeight: 1.15 }}>Bu istek birazdan azalacak.</div>
       <div className="sub" style={{ fontSize: 14, marginTop: -6 }}>
-        Dürtüler çoğu zaman 90 saniye içinde söner.
+        90 saniye boyunca ekrandaki yazıya göre nefes al.
       </div>
       <div className="sub" style={{ fontSize: 16, minHeight: 22 }} aria-live="polite">
         {hint(t)}
@@ -173,19 +173,19 @@ function BreathePhase({ typeLabel, onDone }) {
       </div>
       <div style={{ display: 'flex', gap: 10, alignSelf: 'stretch', marginTop: 8 }}>
         <button className="btn" style={{ background: 'var(--card)', color: 'var(--text)' }} onClick={onDone}>
-          Geçti
+          Egzersizi Bitir
         </button>
       </div>
     </div>
   );
 }
 
-// 3. adim: dalga nasil gecti? + alternatifler + cembere haber
+// 3. adim: istek gecti mi? + alternatifler + arkadaslara haber
 function ResultPhase({ result, setResult, onFinish }) {
   const set = (patch) => setResult((r) => ({ ...r, ...patch }));
   return (
     <div className="phase" style={{ gap: 12 }}>
-      <h1 style={{ margin: '8px 0 0', fontSize: 30, fontWeight: 700 }}>Dalga nasıl geçti?</h1>
+      <h1 style={{ margin: '8px 0 0', fontSize: 30, fontWeight: 700 }}>Hâlâ istiyor musun?</h1>
       {OUTCOMES.map((o) => (
         <button key={o.id} className="choice" aria-pressed={result.outcome === o.id} onClick={() => set({ outcome: o.id })}>
           {o.label}
@@ -195,7 +195,7 @@ function ResultPhase({ result, setResult, onFinish }) {
 
       {result.outcome && (
         <div className="phase" style={{ gap: 12 }}>
-          <div className="section-label">ONUN YERİNE · KİŞİSEL LİSTEN</div>
+          <div className="section-label">BUNUN YERİNE YAPABİLECEKLERİN</div>
           <div className="list-card">
             {ALTERNATIVES.map(({ id, label, color, Icon }) => (
               <button key={id} className="list-row" aria-pressed={result.alternative === id} onClick={() => set({ alternative: id })}>
@@ -210,10 +210,10 @@ function ResultPhase({ result, setResult, onFinish }) {
 
           <div className="card" style={{ padding: '14px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
             <div>
-              <div style={{ fontSize: 17 }}>Çemberine haber ver</div>
-              <div className="small">Yalnızca “zor bir an geçirdim” gider. Dürtünün türü paylaşılmaz.</div>
+              <div style={{ fontSize: 17 }}>Arkadaşlarıma haber ver</div>
+              <div className="small">Yalnızca “Bugün zorlandı” yazısını görürler. Canının ne istediğini görmezler.</div>
             </div>
-            <Switch checked={result.notifyCircle} onChange={(v) => set({ notifyCircle: v })} label="Çemberine haber ver" />
+            <Switch checked={result.notifyCircle} onChange={(v) => set({ notifyCircle: v })} label="Arkadaşlarıma haber ver" />
           </div>
 
           <button className="btn btn-primary" style={{ height: 56, borderRadius: 28, marginTop: 4 }} onClick={onFinish}>

@@ -11,4 +11,8 @@ export const pool = new pg.Pool({
   connectionString: config.databaseUrl,
   ssl: { rejectUnauthorized: false },
   max: 5,
+  idleTimeoutMillis: 5 * 60_000, // uzak sunucuya yeni baglanti 1 saniyeden uzun surer; acik tut
 });
+
+// Supabase bostaki baglantiyi kapatabilir. Dinleyen olmazsa Node sureci coker; havuz sonraki sorguda yeni baglanti acar.
+pool.on('error', (err) => console.error('Bostaki veritabani baglantisi koptu:', err.message));

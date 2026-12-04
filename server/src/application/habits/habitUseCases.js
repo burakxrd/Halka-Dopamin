@@ -6,7 +6,7 @@ import { addDays, daysInMonth, diffDays, isDay, todayIn, weekday } from '../../d
 const EDITABLE_DAYS_BACK = 2; // "Unuttugun bir gunu 2 gun icinde duzeltebilirsin"
 const HISTORY_DAYS = 400; // seri hesaplari icin geriye bakilan en uzun sure
 export const SHORT_DAYS = 62; // haftalik/aylik/aralikli vade icin yeterli; seriler cogu zaman bundan kisa
-const DEFAULT_CATEGORIES = ['Sabah rutini', 'Sağlık', 'Zihin ve odak', 'Dijital denge', 'Akşam'];
+const DEFAULT_CATEGORIES = ['Sabah rutini', 'Sağlık', 'Zihin ve odak', 'Telefon kullanımı', 'Akşam'];
 const MOODS = ['hard', 'flat', 'good', 'great']; // Zor / Durgun / Iyi / Harika
 const MISS_REASONS = ['tired', 'forgot', 'plans', 'private']; // Yorgundum / Unuttum / Planim degisti / Soylemek istemiyorum
 
@@ -201,6 +201,7 @@ export const makeHabitUseCases = ({ habits, prefs, timezone }) => {
     // Kutuphaneden toplu ekleme: kategori adiyla gelir, yoksa olusturulur
     async createMany(userId, { items } = {}) {
       if (!Array.isArray(items) || !items.length || items.length > 40) throw ValidationError('Geçersiz liste.');
+      for (const item of items) Habit.validate(item ?? {}); // biri gecersizse hicbiri eklenmesin
       const cats = await categories(userId);
       const byName = new Map(cats.map((c) => [c.name, c.id]));
       const ids = [];
@@ -247,7 +248,7 @@ export const makeHabitUseCases = ({ habits, prefs, timezone }) => {
       const [{ counted }, notes, repairs] = await Promise.all([
         successHistory(userId, t, [], [t, addDays(y, -1)]),
         habits.dayNotes(userId, y, y),
-        habits.repairsInMonth(userId, t.slice(0, 7)),
+        habits.repairsInMonth(userId, y.slice(0, 7)) /* hak, kurtarilan gunun ayindan duser */,
       ]);
       const broken = !counted.has(y) && counted.has(addDays(y, -1));
       return {
@@ -261,7 +262,7 @@ export const makeHabitUseCases = ({ habits, prefs, timezone }) => {
 
     async repairYesterday(userId) {
       const s = await api.streakStatus(userId);
-      if (!s.canRepair) throw ValidationError('Bu ay seri kurtarma hakkını kullandın.');
+      if (!s.canRepair) throw ValidationError('Dünü yalnızca ayda bir kez sonradan işaretleyebilirsin.');
       await habits.upsertDayNote(userId, addDays(today(), -1), { repaired: true });
       return { streak: s.previous + 1 };
     },

@@ -25,7 +25,7 @@ export default function ProgramPage() {
       <div>
         <div className="sub">Program</div>
         <h1 className="h1" style={{ fontSize: 30 }}>
-          21 günlük dijital denge
+          21 günde daha az telefon
         </h1>
       </div>
 
@@ -66,20 +66,20 @@ export default function ProgramPage() {
           {p.finished ? 'PROGRAM TAMAM' : `BUGÜN · GÜN ${p.index + 1}`}
         </span>
         <b style={{ fontSize: 20 }}>{p.finished ? 'Tebrikler' : title}</b>
-        <span className="sub">{p.finished ? '21 günü tamamladın. Yeni ritmin artık senin.' : text}</span>
+        <span className="sub">{p.finished ? '21 günlük programı tamamladın.' : text}</span>
         {!p.finished && !p.doneToday && (
           <div style={{ display: 'flex', gap: 8, marginTop: 6 }}>
             <button className="btn btn-primary" style={{ height: 46 }} onClick={markDone}>
               Yaptım
             </button>
             <button className="btn" style={{ height: 46, background: 'var(--field)', color: 'var(--text)' }} onClick={() => setEasier(!easier)}>
-              Daha Kolayı
+              Daha Kolay Görev
             </button>
           </div>
         )}
         {easier && !p.doneToday && (
           <div className="sub" style={{ fontSize: 15 }}>
-            <b style={{ color: 'var(--text)' }}>Mini hali:</b> {EASIER[p.index] ?? 'Görevin yarısı da sayılır.'}
+            <b style={{ color: 'var(--text)' }}>Kolay görev:</b> {EASIER[p.index] ?? 'Görevin yarısını yapman yeterli.'}
           </div>
         )}
         {p.doneToday && (
@@ -95,7 +95,7 @@ export default function ProgramPage() {
         )}
       </div>
 
-      <h2 className="h2">Yol haritası</h2>
+      <h2 className="h2">Bütün günler</h2>
       <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         {PROGRAM_WEEKS.map((w, wi) => {
           const days = [0, 1, 2, 3, 4, 5, 6].map((j) => wi * 7 + j);
@@ -132,7 +132,7 @@ export default function ProgramPage() {
             </div>
           );
         })}
-        <div className="small">Bir güne dokun: o günün görevi görünür. Gelecek günler kilitli değil, sadece sırası gelmedi.</div>
+        <div className="small">Görevini görmek için bir güne dokun.</div>
       </div>
 
       {selected !== null && (
@@ -151,7 +151,7 @@ export default function ProgramPage() {
 
       {confirm && (
         <Sheet title="Programa ara ver?" action="Vazgeç" onClose={() => setConfirm(false)}>
-          <div className="sub">İlerlemen saklanır; istediğinde kaldığın günden devam edersin. Seri ve alışkanlıkların etkilenmez.</div>
+          <div className="sub">İlerlemen saklanır; istediğin zaman kaldığın günden devam edersin.</div>
           <button
             className="btn"
             style={{ background: 'var(--red)', color: '#fff' }}

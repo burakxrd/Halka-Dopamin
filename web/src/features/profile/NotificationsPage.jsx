@@ -3,11 +3,10 @@ import { BackLink, Screen, Switch } from '../../ui/components.jsx';
 import { LogoMark } from '../../ui/components.jsx';
 
 const TYPES = [
-  ['notifMorning', 'Sabah niyeti', 'Her gün 08:00', 'Günaydın', 'Bugünün tek önceliği ne olsun?'],
-  ['notifWarning', 'Önden uyarı', 'Zor saatinden 15 dk önce', 'Birazdan zor saatin', 'Telefonu şarja mutfakta bırakmaya ne dersin?'],
-  ['notifStreak', 'Seriyi koru', '20:00 · yalnızca hiçbir şey yapılmadıysa', 'Mini hali bile sayılır', 'Bugün küçük bir adım yeter.'],
-  ['notifEvening', 'Akşam kapanışı', 'Her gün 21:30', 'Günü kapatalım mı?', 'Bir dakika: bugün nasıldı, yarın için tek niyet.'],
-  ['notifCircle', 'Çember', 'Biri “yanındayım” dediğinde', 'Biri yanında', 'Cevap beklemez. Sadece bil diye.'],
+  ['notifMorning', 'Sabah hatırlatması', 'Her gün 08:00', 'Günaydın', 'Bugünkü alışkanlıklarına göz at.'],
+  ['notifStreak', 'Seri hatırlatması', '20:00 · o gün hiçbir alışkanlık yapmadıysan', 'Serin bitmek üzere', 'Serini sürdürmek için bugün bir alışkanlık yap.'],
+  ['notifEvening', 'Günü değerlendir', 'Her gün 21:30', 'Bugün nasıl geçti?', 'Gününü değerlendirmek 1 dakika sürer.'],
+  ['notifCircle', 'Arkadaşlar', 'Biri seni dürttüğünde ya da oyunda sıra sana geldiğinde', 'Ayşe seni dürttü', 'Alışkanlıklarını yapma zamanı.'],
 ];
 
 // Bildirim tercihleri. Tercihler hesaba kaydedilir; gonderim mobil uygulamada (push) yapilacak.
@@ -18,7 +17,7 @@ export default function NotificationsPage() {
       <BackLink to="/profil">Profil</BackLink>
       <div>
         <h1 className="h1">Bildirimler</h1>
-        <div className="sub">Günde en fazla 2 bildirim. Hiçbiri suçlamaz, hiçbiri 22:30’dan sonra gelmez.</div>
+        <div className="sub">Bildirim gönderme özelliği henüz hazır değil. Seçimlerin kaydedilir ve özellik hazır olunca kullanılır.</div>
       </div>
       {TYPES.map(([key, name, when, title, text]) => (
         <div key={key} className="card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -46,9 +45,6 @@ export default function NotificationsPage() {
           )}
         </div>
       ))}
-      <div className="small" style={{ padding: '0 4px' }}>
-        Açık olanlar arasından günde en çok 2 tanesi gelir; çember bildirimleri de bu sınıra dahildir.
-      </div>
     </Screen>
   );
 }

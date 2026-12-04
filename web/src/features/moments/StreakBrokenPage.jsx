@@ -52,12 +52,12 @@ export default function StreakBrokenPage() {
         Kapat
       </Link>
       <div className="broken-ring" aria-hidden="true" />
-      <h1 style={{ fontSize: 30, fontWeight: 700 }}>Dün halka boş kaldı.</h1>
+      <h1 style={{ fontSize: 30, fontWeight: 700 }}>Dün hiçbir alışkanlığını işaretlemedin.</h1>
       <div className="sub" style={{ fontSize: 17, lineHeight: 1.45 }}>
-        Olur. {prev ? `${prev} günlük seri bitti ama o ${prev} gün hâlâ senin.` : 'Seri bitti ama emeğin hâlâ senin.'} Bugün tek bir mini adım, yeni bir başlangıç.
+        Sorun değil. {prev ? `${prev} günlük serin bitti.` : 'Serin bitti.'} Bugün bir alışkanlığını yaparsan yeni bir seri başlar.
       </div>
       <Link to="/" className="btn btn-primary" style={{ height: 56, borderRadius: 28, marginTop: 6 }}>
-        Mini Halle Başla
+        Bugünden Başla
       </Link>
       {(s.canRepair || repaired) && (
         <>
@@ -67,16 +67,16 @@ export default function StreakBrokenPage() {
             disabled={Boolean(repaired)}
             onClick={repair}
           >
-            {repaired ? `Serin Kurtarıldı · ${repaired} Gün` : 'Dün Aslında Yaptım'}
+            {repaired ? `Dün İşaretlendi · Serin ${repaired} Gün` : 'Dünü Yapıldı Olarak İşaretle'}
           </button>
           <div className="small" style={{ textAlign: 'center' }}>
-            Dün aslında yaptıysan ama işaretlemeyi unuttuysan. Ayda bir kez.
+            Dün yaptıysan ama işaretlemeyi unuttuysan kullan. Ayda bir kez kullanabilirsin.
           </div>
         </>
       )}
 
       <div className="section-label" style={{ marginTop: 10 }}>
-        İSTERSEN: NE OLDU?
+        NEDEN YAPAMADIN? (İSTEĞE BAĞLI)
       </div>
       <div className="chips">
         {REASONS.map((r) => (
@@ -85,7 +85,7 @@ export default function StreakBrokenPage() {
           </button>
         ))}
       </div>
-      <div className="small">Yalnızca sen görürsün. Örüntüleri Gelişim’de gösteririz; kimseyle paylaşılmaz.</div>
+      <div className="small">Cevabını yalnızca sen görürsün.</div>
       {toastView}
     </Screen>
   );

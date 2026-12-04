@@ -86,7 +86,7 @@ a:active, button:active:not(:disabled) { transform: scale(0.96); opacity: 0.85; 
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 
 /* ---- Iskelet ---- */
-.screen { position: relative; max-width: 430px; min-height: 100dvh; margin: 0 auto; background: var(--bg); animation: hfade 0.3s ease both; }
+.screen { position: relative; max-width: 430px; min-height: 100dvh; margin: 0 auto; background: var(--bg); animation: hfade 0.3s ease backwards; }
 .scroll { display: flex; flex-direction: column; gap: 12px; padding: 58px 16px 40px; }
 .scroll.with-tabs { padding-bottom: 130px; }
 .top-fade { position: fixed; top: 0; left: 0; right: 0; height: 56px; pointer-events: none; z-index: 4; background: linear-gradient(to bottom, var(--bg), transparent); }
@@ -157,7 +157,7 @@ a:active, button:active:not(:disabled) { transform: scale(0.96); opacity: 0.85; 
 .ring-label { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .ring-label b { font-size: 40px; letter-spacing: -1px; line-height: 1.1; }
 .tile-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.tile { min-height: 116px; display: flex; flex-direction: column; justify-content: space-between; padding: 14px; }
+.tile { min-height: 116px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; padding: 14px; }
 .tile-title { display: block; font-size: 18px; font-weight: 600; }
 .badge { width: 40px; height: 40px; border-radius: 12px; color: #fff; display: flex; align-items: center; justify-content: center; flex: none; }
 .segmented { background: var(--glass2); border-radius: 12px; padding: 4px; display: flex; gap: 4px; }
@@ -368,11 +368,6 @@ a:active, button:active:not(:disabled) { transform: scale(0.96); opacity: 0.85; 
 @keyframes dhalo { 0%, 100% { opacity: 0.35; transform: scale(0.9); } 50% { opacity: 0.8; transform: scale(1.15); } }
 
 /* ---- Cember ---- */
-.circle-hero { position: relative; width: 120px; height: 120px; margin: 8px auto 4px; }
-.circle-hero span { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); border-radius: 50%; border: 8px solid; opacity: 0.85; }
-.circle-rings { position: relative; width: 220px; height: 220px; margin: 4px auto; }
-.circle-rings-label { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.circle-rings-label b { font-size: 26px; }
 .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; display: inline-block; }
 .invite-code { font-size: 34px; font-weight: 700; letter-spacing: 3px; text-align: center; font-variant-numeric: tabular-nums; padding: 14px; border-radius: 16px; background: var(--field); user-select: all; }
 
@@ -417,3 +412,52 @@ a:active, button:active:not(:disabled) { transform: scale(0.96); opacity: 0.85; 
 .offline { position: fixed; top: 0; left: 50%; transform: translateX(-50%); width: min(430px, 100%); z-index: 30; background: #2c2c2e; color: #fff; font-size: 14px; padding: 10px 16px; text-align: center; animation: hfade 0.3s ease both; }
 .skeleton { border-radius: 12px; background: linear-gradient(90deg, var(--card) 25%, var(--field) 50%, var(--card) 75%); background-size: 200% 100%; animation: shimmer 1.4s ease-in-out infinite; }
 @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+/* ---- Tanitim ---- */
+.intro { align-items: center; text-align: center; padding-top: 28px; gap: 18px; }
+.intro-art { width: 100%; min-height: 190px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+.intro-art .habit-row { width: 100%; text-align: left; }
+.intro .sub { font-size: 17px; line-height: 1.5; }
+
+/* ---- Arkadaslar ---- */
+.tabbar a { position: relative; }
+.tab-badge { position: absolute; top: 5px; left: calc(50% + 8px); min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: #d70015; color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.friend { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.friend:last-child { border-bottom: 0; }
+.friend-head { display: flex; align-items: center; gap: 14px; }
+.friend-actions { display: flex; gap: 8px; }
+.friend-actions .btn { height: 44px; font-size: 15px; background: var(--field); color: var(--acc); }
+.friend-actions .btn.sent { color: var(--green); opacity: 1; }
+.done-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.done-list span { display: flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 14px; background: var(--field); font-size: 14px; }
+.game-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.game-tiles button { background: var(--card); border: 0; border-radius: 12px; padding: 14px 8px; color: var(--text); display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; text-align: center; }
+.game-icon { font-size: 26px; line-height: 1; }
+
+/* ---- Oyunlar ---- */
+.turn { text-align: center; font-size: 17px; font-weight: 600; min-height: 24px; }
+.turn.mine { color: var(--acc); }
+.chess { display: grid; grid-template-columns: repeat(8, 1fr); width: 100%; aspect-ratio: 1; border-radius: 10px; overflow: hidden; }
+.chess button { position: relative; border: 0; padding: 0; min-width: 0; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-size: min(10vw, 42px); line-height: 1; font-family: "Segoe UI Symbol", "Apple Symbols", "Noto Sans Symbols 2", sans-serif; background: #d9dcec; }
+.chess button.dark { background: #8288b5; }
+.chess button.last { box-shadow: inset 0 0 0 3px rgba(255, 159, 10, 0.85); }
+.chess button.check { background: #ff8a80; }
+.chess button.selected { box-shadow: inset 0 0 0 4px #007aff; }
+.chess .w { color: #fff; -webkit-text-stroke: 1.2px #20233f; paint-order: stroke fill; }
+.chess .b { color: #20233f; }
+.chess .target { position: absolute; width: 30%; height: 30%; border-radius: 50%; background: rgba(0, 90, 220, 0.6); }
+.chess .w + .target, .chess .b + .target { width: 88%; height: 88%; background: none; border: 4px solid rgba(0, 90, 220, 0.75); }
+.pairs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.pairs button { aspect-ratio: 1; border: 0; border-radius: 14px; background: #5e5ce6; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700; opacity: 1; }
+.pairs button.open { background: var(--card); color: var(--text); }
+.pairs button.me { background: rgba(48, 209, 88, 0.25); color: var(--text); }
+.pairs button.friend-card { background: rgba(255, 159, 10, 0.28); color: var(--text); }
+.word-rows { display: flex; flex-direction: column; gap: 8px; }
+.word-row { display: flex; align-items: center; justify-content: center; gap: 7px; }
+.word-row .who { width: 62px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.letter { width: 42px; height: 42px; flex: none; border-radius: 50%; border: 2px solid transparent; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; background: var(--glass2); color: var(--sub); }
+.letter.here { background: #5e5ce6; color: #fff; }
+.letter.other { background: transparent; border: 3px dashed #e0559a; color: var(--text); }
+.word-legend { display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+.word-legend > span { display: flex; align-items: center; gap: 10px; }
+.word-legend .letter { width: 28px; height: 28px; font-size: 13px; }

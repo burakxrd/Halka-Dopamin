@@ -1,0 +1,110 @@
+import { useCallback, useRef, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { gameApi } from '../../core/api.js';
+import { usePoll } from '../../core/usePoll.js';
+import { Alert, BackLink, Screen, Sheet, Skeleton, useToast } from '../../ui/components.jsx';
+import { ChessBoard, PairsBoard, WordBoard } from './boards.jsx';
+import { GAMES } from './gameMeta.js';
+
+const BOARDS = { chess: ChessBoard, pairs: PairsBoard, word: WordBoard };
+const RESULT = { won: 'Kazandın!', lost: 'Kaybettin', draw: 'Berabere' };
+
+export default function GamePage() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const [game, setGame] = useState(null);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const [toast, toastView] = useToast({ low: true });
+  const moves = useRef(0); // hamle sirasinda yola cikmis eski yanit tahtayi geri almasin
+
+  const load = useCallback(() => {
+    const seen = moves.current;
+    gameApi
+      .get(id)
+      .then((g) => {
+        if (seen !== moves.current) return;
+        setGame(g);
+        setError('');
+      })
+      .catch((e) => setError(e.message));
+  }, [id]);
+  // Sira arkadasindayken hamlesini bekle
+  usePoll(load, !game || (game.active && !game.myTurn) ? 3000 : 0);
+
+  const act = async (fn) => {
+    moves.current++;
+    setBusy(true);
+    try {
+      setGame(await fn());
+      return true;
+    } catch (e) {
+      toast(e.message);
+      load();
+      return false;
+    } finally {
+      moves.current++;
+      setBusy(false);
+    }
+  };
+
+  const again = async () => {
+    try {
+      navigate(`/oyun/${(await gameApi.create(game.type, game.friend.id)).id}`, { replace: true });
+    } catch (e) {
+      toast(e.message);
+    }
+  };
+
+  const meta = game && GAMES[game.type];
+  const Board = game && BOARDS[game.type];
+
+  return (
+    <Screen>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <BackLink to="/arkadaslar">Arkadaşlar</BackLink>
+        {game?.active && (
+          <button className="nav-btn" onClick={() => setLeaving(true)}>
+            Oyunu Bırak
+          </button>
+        )}
+      </div>
+      <Alert>{error}</Alert>
+      {!game && !error && <Skeleton height={320} />}
+      {game && (
+        <>
+          <div>
+            <h1 className="h1">{meta.name}</h1>
+            <div className="sub">{meta.rule}</div>
+          </div>
+          <div className={`turn ${game.myTurn ? 'mine' : ''}`} role="status">
+            {game.active ? (game.myTurn ? 'Sıra sende' : `Sıra rakibinde: ${game.friend.name}`) : `${RESULT[game.result]} · ${game.reason}`}
+          </div>
+          <Board key={game.id} view={game.view} friend={game.friend.name} disabled={busy || !game.myTurn} onMove={(m) => act(() => gameApi.move(id, m))} />
+          {!game.active && (
+            <button className="btn btn-primary" onClick={again}>
+              Yeniden Oyna
+            </button>
+          )}
+        </>
+      )}
+      {leaving && (
+        <Sheet title="Oyunu bırakmak istiyor musun?" action="Vazgeç" onClose={() => setLeaving(false)}>
+          <div className="sub">Oyunu bırakırsan {game.friend.name} kazanır. Sonra devam etmek istiyorsan yalnızca bu ekrandan çıkman yeterli; oyun kaydedilir.</div>
+          <button
+            className="btn"
+            style={{ background: 'var(--red)', color: '#fff' }}
+            onClick={() => {
+              setLeaving(false);
+              act(() => gameApi.resign(id));
+            }}
+          >
+            Oyunu Bırak
+          </button>
+        </Sheet>
+      )}
+      {toastView}
+    </Screen>
+  );
+}

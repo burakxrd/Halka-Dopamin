@@ -1,11 +1,11 @@
 import { Router } from 'express';
 
 // Profil: ozet, ad, sifre, veri indirme, hesap silme (oturum ister)
-export const makeProfileRoutes = ({ profile }) => {
+export const makeProfileRoutes = ({ profile, limit = (_q, _s, n) => n() }) => {
   const r = Router();
   r.get('/summary', async (req, res) => res.json(await profile.summary(req.userId)));
   r.patch('/', async (req, res) => res.json({ user: await profile.rename(req.userId, req.body) }));
-  r.post('/password', async (req, res) => {
+  r.post('/password', limit, async (req, res) => {
     await profile.changePassword(req.userId, req.body);
     res.json({ ok: true });
   });
@@ -13,7 +13,7 @@ export const makeProfileRoutes = ({ profile }) => {
     res.setHeader('Content-Disposition', 'attachment; filename="halka-verilerim.json"');
     res.json(await profile.exportData(req.userId));
   });
-  r.delete('/', async (req, res) => {
+  r.delete('/', limit, async (req, res) => {
     await profile.deleteAccount(req.userId, req.body);
     res.json({ ok: true });
   });

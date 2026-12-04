@@ -15,18 +15,18 @@ export const Circle = {
 
   // Uyenin cembere gorunen durumu. Yuzde, aliskanlik, durtu ya da not asla disari cikmaz; yalnizca etiket.
   // days: [{day, done, total}] bugunden geriye
-  status({ paused, hardMoment, days }) {
-    if (paused) return { kind: 'paused', label: 'ara veriyor' };
-    if (hardMoment) return { kind: 'hard', label: 'zor bir an geçirdi' };
+  status({ paused, notifyStruggle = true, hardMoment, days }) {
+    if (paused) return { kind: 'paused', label: 'Ara verdi' };
+    if (hardMoment) return { kind: 'hard', label: 'Bugün zorlandı' };
     // Ust uste zorlanilan gunler (bugun haric, dunden geriye): vadesi gelenlerin ucte birinden azi
     let hard = 0;
     for (const d of days.slice(1)) {
       if (d.total > 0 && d.done / d.total < 1 / 3) hard++;
       else break;
     }
-    if (hard >= 2) return { kind: 'hard', label: `zorlanıyor · ${hard} gün` };
+    if (notifyStruggle && hard >= 2) return { kind: 'hard', label: `${hard} gündür zorlanıyor` };
     const today = days[0];
-    if (!today || today.done === 0) return { kind: 'quiet', label: 'bugün sessiz' };
-    return { kind: 'good', label: 'dengede' };
+    if (!today || today.done === 0) return { kind: 'quiet', label: 'Bugün henüz başlamadı' };
+    return { kind: 'good', label: 'Bugün iyi gidiyor' };
   },
 };
