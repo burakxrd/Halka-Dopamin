@@ -124,13 +124,14 @@ export const makeHabitRepository = (pool, { timezone }) => {
       );
       return toLog(rows[0]);
     },
-    // Basarili (tamam/mini) en az bir kaydi olan gunler
-    async successDays(userId, from, to) {
+    // Yalnizca basarili (tamam/mini) kayitlar, yalnizca gereken kolonlar: seri ve vade hesaplari icin
+    async successLogs(userId, from, to) {
       const { rows } = await pool.query(
-        `select distinct day from habit_logs where user_id = $1 and day between $2 and $3 and status in ('done','mini')`,
+        `select habit_id, day, status from habit_logs
+          where user_id = $1 and day between $2 and $3 and status in ('done','mini')`,
         [userId, from, to],
       );
-      return rows.map((r) => r.day);
+      return rows.map((r) => ({ habitId: r.habit_id, day: r.day, status: r.status }));
     },
 
     // ---- Gun notlari ----

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { progressApi } from '../../core/api.js';
 import { useModule } from '../../core/PrefsContext.jsx';
+import { useQuery } from '../../core/useQuery.js';
 import { Screen, Sheet, useToast } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
 import PageHeader from './PageHeader.jsx';
@@ -79,20 +80,14 @@ function ShareSheet({ data, period, onClose, onShared }) {
 
 export default function ProgressPage() {
   const [period, setPeriod] = useState('week');
-  const [data, setData] = useState(null);
+  const { data } = useQuery(`progress:${period}`, () => progressApi.get(period));
   const [selected, setSelected] = useState(null);
   const [sheet, setSheet] = useState(null);
   const [dismissed, setDismissed] = useState(() => localStorage.getItem(DISMISSED));
   const [toast, toastView] = useToast();
   const detailed = useModule('modDetailed'); // kapaliysa yalnizca ana kart gorunur
 
-  useEffect(() => {
-    setSelected(null);
-    progressApi
-      .get(period)
-      .then(setData)
-      .catch(() => setData(null));
-  }, [period]);
+  useEffect(() => setSelected(null), [period]);
 
   const p = PERIODS.find((x) => x.id === period);
   const bars = data?.bars ?? [];

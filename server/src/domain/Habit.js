@@ -97,6 +97,14 @@ export const Habit = {
     }
   },
 
+  // Guncel seri 'from' gunune kadar kesintisiz uzaniyor mu? Oyleyse daha eski gecmise bakmak gerekir.
+  streakReaches(habit, successDays, from, today) {
+    if (!['daily', 'days'].includes(habit.frequency) || habit.createdDay >= from) return false;
+    const due = (d) => habit.frequency === 'daily' || habit.freqDays.includes(weekday(d));
+    for (let d = addDays(today, -1); d >= from; d = addDays(d, -1)) if (due(d) && !successDays.has(d)) return false;
+    return true;
+  },
+
   // Seri yalnizca gunluk ve belirli gunlerde anlamli; digerlerinde null
   streaks(habit, successDays, today) {
     if (!['daily', 'days'].includes(habit.frequency)) return { current: null, longest: null };

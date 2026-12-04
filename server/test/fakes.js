@@ -1,5 +1,6 @@
 // Testler icin bellekte calisan port uygulamalari (veritabani gerekmez)
 import { randomUUID } from 'node:crypto';
+import { Habit } from '../src/domain/Habit.js';
 import { User } from '../src/domain/User.js';
 import { todayIn } from '../src/domain/dates.js';
 
@@ -136,6 +137,9 @@ export function makeHabits() {
     },
     async logs(userId, from, to, habitId = null) {
       return [...logs.values()].filter((l) => l.userId === userId && l.day >= from && l.day <= to && (!habitId || l.habitId === habitId)).map(({ userId: _u, ...l }) => ({ ...l }));
+    },
+    async successLogs(userId, from, to) {
+      return (await this.logs(userId, from, to)).filter(Habit.isSuccess).map(({ habitId, day, status }) => ({ habitId, day, status }));
     },
     async upsertLog(userId, habitId, day, { value, status }) {
       const l = { habitId, userId, day, value, status, updatedAt: new Date() };

@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
 import { dayApi, habitApi } from '../../core/api.js';
+import { useQuery } from '../../core/useQuery.js';
 import { usePrefs } from '../../core/PrefsContext.jsx';
 import { useAuth } from '../../core/AuthContext.jsx';
 import { Screen, Sheet, Skeleton, Switch, useToast } from '../../ui/components.jsx';
@@ -276,8 +277,8 @@ export default function TodayPage() {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const pastDay = params.get('gun');
-  const [data, setData] = useState(null);
-  const [error, setError] = useState('');
+  // Son gorulen veri hemen gosterilir, arka planda yenilenir
+  const { data, error, reload: load, mutate: setData } = useQuery(`today:${pastDay ?? ''}`, () => habitApi.today(pastDay));
   const [menu, setMenu] = useState(null);
   const [closed, setClosed] = useState({});
   const [sheet, setSheet] = useState(null); // 'close' | 'week' | 'category' | 'layout'
@@ -293,17 +294,6 @@ export default function TodayPage() {
     showCompleted: p.showCompleted !== false,
     categories: p.modCategories !== false,
   };
-
-  const load = useCallback(() => {
-    habitApi
-      .today(pastDay)
-      .then((d) => {
-        setData(d);
-        setError('');
-      })
-      .catch((e) => setError(e.message));
-  }, [pastDay]);
-  useEffect(load, [load]);
 
   // Yeni kullanici: ilk acilis akisina yonlendir (alışkanligi yoksa ve henuz gecmediyse)
   useEffect(() => {
@@ -326,22 +316,37 @@ export default function TodayPage() {
 
   const patchHabit = (id, log) => setData((d) => ({ ...d, habits: d.habits.map((h) => (h.id === id ? { ...h, log } : h)) }));
 
+  // Ayni aliskanligin kayitlari sirayla gider (hizli dokunuslarda son yazilan kazanir, sira karismaz)
+  const queues = useRef(new Map());
+  const latest = useRef(new Map());
+  const sendLog = (id, body) => {
+    const p = (queues.current.get(id) ?? Promise.resolve()).catch(() => {}).then(() => habitApi.setLog(id, body));
+    queues.current.set(id, p);
+    return p;
+  };
+
   // Iyimser guncelleme: ekran hemen degisir, sunucu hata verirse geri alinir
   const saveLog = async (h, next, message) => {
     const prev = h.log;
+    const n = (latest.current.get(h.id) ?? 0) + 1;
+    latest.current.set(h.id, n);
+    const isLatest = () => latest.current.get(h.id) === n;
     setMenu(null);
     patchHabit(h.id, { ...next, updatedAt: new Date().toISOString() });
     try {
-      const saved = await habitApi.setLog(h.id, { day: data.day, ...next });
+      const saved = await sendLog(h.id, { day: data.day, ...next });
+      if (!isLatest()) return; // arkadan yeni dokunus geldi; ekrani o belirler
       patchHabit(h.id, saved);
       const undo = async () => {
+        latest.current.set(h.id, n + 1);
         patchHabit(h.id, prev);
-        await habitApi.setLog(h.id, { day: data.day, value: prev?.value ?? 0, status: prev?.status ?? null }).catch(load);
+        await sendLog(h.id, { day: data.day, value: prev?.value ?? 0, status: prev?.status ?? null }).catch(load);
       };
       toast(message, undo);
       const willComplete = data.habits.every((x) => (x.id === h.id ? isSuccess(next) : isSuccess(x.log)));
       if (willComplete && isSuccess(next)) navigator.vibrate?.(30); // halka doldu: tek titresim
     } catch (e) {
+      if (!isLatest()) return;
       patchHabit(h.id, prev);
       toast(e.message);
     }

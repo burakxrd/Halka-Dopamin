@@ -4,7 +4,8 @@ import { ValidationError } from '../../domain/errors.js';
 import { addDays, daysInMonth, diffDays, isDay, todayIn, weekday } from '../../domain/dates.js';
 
 const EDITABLE_DAYS_BACK = 2; // "Unuttugun bir gunu 2 gun icinde duzeltebilirsin"
-const HISTORY_DAYS = 400; // seri hesaplari icin geriye bakilan sure
+const HISTORY_DAYS = 400; // seri hesaplari icin geriye bakilan en uzun sure
+export const SHORT_DAYS = 62; // haftalik/aylik/aralikli vade icin yeterli; seriler cogu zaman bundan kisa
 const DEFAULT_CATEGORIES = ['Sabah rutini', 'Sağlık', 'Zihin ve odak', 'Telefon kullanımı', 'Akşam'];
 const MOODS = ['hard', 'flat', 'good', 'great']; // Zor / Durgun / Iyi / Harika
 const MISS_REASONS = ['tired', 'forgot', 'plans', 'private']; // Yorgundum / Unuttum / Planim degisti / Soylemek istemiyorum
@@ -53,11 +54,21 @@ export const makeHabitUseCases = ({ habits, prefs, timezone }) => {
     return data;
   };
 
-  // Genel seri icin sayilan gunler: basarili kaydi olan ya da kurtarilan gunler
-  const countedDays = async (userId, from, to, logs) => {
-    const set = new Set(logs.filter(Habit.isSuccess).map((l) => l.day));
-    for (const n of await habits.dayNotes(userId, from, to)) if (n.repaired) set.add(n.day);
-    return set;
+  // Seri hesaplari icin basari gecmisi. Once kisa pencere okunur; bir seri pencerenin basina
+  // dayaniyorsa (genel seri 'starts' gunlerinden ya da aliskanlik serisi) uzun pencere okunur.
+  // counted: genel seri icin sayilan gunler (basarili kaydi olan ya da kurtarilan gunler)
+  const successHistory = async (userId, t, list, starts) => {
+    for (const back of [SHORT_DAYS, HISTORY_DAYS]) {
+      const from = addDays(t, -back);
+      const [logs, notes] = await Promise.all([habits.successLogs(userId, from, t), habits.dayNotes(userId, from, t)]);
+      const success = successByHabit(logs);
+      const counted = new Set(logs.map((l) => l.day));
+      for (const n of notes) if (n.repaired) counted.add(n.day);
+      const reaches =
+        starts.some((s) => overallStreak(counted, s) >= diffDays(s, from) - 1) ||
+        list.some((h) => Habit.streakReaches(h, success.get(h.id) ?? new Set(), from, t));
+      if (!reaches || back === HISTORY_DAYS) return { success, counted };
+    }
   };
 
   // Bir gunun yuzdesi: o gun vadesi gelen aliskanliklardan kaci yapildi
@@ -73,10 +84,9 @@ export const makeHabitUseCases = ({ habits, prefs, timezone }) => {
       const t = today();
       const d = day || t;
       assertEditableDay(d, t);
-      const from = addDays(t, -HISTORY_DAYS);
-      const [cats, list, logs, p] = await Promise.all([categories(userId), habits.list(userId), habits.logs(userId, from, t), prefs.get(userId)]);
-      const success = successByHabit(logs);
-      const logOf = new Map(logs.filter((l) => l.day === d).map((l) => [l.habitId, l]));
+      const [cats, list, dayLogs, p] = await Promise.all([categories(userId), habits.list(userId), habits.logs(userId, d, d), prefs.get(userId)]);
+      const { success, counted } = await successHistory(userId, t, list, [t]);
+      const logOf = new Map(dayLogs.map((l) => [l.habitId, l]));
 
       const items = list
         .filter((h) => Habit.isDue(h, d, success.get(h.id) ?? new Set()))
@@ -95,7 +105,7 @@ export const makeHabitUseCases = ({ habits, prefs, timezone }) => {
         today: t,
         categories: cats,
         habits: items,
-        streak: overallStreak(await countedDays(userId, from, t, logs), t),
+        streak: overallStreak(counted, t),
         prefs: Prefs.withDefaults(p),
       };
     },
@@ -114,8 +124,8 @@ export const makeHabitUseCases = ({ habits, prefs, timezone }) => {
     // "Bu hafta" penceresi: son 5 gunun yuzdesi
     async week(userId) {
       const t = today();
-      const from = addDays(t, -HISTORY_DAYS);
-      const [list, logs] = await Promise.all([habits.list(userId), habits.logs(userId, from, t)]);
+      // Yalnizca vade hesabi: kisa pencere yeter
+      const [list, logs] = await Promise.all([habits.list(userId), habits.successLogs(userId, addDays(t, -SHORT_DAYS), t)]);
       const success = successByHabit(logs);
       return Array.from({ length: 5 }, (_, i) => {
         const d = addDays(t, -i);
@@ -234,13 +244,12 @@ export const makeHabitUseCases = ({ habits, prefs, timezone }) => {
     async streakStatus(userId) {
       const t = today();
       const y = addDays(t, -1);
-      const from = addDays(t, -HISTORY_DAYS);
-      const [logs, notes, repairs] = await Promise.all([
-        habits.logs(userId, from, t),
+      // Hem bugunku seri hem de dunden onceki (kirilan) seri pencereye sigmali
+      const [{ counted }, notes, repairs] = await Promise.all([
+        successHistory(userId, t, [], [t, addDays(y, -1)]),
         habits.dayNotes(userId, y, y),
         habits.repairsInMonth(userId, y.slice(0, 7)) /* hak, kurtarilan gunun ayindan duser */,
       ]);
-      const counted = await countedDays(userId, from, t, logs);
       const broken = !counted.has(y) && counted.has(addDays(y, -1));
       return {
         current: overallStreak(counted, t),
