@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { focusApi } from '../../core/api.js';
+import { play } from '../../core/sound.js';
 import { useAuth } from '../../core/AuthContext.jsx';
 import { Screen } from '../../ui/components.jsx';
 import { ChevronRightIcon, PauseIcon, PlayIcon } from '../../ui/icons.jsx';
@@ -237,6 +238,7 @@ export default function FocusPage() {
 
   const timer = useFocusTimer(user.id, async (session) => {
     navigator.vibrate?.(200); // sure bitti
+    play('bell');
     try {
       const { id } = await focusApi.log(session);
       timer.setResultId(id);

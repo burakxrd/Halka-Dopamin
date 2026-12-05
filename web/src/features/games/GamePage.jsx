@@ -1,7 +1,8 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { gameApi } from '../../core/api.js';
 import { usePoll } from '../../core/usePoll.js';
+import { play } from '../../core/sound.js';
 import { Alert, BackLink, Screen, Sheet, Skeleton, useToast } from '../../ui/components.jsx';
 import { ChessBoard, PairsBoard, WordBoard } from './boards.jsx';
 import { GAMES } from './gameMeta.js';
@@ -33,11 +34,22 @@ export default function GamePage() {
   // Sira arkadasindayken hamlesini bekle
   usePoll(load, !game || (game.active && !game.myTurn) ? 3000 : 0);
 
+  // Sira sana gecince ve oyun bitince ses
+  const prevGame = useRef(null);
+  useEffect(() => {
+    const p = prevGame.current;
+    prevGame.current = game;
+    if (!game || !p || p.id !== game.id) return;
+    if (p.active && !game.active) play(game.result === 'won' ? 'win' : game.result === 'lost' ? 'lose' : 'draw');
+    else if (game.active && !p.myTurn && game.myTurn) play('turn');
+  }, [game]);
+
   const act = async (fn) => {
     moves.current++;
     setBusy(true);
     try {
       setGame(await fn());
+      play('move');
       return true;
     } catch (e) {
       toast(e.message);

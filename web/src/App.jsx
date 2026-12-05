@@ -1,7 +1,8 @@
-import { useLayoutEffect } from 'react';
+import { useCallback, useLayoutEffect, useState } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
 import { useAuth } from './core/AuthContext.jsx';
 import { OfflineBanner, Splash } from './ui/components.jsx';
+import QuoteSplash from './ui/QuoteSplash.jsx';
 import LoginPage from './features/auth/LoginPage.jsx';
 import RegisterPage from './features/auth/RegisterPage.jsx';
 import ForgotPasswordPage from './features/auth/ForgotPasswordPage.jsx';
@@ -60,8 +61,19 @@ function ScrollToTop() {
   return null;
 }
 
+// Acilis sozu her acilista bir kez gosterilir (ayni sekmede sayfa yenilenince tekrar gelmez)
+const QUOTE_SEEN = 'halka.quoteSeen';
+
 export default function App() {
-  if (!useAuth().ready) return <Splash />;
+  const { ready } = useAuth();
+  const [quote, setQuote] = useState(() => !sessionStorage.getItem(QUOTE_SEEN));
+  const endQuote = useCallback(() => {
+    sessionStorage.setItem(QUOTE_SEEN, '1');
+    setQuote(false);
+  }, []);
+
+  if (quote) return <QuoteSplash ready={ready} onDone={endQuote} />;
+  if (!ready) return <Splash />;
 
   return (
     <>

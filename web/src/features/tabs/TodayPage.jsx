@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
 import { dayApi, habitApi } from '../../core/api.js';
 import { useQuery } from '../../core/useQuery.js';
+import { play } from '../../core/sound.js';
 import { usePrefs } from '../../core/PrefsContext.jsx';
 import { useAuth } from '../../core/AuthContext.jsx';
 import { Screen, Sheet, Skeleton, Switch, useToast } from '../../ui/components.jsx';
@@ -333,12 +334,16 @@ export default function TodayPage() {
     const isLatest = () => latest.current.get(h.id) === n;
     setMenu(null);
     patchHabit(h.id, { ...next, updatedAt: new Date().toISOString() });
+    // Ses dokunur dokunmaz calar; sunucuyu beklemez
+    const ringFull = isSuccess(next) && data.habits.every((x) => x.id === h.id || isSuccess(x.log));
+    play(ringFull ? 'ringFull' : isSuccess(next) ? 'done' : isSuccess(prev) || (next.value ?? 0) < (prev?.value ?? 0) ? 'undo' : 'tap');
     try {
       const saved = await sendLog(h.id, { day: data.day, ...next });
       if (!isLatest()) return; // arkadan yeni dokunus geldi; ekrani o belirler
       patchHabit(h.id, saved);
       const undo = async () => {
         latest.current.set(h.id, n + 1);
+        play('undo');
         patchHabit(h.id, prev);
         await sendLog(h.id, { day: data.day, value: prev?.value ?? 0, status: prev?.status ?? null }).catch(load);
       };

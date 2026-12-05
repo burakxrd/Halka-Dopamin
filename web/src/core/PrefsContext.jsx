@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { prefsApi } from './api.js';
 import { useAuth } from './AuthContext.jsx';
+import { setSoundEnabled } from './sound.js';
 
 // Kullanici tercihleri (Bugun'u duzenle, moduller, bildirimler). Tum ekranlar buradan okur.
 const PrefsContext = createContext(null);
@@ -13,6 +14,7 @@ export function PrefsProvider({ children }) {
     if (!user) return setPrefs(null);
     prefsApi.get().then(setPrefs).catch(() => setPrefs({}));
   }, [user]);
+  useEffect(() => setSoundEnabled(prefs?.sounds !== false), [prefs]);
 
   // Iyimser guncelleme; sunucu reddederse sunucudaki hale doner
   const update = async (patch) => {

@@ -21,6 +21,8 @@ export const PREF_DEFAULTS = {
   modEvening: true,
   modPrograms: true,
   modDetailed: true,
+  // Uygulama sesleri
+  sounds: true,
   // Ilk acilis: tamamlandi mi, en zor saat
   onboarded: false,
   hardHour: '',

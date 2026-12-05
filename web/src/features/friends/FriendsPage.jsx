@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { useNavigate, useOutletContext } from 'react-router-dom';
 import { circleApi, gameApi } from '../../core/api.js';
 import { usePoll } from '../../core/usePoll.js';
+import { play as playSound } from '../../core/sound.js';
 import { Alert, Screen, Sheet, Skeleton, Switch, useToast } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
 import { GAMES } from '../games/gameMeta.js';
@@ -175,9 +176,10 @@ export default function FriendsPage() {
   }, []);
   usePoll(load, 30_000);
 
-  const act = async (fn, msg) => {
+  const act = async (fn, msg, sound) => {
     try {
       await fn();
+      if (sound) playSound(sound);
       if (msg) toast(msg);
     } catch (e) {
       toast(e.message);
@@ -198,7 +200,7 @@ export default function FriendsPage() {
       .catch((e) => toast(e.message));
 
   const friends = c?.members.filter((m) => !m.me) ?? [];
-  const poke = (m) => act(() => circleApi.poke(m.id), `${m.name} dürtüldü`);
+  const poke = (m) => act(() => circleApi.poke(m.id), `${m.name} dürtüldü`, 'pop');
 
   return (
     <Screen className="with-tabs">
@@ -250,7 +252,7 @@ export default function FriendsPage() {
                 m={m}
                 color={MEMBER_COLORS[i % MEMBER_COLORS.length]}
                 onPoke={() => poke(m)}
-                onSupport={() => act(() => circleApi.support(m.id, !m.supportedByMe))}
+                onSupport={() => act(() => circleApi.support(m.id, !m.supportedByMe), null, m.supportedByMe ? null : 'pop')}
               />
             ))}
           </div>

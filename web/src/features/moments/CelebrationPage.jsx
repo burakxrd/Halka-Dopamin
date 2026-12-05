@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { play } from '../../core/sound.js';
 import { Screen } from '../../ui/components.jsx';
 
 const MOMENTS = {
@@ -18,7 +19,8 @@ export default function CelebrationPage() {
 
   useEffect(() => {
     navigator.vibrate?.(30); // tek, yumusak titresim
-  }, []);
+    play(key === 'day' ? 'done' : 'milestone');
+  }, [key]);
 
   return (
     <Screen className="center-stack">
