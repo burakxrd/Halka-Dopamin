@@ -4,7 +4,8 @@ import { profileApi } from '../../core/api.js';
 import { useAuth } from '../../core/AuthContext.jsx';
 import { usePrefs } from '../../core/PrefsContext.jsx';
 import { getThemePref, setThemePref } from '../../core/theme.js';
-import { Alert, BackLink, PasswordField, Screen, Sheet, useToast } from '../../ui/components.jsx';
+import { Alert, BackLink, PasswordField, Screen, Sheet, Switch, useToast } from '../../ui/components.jsx';
+import { play } from '../../core/sound.js';
 import { Sf } from '../../ui/sf.jsx';
 import { MODULES } from './ModulesPage.jsx';
 
@@ -84,7 +85,7 @@ function PasswordSheet({ hasPassword, onClose, onSaved }) {
 
 export default function ProfilePage() {
   const { user, logout, updateUser } = useAuth();
-  const { prefs } = usePrefs();
+  const { prefs, update } = usePrefs();
   const [s, setS] = useState(null);
   const [theme, setTheme] = useState(getThemePref);
   const [sheet, setSheet] = useState(null);
@@ -162,6 +163,20 @@ export default function ProfilePage() {
         <Row icon="list.bullet" label="Alışkanlıklar" value={s?.habitCount} to="/aliskanliklar" />
         <Row icon="square.grid.2x2" label="Uygulamanı düzenle" value={`${modulesOn} bölüm`} to="/moduller" />
         <Row icon="sun.max" label="Görünüm" value={THEMES.find((t) => t.id === theme).label} onClick={() => setSheet('theme')} />
+        <div className="list-row">
+          <span className="row-icon" style={{ background: 'var(--glass2)', color: 'var(--text)' }}>
+            <Sf name={prefs.sounds === false ? 'speaker.slash' : 'speaker.wave.2'} size={16} stroke={2} />
+          </span>
+          <span style={{ flex: 1 }}>Sesler</span>
+          <Switch
+            checked={prefs.sounds !== false}
+            label="Sesler"
+            onChange={(v) => {
+              update({ sounds: v });
+              if (v) setTimeout(() => play('done'), 0);
+            }}
+          />
+        </div>
         <Row icon="bell" label="Bildirimler" value={notifOn ? `${notifOn} açık` : 'Kapalı'} to="/bildirimler" />
         <Row icon="square.grid.2x2" label="Widget ve Kilit Ekranı" to="/widget" />
         <Row icon="lightbulb" label="Uygulama tanıtımı" to="/baslangic?bolum=tanitim" />

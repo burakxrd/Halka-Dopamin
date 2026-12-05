@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { habitApi } from '../../core/api.js';
+import { play } from '../../core/sound.js';
 import { useAuth } from '../../core/AuthContext.jsx';
 import { usePrefs } from '../../core/PrefsContext.jsx';
 import { Alert, LogoMark, Screen } from '../../ui/components.jsx';
@@ -42,7 +43,10 @@ function TryRow() {
           <b>Bir bardak su iç</b>
           <span>{done ? 'tamamlandı' : 'yapınca yuvarlağa dokun'}</span>
         </span>
-        <button className="tap" aria-label={done ? 'Geri al' : 'Tamamla'} onClick={() => setDone(!done)}>
+        <button className="tap" aria-label={done ? 'Geri al' : 'Tamamla'} onClick={() => {
+          play(done ? 'undo' : 'done');
+          setDone(!done);
+        }}>
           {done ? (
             <span className="tick">
               <Sf name="checkmark" size={18} stroke={2.6} />

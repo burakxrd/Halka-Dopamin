@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { cravingApi } from '../../core/api.js';
+import { play } from '../../core/sound.js';
 import { Screen, Switch } from '../../ui/components.jsx';
 import {
   BagIcon,
@@ -140,6 +141,11 @@ function BreathePhase({ typeLabel, onDone }) {
     const id = setTimeout(() => setT((x) => x + 1), 1000);
     return () => clearTimeout(id);
   }, [t, onDone]);
+  // Her 4 saniyede yumusak nefes isareti, sonunda zil
+  useEffect(() => {
+    if (t >= DURATION) play('bell');
+    else if (t % 4 === 0) play(Math.floor(t / 4) % 2 === 0 ? 'breathIn' : 'breathOut');
+  }, [t]);
 
   const peak = t >= 35 && t <= 50; // dalganin tepesi: halka hafifce titrer
 
