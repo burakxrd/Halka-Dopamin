@@ -26,6 +26,7 @@ export const makeHabitRoutes = ({ habits }) => {
   // Gunler ve seri
   r.get('/days/week', async (req, res) => res.json(await habits.week(req.userId)));
   r.put('/days/close', async (req, res) => ok(res, await habits.closeDay(req.userId, req.body)));
+  r.put('/days/promise', async (req, res) => ok(res, await habits.setPromiseDone(req.userId, req.body)));
   r.get('/streak', async (req, res) => res.json(await habits.streakStatus(req.userId)));
   r.post('/streak/repair', async (req, res) => res.json(await habits.repairYesterday(req.userId)));
   r.put('/streak/reason', async (req, res) => ok(res, await habits.setMissReason(req.userId, req.body)));

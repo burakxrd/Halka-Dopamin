@@ -137,13 +137,13 @@ export const makeHabitRepository = (pool, { timezone }) => {
     // ---- Gun notlari ----
     async dayNotes(userId, from, to) {
       const { rows } = await pool.query(
-        'select day, mood, intention, miss_reason, repaired from day_notes where user_id = $1 and day between $2 and $3',
+        'select day, mood, intention, intention_done, miss_reason, repaired from day_notes where user_id = $1 and day between $2 and $3',
         [userId, from, to],
       );
-      return rows.map((r) => ({ day: r.day, mood: r.mood, intention: r.intention, missReason: r.miss_reason, repaired: r.repaired }));
+      return rows.map((r) => ({ day: r.day, mood: r.mood, intention: r.intention, intentionDone: r.intention_done, missReason: r.miss_reason, repaired: r.repaired }));
     },
     async upsertDayNote(userId, day, patch) {
-      const cols = { mood: 'mood', intention: 'intention', missReason: 'miss_reason', repaired: 'repaired' };
+      const cols = { mood: 'mood', intention: 'intention', intentionDone: 'intention_done', missReason: 'miss_reason', repaired: 'repaired' };
       const keys = Object.keys(patch).filter((k) => k in cols);
       if (!keys.length) return;
       const names = keys.map((k) => cols[k]);

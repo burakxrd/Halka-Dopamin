@@ -149,22 +149,27 @@ function HabitRow({ h, menuOpen, onMenu, onTap, onFull, onMini, onArchive, chain
 
 // ---- Pencereler ----
 const MOODS = [
-  { id: 'hard', label: 'Zor', color: '#ff453a' },
-  { id: 'flat', label: 'Orta', color: '#8e8e93' },
-  { id: 'good', label: 'İyi', color: '#30d158' },
-  { id: 'great', label: 'Harika', color: '#0A84FF' },
+  { id: 'hard', label: 'Zor', color: '#ff453a', text: 'Bugün zor geçti' },
+  { id: 'flat', label: 'Orta', color: '#8e8e93', text: 'Bugün normal geçti' },
+  { id: 'good', label: 'İyi', color: '#30d158', text: 'Bugün iyi geçti' },
+  { id: 'great', label: 'Harika', color: '#0A84FF', text: 'Bugün harika geçti' },
 ];
 
-function CloseDaySheet({ day, onClose, onDone }) {
-  const [mood, setMood] = useState(null);
-  const [intention, setIntention] = useState('');
+// Gun icinde istedigi kadar degistirilebilir; her kayit oncekinin yerine gecer
+function CloseDaySheet({ day, initial, onClose, onSaved }) {
+  const [mood, setMood] = useState(initial?.mood ?? null);
+  const [intention, setIntention] = useState(initial?.intention ?? '');
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
   const submit = async () => {
     setBusy(true);
+    setError('');
     try {
       await dayApi.close({ day, mood, intention });
-      onDone();
-    } catch {
+      const clean = intention.trim();
+      onSaved(mood || clean ? { mood, intention: clean || null } : null);
+    } catch (e) {
+      setError(e.message);
       setBusy(false);
     }
   };
@@ -185,6 +190,11 @@ function CloseDaySheet({ day, onClose, onDone }) {
         Yarın yapmak istediğin en önemli şey
       </label>
       <input id="niyet" className="input-plain" maxLength={100} placeholder="Örn. 10 sayfa kitap okumak" value={intention} onChange={(e) => setIntention(e.target.value)} />
+      {error && (
+        <div role="alert" style={{ color: 'var(--red)', fontSize: 15 }}>
+          {error}
+        </div>
+      )}
       <button className="btn btn-primary" style={{ height: 56, borderRadius: 28 }} disabled={busy} onClick={submit}>
         Kaydet
       </button>
@@ -372,6 +382,21 @@ export default function TodayPage() {
     saveLog(h, { value, status: 'done' }, `${h.name} tamamlandı`);
   };
 
+  // Dunku soz: iyimser isaretleme, hata olursa geri alinir
+  const togglePromise = async () => {
+    const next = !data.promise.done;
+    const setDone = (done) => setData((d) => ({ ...d, promise: d.promise && { ...d.promise, done } }));
+    setDone(next);
+    play(next ? 'done' : 'undo');
+    try {
+      await dayApi.setPromise(data.day, next);
+      if (next) toast('Sözünü tuttun');
+    } catch (e) {
+      setDone(!next);
+      toast(e.message);
+    }
+  };
+
   const archive = async (h) => {
     setMenu(null);
     try {
@@ -407,6 +432,7 @@ export default function TodayPage() {
   const { habits, categories } = data;
   const done = habits.filter((h) => isSuccess(h.log)).length;
   const isToday = data.day === data.today;
+  const dayMood = MOODS.find((m) => m.id === data.dayNote?.mood);
 
   // Kategorilere gore grupla; kategorisiz olanlar "Diger" altinda. Kategoriler modulu kapaliysa tek liste.
   const groupDefs = prefs.categories ? [...categories, { id: null, name: 'Diğer' }] : [{ id: 'all', name: null }];
@@ -471,6 +497,32 @@ export default function TodayPage() {
         </div>
       </div>
 
+      {prefs.showEvening && data.promise && (
+        <button
+          className={`row-card promise-card ${data.promise.done ? 'done' : ''}`}
+          aria-pressed={data.promise.done}
+          aria-label={`${isToday ? 'Dün' : 'Önceki gün'} kendine söz verdin: ${data.promise.text}. ${data.promise.done ? 'Yapıldı' : 'Yapıldı olarak işaretle'}`}
+          onClick={togglePromise}
+        >
+          <span className="badge" style={{ background: data.promise.done ? 'var(--green)' : '#ff9f0a' }}>
+            <Sf name="target" size={20} />
+          </span>
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <span className="sub" style={{ display: 'block', fontSize: 14 }}>
+              {isToday ? 'Dün' : 'Önceki gün'} kendine söz verdin
+            </span>
+            <span style={{ display: 'block', fontSize: 17, fontWeight: 600, textDecoration: data.promise.done ? 'line-through' : 'none' }}>{data.promise.text}</span>
+          </span>
+          {data.promise.done ? (
+            <span className="tick" style={{ background: 'var(--green)' }}>
+              <Sf name="checkmark" size={18} stroke={2.6} />
+            </span>
+          ) : (
+            <span className="empty-circle" />
+          )}
+        </button>
+      )}
+
       {prefs.showEvening && isToday && (
         <button className="row-card" style={{ marginTop: 4 }} onClick={() => setSheet('close')}>
           <span className="badge" style={{ background: '#5e5ce6' }}>
@@ -479,8 +531,22 @@ export default function TodayPage() {
           <span style={{ flex: 1 }}>
             <span style={{ display: 'block', fontSize: 19, fontWeight: 600 }}>Günü değerlendir</span>
             <span className="sub" style={{ display: 'block' }}>
-              Bugün nasıl geçti? · 1 dakika
+              {dayMood ? (
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--text)', fontWeight: 500 }}>
+                  <i style={{ width: 10, height: 10, borderRadius: '50%', background: dayMood.color, flexShrink: 0 }} />
+                  {dayMood.text}
+                </span>
+              ) : data.dayNote ? (
+                'Kaydedildi · Değiştirmek için dokun'
+              ) : (
+                'Bugün nasıl geçti? · 1 dakika'
+              )}
             </span>
+            {data.dayNote?.intention && (
+              <span className="small" style={{ display: 'block', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                Yarın: {data.dayNote.intention}
+              </span>
+            )}
           </span>
           <span style={{ color: 'var(--sub2)', display: 'flex' }}>
             <Sf name="chevron.right" size={16} stroke={2.2} />
@@ -573,7 +639,21 @@ export default function TodayPage() {
       </div>
 
       {toastView}
-      {sheet === 'close' && <CloseDaySheet day={data.day} onClose={() => setSheet(null)} onDone={() => navigate(`/kutlama?seri=${data.streak}`)} />}
+      {sheet === 'close' && (
+        <CloseDaySheet
+          day={data.day}
+          initial={data.dayNote}
+          onClose={() => setSheet(null)}
+          onSaved={(note) => {
+            const first = !data.dayNote;
+            setData((d) => ({ ...d, dayNote: note }));
+            setSheet(null);
+            // Ilk degerlendirmede kutlama; sonraki degisikliklerde yalnizca kisa bir bildirim
+            if (first) navigate(`/kutlama?seri=${data.streak}`);
+            else toast('Güncellendi');
+          }}
+        />
+      )}
       {sheet === 'week' && (
         <WeekSheet
           onClose={() => setSheet(null)}

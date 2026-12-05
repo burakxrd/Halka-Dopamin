@@ -152,7 +152,7 @@ export function makeHabits() {
     },
     async upsertDayNote(userId, day, patch) {
       const k = `${userId}|${day}`;
-      notes.set(k, { userId, day, mood: null, intention: null, missReason: null, repaired: false, ...(notes.get(k) ?? {}), ...patch });
+      notes.set(k, { userId, day, mood: null, intention: null, intentionDone: false, missReason: null, repaired: false, ...(notes.get(k) ?? {}), ...patch });
     },
     async repairsInMonth(userId, month) {
       return [...notes.values()].filter((n) => n.userId === userId && n.repaired && n.day.startsWith(month)).length;

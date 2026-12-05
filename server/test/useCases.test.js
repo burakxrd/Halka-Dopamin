@@ -164,6 +164,27 @@ test('seri kirildi: ayda bir kez kurtarma', async () => {
   await uc.setMissReason(user, { reason: 'tired' });
 });
 
+test('gunu degerlendir: gun icinde degisir, son kayit kalir', async () => {
+  const { uc, user } = habitSetup();
+  assert.equal((await uc.today(user)).dayNote, null);
+  await uc.closeDay(user, { mood: 'flat', intention: ' Kitap ' });
+  assert.deepEqual((await uc.today(user)).dayNote, { mood: 'flat', intention: 'Kitap' });
+  await uc.closeDay(user, { mood: 'great' }); // gun icinde iyi bir haber
+  assert.deepEqual((await uc.today(user)).dayNote, { mood: 'great', intention: null });
+  await assert.rejects(uc.closeDay(user, { mood: 'cok-iyi' }), code('VALIDATION'));
+});
+
+test('dunku soz: ertesi gun gosterilir ve isaretlenir', async () => {
+  const { uc, user, today } = habitSetup();
+  assert.equal((await uc.today(user)).promise, null);
+  await assert.rejects(uc.setPromiseDone(user, { done: true }), code('VALIDATION')); // dun hedef yazilmadi
+  await uc.closeDay(user, { day: addDays(today, -1), intention: '10 sayfa kitap' });
+  assert.deepEqual((await uc.today(user)).promise, { text: '10 sayfa kitap', done: false });
+  await uc.setPromiseDone(user, { done: true });
+  assert.deepEqual((await uc.today(user)).promise, { text: '10 sayfa kitap', done: true });
+  await assert.rejects(uc.setPromiseDone(user, { done: 'evet' }), code('VALIDATION'));
+});
+
 test('tercihler: dogrulanir ve varsayilanlarla doner', async () => {
   const { uc, user } = habitSetup();
   const p = await uc.updatePrefs(user, { showCraving: false });

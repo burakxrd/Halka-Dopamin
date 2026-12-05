@@ -14,6 +14,13 @@ const PERIODS = [
 ];
 const CRAVING_LABELS = { social: 'Sosyal medya', snack: 'Atıştırmalık', video: 'Video / oyun', shopping: 'Alışveriş', smoking: 'Sigara', other: 'Başka bir şey' };
 const DISMISSED = 'halka.insightDismissed';
+// "Gunu degerlendir"de o gun en son kaydedilen durum (gun bitince yazilir)
+const MOODS = {
+  hard: { color: '#ff453a', text: 'Zor geçti' },
+  flat: { color: '#8e8e93', text: 'Normal geçti' },
+  good: { color: '#30d158', text: 'İyi geçti' },
+  great: { color: '#0A84FF', text: 'Harika geçti' },
+};
 
 const pctText = (v) => (v == null ? '—' : `%${v}`);
 const change = (v) => (v == null ? '' : v > 0 ? `↑ +${v}` : v < 0 ? `↓ −${-v}` : '→ 0');
@@ -94,6 +101,7 @@ export default function ProgressPage() {
   const lastIdx = bars.reduce((acc, b, i) => (b.value != null ? i : acc), bars.length - 1);
   const sel = selected ?? lastIdx;
   const max = Math.max(1, ...bars.map((b) => b.value ?? 0));
+  const hasMoods = bars.some((b) => b.mood);
   const insight = data?.insight && dismissed !== data.insight.text ? data.insight : null;
   const heatMax = Math.max(1, ...(data?.cravings.heat.flatMap((r) => r.cells) ?? [0]));
   const typeMax = Math.max(1, ...(data?.cravings.types.map((t) => t.count) ?? [0]));
@@ -134,21 +142,48 @@ export default function ProgressPage() {
         </div>
         <div className="bars" style={{ gap: period === 'month' ? 3 : 8 }}>
           {bars.map((b, i) => (
-            <button key={i} className="bar" aria-label={`${b.name} ${pctText(b.value)}`} onClick={() => setSelected(i)}>
+            <button key={i} className="bar" aria-label={`${b.name} ${pctText(b.value)}${b.mood ? ` · ${MOODS[b.mood]?.text}` : ''}`} onClick={() => setSelected(i)}>
               <span
                 style={{
-                  height: Math.max(4, Math.round(((b.value ?? 0) / max) * 96)),
+                  height: Math.max(4, Math.round(((b.value ?? 0) / max) * (hasMoods ? 88 : 96))),
                   background: i === sel ? 'linear-gradient(180deg, #a855f7, #ff6fa8)' : b.future ? 'transparent' : 'var(--track)',
                 }}
               />
+              {hasMoods && <i className="bar-mood" style={{ background: MOODS[b.mood]?.color ?? 'transparent' }} />}
               <em style={{ color: i === sel ? 'var(--text)' : 'var(--sub)', fontWeight: i === sel ? 700 : 500 }}>{b.label}</em>
             </button>
           ))}
         </div>
         {bars[sel] && (
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 15 }}>
-            <span className="sub">{bars[sel].name}</span>
+            <span className="sub">
+              {bars[sel].name}
+              {MOODS[bars[sel].mood] && <span style={{ color: MOODS[bars[sel].mood].color, fontWeight: 600 }}> · {MOODS[bars[sel].mood].text}</span>}
+            </span>
             <b>{bars[sel].value == null ? 'veri yok' : `%${bars[sel].value} tamamlandı`}</b>
+          </div>
+        )}
+        {bars[sel]?.promise && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 15, marginTop: -4 }}>
+            <Sf name="target" size={16} stroke={2} style={{ color: bars[sel].promise.done ? 'var(--green)' : 'var(--sub2)', flexShrink: 0 }} />
+            <span style={{ flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{bars[sel].promise.text}</span>
+            <b style={{ color: bars[sel].promise.done ? 'var(--green)' : 'var(--sub)' }}>{bars[sel].promise.done ? 'Sözünü tuttun' : 'Yapılmadı'}</b>
+          </div>
+        )}
+        {data?.promises?.total > 0 && (
+          <div className="small" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <Sf name="target" size={14} stroke={2} />
+            {period === 'week' ? 'Bu hafta' : period === 'month' ? 'Bu ay' : 'Bu yıl'} kendine verdiğin {data.promises.total} sözden {data.promises.kept} tanesini tuttun.
+          </div>
+        )}
+        {hasMoods && (
+          <div className="mood-legend">
+            {Object.values(MOODS).map((m) => (
+              <span key={m.text}>
+                <i className="bar-mood" style={{ background: m.color }} />
+                {m.text.replace(' geçti', '')}
+              </span>
+            ))}
           </div>
         )}
       </div>

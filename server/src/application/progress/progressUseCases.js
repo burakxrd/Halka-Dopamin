@@ -76,12 +76,22 @@ export const makeProgressUseCases = ({ habits, cravings, focus, timezone }) => (
     }
     prevEnd = addDays(start, -1);
 
-    const [active, archived, logs, cravingRows] = await Promise.all([
+    const [active, archived, logs, cravingRows, notes] = await Promise.all([
       habits.list(userId),
       habits.list(userId, { archived: true }),
       habits.logs(userId, addDays(prevStart, -400), t),
       cravings.listSince(userId, start),
+      habits.dayNotes(userId, addDays(start, -1), t),
     ]);
+    // Gunun degerlendirmesi: bugunku kayit gun icinde degisebilir, gun bitince (00.00) son hali yazilir
+    const moodOf = new Map(notes.filter((n) => n.mood && n.day >= start && n.day < t).map((n) => [n.day, n.mood]));
+    // Soz: bir onceki gun yazilan hedef, ertesi gune ait. Bugunku yalnizca yapildiysa sayilir (gun bitmedi).
+    const promiseOf = new Map();
+    for (const n of notes) {
+      const d = addDays(n.day, 1);
+      if (n.intention && d >= start && (d < t || (d === t && n.intentionDone))) promiseOf.set(d, { text: n.intention, done: n.intentionDone });
+    }
+    const promises = [...promiseOf.values()];
     const all = [...active, ...archived];
     const status = new Map(logs.map((l) => [`${l.habitId}|${l.day}`, l.status]));
     const success = new Map();
@@ -103,7 +113,14 @@ export const makeProgressUseCases = ({ habits, cravings, focus, timezone }) => (
       return out;
     };
 
-    const bars = slots.map((s) => ({ label: s.label, name: s.name, value: pct(avg(scoresBetween(s.from, s.to))), future: s.from > t }));
+    const bars = slots.map((s) => ({
+      label: s.label,
+      name: s.name,
+      value: pct(avg(scoresBetween(s.from, s.to))),
+      future: s.from > t,
+      mood: s.from === s.to ? moodOf.get(s.from) ?? null : null,
+      promise: s.from === s.to ? promiseOf.get(s.from) ?? null : null,
+    }));
     const average = pct(avg(scoresBetween(start, t)));
     const previous = pct(avg(scoresBetween(prevStart, prevEnd)));
     const best = bars.filter((b) => b.value != null).sort((a, b) => b.value - a.value)[0];
@@ -176,6 +193,7 @@ export const makeProgressUseCases = ({ habits, cravings, focus, timezone }) => (
       change: average != null && previous != null ? average - previous : null,
       best: best ? best.name : null,
       bars,
+      promises: { total: promises.length, kept: promises.filter((x) => x.done).length },
       habits: habitRows,
       insight,
       cravings: {

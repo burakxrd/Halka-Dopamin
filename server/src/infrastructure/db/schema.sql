@@ -178,6 +178,9 @@ alter table public.password_resets enable row level security;
 
 -- Arkadaslar: yapilanlari paylasma, durtme, birlikte oynanan oyunlar
 alter table public.circle_members add column if not exists share_habits boolean not null default true;
+
+-- "Yarin yapmak istedigin": ertesi gun Bugun ekraninda isaretlenir (not, yazildigi gune aittir)
+alter table public.day_notes add column if not exists intention_done boolean not null default false;
 alter table public.circles alter column goal set default 'Saat 22:00’den sonra telefonu yatak odasına almamak';
 update public.circles set goal = 'Saat 22:00’den sonra telefonu yatak odasına almamak' where goal = 'Telefon 22:00’de yatak odasının dışında';
 

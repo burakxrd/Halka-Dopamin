@@ -84,7 +84,16 @@ export const makeHabitUseCases = ({ habits, prefs, timezone }) => {
       const t = today();
       const d = day || t;
       assertEditableDay(d, t);
-      const [cats, list, dayLogs, p] = await Promise.all([categories(userId), habits.list(userId), habits.logs(userId, d, d), prefs.get(userId)]);
+      const prev = addDays(d, -1);
+      const [cats, list, dayLogs, p, notes] = await Promise.all([
+        categories(userId),
+        habits.list(userId),
+        habits.logs(userId, d, d),
+        prefs.get(userId),
+        habits.dayNotes(userId, prev, d),
+      ]);
+      const note = notes.find((n) => n.day === d);
+      const promise = notes.find((n) => n.day === prev && n.intention);
       const { success, counted } = await successHistory(userId, t, list, [t]);
       const logOf = new Map(dayLogs.map((l) => [l.habitId, l]));
 
@@ -107,6 +116,10 @@ export const makeHabitUseCases = ({ habits, prefs, timezone }) => {
         habits: items,
         streak: overallStreak(counted, t),
         prefs: Prefs.withDefaults(p),
+        // "Gunu degerlendir": gun icinde her kayitta degisir, gun bitince son hali kalir
+        dayNote: note && (note.mood || note.intention) ? { mood: note.mood, intention: note.intention } : null,
+        // Bir onceki gun "yarin yapmak istedigin" diye yazilan; bu gun isaretlenir
+        promise: promise ? { text: promise.intention, done: promise.intentionDone } : null,
       };
     },
 
@@ -238,6 +251,18 @@ export const makeHabitUseCases = ({ habits, prefs, timezone }) => {
       const clean = String(intention ?? '').trim();
       if (clean.length > 100) throw ValidationError('Niyet en fazla 100 karakter olabilir.');
       await habits.upsertDayNote(userId, d, { mood: mood ?? null, intention: clean || null });
+    },
+
+    // "Dun kendine soz verdin": day gunu, bir onceki gun yazilan hedefi yapti mi
+    async setPromiseDone(userId, { day, done } = {}) {
+      const t = today();
+      const d = day || t;
+      assertEditableDay(d, t);
+      if (typeof done !== 'boolean') throw ValidationError('Geçersiz değer.');
+      const prev = addDays(d, -1);
+      const [note] = await habits.dayNotes(userId, prev, prev);
+      if (!note?.intention) throw ValidationError('O gün için yazılmış bir hedef yok.');
+      await habits.upsertDayNote(userId, prev, { intentionDone: done });
     },
 
     // Dun halka bos kaldiysa ve oncesinde seri varsa "seri kirildi" ani
