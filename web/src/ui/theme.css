@@ -68,6 +68,7 @@ body {
   color: var(--text);
   font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%; /* iPhone yatay cevirince yazilari buyutmesin */
 }
 a { color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
 button { font-family: inherit; -webkit-tap-highlight-color: transparent; cursor: pointer; }
@@ -87,9 +88,9 @@ a:active, button:active:not(:disabled) { transform: scale(0.96); opacity: 0.85; 
 
 /* ---- Iskelet ---- */
 .screen { position: relative; max-width: 430px; min-height: 100dvh; margin: 0 auto; background: var(--bg); animation: hfade 0.3s ease backwards; }
-.scroll { display: flex; flex-direction: column; gap: 12px; padding: 58px 16px 40px; }
-.scroll.with-tabs { padding-bottom: 130px; }
-.top-fade { position: fixed; top: 0; left: 0; right: 0; height: 56px; pointer-events: none; z-index: 4; background: linear-gradient(to bottom, var(--bg), transparent); }
+.scroll { display: flex; flex-direction: column; gap: 12px; padding: max(58px, calc(env(safe-area-inset-top) + 14px)) 16px calc(40px + env(safe-area-inset-bottom)); }
+.scroll.with-tabs { padding-bottom: calc(130px + env(safe-area-inset-bottom)); }
+.top-fade { position: fixed; top: 0; left: 0; right: 0; height: max(56px, calc(env(safe-area-inset-top) + 12px)); pointer-events: none; z-index: 4; background: linear-gradient(to bottom, var(--bg), transparent); }
 .center-stack { align-items: center; gap: 10px; padding-top: 72px; }
 
 /* ---- Tipografi ---- */
@@ -212,7 +213,7 @@ a:active, button:active:not(:disabled) { transform: scale(0.96); opacity: 0.85; 
 /* ---- Alttan acilan pencere ---- */
 .sheet-layer { position: fixed; inset: 0; z-index: 20; display: flex; align-items: flex-end; justify-content: center; animation: hfade 0.3s ease both; }
 .sheet-scrim { position: absolute; inset: 0; border: 0; background: var(--scrim); }
-.sheet { position: relative; width: 100%; max-width: 430px; background: var(--card); border-radius: 28px 28px 0 0; border-top: 1px solid var(--edge); padding: 8px 16px 40px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.25); animation: sheetup 0.5s var(--ease) both; }
+.sheet { position: relative; width: 100%; max-width: 430px; background: var(--card); border-radius: 28px 28px 0 0; border-top: 1px solid var(--edge); padding: 8px 16px calc(40px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 14px; box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.25); animation: sheetup 0.5s var(--ease) both; }
 .grabber { align-self: center; width: 38px; height: 5px; border-radius: 3px; background: var(--track); }
 
 /* ---- Odak ---- */
@@ -307,7 +308,7 @@ a:active, button:active:not(:disabled) { transform: scale(0.96); opacity: 0.85; 
 .day-pick { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--field); color: var(--sub); font-size: 15px; font-weight: 600; }
 .day-pick[aria-pressed="true"] { background: var(--acc); color: #fff; }
 .chain-preview { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--field); border-radius: 12px; padding: 10px 12px; font-size: 15px; }
-.time-input { height: 34px; border-radius: 8px; border: 0; background: var(--field); color: var(--text); padding: 0 8px; font: inherit; font-size: 15px; }
+.time-input { height: 34px; border-radius: 8px; border: 0; background: var(--field); color: var(--text); padding: 0 8px; font: inherit; font-size: 16px; } /* 16px altinda iPhone kutuya dokununca ekrani yakinlastirir */
 .nav-btn:disabled { opacity: 0.4; }
 
 /* ---- Liste, arsiv, detay, kutuphane ---- */
@@ -409,7 +410,7 @@ a:active, button:active:not(:disabled) { transform: scale(0.96); opacity: 0.85; 
 .island.wide { width: 100%; max-width: 340px; height: 64px; border-radius: 32px; }
 
 /* ---- Durumlar: cevrimdisi, yukleniyor ---- */
-.offline { position: fixed; top: 0; left: 50%; transform: translateX(-50%); width: min(430px, 100%); z-index: 30; background: #2c2c2e; color: #fff; font-size: 14px; padding: 10px 16px; text-align: center; animation: hfade 0.3s ease both; }
+.offline { position: fixed; top: 0; padding-top: calc(10px + env(safe-area-inset-top)) !important; left: 50%; transform: translateX(-50%); width: min(430px, 100%); z-index: 30; background: #2c2c2e; color: #fff; font-size: 14px; padding: 10px 16px; text-align: center; animation: hfade 0.3s ease both; }
 .skeleton { border-radius: 12px; background: linear-gradient(90deg, var(--card) 25%, var(--field) 50%, var(--card) 75%); background-size: 200% 100%; animation: shimmer 1.4s ease-in-out infinite; }
 @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 
@@ -461,3 +462,12 @@ a:active, button:active:not(:disabled) { transform: scale(0.96); opacity: 0.85; 
 .word-legend { display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
 .word-legend > span { display: flex; align-items: center; gap: 10px; }
 .word-legend .letter { width: 28px; height: 28px; font-size: 13px; }
+
+/* ---- Acilis sozu ---- */
+.quote-splash { width: 100%; min-height: 100dvh; border: 0; background: var(--bg); color: var(--text); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; padding: 32px 28px; text-align: center; }
+.quote-splash > * { animation: tin 0.9s var(--ease) both; }
+.quote-splash figure { margin: 0; display: flex; flex-direction: column; gap: 14px; max-width: 340px; animation-delay: 0.15s; }
+.quote-splash blockquote { margin: 0; font-size: 26px; font-weight: 600; line-height: 1.35; letter-spacing: -0.3px; }
+.quote-splash figcaption { font-size: 16px; color: var(--sub); }
+.quote-splash figcaption::before { content: "— "; }
+.quote-splash .small { position: absolute; bottom: calc(36px + env(safe-area-inset-bottom)); animation-delay: 1.2s; }
