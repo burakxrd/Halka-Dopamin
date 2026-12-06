@@ -28,3 +28,4 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 - Bu çalışma günlüğünü açtım.
 - Otomatik derleme artık sadece sitenin kodu değişince çalışıyor. Bu günlüğe ya da belgelere yazmak siteyi yeniden başlatmıyor.
 - Claude ile çalışmanın kurallarını yazdım. Claude önce plan yapıyor, sorularını baştan soruyor, sonra iş bitene kadar duraksamadan çalışıyor. Herkes aynı skill'leri kullansın diye bunlar repoya eklendi; repo ilk açıldığında kurulum için soruluyor.
+- Sayfalardaki veri yükleme yardımcısındaki bir kod uyarısını giderdim. Artık "yenile" her zaman sayfanın güncel isteğini gönderiyor; kullanıcı açısından başka bir değişiklik yok.

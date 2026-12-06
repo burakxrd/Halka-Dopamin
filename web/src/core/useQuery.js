@@ -20,12 +20,16 @@ export function useQuery(key, fetcher) {
   const [error, setError] = useState('');
   const keyRef = useRef(key);
   keyRef.current = key;
+  // fetcher her render'da yeni olabilir; ref'te tutulur ki run yalnizca anahtar degisince
+  // yeniden kurulsun ama her cagrida en guncel fetcher kullanilsin.
+  const fetcherRef = useRef(fetcher);
+  fetcherRef.current = fetcher;
   const version = useRef(0); // her iyimser guncellemede artar
 
-  // fetcher her render'da yeni olabilir; yalnizca anahtar degisince yeniden kurulur.
   // shared: sayfa acilisinda yolda olan ayni istek paylasilir; elle yenilemede her zaman yeni istek gider
   const run = useCallback((shared) => {
     const started = version.current;
+    const fetcher = fetcherRef.current;
     (shared ? fetchOnce(key, fetcher) : fetcher())
       .then((d) => {
         // Istek yoldayken ekran degistiyse (iyimser guncelleme) eski cevap ustune yazmaz
