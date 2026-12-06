@@ -16,7 +16,9 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 
 - Başlık: `## YYYY-AA-GG Gün — İsim`
 - Altına 1–5 madde. Ne yaptığını herkesin anlayacağı dille yaz, teknik ayrıntıya girme.
+- Sadece önemli işler yazılır: kullanıcının fark edeceği değişiklikler, yeni özellikler, kurulum ve altyapı değişiklikleri. Lint uyarısı, küçük düzeltme, yazım hatası, ufak yeniden düzenleme gibi küçük işler **yazılmaz**.
 - Yarım kalan bir iş varsa sonuna `Yarım kalan:` diye ekle.
+- Sıradaki kişiden bir şey isteyeceksen sonuna `Sıradakine not:` diye ekle.
 
 ---
 
@@ -28,4 +30,4 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 - Bu çalışma günlüğünü açtım.
 - Otomatik derleme artık sadece sitenin kodu değişince çalışıyor. Bu günlüğe ya da belgelere yazmak siteyi yeniden başlatmıyor.
 - Claude ile çalışmanın kurallarını yazdım. Claude önce plan yapıyor, sorularını baştan soruyor, sonra iş bitene kadar duraksamadan çalışıyor. Herkes aynı skill'leri kullansın diye bunlar repoya eklendi; repo ilk açıldığında kurulum için soruluyor.
-- Sayfalardaki veri yükleme yardımcısındaki bir kod uyarısını giderdim. Artık "yenile" her zaman sayfanın güncel isteğini gönderiyor; kullanıcı açısından başka bir değişiklik yok.
+- Sıradakine not (Pazartesi, Yiğit): Kodu baştan sona incele (sunucu, web arayüzü, veritabanı şeması, güvenlik) ve yapılmasını önerdiğin işleri `TODO.md` dosyası açıp küçük görevler halinde yaz. Her görev tek satır olsun, yarım günde bitebilecek büyüklükte olsun. Önem sırasına göre dizilsin: önce hatalar ve güvenlik, sonra kullanıcının fark edeceği iyileştirmeler, en son kod temizliği. Bu oturumda kod değiştirme, sadece listeyi çıkar. Sonraki günlerde herkes bu listeden iş alır.

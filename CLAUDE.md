@@ -48,6 +48,9 @@ Everyone has their own working day. The days and who works when are in `WORKLOG.
 
 - When you finish a job, add a short summary to `WORKLOG.md` with the date, the day and your name. The new entry goes at the top, right under the `---` line.
 - Write it in plain language anyone can understand, 1–5 bullet points: what changed and what the user will see. No file names or code details.
+- Only significant work goes in: changes the user will notice, new features, setup and infrastructure changes. Small jobs (lint warnings, small fixes, typos, minor refactors) are **never** logged. They are noise. Mention them in the commit message only.
+- At the start of a session, read the latest `Sıradakine not:` in `WORKLOG.md`. If it is addressed to you, do that first.
+- If there is a `TODO.md`, take work from there and remove an item from the list when you finish it.
 - If something is left unfinished, add a `Yarım kalan:` bullet.
 - If you are working with Claude, Claude writes the log entry when the job is done and adds it to the same commit.
 
