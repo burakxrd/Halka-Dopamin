@@ -1,11 +1,12 @@
 import { Circle, CIRCLE_MAX_MEMBERS, INVITE_TTL_MS } from '../../domain/Circle.js';
 import { ValidationError } from '../../domain/errors.js';
+import { PREF_DEFAULTS, Prefs } from '../../domain/Prefs.js';
 import { addDays, todayIn, weekStart } from '../../domain/dates.js';
 import { dayScores } from '../habits/dayScores.js';
 
 const firstName = (name) => String(name).trim().split(/\s+/)[0];
 
-export const makeCircleUseCases = ({ circles, habits, cravings, timezone }) => {
+export const makeCircleUseCases = ({ circles, habits, cravings, prefs, push, timezone }) => {
   const today = () => todayIn(timezone);
 
   const requireMembership = async (userId) => {
@@ -27,6 +28,16 @@ export const makeCircleUseCases = ({ circles, habits, cravings, timezone }) => {
       }
     }
     throw new Error('Davet kodu üretilemedi');
+  };
+
+  // Durtulen kisinin telefonuna bildirim. Beklenmez: gonderim hatasi durtmeyi bozmaz.
+  const notifyPoke = (to, fromName) => {
+    if (!push) return;
+    (async () => {
+      const p = prefs ? Prefs.withDefaults(await prefs.get(to)) : PREF_DEFAULTS;
+      if (!p.notifCircle) return;
+      await push.send(to, { title: `${firstName(fromName)} seni dürttü`, body: 'Alışkanlıklarını yapma zamanı.', url: '/arkadaslar', tag: 'poke' });
+    })().catch((err) => console.error('Durtme bildirimi:', err.message));
   };
 
   const api = {
@@ -123,6 +134,7 @@ export const makeCircleUseCases = ({ circles, habits, cravings, timezone }) => {
       const members = await circles.members(m.circleId);
       if (!members.some((p) => p.userId === to)) throw ValidationError('Bu kişi arkadaş grubunda değil.');
       if (!(await circles.poke(m.circleId, userId, to))) throw ValidationError('Bu arkadaşını az önce dürttün. 30 dakikada bir dürtebilirsin.');
+      notifyPoke(to, members.find((p) => p.userId === userId)?.name ?? 'Bir arkadaşın');
     },
     seePokes: (userId) => circles.seePokes(userId),
 

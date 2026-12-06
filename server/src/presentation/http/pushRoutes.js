@@ -1,0 +1,22 @@
+import { Router } from 'express';
+import { ValidationError } from '../../domain/errors.js';
+
+// Bildirim aboneligi (oturum ister)
+export const makePushRoutes = ({ push, subscriptions }) => {
+  const r = Router();
+  const valid = (s) =>
+    s && typeof s.endpoint === 'string' && /^https:\/\//.test(s.endpoint) && s.endpoint.length < 1000 &&
+    typeof s.keys?.p256dh === 'string' && typeof s.keys?.auth === 'string';
+
+  r.get('/key', (_req, res) => res.json({ publicKey: push.publicKey }));
+  r.post('/subscribe', async (req, res) => {
+    if (!valid(req.body)) throw ValidationError('Geçersiz bildirim aboneliği.');
+    await subscriptions.save(req.userId, req.body);
+    res.json({ ok: true });
+  });
+  r.post('/unsubscribe', async (req, res) => {
+    if (typeof req.body.endpoint === 'string') await subscriptions.remove(req.userId, req.body.endpoint);
+    res.json({ ok: true });
+  });
+  return r;
+};

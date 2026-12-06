@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
-import { dayApi, habitApi } from '../../core/api.js';
+import { dayApi, focusTestApi, habitApi } from '../../core/api.js';
 import { useQuery } from '../../core/useQuery.js';
 import { play } from '../../core/sound.js';
 import { usePrefs } from '../../core/PrefsContext.jsx';
@@ -144,6 +144,43 @@ function HabitRow({ h, menuOpen, onMenu, onTap, onFull, onMini, onArchive, chain
       </div>
       {chainTo && <div className="chain-link" aria-hidden="true" style={{ background: `linear-gradient(180deg, ${h.color}, ${chainTo})` }} />}
     </>
+  );
+}
+
+// ---- Haftalik odak testi (yalnizca pazar) ----
+const isSunday = (day) => new Date(day + 'T12:00:00Z').getUTCDay() === 0;
+
+function FocusTestCard() {
+  const { data: st } = useQuery('focusTest', focusTestApi.status);
+  if (!st?.available) return null;
+  const done = st.done;
+  const diff = done && st.previous ? done.score - st.previous.score : null;
+  return (
+    <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 4 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+        <span className="badge" style={{ background: '#5ac8fa' }}>
+          <Sf name="target" size={20} />
+        </span>
+        <span style={{ flex: 1, minWidth: 0 }}>
+          <span style={{ display: 'block', fontSize: 19, fontWeight: 600 }}>Haftalık odak testi</span>
+          <span className="sub" style={{ display: 'block' }}>
+            {done
+              ? `Bu haftanın puanı ${done.score}${diff == null ? '' : diff > 0 ? ` · geçen haftadan +${diff}` : diff < 0 ? ` · geçen haftadan −${-diff}` : ' · geçen haftayla aynı'}`
+              : 'Pazar günleri · 3 dakika'}
+          </span>
+        </span>
+        {done && (
+          <span className="tick" style={{ background: 'var(--green)', flexShrink: 0 }}>
+            <Sf name="checkmark" size={18} stroke={2.6} />
+          </span>
+        )}
+      </div>
+      {!done && (
+        <Link to="/odak-testi" className="btn btn-primary" style={{ height: 48, borderRadius: 24, fontSize: 17 }}>
+          Odak Testine Başla
+        </Link>
+      )}
+    </div>
   );
 }
 
@@ -553,6 +590,8 @@ export default function TodayPage() {
           </span>
         </button>
       )}
+
+      {isToday && isSunday(data.today) && <FocusTestCard />}
 
       <div style={{ display: 'flex', alignItems: 'center', marginTop: 14 }}>
         <h2 className="h2" style={{ margin: 0, flex: 1 }}>

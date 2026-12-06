@@ -32,6 +32,7 @@ import GamePage from './features/games/GamePage.jsx';
 import OnboardingPage from './features/onboarding/OnboardingPage.jsx';
 import ChainPage from './features/progress/ChainPage.jsx';
 import WidgetPage from './features/profile/WidgetPage.jsx';
+import FocusTestPage from './features/focusTest/FocusTestPage.jsx';
 
 // Oturumsuz biri korumali bir sayfaya (or. davet baglantisi) gelirse, giris/kayit sonrasi oraya doner
 const RETURN_TO = 'halka.returnTo';
@@ -116,6 +117,7 @@ export default function App() {
         <Route path="/baslangic" element={<OnboardingPage />} />
         <Route path="/bahce" element={<ChainPage />} />
         <Route path="/widget" element={<WidgetPage />} />
+        <Route path="/odak-testi" element={<FocusTestPage />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

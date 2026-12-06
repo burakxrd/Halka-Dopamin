@@ -11,7 +11,7 @@ export const PREF_DEFAULTS = {
   notifWarning: true,
   notifStreak: true,
   notifEvening: true,
-  notifCircle: false,
+  notifCircle: true,
   // Moduller (Profil > Uygulamani duzenle). Kapatilan modul her yerden kalkar, verisi silinmez.
   modCraving: true,
   modPause: true,

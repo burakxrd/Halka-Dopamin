@@ -11,6 +11,8 @@ import { makeAppleSignIn } from './application/auth/appleSignIn.js';
 import { makeCravingRepository } from './infrastructure/repositories/PgCravingRepository.js';
 import { makeGetCravingSummary, makeLogCraving, makeSaveCravingNote } from './application/cravings/cravingUseCases.js';
 import { makeFocusRepository } from './infrastructure/repositories/PgFocusRepository.js';
+import { makeFocusTestRepository } from './infrastructure/repositories/PgFocusTestRepository.js';
+import { makeFocusTestUseCases } from './application/focusTest/focusTestUseCases.js';
 import { makeGetFocusSummary, makeLogFocusSession, makeSetFocusTaskDone } from './application/focus/focusUseCases.js';
 import { makeHabitRepository } from './infrastructure/repositories/PgHabitRepository.js';
 import { makePrefsRepository } from './infrastructure/repositories/PgPrefsRepository.js';
@@ -25,17 +27,22 @@ import { makeRegister } from './application/auth/register.js';
 import { makeLogin } from './application/auth/login.js';
 import { makeGetCurrentUser } from './application/auth/getCurrentUser.js';
 import { makeRequestPasswordReset, makeResetPassword } from './application/auth/passwordReset.js';
+import { makePushRepository } from './infrastructure/repositories/PgPushRepository.js';
+import { makePushSender } from './infrastructure/push/webPushSender.js';
 import { createApp } from './presentation/http/app.js';
 
+const pushSubscriptions = makePushRepository(pool);
 const deps = {
   users: makeUserRepository(pool),
   resets: makePasswordResetRepository(pool),
   cravings: makeCravingRepository(pool, { timezone: config.timezone }),
   focus: makeFocusRepository(pool, { timezone: config.timezone }),
+  focusTests: makeFocusTestRepository(pool),
   habits: makeHabitRepository(pool, { timezone: config.timezone }),
   prefs: makePrefsRepository(pool),
   circles: makeCircleRepository(pool),
   games: makeGameRepository(pool),
+  push: makePushSender({ vapid: config.vapid, subscriptions: pushSubscriptions }),
   timezone: config.timezone,
   hasher: bcryptHasher,
   tokens: makeJwtTokenService({ secret: config.jwtSecret, expiresIn: config.jwtExpiresIn }),
@@ -57,6 +64,7 @@ const useCases = {
   logFocusSession: makeLogFocusSession(deps),
   setFocusTaskDone: makeSetFocusTaskDone(deps),
   getFocusSummary: makeGetFocusSummary(deps),
+  focusTest: makeFocusTestUseCases(deps),
   habits: makeHabitUseCases(deps),
   progress: makeProgressUseCases(deps),
   profile: makeProfileUseCases(deps),
@@ -67,6 +75,8 @@ const useCases = {
 const app = createApp({
   useCases,
   tokens: deps.tokens,
+  push: deps.push,
+  pushSubscriptions,
   appleConfig: config.apple,
   ping: () => pool.query('select 1').then(() => {}),
   staticDir: config.staticDir,

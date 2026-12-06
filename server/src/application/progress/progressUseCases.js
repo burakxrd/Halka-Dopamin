@@ -10,8 +10,9 @@ const bucketOf = (h) => (h >= 5 && h < 11 ? 0 : h >= 11 && h < 17 ? 1 : h >= 17 
 const BUCKET_TEXT = ['sabahları', 'öğlenleri', 'akşamları', 'geceleri'];
 const avg = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
 const pct = (v) => (v == null ? null : Math.round(v * 100));
+const focusRow = (x) => (x ? { day: x.day, score: x.score, medianRt: x.medianRt, lapses: x.lapses, falseStarts: x.falseStarts } : null);
 
-export const makeProgressUseCases = ({ habits, cravings, focus, timezone }) => ({
+export const makeProgressUseCases = ({ habits, cravings, focus, focusTests, timezone }) => ({
   // "Zinciri kirma": yilin her gunu bir halka. full = en az bir tam, mini = yalnizca mini hal, missed = kacan gun
   async chain(userId) {
     const t = todayIn(timezone);
@@ -76,12 +77,14 @@ export const makeProgressUseCases = ({ habits, cravings, focus, timezone }) => (
     }
     prevEnd = addDays(start, -1);
 
-    const [active, archived, logs, cravingRows, notes] = await Promise.all([
+    const [active, archived, logs, cravingRows, notes, tests] = await Promise.all([
       habits.list(userId),
       habits.list(userId, { archived: true }),
       habits.logs(userId, addDays(prevStart, -400), t),
       cravings.listSince(userId, start),
       habits.dayNotes(userId, addDays(start, -1), t),
+      // Tablo henuz yoksa (migrate edilmediyse) Gelisim yine acilir
+      focusTests ? focusTests.recent(userId, 60).catch(() => []) : [],
     ]);
     // Gunun degerlendirmesi: bugunku kayit gun icinde degisebilir, gun bitince (00.00) son hali yazilir
     const moodOf = new Map(notes.filter((n) => n.mood && n.day >= start && n.day < t).map((n) => [n.day, n.mood]));
@@ -194,6 +197,9 @@ export const makeProgressUseCases = ({ habits, cravings, focus, timezone }) => (
       best: best ? best.name : null,
       bars,
       promises: { total: promises.length, kept: promises.filter((x) => x.done).length },
+      // Haftalik odak testi (PVT-B): donem icindeki testler (eskiden yeniye) ve donemden onceki son test (karsilastirma icin)
+      focusTests: tests.filter((x) => x.day >= start).reverse().map(focusRow),
+      focusPrev: focusRow(tests.find((x) => x.day < start)),
       habits: habitRows,
       insight,
       cravings: {

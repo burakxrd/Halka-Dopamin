@@ -38,6 +38,12 @@ export const config = {
     clientId: process.env.APPLE_CLIENT_ID || '', // Apple Developer > Services ID
     redirectUri: process.env.APPLE_REDIRECT_URI || '', // Services ID'de kayitli HTTPS adres
   },
+  // Web Push (telefona bildirim). Bos birakilirsa bildirim gonderilmez.
+  vapid: {
+    publicKey: process.env.VAPID_PUBLIC_KEY || '',
+    privateKey: process.env.VAPID_PRIVATE_KEY || '',
+    subject: process.env.VAPID_SUBJECT || 'mailto:no-reply@halka.app',
+  },
   smtp: {
     host: process.env.SMTP_HOST,
     port: Number(process.env.SMTP_PORT) || 587,

@@ -1,6 +1,8 @@
 import { useCallback, useState } from 'react';
 import { useNavigate, useOutletContext } from 'react-router-dom';
 import { circleApi, gameApi } from '../../core/api.js';
+import { usePrefs } from '../../core/PrefsContext.jsx';
+import { enablePush, pushPermission } from '../../core/push.js';
 import { usePoll } from '../../core/usePoll.js';
 import { play as playSound } from '../../core/sound.js';
 import { Alert, Screen, Sheet, Skeleton, Switch, useToast } from '../../ui/components.jsx';
@@ -163,6 +165,8 @@ export default function FriendsPage() {
   const [sheet, setSheet] = useState(null); // 'invite' | 'privacy' | 'leave' | oyun turu
   const [invite, setInvite] = useState(null);
   const [toast, toastView] = useToast();
+  const { prefs } = usePrefs();
+  const [perm, setPerm] = useState(pushPermission);
 
   const load = useCallback(async () => {
     try {
@@ -227,6 +231,14 @@ export default function FriendsPage() {
 
       {c && (
         <>
+          {prefs.notifCircle && perm === 'default' && (
+            <div className="banner">
+              <span>Dürtüldüğünde telefonuna bildirim gelsin mi?</span>
+              <button className="nav-btn" style={{ fontSize: 15, minHeight: 32 }} onClick={() => enablePush().then(setPerm).catch((e) => toast(e.message))}>
+                İzin Ver
+              </button>
+            </div>
+          )}
           {c.pokes.length > 0 && (
             <div className="banner">
               <span>
@@ -307,6 +319,10 @@ export default function FriendsPage() {
               {c.markedToday ? 'Bugün Yaptın · Geri Al' : 'Bugün Yaptım'}
             </button>
           </div>
+
+          <button className="nav-btn" style={{ alignSelf: 'center', color: 'var(--red)' }} onClick={() => setSheet('leave')}>
+            Gruptan Ayrıl
+          </button>
         </>
       )}
 
@@ -356,9 +372,6 @@ export default function FriendsPage() {
               </div>
             ))}
           </div>
-          <button className="nav-btn" style={{ alignSelf: 'center', color: 'var(--red)' }} onClick={() => setSheet('leave')}>
-            Gruptan Ayrıl
-          </button>
         </Sheet>
       )}
       {sheet === 'leave' && (

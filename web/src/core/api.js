@@ -112,6 +112,17 @@ export const focusApi = {
   setTaskDone: (id, taskDone) => request(`/focus/${id}`, { method: 'PATCH', body: { taskDone } }),
 };
 
+export const focusTestApi = {
+  status: () => request('/focus-tests'),
+  submit: (body) => post('/focus-tests', body),
+};
+
+export const pushApi = {
+  key: () => request('/push/key'),
+  subscribe: (sub) => post('/push/subscribe', sub),
+  unsubscribe: (endpoint) => post('/push/unsubscribe', { endpoint }),
+};
+
 export const cravingApi = {
   summary: () => request('/cravings/summary'),
   log: (body) => post('/cravings', body),

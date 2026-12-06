@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState } from 'react';
 import { SESSION_EXPIRED, authApi, tokenStore } from './api.js';
 import { getAppleCredential } from './appleAuth.js';
 import { clearQueryCache } from './useQuery.js';
+import { detachPush, syncPush } from './push.js';
 
 const AuthContext = createContext(null);
 
@@ -18,6 +19,12 @@ export function AuthProvider({ children }) {
       .catch(() => {}) // 401 ise api.js token'i zaten temizler; ag hatasinda token kalir, sonra tekrar denenir
       .finally(() => setReady(true));
   }, []);
+
+  // Bildirim izni verilmisse bu cihazi oturumdaki hesaba bagla
+  const userId = user?.id;
+  useEffect(() => {
+    if (userId) syncPush().catch(() => {});
+  }, [userId]);
 
   // Herhangi bir istek 401 donerse oturumu kapat
   useEffect(() => {
@@ -42,7 +49,8 @@ export function AuthProvider({ children }) {
       if (credential) start(await authApi.appleSignIn(credential));
     },
     updateUser: setUser,
-    logout: () => {
+    logout: async () => {
+      await detachPush().catch(() => {}); // token silinmeden once
       clearQueryCache();
       tokenStore.clear();
       setUser(null);

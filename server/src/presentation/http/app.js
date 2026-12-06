@@ -4,11 +4,13 @@ import express from 'express';
 import { makeAuthRoutes } from './authRoutes.js';
 import { makeCravingRoutes } from './cravingRoutes.js';
 import { makeFocusRoutes } from './focusRoutes.js';
+import { makeFocusTestRoutes } from './focusTestRoutes.js';
 import { makeHabitRoutes } from './habitRoutes.js';
 import { makeProgressRoutes } from './progressRoutes.js';
 import { makeProfileRoutes } from './profileRoutes.js';
 import { makeCircleRoutes } from './circleRoutes.js';
 import { makeGameRoutes } from './gameRoutes.js';
+import { makePushRoutes } from './pushRoutes.js';
 import { makeRequireAuth } from './requireAuth.js';
 import { makeRateLimit } from './rateLimit.js';
 import { errorHandler } from './errorHandler.js';
@@ -21,9 +23,11 @@ import { errorHandler } from './errorHandler.js';
  * @param {() => Promise<void>} [o.ping]  Veritabani erisilebilir mi (saglik kontrolu icin)
  * @param {string} [o.staticDir]  Derlenmis web arayuzu (web/dist); varsa ayni sunucudan sunulur
  * @param {boolean|number|string} [o.trustProxy]  Sunucu bir vekilin (Render, Railway, Nginx) arkasindaysa
+ * @param {object} [o.push]  Bildirim gonderici (publicKey icin)
+ * @param {object} [o.pushSubscriptions]
  * @param {{windowMs: number, max: number}} [o.authLimit]
  */
-export const createApp = ({ useCases, tokens, appleConfig = {}, ping, staticDir, trustProxy, authLimit = { windowMs: 15 * 60_000, max: 20 } }) => {
+export const createApp = ({ useCases, tokens, appleConfig = {}, ping, staticDir, trustProxy, push, pushSubscriptions, authLimit = { windowMs: 15 * 60_000, max: 20 } }) => {
   const app = express();
   app.disable('x-powered-by');
   if (trustProxy !== undefined && trustProxy !== false) app.set('trust proxy', trustProxy);
@@ -74,9 +78,11 @@ export const createApp = ({ useCases, tokens, appleConfig = {}, ping, staticDir,
   app.use('/api/auth', makeAuthRoutes({ useCases, requireAuth, appleConfig, limit }));
   app.use('/api/cravings', requireAuth, makeCravingRoutes({ useCases }));
   app.use('/api/focus', requireAuth, makeFocusRoutes({ useCases }));
+  app.use('/api/focus-tests', requireAuth, makeFocusTestRoutes({ useCases }));
   app.use('/api/circle', requireAuth, makeCircleRoutes({ circle: useCases.circle, limit }));
   app.use('/api/games', requireAuth, makeGameRoutes({ games: useCases.games }));
   app.use('/api/profile', requireAuth, makeProfileRoutes({ profile: useCases.profile, limit }));
+  if (push && pushSubscriptions) app.use('/api/push', requireAuth, makePushRoutes({ push, subscriptions: pushSubscriptions }));
   app.use('/api/progress', requireAuth, makeProgressRoutes({ progress: useCases.progress }));
   app.use('/api', requireAuth, makeHabitRoutes({ habits: useCases.habits }));
   app.use('/api', (_req, res) => res.status(404).json({ error: 'Bulunamadı.' }));

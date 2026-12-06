@@ -214,3 +214,29 @@ create index if not exists games_player2_idx on public.games(player2);
 
 alter table public.circle_pokes enable row level security;
 alter table public.games enable row level security;
+
+-- Haftalik odak testi (PVT-B, pazar gunleri): kullanici basina gunde bir sonuc
+create table if not exists public.focus_tests (
+  user_id      uuid not null references public.users(id) on delete cascade,
+  day          date not null,
+  score        int not null,     -- 0-100: 1 - (kopma + erken basma) / (uyaran + erken basma)
+  median_rt    int not null,     -- ms
+  speed        numeric not null, -- ortalama 1/RT (saniyede)
+  lapses       int not null,     -- >= 355 ms
+  false_starts int not null,
+  stimuli      int not null,
+  created_at   timestamptz not null default now(),
+  primary key (user_id, day)
+);
+alter table public.focus_tests enable row level security;
+
+-- Bildirim aboneligi (Web Push): cihaz/tarayici basina bir kayit. Hesap degisirse ayni cihaz yeni kullaniciya gecer.
+create table if not exists public.push_subscriptions (
+  endpoint   text primary key,
+  user_id    uuid not null references public.users(id) on delete cascade,
+  p256dh     text not null,
+  auth       text not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists push_subscriptions_user_idx on public.push_subscriptions(user_id);
+alter table public.push_subscriptions enable row level security;

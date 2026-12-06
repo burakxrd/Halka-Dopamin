@@ -6,6 +6,9 @@ import App from './App.jsx';
 import { PrefsProvider } from './core/PrefsContext.jsx';
 import './core/theme.js';
 import './ui/theme.css';
+import { registerServiceWorker } from './core/push.js';
+
+registerServiceWorker();
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

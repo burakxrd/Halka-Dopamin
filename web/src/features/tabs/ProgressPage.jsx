@@ -34,10 +34,132 @@ function Spark({ values, color }) {
   );
 }
 
+// Haftalik odak testi (pazar gunleri). Hafta: o haftanin tek sonucu. Ay / Yil: donemdeki testlerin cizgisi.
+const shortDate = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+const FOCUS_TEXT = {
+  week: { empty: 'Bu haftanın odak testi pazar günü Bugün ekranında çıkar.', prev: 'geçen haftaya göre' },
+  month: { empty: 'Bu ay henüz odak testi yapmadın. Test her pazar Bugün ekranında çıkar.', title: 'bu ayın son puanı', more: 'Ayın diğer pazarlarında da testi yaptıkça puanının ay içinde nasıl değiştiğini burada göreceksin.' },
+  year: { empty: 'Bu yıl henüz odak testi yapmadın. Test her pazar Bugün ekranında çıkar.', title: 'bu yılın son puanı', more: 'Testi yaptıkça puanının yıl boyunca nasıl değiştiğini burada göreceksin.' },
+};
+
+function FocusDetail({ t }) {
+  return (
+    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 15, gap: 8 }}>
+      <span className="sub">{shortDate(t.day)}</span>
+      <span>
+        <b>{t.score} puan</b>
+        <span className="sub">
+          {' '}
+          · {t.medianRt} ms · {t.lapses} dalma
+        </span>
+      </span>
+    </div>
+  );
+}
+
+function FocusEmpty({ text }) {
+  return (
+    <div className="card" style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+      <span className="badge" style={{ background: '#5ac8fa', width: 32, height: 32, borderRadius: 9, flexShrink: 0 }}>
+        <Sf name="target" size={18} stroke={2} />
+      </span>
+      <span className="sub" style={{ fontSize: 15, lineHeight: 1.4 }}>
+        {text}
+      </span>
+    </div>
+  );
+}
+
+function FocusTestSection({ period, tests, prev }) {
+  const text = FOCUS_TEXT[period];
+  if (!tests.length) return <FocusEmpty text={text.empty} />;
+  const last = tests[tests.length - 1];
+  // Karsilastirma: donemdeki bir onceki test, yoksa donemden onceki son test
+  const before = tests.length > 1 ? tests[tests.length - 2] : prev;
+  const diff = before ? last.score - before.score : null;
+
+  return (
+    <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
+        <span style={{ fontSize: 34, fontWeight: 700, letterSpacing: -1, lineHeight: 1 }}>{last.score}</span>
+        <span className="sub">{period === 'week' ? 'bu haftanın odak puanı' : text.title}</span>
+        <span style={{ flex: 1 }} />
+        {diff != null && <span style={{ fontSize: 14, fontWeight: 600, color: diff > 0 ? 'var(--green)' : 'var(--sub)' }}>{change(diff)}</span>}
+      </div>
+      {period === 'week' ? (
+        <>
+          <FocusDetail t={last} />
+          {before && <div className="small">Geçen testindeki puanın {before.score} ({shortDate(before.day)}).</div>}
+        </>
+      ) : tests.length > 1 ? (
+        <FocusChart key={`${period}:${tests.length}`} tests={tests} />
+      ) : (
+        <>
+          <FocusDetail t={last} />
+          <div className="small">{text.more}</div>
+        </>
+      )}
+    </div>
+  );
+}
+
+// Tek seri cizgi: noktaya dokununca o testin ayrintisi
+function FocusChart({ tests }) {
+  const [sel, setSel] = useState(tests.length - 1);
+  const cur = tests[sel] ?? tests[tests.length - 1];
+  const W = 320;
+  const H = 120;
+  const PAD = { l: 26, r: 16, t: 16, b: 22 };
+  const lo = Math.max(0, Math.min(50, Math.floor((Math.min(...tests.map((t) => t.score)) - 10) / 10) * 10));
+  const step = (W - PAD.l - PAD.r) / (tests.length - 1);
+  const x = (i) => PAD.l + i * step;
+  const y = (v) => PAD.t + ((100 - v) * (H - PAD.t - PAD.b)) / (100 - lo);
+  const dense = tests.length > 16; // yilda ~52 nokta: yalnizca secili isaret cizilir
+  const every = Math.ceil(tests.length / 6); // en fazla ~6 tarih etiketi
+  const hit = Math.max(8, Math.min(28, step));
+
+  return (
+    <>
+      <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={`Odak testi puanları: ${tests.map((t) => `${shortDate(t.day)} ${t.score}`).join(', ')}`}>
+        {[lo, 100].map((v) => (
+          <g key={v}>
+            <line x1={PAD.l} x2={W - PAD.r} y1={y(v)} y2={y(v)} stroke="var(--track)" strokeWidth="1" />
+            <text x={PAD.l - 6} y={y(v) + 4} textAnchor="end" fontSize="10" fill="var(--sub2)">
+              {v}
+            </text>
+          </g>
+        ))}
+        <polyline points={tests.map((t, i) => `${x(i)},${y(t.score)}`).join(' ')} fill="none" stroke="var(--acc)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        {tests.map((t, i) => (
+          <g key={t.day} onClick={() => setSel(i)} style={{ cursor: 'pointer' }}>
+            <rect x={x(i) - hit / 2} y={0} width={hit} height={H} fill="transparent" />
+            {i === sel && <line x1={x(i)} x2={x(i)} y1={PAD.t - 6} y2={H - PAD.b} stroke="var(--track)" strokeWidth="1" />}
+            {(i === sel || !dense) && (
+              <circle cx={x(i)} cy={y(t.score)} r={i === sel ? 5.5 : 4} fill={i === sel ? 'var(--acc)' : 'var(--card)'} stroke="var(--acc)" strokeWidth="2" />
+            )}
+            {i === sel && (
+              <text x={Math.min(W - 12, Math.max(PAD.l + 8, x(i)))} y={y(t.score) - 10} textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--text)">
+                {t.score}
+              </text>
+            )}
+            {(i % every === (tests.length - 1) % every || i === sel) && (
+              <text x={x(i)} y={H - 6} textAnchor="middle" fontSize="10" fill={i === sel ? 'var(--text)' : 'var(--sub2)'} fontWeight={i === sel ? 700 : 400}>
+                {shortDate(t.day)}
+              </text>
+            )}
+          </g>
+        ))}
+      </svg>
+      <FocusDetail t={cur} />
+    </>
+  );
+}
+
 function InfoSheet({ onClose }) {
   const rows = [
     ['Ortalama tamamlama', 'Yapman gereken alışkanlıkların ne kadarını yaptığını gösterir. Bir alışkanlığın kolay halini yaparsan yarım sayılır.'],
     ['Seri', 'Üst üste kaç gün en az bir alışkanlık yaptığını gösterir. Dün işaretlemeyi unuttuysan ayda bir kez sonradan işaretleyebilirsin.'],
+    ['Odak puanı', 'Pazar günleri yapılan 3 dakikalık tepki testinden (PVT-B) gelir. 355 ms ve üstü tepkiler ile erken dokunmalar puanı düşürür. Kendi haftalık değişimini görmen içindir, tanı aracı değildir.'],
     ['Canının çektiği zamanlar', '“Canım Çekiyor” düğmesini hangi gün ve saatte kullandığını ve kaç kez vazgeçtiğini gösterir.'],
   ];
   return (
@@ -187,6 +309,13 @@ export default function ProgressPage() {
           </div>
         )}
       </div>
+
+      {detailed && data && (
+        <>
+          <h2 className="h2">Odak testi</h2>
+          <FocusTestSection period={period} tests={data.focusTests ?? []} prev={data.focusPrev ?? null} />
+        </>
+      )}
 
       {detailed && insight && (
         <>

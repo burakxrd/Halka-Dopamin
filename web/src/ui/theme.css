@@ -477,3 +477,15 @@ a:active, button:active:not(:disabled) { transform: scale(0.96); opacity: 0.85; 
 .quote-splash figcaption { font-size: 16px; color: var(--sub); }
 .quote-splash figcaption::before { content: "— "; }
 .quote-splash .small { position: absolute; bottom: calc(36px + env(safe-area-inset-bottom)); animation-delay: 1.2s; }
+
+/* Haftalik odak testi (PVT-B) */
+.pvt-area { position: fixed; inset: 0; background: var(--bg); display: flex; flex-direction: column; gap: 10px; padding: max(24px, calc(env(safe-area-inset-top) + 12px)) 20px calc(28px + env(safe-area-inset-bottom)); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: pointer; z-index: 50; }
+.pvt-progress { height: 4px; border-radius: 2px; background: var(--track); overflow: hidden; }
+.pvt-progress span { display: block; height: 100%; background: var(--acc); }
+.pvt-stage { flex: 1; display: flex; align-items: center; justify-content: center; }
+.pvt-counter { font-size: 72px; font-weight: 700; font-variant-numeric: tabular-nums; color: #ff9f0a; letter-spacing: -2px; }
+.pvt-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--sub2); }
+.pvt-feedback { font-size: 28px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.pvt-feedback.ok { color: var(--green); }
+.pvt-feedback.slow { color: var(--sub); }
+.pvt-feedback.warn { color: var(--red); }
