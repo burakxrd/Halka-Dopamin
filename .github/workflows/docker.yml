@@ -1,0 +1,67 @@
+name: Docker imaji
+
+# Yalnizca sitede calisan kod degistiginde calisir.
+# - Belge (WORKLOG.md, CLAUDE.md, README.md) ve telefon projeleri (web/android, web/ios) degisirse calismaz.
+# - Ust uste push gelirse eski calisma iptal edilir, sadece en son hali derlenir.
+# - Commit mesajina [skip ci] yazilirsa hic calismaz. Elle calistirmak: Actions > Docker imaji > Run workflow.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'server/**'
+      - 'web/**'
+      - '!web/android/**'
+      - '!web/ios/**'
+      - 'Dockerfile'
+      - '.dockerignore'
+      - 'package.json'
+      - '.github/workflows/docker.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: docker-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            server/package-lock.json
+            web/package-lock.json
+      - name: Test, lint, build
+        run: |
+          npm ci --prefix server --no-audit --no-fund
+          npm ci --prefix web --no-audit --no-fund
+          npm run check
+
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Imaj adi
+        id: img
+        run: echo "name=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ steps.img.outputs.name }}:latest
+            ${{ steps.img.outputs.name }}:${{ github.sha }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
