@@ -1,4 +1,5 @@
 import nodemailer from 'nodemailer';
+import { passwordResetEmail } from './passwordResetEmail.js';
 
 /** @returns {import('../../application/ports.js').Mailer} */
 export const makeMailer = (smtp) => {
@@ -20,12 +21,8 @@ export const makeMailer = (smtp) => {
 
   return {
     async sendPasswordReset(to, link) {
-      await transport.sendMail({
-        from: smtp.from,
-        to,
-        subject: 'Halka · Şifreni sıfırla',
-        text: `Şifreni sıfırlamak için bağlantıyı aç (1 saat geçerli):\n\n${link}\n\nBu isteği sen yapmadıysan bu e-postayı yok sayabilirsin.`,
-      });
+      const { subject, text, html } = passwordResetEmail(link);
+      await transport.sendMail({ from: smtp.from, to, subject, text, html });
     },
   };
 };

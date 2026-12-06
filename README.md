@@ -55,6 +55,10 @@ npm run install:all && npm run build && npm start
 - `TRUST_PROXY=1`: Render, Railway, Fly ya da Nginx gibi bir vekilin arkasındaysan. Böylece giriş denemesi sınırlaması gerçek IP'yi görür.
 - `SMTP_*`: boşsa şifre sıfırlama bağlantısı sadece sunucu konsoluna yazılır.
 
+### Docker ve otomatik güncelleme
+
+`main`'e her push'ta GitHub Actions testleri çalıştırır, `Dockerfile` ile tek imaj derler ve `ghcr.io/joygun-arch/halka-dopamin:latest` olarak yayınlar. Sunucudaki watchtower yeni imajı bir dakika içinde çekip konteyneri yeniler. Konteyner her açılışta önce `db:migrate` çalıştırır (şema tekrar çalıştırmaya dayanıklı), sonra sunucuyu başlatır.
+
 ## Telefon uygulamaları (Capacitor)
 
 ```bash
