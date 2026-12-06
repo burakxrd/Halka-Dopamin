@@ -8,6 +8,7 @@ Talk to the team in Turkish. Write code comments, commit messages and `WORKLOG.m
 
 The goal: plan everything up front, ask everything up front, then work without stopping until the job is done.
 
+0. **Pull first.** Several people work on this repo. Run `git pull` at the start of every session and before every new job, and again right before committing or pushing. Never start working on an outdated copy. If the pull brings a conflict, stop and tell the team. A `SessionStart` hook in `.claude/settings.json` already pulls when a session starts; if it reports that the pull failed, sort that out before anything else.
 1. **Understand.** Read only the files the task touches. If `graphify-out/` exists, ask graphify first to find which file is related to what. Do not read the whole repo.
 2. **Plan.** Write a detailed todo list before writing code. Each step names the file it changes and how it will be checked. If the requirement is unclear or this is a new feature, use `superpowers:brainstorming` first and settle the requirement. For a multi-step job, write the plan with `superpowers:writing-plans`.
 3. **Ask once.** Put the open questions and the permissions you will need (commands to run, push, database changes) in a single message at the start. Do not start before the answer comes.
