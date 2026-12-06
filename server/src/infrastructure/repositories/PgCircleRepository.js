@@ -49,6 +49,11 @@ export const makeCircleRepository = (pool) => ({
     // Son uye de ayrildiysa cemberi tamamen kaldir
     await pool.query('delete from circles c where c.id = $1 and not exists (select 1 from circle_members where circle_id = c.id)', [circleId]);
   },
+  // Hedef gercekten degistiyse eski hedefin "bugun yaptim" isaretleri silinir
+  async setGoal(circleId, goal) {
+    const { rowCount } = await pool.query('update circles set goal = $2 where id = $1 and goal is distinct from $2', [circleId, goal]);
+    if (rowCount) await pool.query('delete from circle_goal_marks where circle_id = $1', [circleId]);
+  },
   async countMembers(circleId) {
     const { rows } = await pool.query('select count(*)::int as n from circle_members where circle_id = $1', [circleId]);
     return rows[0].n;

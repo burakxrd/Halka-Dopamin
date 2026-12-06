@@ -126,7 +126,7 @@ alter table public.user_prefs enable row level security;
 -- Kucuk cember: sessiz destek. Uyeler birbirinin yalnizca gun durumunu gorur.
 create table if not exists public.circles (
   id         uuid primary key default gen_random_uuid(),
-  goal       text not null default 'Telefon 22:00’de yatak odasının dışında',
+  goal       text, -- grubun kendi belirledigi ortak hedef; bos ise henuz belirlenmedi
   created_by uuid references public.users(id) on delete set null,
   created_at timestamptz not null default now()
 );
@@ -181,8 +181,19 @@ alter table public.circle_members add column if not exists share_habits boolean 
 
 -- "Yarin yapmak istedigin": ertesi gun Bugun ekraninda isaretlenir (not, yazildigi gune aittir)
 alter table public.day_notes add column if not exists intention_done boolean not null default false;
-alter table public.circles alter column goal set default 'Saat 22:00’den sonra telefonu yatak odasına almamak';
-update public.circles set goal = 'Saat 22:00’den sonra telefonu yatak odasına almamak' where goal = 'Telefon 22:00’de yatak odasının dışında';
+
+-- Ortak hedefi grup kendisi belirler; hazir hedef yok. Eski hazir hedef bir kez temizlenir:
+-- varsayilan deger hala 22:00 hedefiyse calisir, sonra varsayilan kalktigi icin bir daha calismaz.
+alter table public.circles alter column goal drop not null;
+do $$
+begin
+  if (select column_default from information_schema.columns
+       where table_schema = 'public' and table_name = 'circles' and column_name = 'goal') like '%22:00%' then
+    alter table public.circles alter column goal drop default;
+    update public.circles set goal = null
+     where goal in ('Saat 22:00’den sonra telefonu yatak odasına almamak', 'Telefon 22:00’de yatak odasının dışında');
+  end if;
+end $$;
 
 create table if not exists public.circle_pokes (
   id         uuid primary key default gen_random_uuid(),

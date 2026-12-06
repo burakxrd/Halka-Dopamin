@@ -14,6 +14,7 @@ export const makeCircleRoutes = ({ circle, limit }) => {
   r.get('/news', async (req, res) => res.json(await circle.news(req.userId)));
   r.post('/poke', async (req, res) => ok(res, await circle.poke(req.userId, req.body)));
   r.post('/pokes/seen', async (req, res) => ok(res, await circle.seePokes(req.userId)));
+  r.put('/goal', async (req, res) => ok(res, await circle.setGoal(req.userId, req.body)));
   r.post('/mark', async (req, res) => ok(res, await circle.mark(req.userId, req.body)));
   r.patch('/me', async (req, res) => ok(res, await circle.updateMe(req.userId, req.body)));
   r.delete('/me', async (req, res) => ok(res, await circle.leave(req.userId)));

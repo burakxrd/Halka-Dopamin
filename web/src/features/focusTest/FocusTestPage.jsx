@@ -56,7 +56,7 @@ function Intro({ status, onStart }) {
   );
 }
 
-function Run({ onDone, onAbort }) {
+function Run({ onDone, onAbort, onExit }) {
   const [elapsed, setElapsed] = useState(0);
   const [shownAt, setShownAt] = useState(null); // uyaran ekranda mi
   const [counter, setCounter] = useState(0);
@@ -173,6 +173,18 @@ function Run({ onDone, onAbort }) {
         respond(e.timeStamp);
       }}
     >
+      {/* Yarida cikis: sonuc kaydedilmez, test gun bitene kadar tekrar yapilabilir. Dokunus olcume sayilmaz. */}
+      <button
+        className="nav-btn"
+        style={{ alignSelf: 'flex-start', minHeight: 32 }}
+        onPointerDown={(e) => e.stopPropagation()}
+        onClick={() => {
+          s.current.over = true;
+          onExit();
+        }}
+      >
+        Testi Bitir
+      </button>
       <div className="pvt-progress" aria-hidden="true">
         <span style={{ width: `${Math.min(100, (elapsed / DURATION) * 100)}%` }} />
       </div>
@@ -267,11 +279,19 @@ export default function FocusTestPage() {
       setPhase('error');
     }
   }, []);
-  const abort = useCallback(() => setPhase('aborted'), []);
+  const [quit, setQuit] = useState(false); // kendisi mi bitirdi, uygulamadan mi cikti
+  const abort = useCallback(() => {
+    setQuit(false);
+    setPhase('aborted');
+  }, []);
+  const exit = useCallback(() => {
+    setQuit(true);
+    setPhase('aborted');
+  }, []);
 
   if (!status) return <Screen />;
 
-  if (phase === 'run') return <Run key={attempt} onDone={save} onAbort={abort} />;
+  if (phase === 'run') return <Run key={attempt} onDone={save} onAbort={abort} onExit={exit} />;
 
   return (
     <Screen className="craving">
@@ -290,7 +310,8 @@ export default function FocusTestPage() {
         <>
           <h1 style={{ fontSize: 28, fontWeight: 700, marginTop: 40 }}>Test yarıda kaldı</h1>
           <div className="sub" style={{ fontSize: 17, lineHeight: 1.45 }}>
-            Uygulamadan çıktığın için ölçüm geçersiz oldu. Testi baştan yapabilirsin.
+            {quit ? 'Testi bitirmeden çıktın, sonuç kaydedilmedi.' : 'Uygulamadan çıktığın için ölçüm geçersiz oldu.'} Bugün gün bitene kadar
+            testi istediğin zaman baştan yapabilirsin.
           </div>
           <button className="btn btn-primary" onClick={() => setPhase('intro')}>
             Baştan Başla

@@ -209,3 +209,17 @@ test('profil: sifre degistirme ve silinmis hesap', async () => {
   await profile.deleteAccount(user.id, { confirm: true });
   await assert.rejects(profile.rename(user.id, { name: 'X' }), code('UNAUTHORIZED'));
 });
+
+test('Arkadaslar: ortak hedefi grup uyesi belirler', async () => {
+  const { makeCircleUseCases } = await import('../src/application/circle/circleUseCases.js');
+  const saved = [];
+  const circles = {
+    membershipOf: async (u) => (u === 'a' ? { circleId: 'c' } : null),
+    setGoal: async (circleId, goal) => saved.push([circleId, goal]),
+  };
+  const uc = makeCircleUseCases({ circles, timezone: TZ });
+  await uc.setGoal('a', { goal: '  Her gün 10 sayfa kitap ' });
+  assert.deepEqual(saved, [['c', 'Her gün 10 sayfa kitap']]);
+  await assert.rejects(uc.setGoal('a', { goal: '' }), code('VALIDATION'));
+  await assert.rejects(uc.setGoal('b', { goal: 'Her gün yürüyüş' }), code('VALIDATION')); // grupta degil
+});

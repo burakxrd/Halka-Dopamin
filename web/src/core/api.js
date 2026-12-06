@@ -76,6 +76,7 @@ export const circleApi = {
   seePokes: () => post('/circle/pokes/seen'),
   support: (to, on) => post('/circle/support', { to, on }),
   mark: (on) => post('/circle/mark', { on }),
+  setGoal: (goal) => request('/circle/goal', { method: 'PUT', body: { goal } }),
   updateMe: (patch) => request('/circle/me', { method: 'PATCH', body: patch }),
   leave: () => request('/circle/me', { method: 'DELETE' }),
 };

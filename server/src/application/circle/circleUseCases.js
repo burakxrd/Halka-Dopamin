@@ -147,9 +147,16 @@ export const makeCircleUseCases = ({ circles, habits, cravings, prefs, push, tim
       await circles.setSupport(m.circleId, userId, to, today(), Boolean(on));
     },
 
+    // Ortak hedefi gruptaki herkes belirleyebilir/degistirebilir
+    async setGoal(userId, { goal } = {}) {
+      const m = await requireMembership(userId);
+      await circles.setGoal(m.circleId, Circle.validateGoal(goal));
+    },
+
     // "Bu gece ben de yaptim"
     async mark(userId, { on = true } = {}) {
       const m = await requireMembership(userId);
+      if (!m.goal) throw ValidationError('Önce grubun ortak hedefini belirleyin.');
       await circles.setMark(m.circleId, userId, today(), Boolean(on));
     },
 
