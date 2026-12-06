@@ -1,19 +1,61 @@
 # Halka
 
-Proje yapısı, komutlar ve API için `README.md`'ye bak.
+Halka is a habit and digital balance app. The server is in `server/` (Node + Express, Clean Architecture, Supabase Postgres). The web UI is in `web/` (React + Vite), and the phone apps are in `web/android` and `web/ios` (Capacitor). For layout, commands and the API, see `README.md`.
 
-## Çalışma günlüğü (zorunlu)
+Talk to the team in Turkish. Write code comments, commit messages and `WORKLOG.md` in Turkish too.
 
-Herkesin kendi çalışma günü var. Günleri ve kimin ne zaman çalıştığını `WORKLOG.md` dosyasında bulursun.
+## How to work
 
-- Bir işi bitirdiğinde `WORKLOG.md` dosyasına o günün tarihi, günü ve adınla kısa bir özet ekle. Yeni kayıt en üste, `---` çizgisinin hemen altına gelir.
-- Özet herkesin anlayacağı dilde olsun ve 1–5 maddeyi geçmesin. Ne değişti, kullanıcı ne görecek, bunları yaz. Dosya adı ya da kod ayrıntısı yazma.
-- Yarım kalan bir iş varsa `Yarım kalan:` maddesiyle belirt.
-- Claude ile çalışıyorsan, iş bitince günlük kaydını Claude yazar ve aynı commit'e ekler.
+The goal: plan everything up front, ask everything up front, then work without stopping until the job is done.
 
-## Canlıya alma
+1. **Understand.** Read only the files the task touches. If `graphify-out/` exists, ask graphify first to find which file is related to what. Do not read the whole repo.
+2. **Plan.** Write a detailed todo list before writing code. Each step names the file it changes and how it will be checked. If the requirement is unclear or this is a new feature, use `superpowers:brainstorming` first and settle the requirement. For a multi-step job, write the plan with `superpowers:writing-plans`.
+3. **Ask once.** Put the open questions and the permissions you will need (commands to run, push, database changes) in a single message at the start. Do not start before the answer comes.
+4. **Work without stopping.** Once approved, finish the todo list from top to bottom. Do not ask in the middle and do not split the work. Stop only if:
+   - something that cannot be undone comes up that is not in the plan (deleting data, changing the schema destructively), or
+   - the requirement turns out to contradict itself.
+   Make small decisions yourself and list them in the closing summary.
+5. **Check.** Do not say "done" before `npm run check` (test, lint, build) passes. Use `superpowers:verification-before-completion`.
+6. **Close.** Add the `WORKLOG.md` entry, commit, and give a short summary. Pushing means deploying to production, so push only with approval.
 
-- `main`'e yapılan her push GitHub Actions'ı başlatır. Önce test, lint ve build çalışır. Hepsi geçerse imaj `ghcr.io/joygun-arch/halka-dopamin:latest` olarak yayınlanır. Sunucudaki Watchtower bu imajı en geç bir dakika içinde alır ve halka.aegis.net.tr'yi yeniler.
-- CI sadece sitede çalışan kod değiştiğinde başlar: `server/`, `web/` (`android` ve `ios` hariç), `Dockerfile` ve paket dosyaları. Sadece günlük, README ya da CLAUDE.md değişirse CI başlamaz ve site yenilenmez. Bir işi birkaç küçük commit'le yapıyorsan ara commit'lerin mesajına `[skip ci]` ekle, son commit'te ekleme. Böylece site iş bittiğinde bir kez güncellenir.
-- Kırık kodu `main`'e gönderme. Göndermeden önce `npm run check` çalıştır.
-- Veritabanı şeması her açılışta `server/src/infrastructure/db/schema.sql` dosyasından güncellenir. Şema değişiklikleri tekrar çalıştırıldığında sorun çıkarmamalı, bu yüzden `IF NOT EXISTS` gibi koruyucu ifadeler kullan.
+## Writing code
+
+- Write only the code the task needs. No unrelated refactoring, renaming or "while I'm here" cleanup.
+- Do not add a new dependency unless there is no other way. Say why in the plan.
+- Follow the existing layers: rules go in `domain/`, use cases in `application/`, database and outside services in `infrastructure/`, routes in `presentation/http/`. Wire things together in `main.js`.
+- When changing server logic, write the test first (`superpowers:test-driven-development`). Tests are in `server/test/` and need no database.
+- For a bug, find the cause before fixing it (`superpowers:systematic-debugging`).
+- Spend few tokens: read the part of a file you need, do not read the same file twice, and do not repeat what you already told the team.
+
+## Skills
+
+The plugins in `.claude/settings.json` are offered for install the first time the repo is opened. Accept them. `security-audit` lives in the repo itself (`.claude/skills/`) and needs no install.
+
+| Skill | When |
+|---|---|
+| `superpowers` | Always: brainstorming, plan, TDD, debugging, verification before "done" (see the steps above) |
+| `caveman` | Chat replies stay short and to the point. Code, commits, `WORKLOG.md` and docs are written in normal language. |
+| `graphify` | Questions about the code structure ("where is this used", "what does what call"). Needs `pip install graphifyy` once. The output (`graphify-out/`) does not go into git. |
+| `postgres-best-practices` | Before every change to `server/src/infrastructure/db/schema.sql` and to queries in repositories |
+| `frontend-design` | New screens or design direction in `web/` |
+| `impeccable` | Polishing, critiquing or auditing existing screens, and animation |
+| `security-guidance` | Runs on its own and warns on risky code while editing |
+| `security-audit` | Before finishing changes to auth, JWT, password reset, invite codes, rate limiting or data export/delete, review the change. Run a full audit only when asked. |
+
+## Work log (required)
+
+Everyone has their own working day. The days and who works when are in `WORKLOG.md`.
+
+- When you finish a job, add a short summary to `WORKLOG.md` with the date, the day and your name. The new entry goes at the top, right under the `---` line.
+- Write it in plain language anyone can understand, 1–5 bullet points: what changed and what the user will see. No file names or code details.
+- If something is left unfinished, add a `Yarım kalan:` bullet.
+- If you are working with Claude, Claude writes the log entry when the job is done and adds it to the same commit.
+
+## Deploying
+
+- A push to `main` that changes the code running on the site (`server/`, `web/` except `android` and `ios`, `Dockerfile`, package files) starts GitHub Actions. Test, lint and build run, the image is published to `ghcr.io/joygun-arch/halka-dopamin:latest`, and Watchtower on the server refreshes halka.aegis.net.tr within a minute.
+- If only the log, README or CLAUDE.md changes, CI does not start.
+- GitHub skips CI if `[skip ci]` appears anywhere in the commit message. If you do a job in several commits, put it on the intermediate commits and leave it off the last one, so the site updates once when the job is done. Do not write it into a commit message by accident.
+- Do not push broken code to `main`.
+- The database schema is updated from `schema.sql` every time the container starts. Changes must be safe to run again, so use guards like `IF NOT EXISTS`. Do not write destructive changes (`DROP`, deleting a column) without approval.
+- Secrets (`.env`, Supabase password, Resend key) do not go into the repo.
