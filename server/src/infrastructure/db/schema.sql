@@ -361,3 +361,19 @@ create table if not exists public.email_codes (
   primary key (user_id, purpose)
 );
 alter table public.email_codes enable row level security;
+
+-- Ayni isimde iki aktif aliskanlik olmaz (Habit.nameKey ile ayni kural: bosluklar tek, Turkce kucuk harf).
+-- Ayni anda gelen iki istek JS kontrolunu birlikte gecebilir; son soz veritabaninda.
+-- Index'ten once: varsa tekrar eden aktif kayitlarin en eskisi kalir, digerleri arsive alinir (silinmez, kayitlari durur).
+-- Tekrar calistiginda tekrar eden kayit kalmadigi icin hicbir seyi degistirmez.
+update public.habits h set archived_at = now()
+where h.archived_at is null and exists (
+  select 1 from public.habits o
+  where o.user_id = h.user_id and o.archived_at is null
+    and lower(translate(regexp_replace(regexp_replace(o.name, '\s+', ' ', 'g'), '^ | $', '', 'g'), 'Iİ', 'ıi'))
+      = lower(translate(regexp_replace(regexp_replace(h.name, '\s+', ' ', 'g'), '^ | $', '', 'g'), 'Iİ', 'ıi'))
+    and (o.created_at, o.id) < (h.created_at, h.id)
+);
+create unique index if not exists habits_user_active_name_uidx on public.habits
+  (user_id, lower(translate(regexp_replace(regexp_replace(name, '\s+', ' ', 'g'), '^ | $', '', 'g'), 'Iİ', 'ıi')))
+  where archived_at is null;
