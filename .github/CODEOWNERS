@@ -1,0 +1,17 @@
+# Burada yalnizca Burak'in (DevSecOps) dosyalari var. Bu dosyalara dokunan PR'da Burak otomatik inceleyici olur
+# ve onayini vermeden PR birlestirilmez (kural; ucretsiz private repoda GitHub zorlamiyor).
+# Frontend (web/src: Yigit, Kaan) ve backend (server: Muhammet, Caner) bilerek yazilmadi:
+# o alanlarda PR'i otomatik kontroller birlestirir, kimse kimseyi beklemez. Alanlar CLAUDE.md'de.
+
+/CLAUDE.md                                      @burakxrd
+/.claude/                                       @burakxrd
+/.github/                                       @burakxrd
+/Dockerfile                                     @burakxrd
+/.dockerignore                                  @burakxrd
+
+# Giris, oturum ve guvenlik
+/server/src/application/auth/                   @burakxrd
+/server/src/infrastructure/security/            @burakxrd
+/server/src/presentation/http/requireAuth.js    @burakxrd
+/server/src/presentation/http/rateLimit.js      @burakxrd
+/server/src/presentation/http/authRoutes.js     @burakxrd

@@ -57,7 +57,7 @@ npm run install:all && npm run build && npm start
 
 ### Docker ve otomatik güncelleme
 
-`main`'e sitede çalışan kodu (`server/`, `web/`, `Dockerfile`) değiştiren bir push gelince GitHub Actions testleri çalıştırır, `Dockerfile` ile tek imaj derler ve `ghcr.io/joygun-arch/halka-dopamin:latest` olarak yayınlar. Sunucudaki watchtower yeni imajı bir dakika içinde çekip konteyneri yeniler. Konteyner her açılışta önce `db:migrate` çalıştırır (şema tekrar çalıştırmaya dayanıklı), sonra sunucuyu başlatır.
+`main`'e sitede çalışan kodu (`server/`, `web/`, `Dockerfile`) değiştiren bir push gelince GitHub Actions testleri çalıştırır, `Dockerfile` ile tek imaj derler ve `ghcr.io/burakxrd/halka-dopamin:latest` olarak yayınlar. Sunucudaki watchtower yeni imajı bir dakika içinde çekip konteyneri yeniler. Konteyner her açılışta önce `db:migrate` çalıştırır (şema tekrar çalıştırmaya dayanıklı), sonra sunucuyu başlatır.
 
 ## Telefon uygulamaları (Capacitor)
 

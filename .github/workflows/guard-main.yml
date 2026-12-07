@@ -1,0 +1,38 @@
+name: Dogrudan main push bekcisi
+
+# main'e PR olmadan gelen her commit icin Burak'a atanmis bir issue acar.
+# Repo private ve ucretsiz oldugu icin GitHub dogrudan push'u engelleyemiyor; bu yuzden en azindan gorunur.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          OWNER: burakxrd
+        run: |
+          sleep 15 # GitHub birlesen PR ile commit baglantisini birkac saniyede kurar
+          # PR ile birlesen commit'in bagli bir PR'i olur; olmayanlar dogrudan push'tur
+          jq -r '.commits[].id' "$GITHUB_EVENT_PATH" > shas.txt
+          : > body.md
+          while read -r sha; do
+            prs=$(gh api "repos/$REPO/commits/$sha/pulls" --jq 'map(select(.merged_at != null)) | length')
+            if [ "$prs" = "0" ]; then
+              jq -r --arg sha "$sha" '.pusher.name as $p | .commits[] | select(.id == $sha)
+                | "- [`\(.id[0:7])`](\(.url)) **\(.author.username // .author.name)** (push: \($p)): \(.message | split("\n")[0])"' \
+                "$GITHUB_EVENT_PATH" >> body.md
+            fi
+          done < shas.txt
+          if [ ! -s body.md ]; then echo "Butun commit'ler PR ile geldi."; exit 0; fi
+          { echo "main'e PR acilmadan push edildi. PR kontrolleri bu degisikliklerde calismadi; incele."; echo; cat body.md; } > issue.md
+          gh issue create --repo "$REPO" --title "PR'siz main push (${GITHUB_SHA:0:7})" --assignee "$OWNER" --body-file issue.md

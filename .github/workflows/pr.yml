@@ -1,0 +1,86 @@
+name: PR kontrolleri
+
+# Her PR'da calisir. Hepsi gecmeden PR birlestirilmez (kural CLAUDE.md'de; repo private ve ucretsiz
+# oldugu icin GitHub bunu zorlamiyor, kirmizi PR'i birlestiren gorunur).
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test, lint, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            server/package-lock.json
+            web/package-lock.json
+      - run: |
+          npm ci --prefix server --no-audit --no-fund
+          npm ci --prefix web --no-audit --no-fund
+          npm run check
+
+  audit:
+    name: Bagimlilik taramasi
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      # Yalnizca canli koddaki (dev olmayan) yuksek ve kritik aciklar PR'i durdurur
+      - run: |
+          npm audit --prefix server --omit=dev --audit-level=high
+          npm audit --prefix web --omit=dev --audit-level=high
+
+  secrets:
+    name: Gizli anahtar taramasi
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      # Yalnizca bu PR'in commit'leri taranir
+      - env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          docker run --rm -v "$PWD:/repo" -w /repo ghcr.io/gitleaks/gitleaks:v8.30.1 \
+            git --no-banner --redact --log-opts="$BASE..$HEAD" .
+
+  schema:
+    name: Veritabani semasi korumasi
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      # schema.sql her konteyner acilisinda calisir. Veri silen ya da degistiren yeni satir
+      # varsa PR durur; Burak inceleyip "sema-onayli" etiketini eklerse gecer.
+      - env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          APPROVED: ${{ contains(github.event.pull_request.labels.*.name, 'sema-onayli') }}
+        run: |
+          added=$(git diff "$BASE...$HEAD" -- server/src/infrastructure/db/schema.sql | grep '^+[^+]' || true)
+          risky=$(printf '%s\n' "$added" | grep -inE '\b(truncate|delete[[:space:]]+from|update[[:space:]]+[a-z_.]+[[:space:]]+set)\b|drop[[:space:]]+(table|column|schema|index|constraint|type|function|view|policy|trigger)\b|rename[[:space:]]+(column|to)\b|alter[[:space:]]+column[[:space:]]+[a-z_]+[[:space:]]+(set[[:space:]]+data[[:space:]]+)?type\b' || true)
+          if [ -z "$risky" ]; then echo "Semada yikici degisiklik yok."; exit 0; fi
+          echo "Semada veri silen ya da degistiren satirlar var:"; printf '%s\n' "$risky"
+          if [ "$APPROVED" = "true" ]; then echo "Burak onayladi (sema-onayli)."; exit 0; fi
+          echo "::error::Bu degisiklik Burak'in onayini ister. Burak inceleyip PR'a 'sema-onayli' etiketini ekler."
+          exit 1
