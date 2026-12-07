@@ -8,6 +8,7 @@ import RegisterPage from './features/auth/RegisterPage.jsx';
 import ForgotPasswordPage from './features/auth/ForgotPasswordPage.jsx';
 import ResetPasswordPage from './features/auth/ResetPasswordPage.jsx';
 import TabsLayout from './features/tabs/TabsLayout.jsx';
+import { ReminderPopup } from './features/reminder/Reminder.jsx';
 import TodayPage from './features/tabs/TodayPage.jsx';
 import CalmPage from './features/tabs/CalmPage.jsx';
 import ProgressPage from './features/tabs/ProgressPage.jsx';
@@ -41,7 +42,13 @@ const RETURN_TO = 'halka.returnTo';
 function Private() {
   const { user } = useAuth();
   const location = useLocation();
-  if (user) return <Outlet />;
+  if (user)
+    return (
+      <>
+        <Outlet />
+        <ReminderPopup />
+      </>
+    );
   if (location.pathname !== '/') sessionStorage.setItem(RETURN_TO, location.pathname + location.search);
   return <Navigate to="/giris" replace />;
 }

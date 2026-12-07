@@ -11,6 +11,7 @@ import { ICONS, dayTitle, isCounter, isShield, isSuccess, stepOf, todaySubtitle,
 import { PROGRAM_DAYS, programState } from '../calm/programData.js';
 import PageHeader from './PageHeader.jsx';
 import { AddSheet, LayoutEditor, WIDGETS, widgetOn } from './todayLayout.jsx';
+import { ReminderBlock } from '../reminder/Reminder.jsx';
 
 const R = 80;
 const CIRC = 2 * Math.PI * R; // 502.7
@@ -475,7 +476,7 @@ export default function TodayPage() {
 
   // Kullanici duzeni: null ise hic duzenlenmemis (eski hesaplar) ve klasik gorunum korunur
   const custom = Array.isArray(p.todayLayout);
-  const classic = ['ring', ...(prefs.showEvening ? ['evening'] : []), 'habits'];
+  const classic = ['ring', ...(prefs.showEvening ? ['evening'] : []), 'reminder', 'habits'];
   const layout = (custom ? p.todayLayout : classic).filter((id) => widgetOn(p, id));
   // Modulu kapali bloklar duzende saklanir; modul acilinca yerlerine donerler
   const hidden = custom ? p.todayLayout.filter((id) => !widgetOn(p, id)) : [];
@@ -523,6 +524,7 @@ export default function TodayPage() {
       </div>
     ),
 
+    reminder: <ReminderBlock toast={toast} />,
     craving: shortcut('craving', '/canim-cekiyor', 'Aklın telefona kaydıysa · 90 saniye nefes'),
     focus: shortcut('focus', '/sakinles/odak', 'Süre tut ve çalış'),
     program: shortcut(

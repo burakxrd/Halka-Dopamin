@@ -13,6 +13,7 @@ export const WIDGETS = {
   evening: { title: 'Günü değerlendir', desc: 'Gün nasıl geçti, yarına bir söz', icon: 'moon', color: '#5e5ce6', mod: 'modEvening' },
   focus: { title: 'Odak seansı', desc: 'Süre tut ve çalış', icon: 'sunrise', color: '#20b8a0', mod: 'modFocus' },
   program: { title: '21 günlük program', desc: 'Telefonu azaltmak için günün görevi', icon: 'iphone.slash', color: '#ff9f0a', mod: 'modPrograms' },
+  reminder: { title: 'Hatırlat', desc: 'Bir dahaki açılışta önüne çıkacak not', icon: 'bell', color: '#ff9f0a' },
   friends: { title: 'Arkadaş haberleri', desc: 'Dürtmeler ve sırası gelen oyunlar', icon: 'person', color: '#0a84ff', mod: 'modFriends' },
 };
 

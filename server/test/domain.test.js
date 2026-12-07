@@ -174,3 +174,16 @@ test('User.validateAvatar: kucuk resim veri adresi', () => {
   rejects(() => User.validateAvatar('data:image/png;base64,' + 'A'.repeat(300_000)));
   rejects(() => User.validateAvatar('https://ornek.com/a.jpg'));
 });
+
+test('Prefs: hatirlatma notu', () => {
+  assert.equal(PREF_DEFAULTS.reminder, '');
+  const at = '2026-12-07T08:00:00.000Z';
+  assert.deepEqual(Prefs.validatePatch({ reminder: 'Faturayı öde', reminderAt: at, reminderAfter: '' }), { reminder: 'Faturayı öde', reminderAt: at, reminderAfter: '' });
+  assert.deepEqual(Prefs.validatePatch({ reminderAfter: '2026-12-08' }), { reminderAfter: '2026-12-08' });
+  assert.deepEqual(Prefs.validatePatch({ reminder: '', reminderAt: '' }), { reminder: '', reminderAt: '' }); // kapatildi
+  rejects(() => Prefs.validatePatch({ reminder: 'x'.repeat(141) }));
+  rejects(() => Prefs.validatePatch({ reminderAt: 'dun' }));
+  rejects(() => Prefs.validatePatch({ reminderAfter: 'yarin' }));
+  rejects(() => Prefs.validatePatch({ todayLayout: ['reminder', 'reminder'] }));
+  assert.deepEqual(Prefs.validatePatch({ todayLayout: ['reminder'] }), { todayLayout: ['reminder'] });
+});

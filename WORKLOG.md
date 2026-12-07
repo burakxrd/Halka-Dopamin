@@ -28,6 +28,7 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 - Alışkanlıklar: aynı anda en fazla 10 aktif alışkanlık. Sayılı alışkanlıklarda her dokunuşta kaç eklenecek seçilebiliyor (100 şınavda 10'ar, 1000 sayfada 100'er önerilir); hedef dolunca "tamamlandı" yazıyor ama saymaya devam ediyor. Simge sayısı 11'den 38'e çıktı.
 - Arkadaşlar: oyunlara skor geldi, Gizli Kelime tek başına da oynanıyor (4–7 harf, 300+ kelime). Arkadaşların sayılı alışkanlıklarda tamamlamasalar da ne kadar yaptığını görüyorsun ("40/100 şınav"). Herkes profil fotoğrafını kırparak yükleyebiliyor; fotoğraf profilde ve arkadaş grubunda görünüyor, dokununca büyüyor.
 - Yeni hesaplarda Bugün ekranı yalnızca büyük bir "Ekle" düğmesiyle başlıyor; kişi bölümleri kendisi ekleyip sürükleyerek sıralıyor (eski hesapların ekranı değişmedi). Hesap açılışında 1 dakikalık başlangıç odak testi var, her pazar 3 dakikalık haftalık test çıkıyor ve Gelişim'de başlangıçtan bu yana değişim görünüyor.
+- Bugün'e "Hatırlat" bölümü geldi: kişi hatırlaması gereken şeyi yazıyor, uygulamayı bir dahaki açışında not ekranın ortasında büyük bir kart olarak çıkıyor. "Kapat" deyince bitiyor, "Yarın da hatırlat" ile ertesi gün tekrar çıkıyor. Eski hesaplarda da alışkanlıkların üstünde görünüyor.
 
 ## 2026-12-06 Pazar — Burak
 
