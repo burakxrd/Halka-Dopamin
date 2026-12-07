@@ -1,15 +1,13 @@
 import { User } from '../../domain/User.js';
 import { Habit, longestRun } from '../../domain/Habit.js';
-import { createHash, randomInt } from 'node:crypto';
+import { createHmac, randomInt } from 'node:crypto';
 import { TooManyRequestsError, UnauthorizedError, ValidationError } from '../../domain/errors.js';
-import { EMAIL_CODE_COOLDOWN_MS, EMAIL_CODE_MAX_ATTEMPTS, EMAIL_CODE_TTL_MS, EmailCode } from '../../domain/EmailCode.js';
+import { EMAIL_CODE_COOLDOWN_MS, EMAIL_CODE_MAX_ATTEMPTS, EMAIL_CODE_MAX_PER_DAY, EMAIL_CODE_TTL_MS, EmailCode } from '../../domain/EmailCode.js';
 import { todayIn } from '../../domain/dates.js';
 
 const EPOCH = '2000-01-01';
-// Kod veritabaninda acik saklanmaz; kullaniciya ve amaca baglanir
-const codeHash = (userId, purpose, code) => createHash('sha256').update(`${userId}:${purpose}:${code}`).digest('hex');
 
-export const makeProfileUseCases = ({ users, resets, emailCodes, mailer, habits, cravings, focus, circles, hasher, tokens, timezone }) => {
+export const makeProfileUseCases = ({ users, resets, emailCodes, mailer, habits, cravings, focus, circles, hasher, tokens, codeSecret, timezone }) => {
   // Token gecerli ama hesap silinmis olabilir
   const existing = async (userId) => {
     const user = await users.findById(userId);
@@ -23,6 +21,10 @@ export const makeProfileUseCases = ({ users, resets, emailCodes, mailer, habits,
     const ok = clean && (await emailCodes.consume({ userId, purpose, codeHash: codeHash(userId, purpose, clean), maxAttempts: EMAIL_CODE_MAX_ATTEMPTS }));
     if (!ok) throw ValidationError('Kod hatalı ya da süresi dolmuş. Yeni kod iste.');
   };
+
+  // Kod veritabaninda acik saklanmaz. Ozet sunucu anahtariyla alinir: veritabani kopyasi ele gecse de
+  // 1 milyon ihtimal denenerek kod bulunamaz. Kullaniciya ve amaca baglidir.
+  const codeHash = (userId, purpose, code) => createHmac('sha256', codeSecret).update(`${userId}:${purpose}:${code}`).digest('hex');
 
   return {
   // Profil ekranindaki sayilar
@@ -73,8 +75,9 @@ export const makeProfileUseCases = ({ users, resets, emailCodes, mailer, habits,
       codeHash: codeHash(userId, purpose, code),
       expiresAt: new Date(Date.now() + EMAIL_CODE_TTL_MS),
       cooldownMs: EMAIL_CODE_COOLDOWN_MS,
+      maxPerDay: EMAIL_CODE_MAX_PER_DAY,
     });
-    if (!saved) throw TooManyRequestsError('Yeni kod için bir dakika bekle.');
+    if (!saved) throw TooManyRequestsError('Şu an yeni kod gönderemiyoruz. Bir dakika sonra tekrar dene; bugün çok kod istediysen yarın dene.');
     await mailer.sendCode(user.email, code, purpose);
   },
 

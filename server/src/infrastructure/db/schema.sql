@@ -355,6 +355,8 @@ create table if not exists public.email_codes (
   code_hash  text not null,
   expires_at timestamptz not null,
   attempts   smallint not null default 0,
+  sends      smallint not null default 1,          -- son 24 saatte gonderilen kod sayisi
+  window_start timestamptz not null default now(), -- 24 saatlik pencerenin baslangici
   created_at timestamptz not null default now(),
   primary key (user_id, purpose)
 );

@@ -99,10 +99,16 @@ export function makeEmailCodes() {
   const key = (userId, purpose) => `${userId}|${purpose}`;
   return {
     rows,
-    async save({ userId, purpose, codeHash, expiresAt, cooldownMs }) {
+    async save({ userId, purpose, codeHash, expiresAt, cooldownMs, maxPerDay }) {
       const r = rows.get(key(userId, purpose));
-      if (r && Date.now() - r.createdAt < cooldownMs) return false;
-      rows.set(key(userId, purpose), { codeHash, expiresAt, attempts: 0, createdAt: Date.now() });
+      const now = Date.now();
+      const fresh = !r || now - r.windowStart >= 24 * 3600_000;
+      if (r && now - r.createdAt < cooldownMs) return false;
+      if (!fresh && r.sends >= maxPerDay) return false;
+      rows.set(key(userId, purpose), {
+        codeHash, expiresAt, attempts: 0, createdAt: now,
+        sends: fresh ? 1 : r.sends + 1, windowStart: fresh ? now : r.windowStart,
+      });
       return true;
     },
     async consume({ userId, purpose, codeHash, maxAttempts }) {

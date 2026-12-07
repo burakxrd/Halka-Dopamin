@@ -9,6 +9,7 @@ import { makeRequestPasswordReset, makeResetPassword, RESET_MAX_PER_HOUR } from 
 import { makeProfileUseCases } from '../src/application/profile/profileUseCases.js';
 import { makeCircleUseCases } from '../src/application/circle/circleUseCases.js';
 import { isAllowedPushEndpoint } from '../src/domain/PushEndpoint.js';
+import { EMAIL_CODE_MAX_PER_DAY } from '../src/domain/EmailCode.js';
 import { DomainError } from '../src/domain/errors.js';
 import { TZ, fakeHasher, fakeTokens, makeEmailCodes, makeHabits, makeMailer, makeResets, makeUsers } from './fakes.js';
 
@@ -17,7 +18,7 @@ const noCircle = { membershipOf: async () => null, removeMember: async () => {} 
 
 function setup() {
   const d = { users: makeUsers(), resets: makeResets(), emailCodes: makeEmailCodes(), mailer: makeMailer(), hasher: fakeHasher, tokens: fakeTokens, appUrl: 'http://app' };
-  const profile = makeProfileUseCases({ ...d, habits: makeHabits(), circles: noCircle, timezone: TZ });
+  const profile = makeProfileUseCases({ ...d, habits: makeHabits(), circles: noCircle, codeSecret: 'test-kod-anahtari', timezone: TZ });
   return { d, profile, authenticate: makeAuthenticate(d) };
 }
 
@@ -109,6 +110,20 @@ test('Apple hesabi: kod tek kullanimlik, amaca ozel ve 5 yanlista yanar', async 
   for (let i = 0; i < 5; i++) await assert.rejects(profile.changePassword(apple.id, { code: wrong, next: 'yeni-sifre1' }), code('VALIDATION'));
   await assert.rejects(profile.changePassword(apple.id, { code: c, next: 'yeni-sifre1' }), code('VALIDATION')); // yandi
   await assert.rejects(profile.sendCode(apple.id, { purpose: 'nope' }), code('VALIDATION'));
+});
+
+test('Apple hesabi: gunde en fazla EMAIL_CODE_MAX_PER_DAY kod; ozet sunucu anahtariyla', async () => {
+  const { d, profile } = setup();
+  const apple = await d.users.create({ name: 'Can', email: 'can@ornek.com', appleSub: 'a1' });
+  for (let i = 0; i < EMAIL_CODE_MAX_PER_DAY; i++) {
+    await profile.sendCode(apple.id, { purpose: 'delete' });
+    d.emailCodes.rows.get(`${apple.id}|delete`).createdAt -= 61_000; // bekleme suresi gecmis gibi
+  }
+  await assert.rejects(profile.sendCode(apple.id, { purpose: 'delete' }), code('TOO_MANY'));
+  // Ozet yalnizca kullanici kimligi + koddan hesaplanamaz (veritabani kopyasi kodu vermez)
+  const { createHash } = await import('node:crypto');
+  const plain = createHash('sha256').update(`${apple.id}:delete:${sentCode(d)}`).digest('hex');
+  assert.notEqual(d.emailCodes.rows.get(`${apple.id}|delete`).codeHash, plain);
 });
 
 test('Apple hesabi: ilk sifre kodla belirlenir, kod ikinci kez kullanilamaz', async () => {

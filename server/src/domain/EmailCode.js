@@ -4,6 +4,7 @@ export const EMAIL_CODE_PURPOSES = ['delete', 'set-password'];
 export const EMAIL_CODE_TTL_MS = 10 * 60 * 1000; // 10 dakika gecerli
 export const EMAIL_CODE_MAX_ATTEMPTS = 5; // bu kadar yanlis denemeden sonra kod yanar
 export const EMAIL_CODE_COOLDOWN_MS = 60 * 1000; // ayni amacla dakikada en fazla bir kod
+export const EMAIL_CODE_MAX_PER_DAY = 5; // ayni amacla gunde en fazla bu kadar kod (en fazla 25 deneme)
 
 export const EmailCode = {
   isPurpose: (p) => EMAIL_CODE_PURPOSES.includes(p),

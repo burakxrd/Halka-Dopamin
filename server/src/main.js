@@ -50,6 +50,7 @@ const deps = {
   games: makeGameRepository(pool),
   push: makePushSender({ vapid: config.vapid, subscriptions: pushSubscriptions }),
   timezone: config.timezone,
+  codeSecret: config.codeSecret,
   hasher: bcryptHasher,
   tokens: makeJwtTokenService({ secret: config.jwtSecret, expiresIn: config.jwtExpiresIn }),
   mailer: makeMailer(config.smtp),
