@@ -11,4 +11,10 @@ export const USER_RATE_LIMITS = Object.freeze({
   gameCreate: { windowMs: HOUR, max: 20 },
   gameMove: { windowMs: MINUTE, max: 120 },
   pushSubscribe: { windowMs: HOUR, max: 10 },
+  // Mevcut sifreyi isteyen islemler (sifre degistirme, hesap silme): calinmis oturumla sifre tahmini olmasin
+  passwordConfirm: { windowMs: HOUR, max: 5 },
+  profileEdit: { windowMs: HOUR, max: 30 }, // ad ve fotograf
 });
+
+// Giris: ayni e-postaya, IP'den bagimsiz, 15 dakikada en fazla bu kadar deneme
+export const LOGIN_EMAIL_LIMIT = Object.freeze({ windowMs: 15 * MINUTE, max: 10 });

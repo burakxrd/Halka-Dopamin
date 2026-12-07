@@ -2,8 +2,8 @@
 // hedefli sinirda (durtme, destek) ayni kisiye ayri, daha dar bir sinir uygulanir.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { makeUserRateLimit } from '../src/presentation/http/rateLimit.js';
-import { USER_RATE_LIMITS } from '../src/domain/RateLimits.js';
+import { makeRateLimit, makeUserRateLimit } from '../src/presentation/http/rateLimit.js';
+import { LOGIN_EMAIL_LIMIT, USER_RATE_LIMITS } from '../src/domain/RateLimits.js';
 
 const run = (mw, req) => {
   try {
@@ -38,10 +38,19 @@ test('hedefli sinir: ayni kisiye perTarget, toplamda max', () => {
   assert.equal(run(mw, { userId: 'a', body: { to: 'w' } }), 429);
 });
 
+test('hedef anahtarli sinir: ayni e-postaya farkli IP lerden gelen denemeler birlikte sayilir', () => {
+  const mw = makeRateLimit({ windowMs: 1000, max: 2, key: (req) => String(req.body.email ?? '').trim().toLowerCase(), now: () => 0 });
+  assert.equal(run(mw, { ip: '1.1.1.1', body: { email: 'Ece@Ornek.com' } }), 200);
+  assert.equal(run(mw, { ip: '2.2.2.2', body: { email: 'ece@ornek.com ' } }), 200);
+  assert.equal(run(mw, { ip: '3.3.3.3', body: { email: 'ece@ornek.com' } }), 429);
+  assert.equal(run(mw, { ip: '3.3.3.3', body: { email: 'baska@ornek.com' } }), 200);
+});
+
 test('sinirlar tanimli ve makul', () => {
-  for (const name of ['poke', 'support', 'export', 'invite', 'gameCreate', 'gameMove', 'pushSubscribe']) {
+  for (const name of ['poke', 'support', 'export', 'invite', 'gameCreate', 'gameMove', 'pushSubscribe', 'passwordConfirm', 'profileEdit']) {
     const l = USER_RATE_LIMITS[name];
     assert.ok(l && l.windowMs > 0 && l.max > 0, name);
     if (l.perTarget) assert.ok(l.perTarget < l.max, name);
   }
+  assert.ok(LOGIN_EMAIL_LIMIT.max > 0 && LOGIN_EMAIL_LIMIT.windowMs > 0);
 });

@@ -40,8 +40,6 @@ Numaralar 2026-12-07 kod taramasından (4 ajan, sayfa sayfa). Küçük numara da
 
 ## DevSecOps (Burak)
 
-- [ ] **#2** Girişte zamanlama farkı hesabın var olup olmadığını ele veriyor (bilinmeyen e-postada bcrypt çalışmıyor). Her durumda karşılaştırma yap. Kayıt ekranı da "bu e-posta ile hesap var" diyor; bilinçli karar ver. _(Claude yapıyor)_
-- [ ] **#3** Giriş, şifre değiştirme ve hesap silmede yalnızca IP başına sınır var. E-posta ve kullanıcı başına sınır ekle; ad ve fotoğraf değiştirmeye de sınır koy. _(Claude yapıyor)_
 - [ ] **#4** Davet kodu 4 karakter (~923 bin olasılık), saatte 10 kod üretilebiliyor, 48 saat geçerli. Kodu 6 karaktere çıkar, kullanıcı başına katılma/önizleme sınırı ekle, gruptaki açık davet sayısını sınırla. Davet bağlantı olarak paylaşılsın; kullanıcı kod yazmak zorunda kalmasın. _(Claude yapıyor)_
 - [ ] **#5** Ortak proje yazma uçlarında (proje aç/düzenle/sil, görev, paylaşım, beğeni) hiç sınır yok; paylaşım 500 KB fotoğraf taşıyabiliyor. İstek sınırı ve kullanıcı başına paylaşım sınırı ekle. _(Claude yapıyor)_
 - [ ] **#9** Alışkanlık, kategori, kriz, odak ve odak testi yazma uçlarında kullanıcı başına istek sınırı yok. Kategori sayısının üst sınırı yok; arşivleyip yeniden açarak sınırsız alışkanlık oluşuyor. Sınırları `domain/`'e koy, veritabanında zorla. _(Claude yapıyor)_
