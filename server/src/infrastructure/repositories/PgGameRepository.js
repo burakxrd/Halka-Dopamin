@@ -68,9 +68,20 @@ export const makeGameRepository = (pool) => ({
     );
     return rows[0]?.id ?? null;
   },
+  // Ayni turden ayni ciftte (ya da tek basina ayni oyuncuda) tek aktif oyun: unique index zorlar.
+  // Ayni anda iki istek gelirse ikincisi yeni oyun acmaz, suren oyunun id'si doner.
   async create({ circleId, type, players, state }) {
     const { rows } = await pool.query(
-      'insert into games (circle_id, type, player1, player2, turn, state) values ($1, $2, $3, $4, $3, $5) returning id',
+      `with added as (
+         insert into games (circle_id, type, player1, player2, turn, state) values ($1, $2, $3, $4, $3, $5)
+         on conflict do nothing returning id)
+       select id from added
+       union all
+       select id from games
+        where not exists (select 1 from added) and type = $2 and status = 'active'
+          and (($4::uuid is null and player1 = $3 and player2 is null)
+            or ($4::uuid is not null and least(player1, player2) = least($3::uuid, $4::uuid) and greatest(player1, player2) = greatest($3::uuid, $4::uuid)))
+        limit 1`,
       [circleId, type, players[0], players[1], state],
     );
     return rows[0].id;

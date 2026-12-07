@@ -1,3 +1,4 @@
+import { withLock } from '../db/locked.js';
 const UUID_RE = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const okId = (id) => typeof id === 'string' && UUID_RE.test(id);
 
@@ -31,26 +32,41 @@ export const makeActivityRepository = (pool) => ({
     const { rows } = await pool.query(`select ${COLS} from circle_activities where id = $1`, [id]);
     return rows[0] ? toActivity(rows[0]) : null;
   },
-  async countActive(circleId) {
-    const { rows } = await pool.query(`select count(*)::int as n from circle_activities where circle_id = $1 and status = 'active'`, [circleId]);
-    return rows[0].n;
+  // Grupta acik proje sayisi max'in altindaysa ekler (grup basina kilit altinda); doluysa null
+  async create(circleId, userId, { title, description, endsOn }, max = Infinity) {
+    return withLock(pool, `activity|${circleId}`, async (client) => {
+      const { rows: [{ n }] } = await client.query(`select count(*)::int as n from circle_activities where circle_id = $1 and status = 'active'`, [circleId]);
+      if (n >= max) return null;
+      const { rows } = await client.query(
+        `insert into circle_activities (circle_id, created_by, title, description, kind, ends_on)
+         values ($1, $2, $3, $4, 'free', $5) returning id`,
+        [circleId, userId, title, description, endsOn],
+      );
+      return rows[0].id;
+    });
   },
-  async create(circleId, userId, { title, description, endsOn }) {
-    const { rows } = await pool.query(
-      `insert into circle_activities (circle_id, created_by, title, description, kind, ends_on)
-       values ($1, $2, $3, $4, 'free', $5) returning id`,
-      [circleId, userId, title, description, endsOn],
-    );
-    return rows[0].id;
-  },
-  async update(id, patch) {
+  // Yeniden acmada (status 'active') acik proje sayisi kilit altinda sayilir; doluysa false
+  async update(id, patch, { maxActive = Infinity } = {}) {
     const cols = { title: 'title', description: 'description', endsOn: 'ends_on', status: 'status' };
     const keys = Object.keys(patch).filter((k) => cols[k]);
-    if (!keys.length) return;
-    await pool.query(`update circle_activities set ${keys.map((k, i) => `${cols[k]} = $${i + 2}`).join(', ')} where id = $1`, [
-      id,
-      ...keys.map((k) => patch[k]),
-    ]);
+    if (!keys.length) return true;
+    const sql = `update circle_activities set ${keys.map((k, i) => `${cols[k]} = $${i + 2}`).join(', ')} where id = $1`;
+    const params = [id, ...keys.map((k) => patch[k])];
+    if (patch.status !== 'active') {
+      await pool.query(sql, params);
+      return true;
+    }
+    const { rows: [a] } = await pool.query('select circle_id from circle_activities where id = $1', [id]);
+    if (!a) return true;
+    return withLock(pool, `activity|${a.circle_id}`, async (client) => {
+      const { rows: [{ n }] } = await client.query(
+        `select count(*)::int as n from circle_activities where circle_id = $1 and status = 'active' and id <> $2`,
+        [a.circle_id, id],
+      );
+      if (n >= maxActive) return false;
+      await client.query(sql, params);
+      return true;
+    });
   },
   async remove(id) {
     await pool.query('delete from circle_activities where id = $1', [id]);
