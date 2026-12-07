@@ -12,26 +12,43 @@ Ayrıntılı görev tarifleri (1 ve 2) en altta.
 
 ## Frontend (Yiğit, Kaan)
 
+Numaralar 2026-12-07 kod taramasından (4 ajan, sayfa sayfa). Küçük numara daha önemli.
+
+- [ ] **#1** Bugün ekranı gece yarısından sonra eski günde kalıyor: uygulama arka planda kalıp sabah açılınca dünkü liste görünüyor ve işaretlemeler düne yazılıyor. Uygulama öne gelince ve gün değişince yeniden yükle. _(Claude yapıyor)_
+- [ ] **#8** Odak: "Bitti/Bitmedi" cevabı seans kaydı dönmeden basılırsa kayboluyor; 24 saatten eski seans sessizce kaydedilmiyor; iki sekmede aynı seans iki kez sayılıyor; süre değişince geçen süre siliniyor. Hata olursa göster. _(Claude yapıyor)_
+- [ ] **#12** "Bugün" cihaz saatinden hesaplanıyor: 21 günlük program (`programData`, `ProgramPage`), proje tarihleri (`activityMeta`, `Workspace`), Gelişim yıl başlığı, hatırlatıcı, `TodayPage` ilk gün ipucu, `HabitDetailPage` ay etiketi. Sunucunun `today` değerini kullan (gerekirse backend'den iste).
+- [ ] **#13** Sessizce yutulan hatalar: alışkanlık silme (`HabitDetailPage`, başarısız olsa da sayfa kapanıyor), kriz notu ve kaydı (`CravingPage`), profil özeti (`ProfilePage`; Apple hesabına şifre soruluyor), `ChainPage`, `ProgressPage`, `HabitsPage`, `ArchivePage`, `StreakBrokenPage`, kategori penceresi, `WidgetPage`, `FocusPage`. Hata mesajı ve "tekrar dene" göster.
+- [ ] **#16** Oyun ekranı oyun silinmiş ya da yüklenemiyorsa bile 3 saniyede bir sormaya devam ediyor. 4xx'te dur ve "oyun bitti" göster; sıra sende değilken aralığı uzat.
+- [ ] **#21** Proje sayfası açılınca 50 paylaşımın tüm fotoğrafları birden iniyor (~25 MB). Fotoğraf göründüğünde ya da dokununca insin; 10–20 paylaşım göster, "daha fazla" ekle.
+- [ ] **#24** Yoklamalar CLAUDE.md'ye uymuyor: `TabsLayout` ve Arkadaşlar 30 sn, proje sayfası 20 sn. 60 sn'ye çıkar ve her `usePoll`'un yanına maliyetini yaz.
 - [ ] Mobilde "Uygulamayı indir" bandı. Tarifi aşağıda (1).
 - [ ] Dürtme bildirimi büyük ölçüde yapıldı (service worker, abonelik, gönderim). Tarifteki (2) adımlarla karşılaştır, eksik kalanı tamamla ya da bu satırı sil.
-- [ ] Hata olunca boş kalan ekranlar: `ProfilePage`, `WidgetPage`, `ChainPage`, `FocusPage`, `HabitsPage`, `StreakBrokenPage`, `HabitDetailPage`. Hata mesajı ve "tekrar dene" göster.
-- [ ] Uygulama "bugün"ü bazı yerlerde cihaz saatinden (UTC) hesaplıyor (`HabitDetailPage`, `TodayPage`, `calm/programData`). Gece 00:00–03:00 arası yanlış gün çıkıyor; sunucunun `today` değerini kullan.
 - [ ] Kayıt ekranındaki "Kullanım Koşulları" ve "Gizlilik" yazıları gerçek sayfalara bağlansın (App Store için de gerekli).
-- [ ] Oyun ekranı 3 saniyede bir sunucuya soruyor. Sıra sende değilken aralığı uzat.
 
 ## Backend (Muhammet, Caner)
 
-- [ ] Arkadaşlar ekranı: sunucu her üye için ayrı sorgu atıyor, istemci bunu 30 saniyede bir tekrarlıyor. Üyelerin skorlarını tek sorguda al; yoklamayı 60 saniyeye çıkarmak için frontend'e haber ver.
-- [ ] Hesap silme ve gruptan ayrılma tek transaction'da çalışsın (`deleteAccount`, `PgCircleRepository.removeMember`). Şu an yarıda kalırsa veri yarım siliniyor.
-- [ ] Toplu alışkanlık ekleme (`createMany`) tek transaction'da çalışsın. Uzun kategori adında bir kısmı eklenip kalıyor.
-- [ ] Aynı anda tek aktif oyun kuralı için `games` tablosuna partial unique index ekle. Şu an iki istek aynı anda gelirse iki oyun açılıyor.
-- [ ] Profil özeti 2000 yılından beri bütün kayıtları çekiyor. Sayıları SQL'de hesapla.
-- [ ] "Bulunamadı" ve "üye değilsin" hataları 400 yerine 404/403 dönsün (`NotFoundError`, `ForbiddenError` ekle).
-- [ ] Şemaya `CHECK` kısıtları (kind, measure, frequency, status, outcome) ve eksik indeksler (`games.circle_id`, `circle_invites.circle_id`, `habits.category_id`) ekle.
-- [ ] Arkadaş grubu use case'lerine test yaz: üye sınırı, davet süresi, dürtme sınırı, ayrılınca temizlik.
+- [ ] **#6** Gruptan ayrılınca biten oyunlar da siliniyor (skor ve maç geçmişi kayboluyor). Yalnızca aktif oyunları kapat, temizliği tek transaction'da yap, ayrılanın davet kodlarını iptal et. Hesap silme de tek transaction'da olsun. _(Claude yapıyor)_
+- [ ] **#7** Bahçe ekranındaki genel seri her 1 Ocak'ta sıfırlanıyor (`progressUseCases.chain` yalnızca yılbaşından beri okuyor). Bugün ekranındaki seriyle aynı hesabı kullan. _(Claude yapıyor)_
+- [ ] **#10** "En fazla N" kuralları yalnızca JS'te: 10 aktif alışkanlık, 3 aktif proje, aynı türden tek aktif oyun. Aynı anda gelen iki istek sınırı aşıyor. Veritabanında zorla (kilit + sayım tek transaction'da ya da unique index) ve N / N+1 testi yaz. _(Claude yapıyor)_
+- [ ] **#11** Toplu alışkanlık ekleme (`createMany`) tek transaction'da değil ve kategori adı doğrulaması ilk kayıttan sonra çalışıyor; yarısı eklenip Kütüphane akışı tıkanıyor. Önce hepsini doğrula, sonra tek transaction'da yaz. _(Claude yapıyor)_
+- [ ] **#14** Yanlış hata türleri: bulunamadı / senin değil için `NotFoundError` (404) kullan (alışkanlık, oyun, proje, odak seansı); zaten var için `ConflictError` (odak testi); çok fazla için `TooManyRequestsError` (alışkanlık sınırı).
+- [ ] **#19** Profil özeti her açılışta tüm geçmişi JS'e çekip sayıyor (`habits.logs` 2000'den beri, `cravings.listAll`, `focus.listAll`). Sayıları SQL'de hesapla; `findById` yerine gereken kolonları oku.
+- [ ] **#20** Gelişim ve arşiv 400–1100 günlük kaydı JS'e çekiyor; arşivdeki alışkanlıklar da her gün için tek tek dolaşılıyor. Günlük toplamları SQL'de al, arşiv listesini sayfala, `HabitsPage` yalnızca arşiv sayısını istesin.
+- [ ] **#22** Index kullanamayan sorgular: "o gün" filtreleri `(created_at at time zone ...)::date` (kriz, odak) ve `gamesWaiting` (her 30 sn çalışıyor). Tarih aralığına çevir; `games(turn) where status = 'active'` index'i ekle.
+- [ ] **#23** Oyun geçmişi sorguları sınırsız ve her yenilemede çalışıyor (`finishedBetween`, `finishedIn`, `soloResults`). Galibiyetleri SQL'de say.
+- [ ] Şemaya `CHECK` kısıtları (kind, measure, frequency, status, outcome, kriz türü, odak dakikası, test puanı) ve eksik indeksler (`games.circle_id`, `circle_invites.circle_id`, `habits.category_id`) ekle.
+- [ ] Arkadaş grubu, kriz ve odak use case'lerine test yaz: üye sınırı, davet süresi, dürtme sınırı, ayrılınca temizlik, seans doğrulama.
 
 ## DevSecOps (Burak)
 
+- [ ] **#2** Girişte zamanlama farkı hesabın var olup olmadığını ele veriyor (bilinmeyen e-postada bcrypt çalışmıyor). Her durumda karşılaştırma yap. Kayıt ekranı da "bu e-posta ile hesap var" diyor; bilinçli karar ver. _(Claude yapıyor)_
+- [ ] **#3** Giriş, şifre değiştirme ve hesap silmede yalnızca IP başına sınır var. E-posta ve kullanıcı başına sınır ekle; ad ve fotoğraf değiştirmeye de sınır koy. _(Claude yapıyor)_
+- [ ] **#4** Davet kodu 4 karakter (~923 bin olasılık), saatte 10 kod üretilebiliyor, 48 saat geçerli. Kodu 6 karaktere çıkar, kullanıcı başına katılma/önizleme sınırı ekle, gruptaki açık davet sayısını sınırla. Davet bağlantı olarak paylaşılsın; kullanıcı kod yazmak zorunda kalmasın. _(Claude yapıyor)_
+- [ ] **#5** Ortak proje yazma uçlarında (proje aç/düzenle/sil, görev, paylaşım, beğeni) hiç sınır yok; paylaşım 500 KB fotoğraf taşıyabiliyor. İstek sınırı ve kullanıcı başına paylaşım sınırı ekle. _(Claude yapıyor)_
+- [ ] **#9** Alışkanlık, kategori, kriz, odak ve odak testi yazma uçlarında kullanıcı başına istek sınırı yok. Kategori sayısının üst sınırı yok; arşivleyip yeniden açarak sınırsız alışkanlık oluşuyor. Sınırları `domain/`'e koy, veritabanında zorla. _(Claude yapıyor)_
+- [ ] **#15** Ara veren üyenin bugün işlerini kapatıp kapatmadığı (`closedToday`, `closedCount`) `/api/circle` cevabında gidiyor. Ara verenlerde gönderme.
+- [ ] **#17** Oturum anahtarı 30 gün geçerli, `localStorage`'da duruyor, çıkışta sunucuda iptal edilmiyor; CSP ve HSTS başlıkları yok. Çıkışta `token_version` artır, CSP/HSTS ekle, süreyi kısaltmayı düşün. Üretimde SMTP yoksa sıfırlama bağlantıları loglara yazılmasın.
+- [ ] **#18** Veritabanı bağlantısı sertifikayı doğrulamıyor (`rejectUnauthorized: false`). Supabase CA sertifikasını ekleyip doğrulamayı aç.
 
 ---
 
