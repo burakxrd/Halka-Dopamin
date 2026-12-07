@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { gameApi } from '../../core/api.js';
 import { usePoll } from '../../core/usePoll.js';
 import { play } from '../../core/sound.js';
@@ -9,10 +9,12 @@ import { GAMES } from './gameMeta.js';
 
 const BOARDS = { chess: ChessBoard, pairs: PairsBoard, word: WordBoard };
 const RESULT = { won: 'Kazandın!', lost: 'Kaybettin', draw: 'Berabere' };
+const SOLO_RESULT = { won: 'Buldun!', lost: 'Bulamadın' };
 
 export default function GamePage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const [game, setGame] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -63,19 +65,23 @@ export default function GamePage() {
 
   const again = async () => {
     try {
-      navigate(`/oyun/${(await gameApi.create(game.type, game.friend.id)).id}`, { replace: true });
+      const length = game.view.length;
+      const next = game.solo ? await gameApi.create(game.type, null, { solo: true, length }) : await gameApi.create(game.type, game.friend.id, { length });
+      navigate(`/oyun/${next.id}`, { replace: true, state: location.state });
     } catch (e) {
       toast(e.message);
     }
   };
 
   const meta = game && GAMES[game.type];
+  // Oyun nereden acildiysa oraya donulur (tek basina oyun Sakinles'ten de acilir)
+  const back = location.state?.from ?? (game?.solo ? '/sakinles' : '/arkadaslar');
   const Board = game && BOARDS[game.type];
 
   return (
     <Screen>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <BackLink to="/arkadaslar">Arkadaşlar</BackLink>
+        <BackLink to={back}>{back === '/sakinles' ? 'Sakinleş' : 'Arkadaşlar'}</BackLink>
         {game?.active && (
           <button className="nav-btn" onClick={() => setLeaving(true)}>
             Oyunu Bırak
@@ -88,7 +94,7 @@ export default function GamePage() {
         <>
           <div>
             <h1 className="h1">{meta.name}</h1>
-            <div className="sub">{meta.rule}</div>
+            <div className="sub">{game.solo ? meta.soloRule : meta.rule}</div>
           </div>
           {game.score && (
             <div className="vs-score" aria-label={`Skor: sen ${game.score.me}, ${game.friend.name} ${game.score.friend}, ${game.score.draws} beraberlik`}>
@@ -100,10 +106,34 @@ export default function GamePage() {
               {game.score.draws > 0 && <small>{game.score.draws} berabere</small>}
             </div>
           )}
+          {game.stats && (
+            <div className="solo-stats" aria-label="Tek başına istatistiğin">
+              <span>
+                <b>{game.stats.played}</b>oyun
+              </span>
+              <span>
+                <b>{game.stats.won}</b>buldun
+              </span>
+              <span>
+                <b>{game.stats.streak}</b>seri
+              </span>
+              <span>
+                <b>{game.stats.best}</b>en iyi seri
+              </span>
+            </div>
+          )}
           <div className={`turn ${game.myTurn ? 'mine' : ''}`} role="status">
-            {game.active ? (game.myTurn ? 'Sıra sende' : `Sıra rakibinde: ${game.friend.name}`) : `${RESULT[game.result]} · ${game.reason}`}
+            {game.solo
+              ? game.active
+                ? `${game.view.length} harfli kelimeyi bul`
+                : `${SOLO_RESULT[game.result]} · ${game.reason}`
+              : game.active
+                ? game.myTurn
+                  ? 'Sıra sende'
+                  : `Sıra rakibinde: ${game.friend.name}`
+                : `${RESULT[game.result]} · ${game.reason}`}
           </div>
-          <Board key={game.id} view={game.view} friend={game.friend.name} disabled={busy || !game.myTurn} onMove={(m) => act(() => gameApi.move(id, m))} />
+          <Board key={game.id} view={game.view} friend={game.friend?.name} disabled={busy || !game.myTurn} onMove={(m) => act(() => gameApi.move(id, m))} />
           {!game.active && (
             <button className="btn btn-primary" onClick={again}>
               Yeniden Oyna
@@ -113,7 +143,10 @@ export default function GamePage() {
       )}
       {leaving && (
         <Sheet title="Oyunu bırakmak istiyor musun?" action="Vazgeç" onClose={() => setLeaving(false)}>
-          <div className="sub">Oyunu bırakırsan {game.friend.name} kazanır. Sonra devam etmek istiyorsan yalnızca bu ekrandan çıkman yeterli; oyun kaydedilir.</div>
+          <div className="sub">
+            {game.solo ? 'Oyunu bırakırsan kelimeyi bulamamış sayılırsın.' : `Oyunu bırakırsan ${game.friend.name} kazanır.`} Sonra devam etmek istiyorsan yalnızca bu
+            ekrandan çıkman yeterli; oyun kaydedilir.
+          </div>
           <button
             className="btn"
             style={{ background: 'var(--red)', color: '#fff' }}

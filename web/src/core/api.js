@@ -96,7 +96,8 @@ export const activityApi = {
 export const gameApi = {
   list: () => request('/games'),
   scores: () => request('/games/scores'),
-  create: (type, friend) => post('/games', { type, friend }),
+  create: (type, friend, opts = {}) => post('/games', { type, friend, ...opts }),
+  solo: () => request('/games/solo'),
   get: (id) => request(`/games/${id}`),
   move: (id, move) => post(`/games/${id}/move`, move),
   resign: (id) => post(`/games/${id}/resign`),

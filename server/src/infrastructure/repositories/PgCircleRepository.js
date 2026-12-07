@@ -145,7 +145,7 @@ export const makeCircleRepository = (pool) => ({
     await pool.query('update circle_pokes set seen_at = now() where to_user = $1 and seen_at is null', [userId]);
   },
   async gamesWaiting(userId) {
-    const { rows } = await pool.query(`select count(*)::int as n from games where turn = $1 and status = 'active'`, [userId]);
+    const { rows } = await pool.query(`select count(*)::int as n from games where turn = $1 and status = 'active' and player2 is not null`, [userId]);
     return rows[0].n;
   },
 

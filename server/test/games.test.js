@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { chess } from '../src/domain/games/chess.js';
 import { pairs } from '../src/domain/games/pairs.js';
-import { MAX_GUESSES, WORDS, compare, word } from '../src/domain/games/word.js';
+import { LENGTHS, MAX_GUESSES, SOLO_GUESSES, WORDS, WORDS_BY_LENGTH, compare, word } from '../src/domain/games/word.js';
+import { soloStats } from '../src/domain/games/score.js';
 import { makeGameUseCases } from '../src/application/games/gameUseCases.js';
 import { DomainError } from '../src/domain/errors.js';
 
@@ -79,4 +80,83 @@ test('oyun kurallari: yalnizca gruptaki arkadas, sirasi gelen, oyunun oyuncusu',
   assert.equal((await uc.move('a', 'g', { from: 'e2', to: 'e4' })).myTurn, false);
   assert.equal((await uc.resign('b', 'g')).result, 'lost');
   assert.equal((await uc.get('a', 'g')).result, 'won');
+});
+
+test('gizli kelime: 4-7 harf, en az 150 kelime, harfler ve uzunluklar dogru', () => {
+  assert.ok(WORDS.length >= 150);
+  assert.equal(new Set(WORDS).size, WORDS.length); // tekrar yok
+  for (const n of LENGTHS) {
+    const list = WORDS_BY_LENGTH[n];
+    assert.ok(list.length >= 30, `${n} harfli kelime az: ${list.length}`);
+    for (const w of list) assert.match(w, new RegExp(`^[ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ]{${n}}$`), `${w} ${n} harfli değil`);
+  }
+  const s = word.create({ length: 7, solo: true });
+  assert.deepEqual([s.answer.length, s.max], [7, SOLO_GUESSES]);
+  assert.equal(word.create({ length: '4' }).answer.length, 4);
+  assert.equal(word.create().max, MAX_GUESSES);
+  assert.throws(() => word.create({ length: 3 }), DomainError);
+  assert.throws(() => word.create({ length: 8 }), DomainError);
+
+  const four = { answer: 'ELMA', guesses: [], max: SOLO_GUESSES };
+  assert.throws(() => word.move(four, 0, { guess: 'KALEM' }), DomainError); // uzunluk tutmuyor
+  assert.deepEqual(word.move(four, 0, { guess: 'alem' }).state.guesses[0].marks, ['other', 'here', 'other', 'other']);
+  assert.equal(word.view(four, 0, { active: true }).length, 4);
+});
+
+test('tek basina gizli kelime: grup gerekmez, 6 hak, kisisel istatistik', async () => {
+  const rows = new Map();
+  let n = 0;
+  const games = {
+    findActiveSolo: async (type, u) => [...rows.values()].find((g) => g.type === type && g.players[0] === u && g.players[1] === null && g.status === 'active')?.id ?? null,
+    create: async ({ circleId, type, players, state }) => {
+      const id = `g${++n}`;
+      rows.set(id, { id, circleId, type, players, names: ['Ali', null], state, turn: players[0], status: 'active', winner: null, version: 1 });
+      return id;
+    },
+    get: async (id) => structuredClone(rows.get(id) ?? null),
+    save: async (g) => {
+      if (rows.get(g.id).version !== g.version) return false;
+      rows.set(g.id, { ...g, version: g.version + 1 });
+      return true;
+    },
+    soloResults: async (u) => [...rows.values()].filter((g) => g.players[0] === u && g.players[1] === null && g.status === 'finished').map((g) => g.winner === u),
+    listFor: async (u) => [...rows.values()].filter((g) => g.players.includes(u)),
+  };
+  const circles = { membershipOf: async () => null, members: async () => [] }; // grubu yok
+  const uc = makeGameUseCases({ games, circles });
+
+  await assert.rejects(uc.create('a', { type: 'chess', solo: true }), DomainError); // satranc tek kisilik degil
+  await assert.rejects(uc.create('a', { type: 'word', solo: true, length: 9 }), DomainError);
+  const { id } = await uc.create('a', { type: 'word', solo: true, length: 4 });
+  assert.equal((await uc.create('a', { type: 'word', solo: true, length: 4 })).id, id); // suren oyuna devam
+  rows.get(id).state.answer = 'ELMA';
+
+  let g = await uc.get('a', id);
+  assert.deepEqual([g.solo, g.friend, g.myTurn, g.view.left, g.score], [true, null, true, SOLO_GUESSES, null]);
+  for (const guess of ['KAPI', 'MASA', 'OKUL', 'KEDİ', 'KUZU']) g = await uc.move('a', id, { guess });
+  assert.equal(g.myTurn, true); // sira hep oyuncuda
+  g = await uc.move('a', id, { guess: 'AYVA' });
+  assert.deepEqual([g.active, g.result], [false, 'lost']);
+  await assert.rejects(uc.get('b', id), DomainError);
+
+  const w = await uc.create('a', { type: 'word', solo: true, length: 5 });
+  rows.get(w.id).state.answer = 'DENİZ';
+  g = await uc.move('a', w.id, { guess: 'deniz' });
+  assert.equal(g.result, 'won');
+  assert.deepEqual(g.stats, { played: 2, won: 1, streak: 1, best: 1 });
+
+  // Yeni uzunluk secilirse suren oyun kapanir (kaybedilmis sayilir), yenisi acilir
+  const a = await uc.create('a', { type: 'word', solo: true, length: 6 });
+  const b = await uc.create('a', { type: 'word', solo: true, length: 7 });
+  assert.notEqual(a.id, b.id);
+  assert.equal(rows.get(a.id).status, 'finished');
+  assert.deepEqual((await uc.solo('a')).stats, { played: 3, won: 1, streak: 0, best: 1 });
+  assert.equal((await uc.solo('a')).active.id, b.id);
+  assert.deepEqual(await uc.list('a'), []); // tek kisilik oyunlar arkadas listesinde gorunmez
+});
+
+test('tek basina istatistik: seri ve en iyi seri', () => {
+  assert.deepEqual(soloStats([]), { played: 0, won: 0, streak: 0, best: 0 });
+  assert.deepEqual(soloStats([true, true, false, true, true, true]), { played: 6, won: 5, streak: 3, best: 3 });
+  assert.deepEqual(soloStats([true, true, true, false]), { played: 4, won: 3, streak: 0, best: 3 });
 });

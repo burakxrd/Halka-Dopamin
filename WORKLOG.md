@@ -28,6 +28,7 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 - Eski tek "ortak hedef" bir proje olarak taşındı; önceki işaretler kaybolmadı. Tanımı yoksa projeyi açan kişi sonradan ekleyebiliyor.
 - Aynı anda en fazla 10 aktif alışkanlık takip edilebiliyor. Arşivdekiler sayılmıyor; sınırın üstündeki eski hesaplarda hiçbir şey silinmedi, sadece yenisi eklenemiyor.
 - Oyunlara skor geldi: oyun ekranında iki kişinin birbirine karşı skoru, Arkadaşlar sayfasında grup içi skor tablosu var (galibiyet 3, beraberlik 1 puan). Önceden oynanmış oyunlar da sayılıyor.
+- Gizli Kelime artık tek başına da oynanıyor (grup gerekmez; Sakinleş'te ve Arkadaşlar'da). Kelimeler 4–7 harfli, 300'den fazla kelime var; harf sayısını oyuncu seçiyor. Tek başına 6 tahmin hakkı var ve kişisel istatistik (oyun, bulunan, seri) tutuluyor.
 
 ## 2026-12-06 Pazar — Burak
 

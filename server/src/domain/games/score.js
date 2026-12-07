@@ -31,3 +31,14 @@ export function headToHead(finished, me, friend) {
   }
   return s;
 }
+
+// Tek basina oyunlar: results eskiden yeniye [true (buldu) / false (bulamadi)]
+export function soloStats(results) {
+  let streak = 0;
+  let best = 0;
+  for (const won of results) {
+    streak = won ? streak + 1 : 0;
+    best = Math.max(best, streak);
+  }
+  return { played: results.length, won: results.filter(Boolean).length, streak, best };
+}

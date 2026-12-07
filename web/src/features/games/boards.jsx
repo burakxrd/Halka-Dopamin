@@ -121,12 +121,13 @@ const MARKS = { here: 'doğru yerde', other: 'kelimede var, yeri farklı', none:
 
 export function WordBoard({ view, friend, disabled, onMove }) {
   const [guess, setGuess] = useState('');
+  const n = view.length ?? 5; // eski oyunlarda uzunluk gelmez: 5 harf
   return (
     <>
-      <div className="word-rows">
+      <div className={`word-rows len${n}`}>
         {view.guesses.map((g) => (
           <div key={g.word} className="word-row">
-            <span className="small who">{g.mine ? 'Sen' : friend}</span>
+            {friend && <span className="small who">{g.mine ? 'Sen' : friend}</span>}
             {[...g.word].map((l, i) => (
               <span key={i} className={`letter ${g.marks[i]}`} role="img" aria-label={`${l}: ${MARKS[g.marks[i]]}`}>
                 {l}
@@ -150,19 +151,20 @@ export function WordBoard({ view, friend, disabled, onMove }) {
           <input
             className="input-plain"
             aria-label="Tahminin"
-            placeholder="5 harfli kelime yaz"
-            maxLength={5}
+            placeholder={`${n} harfli kelime yaz`}
+            maxLength={n}
             autoComplete="off"
             autoCorrect="off"
             spellCheck={false}
             value={guess}
             onChange={(e) => setGuess(e.target.value.toLocaleUpperCase('tr-TR'))}
           />
-          <button className="btn btn-primary" disabled={disabled || guess.length !== 5}>
+          <button className="btn btn-primary" disabled={disabled || guess.length !== n}>
             Tahmin Et
           </button>
           <div className="small" style={{ textAlign: 'center' }}>
-            Toplam {view.left} tahmin hakkı kaldı.
+            {friend ? 'Toplam ' : ''}
+            {view.left} tahmin hakkı kaldı.
           </div>
         </form>
       )}

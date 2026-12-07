@@ -41,6 +41,7 @@
  * @property {Function} listFor @property {Function} get @property {Function} findActive @property {Function} create
  * @property {Function} finishedBetween  Iki kisinin bir turdeki biten oyunlari (skor)
  * @property {Function} finishedIn  Grubun biten oyunlari (skor tablosu)
+ * @property {Function} findActiveSolo  Suren tek basina oyun @property {Function} soloResults  Tek basina sonuclar (istatistik)
  * @property {(game: object) => Promise<boolean>} save  Surum eskiyse false
  *
  * @typedef {Object} PrefsRepository

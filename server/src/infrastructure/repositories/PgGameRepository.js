@@ -1,7 +1,8 @@
 const UUID_RE = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
+// Tek basina oyunda player2 bostur
 const SELECT = `select g.*, a.name as name1, b.name as name2 from games g
-  join users a on a.id = g.player1 join users b on b.id = g.player2`;
+  join users a on a.id = g.player1 left join users b on b.id = g.player2`;
 
 const toGame = (r) => ({
   id: r.id,
@@ -43,6 +44,21 @@ export const makeGameRepository = (pool) => ({
   async finishedIn(circleId) {
     const { rows } = await pool.query(`select player1, player2, winner from games where circle_id = $1 and status = 'finished'`, [circleId]);
     return rows.map((r) => ({ players: [r.player1, r.player2], winner: r.winner }));
+  },
+  async findActiveSolo(type, userId) {
+    const { rows } = await pool.query(
+      `select id from games where type = $1 and status = 'active' and player1 = $2 and player2 is null order by created_at desc limit 1`,
+      [type, userId],
+    );
+    return rows[0]?.id ?? null;
+  },
+  // Tek basina biten oyunlar, eskiden yeniye: buldu mu (istatistik icin)
+  async soloResults(userId, type) {
+    const { rows } = await pool.query(
+      `select winner = $1 as won from games where player1 = $1 and player2 is null and type = $2 and status = 'finished' order by updated_at`,
+      [userId, type],
+    );
+    return rows.map((r) => r.won === true);
   },
   async findActive(type, a, b) {
     const { rows } = await pool.query(

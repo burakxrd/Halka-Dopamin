@@ -1,8 +1,11 @@
 import { GAMES } from '../../domain/games/index.js';
 import { ConflictError, ValidationError } from '../../domain/errors.js';
-import { headToHead, scoreboard } from '../../domain/games/score.js';
+import { headToHead, scoreboard, soloStats } from '../../domain/games/score.js';
 
 const firstName = (name) => String(name).trim().split(/\s+/)[0];
+
+const SOLO_TYPES = ['word']; // tek basina oynanabilen oyunlar
+const isSolo = (g) => g.players[1] === null;
 
 export const makeGameUseCases = ({ games, circles }) => {
   const load = async (userId, id) => {
@@ -15,22 +18,28 @@ export const makeGameUseCases = ({ games, circles }) => {
   const summary = (g, seat) => {
     const active = g.status === 'active';
     const me = g.players[seat];
+    const solo = isSolo(g);
     return {
       id: g.id,
       type: g.type,
+      solo,
       active,
       myTurn: active && g.turn === me,
-      friend: { id: g.players[1 - seat], name: firstName(g.names[1 - seat]) },
-      result: active ? null : g.winner === null ? 'draw' : g.winner === me ? 'won' : 'lost',
+      friend: solo ? null : { id: g.players[1 - seat], name: firstName(g.names[1 - seat]) },
+      // Tek basina oyunda bulamamak kaybetmektir (beraberlik yok)
+      result: active ? null : g.winner === me ? 'won' : g.winner === null && !solo ? 'draw' : 'lost',
       reason: g.reason,
     };
   };
+  const stats = async (userId) => soloStats(await games.soloResults(userId, 'word'));
 
-  // Oyun ekrani: tahta + bu oyunda ikisinin birbirine karsi skoru
+  // Oyun ekrani: tahta + iki kisilikte birbirine karsi skor, tek basina kisisel istatistik
   const present = async (g, seat) => {
     const s = summary(g, seat);
+    const view = GAMES[g.type].view(g.state, seat, s);
+    if (s.solo) return { ...s, score: null, stats: await stats(g.players[0]), view };
     const score = headToHead(await games.finishedBetween(g.players[0], g.players[1], g.type), g.players[seat], g.players[1 - seat]);
-    return { ...s, score, view: GAMES[g.type].view(g.state, seat, s) };
+    return { ...s, score, view };
   };
 
   const save = async (g, seat, patch) => {
@@ -41,16 +50,36 @@ export const makeGameUseCases = ({ games, circles }) => {
   };
 
   return {
-    list: async (userId) => (await games.listFor(userId)).map((g) => summary(g, g.players.indexOf(userId))),
+    // Arkadaslarla oynanan oyunlar (tek basina oyunlar burada gorunmez)
+    list: async (userId) => (await games.listFor(userId)).filter((g) => !isSolo(g)).map((g) => summary(g, g.players.indexOf(userId))),
 
-    // Ayni arkadasla ayni oyun zaten suruyorsa o acilir
-    async create(userId, { type, friend } = {}) {
+    // Tek basina: suren oyun ve kisisel istatistik
+    async solo(userId) {
+      const id = await games.findActiveSolo('word', userId);
+      const g = id && (await games.get(id));
+      return { active: g ? { ...summary(g, 0), length: g.state.answer.length } : null, stats: await stats(userId) };
+    },
+
+    // Ayni arkadasla ayni oyun zaten suruyorsa o acilir. solo: tek basina (grup gerekmez)
+    async create(userId, { type, friend, solo = false, length } = {}) {
       if (!Object.hasOwn(GAMES, String(type))) throw ValidationError('Geçersiz oyun.');
+      if (solo) {
+        if (!SOLO_TYPES.includes(type)) throw ValidationError('Bu oyun tek başına oynanamaz.');
+        const state = GAMES[type].create({ length, solo: true });
+        const currentId = await games.findActiveSolo(type, userId);
+        if (currentId) {
+          const current = await games.get(currentId);
+          if (current.state.answer.length === state.answer.length) return { id: currentId };
+          // Baska uzunluk secildi: suren oyun biter (bulunamamis sayilir)
+          await games.save({ ...current, turn: null, status: 'finished', winner: null, reason: 'Yeni oyun başlatıldı' });
+        }
+        return { id: await games.create({ circleId: null, type, players: [userId, null], state }) };
+      }
       const m = await circles.membershipOf(userId);
       const members = m ? await circles.members(m.circleId) : [];
       if (friend === userId || !members.some((p) => p.userId === friend)) throw ValidationError('Bu kişi arkadaş grubunda değil.');
       const current = await games.findActive(type, userId, friend);
-      return { id: current ?? (await games.create({ circleId: m.circleId, type, players: [userId, friend], state: GAMES[type].create() })) };
+      return { id: current ?? (await games.create({ circleId: m.circleId, type, players: [userId, friend], state: GAMES[type].create({ length }) })) };
     },
 
     // Grup ici skor tablosu (yalnizca su an grupta olanlar)
@@ -74,7 +103,7 @@ export const makeGameUseCases = ({ games, circles }) => {
       const r = GAMES[g.type].move(g.state, seat, move ?? {});
       return save(g, seat, {
         state: r.state,
-        turn: r.done ? null : g.players[r.next],
+        turn: r.done ? null : isSolo(g) ? userId : g.players[r.next],
         status: r.done ? 'finished' : 'active',
         winner: r.done && r.winner !== null ? g.players[r.winner] : null,
         reason: r.reason ?? null,
@@ -84,7 +113,7 @@ export const makeGameUseCases = ({ games, circles }) => {
     async resign(userId, id) {
       const { g, seat } = await load(userId, id);
       if (g.status !== 'active') throw ValidationError('Bu oyun bitti.');
-      return save(g, seat, { turn: null, status: 'finished', winner: g.players[1 - seat], reason: 'Oyundan çıkıldı' });
+      return save(g, seat, { turn: null, status: 'finished', winner: isSolo(g) ? null : g.players[1 - seat], reason: 'Oyundan çıkıldı' });
     },
   };
 };

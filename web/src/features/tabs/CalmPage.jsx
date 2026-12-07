@@ -1,8 +1,12 @@
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { gameApi } from '../../core/api.js';
 import { usePrefs } from '../../core/PrefsContext.jsx';
 import { Screen } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
 import { PROGRAM_DAYS, programState } from '../calm/programData.js';
+import { GAMES } from '../games/gameMeta.js';
+import WordStartSheet from '../games/WordStart.jsx';
 import PageHeader from './PageHeader.jsx';
 
 function ProgramRing({ done, label }) {
@@ -37,6 +41,14 @@ export default function CalmPage() {
     on('modFocus') && { title: 'Odak seansı', desc: 'Süre tut ve çalış', color: '#20b8a0', icon: 'sunrise', to: '/sakinles/odak' },
   ].filter(Boolean);
   const p = programState(prefs);
+  const navigate = useNavigate();
+  const [solo, setSolo] = useState(null);
+  const [wordSheet, setWordSheet] = useState(false);
+  useEffect(() => {
+    gameApi.solo().then(setSolo).catch(() => {});
+  }, []);
+  // Suren oyun varsa ona devam edilir, yoksa harf sayisi secilir
+  const openWord = () => (solo?.active ? navigate(`/oyun/${solo.active.id}`, { state: { from: '/sakinles' } }) : setWordSheet(true));
 
   return (
     <Screen className="with-tabs">
@@ -77,6 +89,24 @@ export default function CalmPage() {
         </Link>
       )}
 
+      <h2 className="h2">Zihnini dinlendir</h2>
+      <button className="row-card" style={{ padding: '14px 16px', width: '100%', border: 0, font: 'inherit', textAlign: 'left', color: 'var(--text)' }} onClick={openWord}>
+        <span className="badge game-icon" style={{ background: GAMES.word.color, width: 48, height: 48, flex: 'none' }} aria-hidden="true">
+          {GAMES.word.icon}
+        </span>
+        <span style={{ flex: 1, minWidth: 0 }}>
+          <span style={{ display: 'block', fontSize: 17, fontWeight: 600 }}>Gizli Kelime</span>
+          <span className="small" style={{ color: 'var(--sub2)' }}>
+            {solo?.active
+              ? `${solo.active.length} harfli oyunun sürüyor · devam et`
+              : solo?.stats.played
+                ? `${solo.stats.played} oyunda ${solo.stats.won} kelime buldun${solo.stats.streak > 1 ? ` · ${solo.stats.streak} seri` : ''}`
+                : 'Tek başına 4–7 harfli kelimeyi bul'}
+          </span>
+        </span>
+        <Sf name="chevron.right" size={16} stroke={2.2} style={{ color: 'var(--sub2)' }} />
+      </button>
+
       {on('modPause') && (
         <>
           <h2 className="h2">Telefon kullanımı</h2>
@@ -94,6 +124,8 @@ export default function CalmPage() {
           </div>
         </>
       )}
+
+      {wordSheet && <WordStartSheet from="/sakinles" onClose={() => setWordSheet(false)} />}
 
       {!tools.length && !on('modPrograms') && !on('modPause') && (
         <div className="card empty">

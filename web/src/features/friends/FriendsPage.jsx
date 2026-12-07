@@ -8,6 +8,7 @@ import { play as playSound } from '../../core/sound.js';
 import { Alert, Screen, Sheet, Skeleton, Switch, useToast } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
 import { GAMES } from '../games/gameMeta.js';
+import WordStartSheet from '../games/WordStart.jsx';
 import { ICONS } from '../habits/habitMeta.js';
 import PageHeader from '../tabs/PageHeader.jsx';
 import Workspace from '../workspace/Workspace.jsx';
@@ -282,7 +283,7 @@ export default function FriendsPage() {
           <div className="section-label">OYUNLAR</div>
           <div className="game-tiles">
             {Object.entries(GAMES).map(([type, g]) => (
-              <button key={type} onClick={() => (friends.length === 1 ? play(type, friends[0].id) : setSheet(type))}>
+              <button key={type} onClick={() => (type !== 'word' && friends.length === 1 ? play(type, friends[0].id) : setSheet(type))}>
                 <span className="badge game-icon" style={{ background: g.color }} aria-hidden="true">
                   {g.icon}
                 </span>
@@ -358,7 +359,8 @@ export default function FriendsPage() {
           <CodeBox code={invite.code} />
         </Sheet>
       )}
-      {GAMES[sheet] && (
+      {sheet === 'word' && <WordStartSheet friends={friends} from="/arkadaslar" onClose={() => setSheet(null)} />}
+      {GAMES[sheet] && sheet !== 'word' && (
         <Sheet title={GAMES[sheet].name} action="Vazgeç" onClose={() => setSheet(null)}>
           <div className="sub">{GAMES[sheet].rule}</div>
           {friends.length ? (
