@@ -12,12 +12,13 @@ permissions:
   contents: read
 
 concurrency:
-  group: pr-${{ github.event.pull_request.number }}
+  group: pr-${{ github.event.pull_request.number }}-${{ github.event_name }}
   cancel-in-progress: true
 
 jobs:
   test:
     name: Test, lint, build
+    if: github.event_name == 'pull_request' # inceleme olayinda yalnizca sema korumasi yeniden calisir
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -36,6 +37,7 @@ jobs:
 
   audit:
     name: Bagimlilik taramasi
+    if: github.event_name == 'pull_request' # inceleme olayinda yalnizca sema korumasi yeniden calisir
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -50,6 +52,7 @@ jobs:
 
   secrets:
     name: Gizli anahtar taramasi
+    if: github.event_name == 'pull_request' # inceleme olayinda yalnizca sema korumasi yeniden calisir
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
