@@ -24,8 +24,8 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 
 ## 2026-12-07 Pazartesi — Yiğit
 
-- Arkadaş grubuna "Ortak Alan" geldi. Grup birden fazla ortak aktivite açabiliyor: hedefli (ör. "Bu ay 20 kitap"), her gün yapılan ya da serbest bir ortak iş. Herkes kendi görevini yazıyor, yaptığını miktar ve notla raporluyor, arkadaşlarının raporlarını beğenebiliyor. İlerleme çubuğu ve kimin ne kadar katkı verdiği görünüyor.
-- Eski tek "ortak hedef" Ortak Alan'a "her gün" türünde bir aktivite olarak taşındı; önceki işaretler kaybolmadı.
+- Arkadaş grubuna "Ortak Projeler" geldi. Grup bir konu seçip projeyi birkaç cümleyle anlatıyor; herkes projede kendi görevini üstleniyor, yaptığını kısa notla paylaşıyor, arkadaşlarının paylaşımlarını beğenebiliyor. İlerleme çubuğu biten görev sayısını gösteriyor. Grupta aynı anda en fazla 3 proje açık olabiliyor.
+- Eski tek "ortak hedef" bir proje olarak taşındı; önceki işaretler kaybolmadı. Tanımı yoksa projeyi açan kişi sonradan ekleyebiliyor.
 - Aynı anda en fazla 10 aktif alışkanlık takip edilebiliyor. Arşivdekiler sayılmıyor; sınırın üstündeki eski hesaplarda hiçbir şey silinmedi, sadece yenisi eklenemiyor.
 - Oyunlara skor geldi: oyun ekranında iki kişinin birbirine karşı skoru, Arkadaşlar sayfasında grup içi skor tablosu var (galibiyet 3, beraberlik 1 puan). Önceden oynanmış oyunlar da sayılıyor.
 

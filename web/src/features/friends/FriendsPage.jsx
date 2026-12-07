@@ -277,7 +277,7 @@ export default function FriendsPage() {
             </button>
           )}
 
-          <Workspace toast={toast} />
+          <Workspace />
 
           <div className="section-label">OYUNLAR</div>
           <div className="game-tiles">

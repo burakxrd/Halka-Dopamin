@@ -314,3 +314,8 @@ update public.circles set goal_migrated = true where goal is not null and not go
 
 -- Oyun skor tablosu grubun biten oyunlarini okur
 create index if not exists games_circle_idx on public.games(circle_id, status);
+
+-- Ortak alan yalnizca ortak projelere dondu: proje birkac cumlelik tanimla acilir.
+-- Eski hedefli / her gun aktiviteleri silinmez, proje olarak devam eder (kind = 'free').
+alter table public.circle_activities add column if not exists description text;
+update public.circle_activities set kind = 'free' where kind <> 'free';

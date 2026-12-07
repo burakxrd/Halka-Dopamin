@@ -491,7 +491,10 @@ a:active, button:active:not(:disabled) { transform: scale(0.96); opacity: 0.85; 
 .pvt-feedback.warn { color: var(--red); }
 
 /* Ortak alan */
-.activity-card { display: flex; flex-direction: column; gap: 12px; }
+.activity-card { display: flex; flex-direction: column; gap: 10px; }
+button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit; text-align: left; }
+.activity-desc { margin: 0; color: var(--sub); font-size: 15px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.activity-desc.full { color: var(--text); font-size: 16px; -webkit-line-clamp: unset; display: block; white-space: pre-line; overflow-wrap: anywhere; }
 .activity-head { display: flex; align-items: center; gap: 12px; width: 100%; padding: 0; border: 0; background: transparent; color: var(--text); font: inherit; text-align: left; }
 .list-row.feed-row { align-items: flex-start; padding: 12px 16px; }
 .like-btn { display: flex; align-items: center; justify-content: center; gap: 4px; min-width: 44px; min-height: 36px; border: 0; background: transparent; color: var(--sub); font-size: 14px; font-weight: 600; }

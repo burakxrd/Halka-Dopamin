@@ -31,10 +31,10 @@
  * @property {Function} logs @property {Function} upsertLog @property {Function} successLogs
  * @property {Function} dayNotes @property {Function} upsertDayNote @property {Function} repairsInMonth
  *
- * @typedef {Object} ActivityRepository  Grubun ortak calisma alani: aktiviteler, gorevler, raporlar, begeniler
+ * @typedef {Object} ActivityRepository  Grubun ortak projeleri: projeler, gorevler, paylasimlar, begeniler
  * @property {Function} list @property {Function} get @property {Function} countActive @property {Function} create
- * @property {Function} update @property {Function} remove @property {Function} stats @property {Function} tasks
- * @property {Function} setTask @property {Function} reports @property {Function} hasReportOn @property {Function} addReport
+ * @property {Function} update @property {Function} remove @property {Function} stats @property {Function} taskCounts @property {Function} tasks
+ * @property {Function} setTask @property {Function} reports @property {Function} addReport
  * @property {Function} getReport @property {Function} removeReport @property {Function} setLike
  *
  * @typedef {Object} GameRepository

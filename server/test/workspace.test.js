@@ -13,7 +13,7 @@ import { TZ, makeHabits, makePrefs } from './fakes.js';
 const code = (c) => (err) => err instanceof DomainError && err.code === c;
 const bad = code('VALIDATION');
 
-// Bellekte calisan ortak alan deposu (PgActivityRepository ile ayni sozlesme)
+// Bellekte calisan ortak proje deposu (PgActivityRepository ile ayni sozlesme)
 function makeActivities() {
   const acts = [];
   const reports = [];
@@ -36,19 +36,21 @@ function makeActivities() {
     },
     update: async (id, patch) => Object.assign(acts.find((a) => a.id === id), patch),
     remove: async (id) => acts.splice(acts.findIndex((a) => a.id === id), 1),
-    stats: async (ids, weekFrom, today) => {
+    stats: async (ids) => {
       const out = new Map();
       for (const r of reports.filter((x) => ids.includes(x.activityId))) {
         const k = `${r.activityId}|${r.userId}`;
-        const s = out.get(k) ?? { activityId: r.activityId, userId: r.userId, total: 0, count: 0, week: 0, today: false };
-        s.total += r.amount ?? 0;
+        const s = out.get(k) ?? { activityId: r.activityId, userId: r.userId, count: 0 };
         s.count++;
-        if (r.day >= weekFrom) s.week++;
-        if (r.day === today) s.today = true;
         out.set(k, s);
       }
       return [...out.values()];
     },
+    taskCounts: async (ids) =>
+      ids.map((id) => {
+        const list = tasks.filter((t) => t.activityId === id);
+        return { activityId: id, total: list.length, done: list.filter((t) => t.done).length };
+      }),
     tasks: async (id) => tasks.filter((t) => t.activityId === id),
     setTask: async (id, userId, t) => {
       const i = tasks.findIndex((x) => x.activityId === id && x.userId === userId);
@@ -59,7 +61,6 @@ function makeActivities() {
       reports
         .filter((r) => r.activityId === id)
         .map((r) => ({ ...r, name: r.userId, likes: [...likes].filter((l) => l.startsWith(`${r.id}|`)).length, likedByMe: likes.has(`${r.id}|${viewer}`) })),
-    hasReportOn: async (id, userId, day) => reports.some((r) => r.activityId === id && r.userId === userId && r.day === day),
     addReport: async (id, userId, r) => {
       const rid = `r${++n}`;
       reports.push({ id: rid, activityId: id, userId, ...r });
@@ -86,70 +87,64 @@ function workspace() {
   return { activities, people, uc: makeActivityUseCases({ circles, activities, timezone: TZ }) };
 }
 
-test('ortak alan: aktivite kurallari', () => {
+const DESC = 'Hafta sonuna kadar şehirdeki geri dönüşüm noktalarını araştırıp bir harita hazırlayacağız.';
+
+test('ortak proje: proje kurallari', () => {
   const t = todayIn(TZ);
-  assert.deepEqual(Activity.validate({ title: '  Bu ay  20 kitap ', kind: 'target', target: '20', unit: ' kitap ' }, t), {
-    title: 'Bu ay 20 kitap',
-    kind: 'target',
-    target: 20,
-    unit: 'kitap',
+  assert.deepEqual(Activity.validate({ title: '  Geri  dönüşüm haritası ', description: `  ${DESC}  ` }, t), {
+    title: 'Geri dönüşüm haritası',
+    description: DESC,
     endsOn: null,
   });
-  assert.throws(() => Activity.validate({ title: 'ab', kind: 'free' }, t), DomainError);
-  assert.throws(() => Activity.validate({ title: 'Kitap', kind: 'target', target: 0, unit: 'kitap' }, t), DomainError);
-  assert.throws(() => Activity.validate({ title: 'Kitap', kind: 'target', target: 5 }, t), DomainError); // birim yok
-  assert.throws(() => Activity.validate({ title: 'Kitap', kind: 'zzz' }, t), DomainError);
-  assert.throws(() => Activity.validate({ title: 'Kitap', kind: 'free', endsOn: '2000-01-01' }, t), DomainError);
-  assert.equal(Activity.validate({ title: 'Her gün yürüyüş', kind: 'daily', target: 9 }, t).target, null);
+  assert.throws(() => Activity.validate({ title: 'ab', description: DESC }, t), DomainError);
+  assert.throws(() => Activity.validate({ title: 'Harita' }, t), DomainError); // tanim yok
+  assert.throws(() => Activity.validate({ title: 'Harita', description: 'Kısa' }, t), DomainError); // birkac cumle degil
+  assert.throws(() => Activity.validate({ title: 'Harita', description: 'x'.repeat(601) }, t), DomainError);
+  assert.throws(() => Activity.validate({ title: 'Harita', description: DESC, endsOn: '2000-01-01' }, t), DomainError);
+  assert.equal(Activity.validate({ title: 'Eski proje' }, t, { requireDescription: false }).description, null);
 
-  assert.deepEqual(Activity.validateReport('target', { amount: '2,5', note: '' }), { amount: 2.5, note: null });
-  assert.throws(() => Activity.validateReport('target', { amount: -1 }), DomainError);
-  assert.deepEqual(Activity.validateReport('daily', { amount: 50 }), { amount: 1, note: null });
-  assert.throws(() => Activity.validateReport('free', { note: ' ' }), DomainError);
-  assert.throws(() => Activity.validateReport('free', { note: 'x'.repeat(201) }), DomainError);
+  assert.deepEqual(Activity.validateReport({ note: ' Haritanın ilk taslağını çizdim ' }), { note: 'Haritanın ilk taslağını çizdim' });
+  assert.throws(() => Activity.validateReport({ note: ' ' }), DomainError);
+  assert.throws(() => Activity.validateReport({ note: 'x'.repeat(301) }), DomainError);
+  assert.deepEqual(Activity.validateTask({ task: ' Haritayı ben çizeceğim ', done: true }), { task: 'Haritayı ben çizeceğim', done: true });
+  assert.deepEqual(Activity.progress({ total: 4, done: 1 }, 3), { tasks: 4, done: 1, percent: 25, updates: 3 });
+  assert.equal(Activity.progress(undefined, 0).percent, null);
 });
 
-test('ortak alan: olustur, gorev yaz, raporla, ilerleme', async () => {
+test('ortak proje: olustur, gorev yaz, paylas, ilerleme', async () => {
   const { uc } = workspace();
   await assert.rejects(uc.list('yok'), bad); // grupta degil
-  const { id } = await uc.create('a', { title: 'Bu ay 20 kitap', kind: 'target', target: 20, unit: 'kitap' });
+  const { id } = await uc.create('a', { title: 'Geri dönüşüm haritası', description: DESC });
 
-  await uc.setTask('b', id, { task: 'Ben 5 kitap okuyacağım', amount: 5 });
-  await uc.report('b', id, { amount: 2, note: 'İkisini bitirdim' });
-  await uc.report('a', id, { amount: 3 });
-  await uc.report('b', id, { amount: 1 });
+  await uc.setTask('b', id, { task: 'Noktaları ben araştıracağım' });
+  await uc.setTask('a', id, { task: 'Haritayı ben çizeceğim', done: true });
+  await uc.report('b', id, { note: 'Beş noktanın adresini buldum' });
+  await uc.report('a', id, { note: 'Taslak hazır' });
 
   const d = await uc.get('a', id);
-  assert.deepEqual(d.progress, { done: 6, goal: 20, percent: 30 });
-  assert.equal(d.tasks.find((t) => t.id === 'b').task, 'Ben 5 kitap okuyacağım');
-  assert.equal(d.tasks.find((t) => t.id === 'b').total, 3);
+  assert.equal(d.description, DESC);
+  assert.deepEqual(d.progress, { tasks: 2, done: 1, percent: 50, updates: 2 });
+  assert.equal(d.tasks.find((t) => t.id === 'b').task, 'Noktaları ben araştıracağım');
   assert.equal(d.tasks.find((t) => t.id === 'a').name, 'Ayşe');
-  assert.equal(d.reports.length, 3);
+  assert.equal(d.tasks.find((t) => t.id === 'c').task, null);
+  assert.equal(d.reports.length, 2);
   assert.equal(d.canManage, true);
   assert.equal((await uc.get('b', id)).canManage, false);
 
   const { activities } = await uc.list('c');
-  assert.equal(activities.length, 1);
-  assert.deepEqual(
-    activities[0].people.map((p) => [p.id, p.total]),
-    [
-      ['a', 3],
-      ['b', 3],
-      ['c', 0], // kendisi hic raporlamasa da listede gorunur
-    ],
-  );
+  assert.deepEqual(activities[0].progress, { tasks: 2, done: 1, percent: 50, updates: 2 });
 });
 
-test('ortak alan: baska grup goremez, yalnizca acan yonetir, kendi raporunu siler', async () => {
+test('ortak proje: baska grup goremez, yalnizca acan yonetir, kendi paylasimini siler', async () => {
   const { uc, activities } = workspace();
-  const { id } = await uc.create('a', { title: 'Taşınma hazırlığı', kind: 'free' });
+  const { id } = await uc.create('a', { title: 'Taşınma hazırlığı', description: 'Ayın sonunda taşınıyoruz; kutuları, nakliyeyi ve temizliği paylaşalım.' });
   await assert.rejects(uc.get('x', id), bad);
   await assert.rejects(uc.report('x', id, { note: 'Kutuları topladım' }), bad);
   await assert.rejects(uc.remove('x', id), bad);
 
   const { id: rid } = await uc.report('b', id, { note: 'Kutuları topladım' });
-  await assert.rejects(uc.removeReport('c', id, rid), bad); // baskasinin raporu
-  await assert.rejects(uc.like('b', id, rid), bad); // kendi raporu
+  await assert.rejects(uc.removeReport('c', id, rid), bad); // baskasinin paylasimi
+  await assert.rejects(uc.like('b', id, rid), bad); // kendi paylasimi
   await uc.like('c', id, rid);
   assert.deepEqual(
     (await uc.get('a', id)).reports.map((r) => [r.likes, r.likedByMe]),
@@ -159,24 +154,27 @@ test('ortak alan: baska grup goremez, yalnizca acan yonetir, kendi raporunu sile
   assert.equal(activities.allReports.length, 0);
 
   await assert.rejects(uc.update('b', id, { status: 'done' }), bad);
+  await assert.rejects(uc.update('a', id, { description: 'kısa' }), bad);
+  await uc.update('a', id, { title: 'Taşınma', description: 'Yeni ev için kutuları, nakliyeyi ve temizliği aramızda paylaşalım.' });
   await uc.update('a', id, { status: 'done' });
-  await assert.rejects(uc.report('b', id, { note: 'Geç kaldım' }), bad); // biten aktiviteye rapor olmaz
+  await assert.rejects(uc.report('b', id, { note: 'Geç kaldım' }), bad); // biten projeye paylasim olmaz
   await assert.rejects(uc.remove('b', id), bad);
   await uc.remove('a', id);
   assert.equal(activities.acts.length, 0);
 });
 
-test('ortak alan: gunluk aktivitede gunde bir rapor, acik aktivite siniri', async () => {
-  const { uc } = workspace();
-  const { id } = await uc.create('a', { title: '22:00’den sonra telefon yok', kind: 'daily' });
-  await uc.report('b', id);
-  await assert.rejects(uc.report('b', id), bad);
-  const s = (await uc.list('b')).activities[0];
-  assert.equal(s.reportedToday, true);
-  assert.deepEqual(s.progress, { done: 1, goal: 21, percent: 5 });
+test('ortak proje: grupta en fazla 3 acik proje, eski tanimsiz proje duzenlenebilir', async () => {
+  const { uc, activities } = workspace();
+  for (let i = 1; i <= 3; i++) await uc.create('b', { title: `Proje ${i}`, description: DESC });
+  await assert.rejects(uc.create('c', { title: 'Bir tane daha', description: DESC }), bad);
+  await uc.update('b', activities.acts[0].id, { status: 'done' });
+  await uc.create('c', { title: 'Yer açıldı', description: DESC });
+  await assert.rejects(uc.update('b', activities.acts[0].id, { status: 'active' }), bad); // yeniden acinca sinir asilirdi
 
-  for (let i = 1; i < 10; i++) await uc.create('b', { title: `Aktivite ${i}`, kind: 'free' });
-  await assert.rejects(uc.create('c', { title: 'Bir tane daha', kind: 'free' }), bad);
+  // Ortak alandan once acilmis, tanimi olmayan proje: tanimsiz kalabilir
+  activities.acts.push({ id: 'eski', circleId: 'c1', createdBy: 'a', status: 'done', title: 'Yatmadan ekranı bırakmak', description: null, endsOn: null });
+  await uc.update('a', 'eski', { title: 'Yatmadan önce ekran yok' });
+  assert.equal(activities.acts.find((a) => a.id === 'eski').description, null);
 });
 
 test('aliskanlik siniri: aktif aliskanlik sayisi sinirli, arsivdekiler sayilmaz', async () => {

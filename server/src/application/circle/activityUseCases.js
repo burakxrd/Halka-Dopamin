@@ -1,11 +1,11 @@
 import { Activity, ACTIVITY_MAX_ACTIVE } from '../../domain/Activity.js';
 import { ValidationError } from '../../domain/errors.js';
-import { todayIn, weekStart } from '../../domain/dates.js';
+import { todayIn } from '../../domain/dates.js';
 
 const firstName = (name) => String(name).trim().split(/\s+/)[0];
 
-// Grubun ortak calisma alani: ortak aktiviteler, uyelerin kendi gorevleri ve raporlari.
-// Her islem once "bu kisi bu grupta mi, aktivite bu grubun mu" diye bakar.
+// Grubun ortak projeleri: proje, uyelerin kendi gorevleri ve paylasimlari.
+// Her islem once "bu kisi bu grupta mi, proje bu grubun mu" diye bakar.
 export const makeActivityUseCases = ({ circles, activities, timezone }) => {
   const today = () => todayIn(timezone);
 
@@ -15,11 +15,11 @@ export const makeActivityUseCases = ({ circles, activities, timezone }) => {
     return m;
   };
 
-  // Aktivite yalnizca kendi grubundan gorulur; baska grubun aktivitesi "yok" sayilir
+  // Proje yalnizca kendi grubundan gorulur; baska grubun projesi "yok" sayilir
   const load = async (userId, id) => {
     const m = await requireMembership(userId);
     const a = await activities.get(id);
-    if (!a || a.circleId !== m.circleId) throw ValidationError('Aktivite bulunamadı.');
+    if (!a || a.circleId !== m.circleId) throw ValidationError('Proje bulunamadı.');
     return { m, a };
   };
 
@@ -27,54 +27,34 @@ export const makeActivityUseCases = ({ circles, activities, timezone }) => {
   const canManage = (a, userId, members) => a.createdBy === userId || !members.some((p) => p.userId === a.createdBy);
   const requireManager = async (userId, id) => {
     const { m, a } = await load(userId, id);
-    if (!canManage(a, userId, await circles.members(m.circleId))) throw ValidationError('Bunu yalnızca aktiviteyi açan kişi yapabilir.');
+    if (!canManage(a, userId, await circles.members(m.circleId))) throw ValidationError('Bunu yalnızca projeyi açan kişi yapabilir.');
     return a;
   };
   const requireActive = (a) => {
-    if (a.status !== 'active') throw ValidationError('Bu aktivite bitti. Önce yeniden aç.');
+    if (a.status !== 'active') throw ValidationError('Bu proje bitti. Önce yeniden aç.');
   };
+  const limitError = () => ValidationError(`Grupta aynı anda en fazla ${ACTIVITY_MAX_ACTIVE} proje açık olabilir. Yenisi için birini bitir.`);
 
-  const summarize = (a, stats, members, userId) => {
-    const mine = stats.find((s) => s.userId === userId);
-    return {
-      id: a.id,
-      title: a.title,
-      kind: a.kind,
-      target: a.target,
-      unit: a.unit,
-      endsOn: a.endsOn,
-      status: a.status,
-      canManage: canManage(a, userId, members),
-      progress: Activity.progress(a, stats, members.length),
-      reportedToday: Boolean(mine?.today),
-      people: members
-        .map((p) => {
-          const s = stats.find((x) => x.userId === p.userId);
-          return { id: p.userId, name: firstName(p.name), me: p.userId === userId, total: s?.total ?? 0, count: s?.count ?? 0, week: s?.week ?? 0 };
-        })
-        .filter((p) => p.count > 0 || p.me),
-    };
-  };
-
-  const statsFor = async (ids) => {
-    const t = today();
-    return ids.length ? activities.stats(ids, weekStart(t), t) : [];
-  };
+  const summarize = (a, { stats, tasks }, members, userId) => ({
+    id: a.id,
+    title: a.title,
+    description: a.description,
+    endsOn: a.endsOn,
+    status: a.status,
+    canManage: canManage(a, userId, members),
+    progress: Activity.progress(tasks, stats.reduce((s, x) => s + x.count, 0)),
+  });
 
   return {
-    // Ortak alan: once acik aktiviteler, sonra bitenler
+    // Ortak projeler: once acik olanlar, sonra bitenler
     async list(userId) {
       const m = await requireMembership(userId);
       const [list, members] = await Promise.all([activities.list(m.circleId), circles.members(m.circleId)]);
-      const stats = await statsFor(list.map((a) => a.id));
+      const ids = list.map((a) => a.id);
+      const [stats, tasks] = ids.length ? await Promise.all([activities.stats(ids), activities.taskCounts(ids)]) : [[], []];
       return {
         activities: list.map((a) =>
-          summarize(
-            a,
-            stats.filter((s) => s.activityId === a.id),
-            members,
-            userId,
-          ),
+          summarize(a, { stats: stats.filter((s) => s.activityId === a.id), tasks: tasks.find((t) => t.activityId === a.id) }, members, userId),
         ),
         maxActive: ACTIVITY_MAX_ACTIVE,
       };
@@ -83,35 +63,33 @@ export const makeActivityUseCases = ({ circles, activities, timezone }) => {
     async create(userId, input) {
       const m = await requireMembership(userId);
       const data = Activity.validate(input, today());
-      if ((await activities.countActive(m.circleId)) >= ACTIVITY_MAX_ACTIVE) {
-        throw ValidationError(`Grupta en fazla ${ACTIVITY_MAX_ACTIVE} açık aktivite olabilir. Yenisi için birini bitir.`);
-      }
+      if ((await activities.countActive(m.circleId)) >= ACTIVITY_MAX_ACTIVE) throw limitError();
       return { id: await activities.create(m.circleId, userId, data) };
     },
 
-    // Aktivite sayfasi: ozet, herkesin gorevi, rapor akisi
+    // Proje sayfasi: tanim, herkesin gorevi, paylasimlar
     async get(userId, id) {
       const { m, a } = await load(userId, id);
       const [members, stats, tasks, reports] = await Promise.all([
         circles.members(m.circleId),
-        statsFor([a.id]),
+        activities.stats([a.id]),
         activities.tasks(a.id),
         activities.reports(a.id, userId),
       ]);
       const names = new Map(members.map((p) => [p.userId, firstName(p.name)]));
+      const written = tasks.filter((t) => members.some((p) => p.userId === t.userId));
       return {
-        ...summarize(a, stats, members, userId),
+        ...summarize(a, { stats, tasks: { total: written.length, done: written.filter((t) => t.done).length } }, members, userId),
         tasks: members.map((p) => {
           const t = tasks.find((x) => x.userId === p.userId);
           const s = stats.find((x) => x.userId === p.userId);
-          return { id: p.userId, name: names.get(p.userId), me: p.userId === userId, task: t?.task ?? null, amount: t?.amount ?? null, done: t?.done ?? false, total: s?.total ?? 0, count: s?.count ?? 0 };
+          return { id: p.userId, name: names.get(p.userId), me: p.userId === userId, task: t?.task ?? null, done: t?.done ?? false, count: s?.count ?? 0 };
         }),
         reports: reports.map((r) => ({
           id: r.id,
           name: names.get(r.userId) ?? firstName(r.name),
           me: r.userId === userId,
           day: r.day,
-          amount: r.amount,
           note: r.note,
           likes: r.likes,
           likedByMe: r.likedByMe,
@@ -120,21 +98,25 @@ export const makeActivityUseCases = ({ circles, activities, timezone }) => {
       };
     },
 
-    // Baslik, bitis tarihi ya da durum (bitir / yeniden ac)
-    async update(userId, id, { title, endsOn, status } = {}) {
+    // Konu, tanim, bitis tarihi ya da durum (bitir / yeniden ac)
+    async update(userId, id, { title, description, endsOn, status } = {}) {
       const a = await requireManager(userId, id);
       const patch = {};
-      if (title !== undefined || endsOn !== undefined) {
-        // Eski bitis tarihi gecmiste kalmis olabilir; yalnizca yeni verilen tarih denetlenir
-        const v = Activity.validate({ ...a, title: title ?? a.title, endsOn: endsOn === undefined ? null : endsOn }, today());
+      if (title !== undefined || description !== undefined || endsOn !== undefined) {
+        // Eski bitis tarihi gecmiste kalmis olabilir; yalnizca yeni verilen tarih denetlenir.
+        // Eski projelerde tanim bos olabilir; bos kalabilir ama yazildiysa birkac cumle olmali.
+        const v = Activity.validate(
+          { title: title ?? a.title, description: description ?? a.description, endsOn: endsOn === undefined ? null : endsOn },
+          today(),
+          { requireDescription: Boolean(a.description) },
+        );
         patch.title = v.title;
+        patch.description = v.description;
         if (endsOn !== undefined) patch.endsOn = v.endsOn;
       }
       if (status !== undefined) {
         if (!['active', 'done'].includes(status)) throw ValidationError('Geçersiz durum.');
-        if (status === 'active' && a.status !== 'active' && (await activities.countActive(a.circleId)) >= ACTIVITY_MAX_ACTIVE) {
-          throw ValidationError(`Grupta en fazla ${ACTIVITY_MAX_ACTIVE} açık aktivite olabilir.`);
-        }
+        if (status === 'active' && a.status !== 'active' && (await activities.countActive(a.circleId)) >= ACTIVITY_MAX_ACTIVE) throw limitError();
         patch.status = status;
       }
       await activities.update(a.id, patch);
@@ -149,31 +131,29 @@ export const makeActivityUseCases = ({ circles, activities, timezone }) => {
     async setTask(userId, id, input) {
       const { a } = await load(userId, id);
       requireActive(a);
-      await activities.setTask(a.id, userId, Activity.validateTask(a.kind, input));
+      await activities.setTask(a.id, userId, Activity.validateTask(input));
     },
 
+    // Yaptigini paylasir
     async report(userId, id, input) {
       const { a } = await load(userId, id);
       requireActive(a);
-      const r = Activity.validateReport(a.kind, input);
-      const t = today();
-      if (a.kind === 'daily' && (await activities.hasReportOn(a.id, userId, t))) throw ValidationError('Bugün zaten raporladın.');
-      return { id: await activities.addReport(a.id, userId, { ...r, day: t }) };
+      return { id: await activities.addReport(a.id, userId, { ...Activity.validateReport(input), day: today() }) };
     },
 
-    // Yalnizca kendi raporunu silebilir
+    // Yalnizca kendi paylasimini silebilir
     async removeReport(userId, id, reportId) {
       const { a } = await load(userId, id);
       const r = await activities.getReport(reportId);
-      if (!r || r.activityId !== a.id || r.userId !== userId) throw ValidationError('Rapor bulunamadı.');
+      if (!r || r.activityId !== a.id || r.userId !== userId) throw ValidationError('Paylaşım bulunamadı.');
       await activities.removeReport(r.id);
     },
 
     async like(userId, id, reportId, { on = true } = {}) {
       const { a } = await load(userId, id);
       const r = await activities.getReport(reportId);
-      if (!r || r.activityId !== a.id) throw ValidationError('Rapor bulunamadı.');
-      if (r.userId === userId) throw ValidationError('Kendi raporunu beğenemezsin.');
+      if (!r || r.activityId !== a.id) throw ValidationError('Paylaşım bulunamadı.');
+      if (r.userId === userId) throw ValidationError('Kendi paylaşımını beğenemezsin.');
       await activities.setLike(r.id, userId, Boolean(on));
     },
   };
