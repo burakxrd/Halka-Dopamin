@@ -24,7 +24,8 @@ const setup = async () => {
     const orig = habits[k].bind(habits);
     habits[k] = (...args) => (perMember[k]++, orig(...args));
   }
-  const members = [ME, FRIEND, LAZY].map((userId) => ({ userId, name: `${userId} Soyad`, avatar: null, paused: false, notifyStruggle: true }));
+  const members = [ME, FRIEND, LAZY].map((userId) => ({ userId, name: `${userId} Soyad`, avatarKey: userId === FRIEND ? 'k2' : null, paused: false, notifyStruggle: true }));
+  const avatars = { [FRIEND]: 'data:image/jpeg;base64,AAAA' };
   const circles = {
     membershipOf: async () => ({ circleId: 'c1', paused: false, notifyStruggle: true, shareHabits: true }),
     members: async () => members,
@@ -32,6 +33,7 @@ const setup = async () => {
     activityOn: async () => [],
     unseenPokes: async () => [],
     recentlyPoked: async () => [FRIEND],
+    memberAvatar: async (circleId, userId) => (circleId === 'c1' && members.some((p) => p.userId === userId) ? (avatars[userId] ?? null) : null),
   };
   const cravings = {
     notifiedOn: async () => (perMember.notifiedOn++, false),
@@ -55,4 +57,15 @@ test('arkadaslar: uye basina sorgu atilmaz, durumlar dogru', async () => {
   assert.equal(by[LAZY].status.kind, 'quiet');
   assert.equal(c.closedCount, 1);
   assert.equal(c.supportReceived, 1);
+  // fotograf listede gelmez, yalnizca ozeti gelir (her yenilemede yuzlerce KB tasinmasin)
+  assert.equal(by[FRIEND].avatarKey, 'k2');
+  assert.equal(by[ME].avatarKey, null);
+  assert.equal('avatar' in by[FRIEND], false);
+});
+
+test('arkadas fotografi ayri uctan: yalnizca ayni gruptaki uye, yoksa 404', async () => {
+  const { circle } = await setup();
+  assert.deepEqual(await circle.avatar(ME, FRIEND), { avatar: 'data:image/jpeg;base64,AAAA' });
+  await assert.rejects(circle.avatar(ME, LAZY), (e) => e.code === 'NOT_FOUND'); // fotografi yok
+  await assert.rejects(circle.avatar(ME, 'yabanci'), (e) => e.code === 'NOT_FOUND'); // grupta degil
 });

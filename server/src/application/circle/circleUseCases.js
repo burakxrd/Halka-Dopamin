@@ -1,5 +1,5 @@
 import { Circle, CIRCLE_MAX_MEMBERS, INVITE_TTL_MS } from '../../domain/Circle.js';
-import { ValidationError } from '../../domain/errors.js';
+import { NotFoundError, ValidationError } from '../../domain/errors.js';
 import { PREF_DEFAULTS, Prefs } from '../../domain/Prefs.js';
 import { todayIn } from '../../domain/dates.js';
 import { dayScoresMany } from '../habits/dayScores.js';
@@ -65,7 +65,7 @@ export const makeCircleUseCases = ({ circles, habits, cravings, prefs, push, tim
         return {
           id: p.userId,
           name: firstName(p.name),
-          avatar: p.avatar ?? null,
+          avatarKey: p.avatarKey ?? null, // fotograf ayri uctan, degisince ozet de degisir
           me: p.userId === userId,
           status: Circle.status({ paused: p.paused, notifyStruggle: p.notifyStruggle, hardMoment, days }),
           closedToday: todayScore.total > 0 && todayScore.done === todayScore.total,
@@ -102,6 +102,14 @@ export const makeCircleUseCases = ({ circles, habits, cravings, prefs, push, tim
     },
 
     // Davet sayfasi: kim davet etti, iceride kimler var
+    // Ayni gruptaki bir uyenin fotografi (listede yalnizca ozeti gelir)
+    async avatar(userId, memberId) {
+      const m = await requireMembership(userId);
+      const avatar = await circles.memberAvatar(m.circleId, memberId);
+      if (!avatar) throw NotFoundError('Fotoğraf bulunamadı.');
+      return { avatar };
+    },
+
     async invitePreview(code) {
       const c = Circle.normalizeCode(code);
       const invite = c && (await circles.findInvite(c));

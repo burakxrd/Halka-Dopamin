@@ -72,6 +72,7 @@ export const circleApi = {
   invite: (code) => request(`/circle/invites/${encodeURIComponent(code)}`),
   join: (code) => post('/circle/join', { code }),
   news: () => request('/circle/news'),
+  avatar: (id) => request(`/circle/avatars/${encodeURIComponent(id)}`),
   poke: (to) => post('/circle/poke', { to }),
   seePokes: () => post('/circle/pokes/seen'),
   support: (to, on) => post('/circle/support', { to, on }),

@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useOutletContext } from 'react-router-dom';
 import { circleApi, gameApi } from '../../core/api.js';
 import { usePrefs } from '../../core/PrefsContext.jsx';
@@ -123,17 +123,48 @@ const fmtAmount = (v) => String(+(+v).toFixed(1)).replace('.', ',');
 // Bir kisinin "bugun yaptiklari" en fazla bu kadar gorunur, gerisi "+N daha" ile acilir
 const DONE_PREVIEW = 6;
 
+// Arkadas fotograflari listede gelmez (her yenilemede yuzlerce KB olurdu); ozetine gore bir kez
+// indirilip sayfa acik kaldikca bellekte tutulur. Fotograf degisince ozet de degisir, yenisi iner.
+const avatarCache = new Map(); // `${id}:${key}` -> Promise<string|null>
+
+function useAvatar(id, key) {
+  const k = key ? `${id}:${key}` : null;
+  const [src, setSrc] = useState(null);
+  useEffect(() => {
+    if (!k) return setSrc(null);
+    let alive = true;
+    if (!avatarCache.has(k)) {
+      avatarCache.set(
+        k,
+        circleApi.avatar(id).then(
+          (r) => r.avatar,
+          () => {
+            avatarCache.delete(k); // sonraki yenilemede yeniden denensin
+            return null; // inemezse bas harf gorunur; liste ve butonlar calismaya devam eder
+          },
+        ),
+      );
+    }
+    avatarCache.get(k).then((v) => alive && setSrc(v));
+    return () => {
+      alive = false;
+    };
+  }, [id, k]);
+  return src;
+}
+
 function Friend({ m, color, onPoke, onSupport }) {
+  const avatar = useAvatar(m.id, m.avatarKey);
   const [viewing, setViewing] = useState(false); // fotografin buyuk hali
   const [allDone, setAllDone] = useState(false);
   const shownDone = allDone ? m.done : m.done.slice(0, DONE_PREVIEW);
   return (
     <div className="friend">
       <div className="friend-head">
-        {m.avatar ? (
+        {avatar ? (
           <button className="avatar-open" aria-label={`${m.me ? 'Profil' : m.name} fotoğrafını büyüt`} onClick={() => setViewing(true)}>
             <span className="row-icon" style={{ borderRadius: '50%', width: 38, height: 38, overflow: 'hidden' }}>
-              <img className="friend-photo" src={m.avatar} alt="" />
+              <img className="friend-photo" src={avatar} alt="" />
             </span>
           </button>
         ) : (
@@ -141,7 +172,7 @@ function Friend({ m, color, onPoke, onSupport }) {
             {initial(m.name)}
           </span>
         )}
-        {viewing && <PhotoViewer src={m.avatar} name={m.me ? 'Sen' : m.name} onClose={() => setViewing(false)} />}
+        {viewing && <PhotoViewer src={avatar} name={m.me ? 'Sen' : m.name} onClose={() => setViewing(false)} />}
         <span style={{ flex: 1, minWidth: 0 }}>
           <b style={{ display: 'block', fontSize: 17 }}>{m.me ? 'Sen' : m.name}</b>
           <span className="small" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
