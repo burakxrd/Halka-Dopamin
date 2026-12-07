@@ -21,6 +21,26 @@ export const makeCircleRepository = (pool) => ({
     return rows.map((r) => ({ userId: r.user_id, name: r.name, avatarKey: r.avatar_key, paused: r.paused, notifyStruggle: r.notify_struggle }));
   },
 
+  // Kullanicinin uyeligi ve grubun uyeleri tek sorguda (Arkadaslar ekrani); grupta degilse null
+  async membershipWithMembers(userId) {
+    const { rows } = await pool.query(
+      `select me.circle_id, me.paused as my_paused, me.notify_struggle as my_notify, me.share_habits as my_share,
+              m.user_id, u.name, md5(u.avatar) as avatar_key, m.paused, m.notify_struggle
+         from circle_members me
+         join circle_members m on m.circle_id = me.circle_id
+         join users u on u.id = m.user_id
+        where me.user_id = $1
+        order by m.joined_at`,
+      [userId],
+    );
+    if (!rows.length) return null;
+    const r = rows[0];
+    return {
+      membership: { circleId: r.circle_id, paused: r.my_paused, notifyStruggle: r.my_notify, shareHabits: r.my_share },
+      members: rows.map((x) => ({ userId: x.user_id, name: x.name, avatarKey: x.avatar_key, paused: x.paused, notifyStruggle: x.notify_struggle })),
+    };
+  },
+
   // Gruptaki bir uyenin fotografi; uye bu grupta degilse ya da fotografi yoksa null
   async memberAvatar(circleId, userId) {
     const { rows } = await pool.query(

@@ -1,6 +1,6 @@
 // Composition root: tum bagimliliklar burada birbirine baglanir.
 import { config } from './infrastructure/config.js';
-import { pool } from './infrastructure/db/pool.js';
+import { pool, warmUp } from './infrastructure/db/pool.js';
 import { makeUserRepository } from './infrastructure/repositories/PgUserRepository.js';
 import { makePasswordResetRepository } from './infrastructure/repositories/PgPasswordResetRepository.js';
 import { makeEmailCodeRepository } from './infrastructure/repositories/PgEmailCodeRepository.js';
@@ -101,6 +101,7 @@ pool
   .then(({ rows }) => {
     console.log('Veritabani baglantisi tamam.');
     if (!rows[0].migrated) console.warn('Tablolar henuz yok. Bir kez calistir: npm run db:migrate');
+    return warmUp();
   })
   .catch((err) => {
     console.error(`Veritabanina baglanilamadi: ${err.message}`);
