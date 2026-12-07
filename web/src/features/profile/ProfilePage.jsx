@@ -116,17 +116,45 @@ function NameSheet({ onClose, onSaved }) {
   );
 }
 
-// Geri alinamaz: sunucu sifreyi (Apple hesabinda "SİL" yazilmasini) kontrol eder
+// Yalnizca Apple ile acilan hesap: e-postaya onay kodu gonderir ve kodu alir
+function EmailCodeField({ purpose, value, onChange, onError }) {
+  const [sent, setSent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const send = async () => {
+    setBusy(true);
+    onError('');
+    try {
+      await profileApi.sendCode(purpose);
+      setSent(true);
+    } catch (e) {
+      onError(e.message);
+    }
+    setBusy(false);
+  };
+  return (
+    <>
+      <div className="sub">{sent ? 'E-postana 6 haneli bir kod gönderdik. Kod 10 dakika geçerli.' : 'Onaylamak için e-postana bir kod göndereceğiz.'}</div>
+      {sent && <Field label="E-postadaki kod" inputMode="numeric" autoComplete="one-time-code" maxLength={7} value={value} onChange={onChange} />}
+      <button type="button" className="btn" disabled={busy} onClick={send}>
+        {busy ? 'Gönderiliyor…' : sent ? 'Kodu yeniden gönder' : 'Kodu gönder'}
+      </button>
+    </>
+  );
+}
+
+const codeReady = (v) => /^\d{6}$/.test(v.replace(/\s+/g, ''));
+
+// Geri alinamaz: sunucu sifreyi (yalnizca Apple hesabinda e-postaya gelen kodu) kontrol eder
 function DeleteSheet({ hasPassword, onClose, onDeleted }) {
   const [value, setValue] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const ready = hasPassword ? value.length > 0 : value.trim().toLocaleUpperCase('tr') === 'SİL';
+  const ready = hasPassword ? value.length > 0 : codeReady(value);
   const remove = async () => {
     setBusy(true);
     setError('');
     try {
-      await profileApi.remove(hasPassword ? { password: value } : { confirmText: value });
+      await profileApi.remove(hasPassword ? { password: value } : { code: value });
       onDeleted();
     } catch (e) {
       setError(e.message);
@@ -139,7 +167,7 @@ function DeleteSheet({ hasPassword, onClose, onDeleted }) {
       {hasPassword ? (
         <PasswordField label="Onaylamak için şifren" autoComplete="current-password" value={value} onChange={(e) => setValue(e.target.value)} />
       ) : (
-        <Field label="Onaylamak için SİL yaz" autoComplete="off" autoCapitalize="characters" value={value} onChange={(e) => setValue(e.target.value)} />
+        <EmailCodeField purpose="delete" value={value} onChange={(e) => setValue(e.target.value)} onError={setError} />
       )}
       <Alert>{error}</Alert>
       <button className="btn" style={{ background: 'var(--red)', color: '#fff' }} disabled={!ready || busy} onClick={remove}>
@@ -153,10 +181,11 @@ function PasswordSheet({ hasPassword, onClose, onSaved }) {
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
   const [confirm, setConfirm] = useState('');
+  const [code, setCode] = useState('');
   const [error, setError] = useState('');
   const save = async () => {
     try {
-      await profileApi.changePassword(current, next);
+      await profileApi.changePassword(current, next, code);
       onSaved();
     } catch (e) {
       setError(e.message);
@@ -165,11 +194,13 @@ function PasswordSheet({ hasPassword, onClose, onSaved }) {
   return (
     <Sheet title={hasPassword ? 'Şifreyi değiştir' : 'Şifre belirle'} action="Vazgeç" onClose={onClose}>
       {hasPassword && <PasswordField label="Mevcut şifre" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} />}
+      {/* Yalnizca Apple ile acilan hesap: ilk sifre e-postaya gelen kodla belirlenir */}
+      {!hasPassword && <EmailCodeField purpose="set-password" value={code} onChange={(e) => setCode(e.target.value)} onError={setError} />}
       <PasswordField label="Yeni şifre" autoComplete="new-password" placeholder="En az 8 karakter" value={next} onChange={(e) => setNext(e.target.value)} />
       <PasswordField label="Yeni şifre (tekrar)" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
       <PasswordRule password={next} confirm={confirm} />
       <Alert>{error}</Alert>
-      <button className="btn btn-primary" disabled={!passwordReady(next, confirm)} onClick={save}>
+      <button className="btn btn-primary" disabled={!passwordReady(next, confirm) || (!hasPassword && !codeReady(code))} onClick={save}>
         Kaydet
       </button>
     </Sheet>

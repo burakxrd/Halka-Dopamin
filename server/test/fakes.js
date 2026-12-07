@@ -84,7 +84,37 @@ export function makeResets() {
 
 export function makeMailer() {
   const sent = [];
-  return { sent, sendPasswordReset: async (to, link) => void sent.push({ to, link }) };
+  const codes = [];
+  return {
+    sent,
+    codes,
+    sendPasswordReset: async (to, link) => void sent.push({ to, link }),
+    sendCode: async (to, code, purpose) => void codes.push({ to, code, purpose }),
+  };
+}
+
+// PgEmailCodeRepository ile ayni kurallar: (kullanici, amac) basina tek kod, bekleme suresi, deneme siniri
+export function makeEmailCodes() {
+  const rows = new Map();
+  const key = (userId, purpose) => `${userId}|${purpose}`;
+  return {
+    rows,
+    async save({ userId, purpose, codeHash, expiresAt, cooldownMs }) {
+      const r = rows.get(key(userId, purpose));
+      if (r && Date.now() - r.createdAt < cooldownMs) return false;
+      rows.set(key(userId, purpose), { codeHash, expiresAt, attempts: 0, createdAt: Date.now() });
+      return true;
+    },
+    async consume({ userId, purpose, codeHash, maxAttempts }) {
+      const k = key(userId, purpose);
+      const r = rows.get(k);
+      if (!r || r.expiresAt <= new Date() || r.attempts >= maxAttempts) return false;
+      r.attempts++;
+      if (r.codeHash !== codeHash) return false;
+      rows.delete(k);
+      return true;
+    },
+  };
 }
 
 export function makePrefs() {

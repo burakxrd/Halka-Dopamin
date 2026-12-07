@@ -67,6 +67,11 @@
  *
  * @typedef {Object} Mailer
  * @property {(to: string, link: string) => Promise<void>} sendPasswordReset
+ * @property {(to: string, code: string, purpose: string) => Promise<void>} sendCode
+ *
+ * @typedef {Object} EmailCodeRepository
+ * @property {(data: {userId: string, purpose: string, codeHash: string, expiresAt: Date, cooldownMs: number}) => Promise<boolean>} save  Bekleme suresi dolmadiysa false.
+ * @property {(data: {userId: string, purpose: string, codeHash: string, maxAttempts: number}) => Promise<boolean>} consume  Kod dogruysa siler ve true doner.
  */
 
 export {};

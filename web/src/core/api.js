@@ -109,14 +109,16 @@ export const profileApi = {
   rename: (name) => request('/profile', { method: 'PATCH', body: { name } }),
   setAvatar: (image) => request('/profile/avatar', { method: 'PUT', body: { image } }),
   // Sifre degisince diger oturumlar kapanir; sunucu bu cihaza yeni anahtar verir
-  changePassword: (current, next) =>
-    post('/profile/password', { current, next }).then((r) => {
+  changePassword: (current, next, code) =>
+    post('/profile/password', { current, next, code }).then((r) => {
       if (r?.token) tokenStore.set(r.token);
       return r;
     }),
   exportData: () => request('/profile/export'),
-  // Sifresi olan hesap sifresiyle, yalnizca Apple hesabi "SİL" yazarak onaylar
-  remove: ({ password, confirmText }) => request('/profile', { method: 'DELETE', body: { password, confirmText } }),
+  // Sifresi olmayan (yalnizca Apple) hesap: silme ya da ilk sifre icin e-postaya onay kodu
+  sendCode: (purpose) => post('/profile/code', { purpose }),
+  // Sifresi olan hesap sifresiyle, yalnizca Apple hesabi e-postaya gelen kodla onaylar
+  remove: ({ password, code }) => request('/profile', { method: 'DELETE', body: { password, code } }),
 };
 
 export const progressApi = {

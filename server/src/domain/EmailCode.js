@@ -1,0 +1,15 @@
+// E-postayla gelen tek kullanimlik onay kodu: sifresi olmayan (yalnizca Apple ile acilan) hesaplarda
+// geri alinamaz islemleri onaylar. Calinan bir oturum anahtari tek basina yetmez; e-postaya da erisim gerekir.
+export const EMAIL_CODE_PURPOSES = ['delete', 'set-password'];
+export const EMAIL_CODE_TTL_MS = 10 * 60 * 1000; // 10 dakika gecerli
+export const EMAIL_CODE_MAX_ATTEMPTS = 5; // bu kadar yanlis denemeden sonra kod yanar
+export const EMAIL_CODE_COOLDOWN_MS = 60 * 1000; // ayni amacla dakikada en fazla bir kod
+
+export const EmailCode = {
+  isPurpose: (p) => EMAIL_CODE_PURPOSES.includes(p),
+  // Kullanicinin yazdigi kod: bosluklar atilir, tam 6 rakam olmali
+  normalize: (code) => {
+    const clean = String(code ?? '').replace(/\s+/g, '');
+    return /^\d{6}$/.test(clean) ? clean : null;
+  },
+};
