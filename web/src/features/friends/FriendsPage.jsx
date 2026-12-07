@@ -120,8 +120,13 @@ function Setup({ onCreated }) {
 
 const fmtAmount = (v) => String(+(+v).toFixed(1)).replace('.', ',');
 
+// Bir kisinin "bugun yaptiklari" en fazla bu kadar gorunur, gerisi "+N daha" ile acilir
+const DONE_PREVIEW = 6;
+
 function Friend({ m, color, onPoke, onSupport }) {
   const [viewing, setViewing] = useState(false); // fotografin buyuk hali
+  const [allDone, setAllDone] = useState(false);
+  const shownDone = allDone ? m.done : m.done.slice(0, DONE_PREVIEW);
   return (
     <div className="friend">
       <div className="friend-head">
@@ -147,7 +152,7 @@ function Friend({ m, color, onPoke, onSupport }) {
       </div>
       {m.done.length > 0 && (
         <div className="done-list" aria-label="Bugün yaptıkları">
-          {m.done.map((h, i) => (
+          {shownDone.map((h, i) => (
             // Sayili aliskanliklarda yapilan miktar: tamamlanmasa da gorunur
             <span key={i} className={h.complete === false ? 'partial' : undefined}>
               <Sf name={ICONS[h.icon] ?? 'checkmark'} size={15} style={{ color: h.color }} />
@@ -160,6 +165,11 @@ function Friend({ m, color, onPoke, onSupport }) {
               )}
             </span>
           ))}
+          {m.done.length > DONE_PREVIEW && (
+            <button type="button" className="done-more" onClick={() => setAllDone((v) => !v)}>
+              {allDone ? 'Daha az göster' : `+${m.done.length - DONE_PREVIEW} daha`}
+            </button>
+          )}
         </div>
       )}
       {!m.me && (

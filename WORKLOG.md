@@ -27,6 +27,9 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 - Claude için "bitirmeden önce kontrol listesi" yazıldı. Kod taramasında bulunan tekrar eden hatalar (sınırsız kayıt ekleme, onaysız hesap silme, şifre değişince açık kalan oturumlar, yavaş yüklenen ekranlar, sessizce yutulan hatalar gibi) artık her işin sonunda kontrol ediliyor.
 - Claude kuralları (CLAUDE.md ve Claude/GitHub ayarları) artık sadece Burak tarafından değiştiriliyor. Başkasının Claude'u bu dosyalara dokunamıyor; biri elle değiştirip gönderirse Burak'a GitHub üzerinden otomatik bildirim gidiyor. Kural önerin varsa Burak'a ilet.
 - Güvenlik düzeltmeleri: şifre değiştirilince ya da sıfırlanınca diğer cihazlardaki oturumlar kapanıyor ve açık kalan sıfırlama bağlantıları iptal oluyor. Hesap silmek artık şifre istiyor (yalnızca Apple ile açılan hesaplarda "SİL" yazmak gerekiyor). Arkadaş grubuna aynı anda katılan kişiler 6 kişi sınırını aşamıyor. Aynı hesaba saatte en fazla 3 şifre sıfırlama e-postası gidiyor. Bildirim aboneliği sadece gerçek bildirim servislerinin adreslerini kabul ediyor.
+- Aynı isimde ikinci alışkanlık eklenemiyor. Kayıtta, şifre değiştirmede ve şifre sıfırlamada yeni şifre iki kez soruluyor.
+- Uygulama daha hızlı açılıyor: ilk açılışta yalnızca giriş ve Bugün ekranı yükleniyor, diğer ekranlar (oyunlar, arkadaşlar…) açıldıkları an iniyor. Arkadaşlar ekranında bir kişinin bugün yaptıkları 6 tane gösteriliyor, gerisi "+N daha" ile açılıyor.
+- Kod taramasında çıkan kalan işler küçük görevler halinde yapılacaklar listesine yazıldı.
 
 ## 2026-12-07 Pazartesi — Yiğit
 

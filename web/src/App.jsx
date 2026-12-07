@@ -1,7 +1,7 @@
-import { useCallback, useLayoutEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useLayoutEffect, useState } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
 import { useAuth } from './core/AuthContext.jsx';
-import { OfflineBanner, Splash } from './ui/components.jsx';
+import { OfflineBanner, Screen, Skeleton, Splash } from './ui/components.jsx';
 import QuoteSplash from './ui/QuoteSplash.jsx';
 import LoginPage from './features/auth/LoginPage.jsx';
 import RegisterPage from './features/auth/RegisterPage.jsx';
@@ -10,31 +10,52 @@ import ResetPasswordPage from './features/auth/ResetPasswordPage.jsx';
 import TabsLayout from './features/tabs/TabsLayout.jsx';
 import { ReminderPopup } from './features/reminder/Reminder.jsx';
 import TodayPage from './features/tabs/TodayPage.jsx';
-import CalmPage from './features/tabs/CalmPage.jsx';
-import ProgressPage from './features/tabs/ProgressPage.jsx';
-import CravingPage from './features/craving/CravingPage.jsx';
-import FocusPage from './features/focus/FocusPage.jsx';
-import HabitsPage from './features/habits/HabitsPage.jsx';
-import HabitFormPage from './features/habits/HabitFormPage.jsx';
-import HabitDetailPage from './features/habits/HabitDetailPage.jsx';
-import ArchivePage from './features/habits/ArchivePage.jsx';
-import LibraryPage from './features/habits/LibraryPage.jsx';
-import CelebrationPage from './features/moments/CelebrationPage.jsx';
-import StreakBrokenPage from './features/moments/StreakBrokenPage.jsx';
-import ProfilePage from './features/profile/ProfilePage.jsx';
-import NotificationsPage from './features/profile/NotificationsPage.jsx';
-import ModulesPage from './features/profile/ModulesPage.jsx';
-import ProgramPage from './features/calm/ProgramPage.jsx';
-import ScreenTimePage from './features/calm/ScreenTimePage.jsx';
-import PausePreviewPage from './features/calm/PausePreviewPage.jsx';
-import FriendsPage from './features/friends/FriendsPage.jsx';
-import InvitePage from './features/friends/InvitePage.jsx';
-import GamePage from './features/games/GamePage.jsx';
-import ActivityPage from './features/workspace/ActivityPage.jsx';
-import OnboardingPage from './features/onboarding/OnboardingPage.jsx';
-import ChainPage from './features/progress/ChainPage.jsx';
-import WidgetPage from './features/profile/WidgetPage.jsx';
-import FocusTestPage from './features/focusTest/FocusTestPage.jsx';
+
+// Ilk acilista yalnizca giris ekranlari ve Bugun yuklenir; diger sayfalar (oyunlar, arkadaslar...)
+// acildiklari an ayri dosya olarak indirilir. Inerken sayfanin yerinde iskelet gorunur.
+function lazyPage(load) {
+  const Page = lazy(load);
+  return function LazyPage(props) {
+    return (
+      <Suspense
+        fallback={
+          <Screen>
+            <Skeleton height={44} />
+            <Skeleton height={96} count={3} />
+          </Screen>
+        }
+      >
+        <Page {...props} />
+      </Suspense>
+    );
+  };
+}
+
+const CalmPage = lazyPage(() => import('./features/tabs/CalmPage.jsx'));
+const ProgressPage = lazyPage(() => import('./features/tabs/ProgressPage.jsx'));
+const CravingPage = lazyPage(() => import('./features/craving/CravingPage.jsx'));
+const FocusPage = lazyPage(() => import('./features/focus/FocusPage.jsx'));
+const HabitsPage = lazyPage(() => import('./features/habits/HabitsPage.jsx'));
+const HabitFormPage = lazyPage(() => import('./features/habits/HabitFormPage.jsx'));
+const HabitDetailPage = lazyPage(() => import('./features/habits/HabitDetailPage.jsx'));
+const ArchivePage = lazyPage(() => import('./features/habits/ArchivePage.jsx'));
+const LibraryPage = lazyPage(() => import('./features/habits/LibraryPage.jsx'));
+const CelebrationPage = lazyPage(() => import('./features/moments/CelebrationPage.jsx'));
+const StreakBrokenPage = lazyPage(() => import('./features/moments/StreakBrokenPage.jsx'));
+const ProfilePage = lazyPage(() => import('./features/profile/ProfilePage.jsx'));
+const NotificationsPage = lazyPage(() => import('./features/profile/NotificationsPage.jsx'));
+const ModulesPage = lazyPage(() => import('./features/profile/ModulesPage.jsx'));
+const ProgramPage = lazyPage(() => import('./features/calm/ProgramPage.jsx'));
+const ScreenTimePage = lazyPage(() => import('./features/calm/ScreenTimePage.jsx'));
+const PausePreviewPage = lazyPage(() => import('./features/calm/PausePreviewPage.jsx'));
+const FriendsPage = lazyPage(() => import('./features/friends/FriendsPage.jsx'));
+const InvitePage = lazyPage(() => import('./features/friends/InvitePage.jsx'));
+const GamePage = lazyPage(() => import('./features/games/GamePage.jsx'));
+const ActivityPage = lazyPage(() => import('./features/workspace/ActivityPage.jsx'));
+const OnboardingPage = lazyPage(() => import('./features/onboarding/OnboardingPage.jsx'));
+const ChainPage = lazyPage(() => import('./features/progress/ChainPage.jsx'));
+const WidgetPage = lazyPage(() => import('./features/profile/WidgetPage.jsx'));
+const FocusTestPage = lazyPage(() => import('./features/focusTest/FocusTestPage.jsx'));
 
 // Oturumsuz biri korumali bir sayfaya (or. davet baglantisi) gelirse, giris/kayit sonrasi oraya doner
 const RETURN_TO = 'halka.returnTo';

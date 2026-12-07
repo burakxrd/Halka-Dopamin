@@ -94,12 +94,24 @@ export function PasswordField({ label = 'Şifre', withIcon = true, ...props }) {
   );
 }
 
-export const PasswordRule = ({ password }) => (
-  <div className={`rule ${password.length >= PASSWORD_MIN ? 'ok' : ''}`}>
-    <CheckIcon />
-    En az {PASSWORD_MIN} karakter
-  </div>
+// confirm verilirse "tekrar" alaninin ayni olup olmadigini da gosterir
+export const PasswordRule = ({ password, confirm }) => (
+  <>
+    <div className={`rule ${password.length >= PASSWORD_MIN ? 'ok' : ''}`}>
+      <CheckIcon />
+      En az {PASSWORD_MIN} karakter
+    </div>
+    {confirm !== undefined && (
+      <div className={`rule ${confirm && confirm === password ? 'ok' : ''}`}>
+        <CheckIcon />
+        Şifreler aynı
+      </div>
+    )}
+  </>
 );
+
+// Yeni sifre belirlenen her formda: en az PASSWORD_MIN karakter ve iki alan ayni
+export const passwordReady = (password, confirm) => password.length >= PASSWORD_MIN && password === confirm;
 
 export const AppleButton = ({ busy, ...props }) => (
   <button type="button" className="btn btn-strong" disabled={busy} {...props}>

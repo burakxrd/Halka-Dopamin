@@ -4,7 +4,7 @@ import { profileApi } from '../../core/api.js';
 import { useAuth } from '../../core/AuthContext.jsx';
 import { usePrefs } from '../../core/PrefsContext.jsx';
 import { getThemePref, setThemePref } from '../../core/theme.js';
-import { Alert, BackLink, Field, PasswordField, Screen, Sheet, Switch, useToast } from '../../ui/components.jsx';
+import { Alert, BackLink, Field, PasswordField, PasswordRule, Screen, Sheet, Switch, passwordReady, useToast } from '../../ui/components.jsx';
 import { play } from '../../core/sound.js';
 import { Sf } from '../../ui/sf.jsx';
 import { PhotoCropper, PhotoViewer } from '../../ui/photo.jsx';
@@ -152,6 +152,7 @@ function DeleteSheet({ hasPassword, onClose, onDeleted }) {
 function PasswordSheet({ hasPassword, onClose, onSaved }) {
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
+  const [confirm, setConfirm] = useState('');
   const [error, setError] = useState('');
   const save = async () => {
     try {
@@ -165,8 +166,10 @@ function PasswordSheet({ hasPassword, onClose, onSaved }) {
     <Sheet title={hasPassword ? 'Şifreyi değiştir' : 'Şifre belirle'} action="Vazgeç" onClose={onClose}>
       {hasPassword && <PasswordField label="Mevcut şifre" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} />}
       <PasswordField label="Yeni şifre" autoComplete="new-password" placeholder="En az 8 karakter" value={next} onChange={(e) => setNext(e.target.value)} />
+      <PasswordField label="Yeni şifre (tekrar)" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
+      <PasswordRule password={next} confirm={confirm} />
       <Alert>{error}</Alert>
-      <button className="btn btn-primary" disabled={next.length < 8} onClick={save}>
+      <button className="btn btn-primary" disabled={!passwordReady(next, confirm)} onClick={save}>
         Kaydet
       </button>
     </Sheet>

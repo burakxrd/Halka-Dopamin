@@ -81,6 +81,9 @@ export const Habit = {
     return { value: v, status: status ?? null };
   },
 
+  // Tekrar kontrolu icin isim anahtari: bosluk ve buyuk/kucuk harf farki yok sayilir
+  nameKey: (name) => String(name ?? '').trim().replace(/\s+/g, ' ').toLocaleLowerCase('tr'),
+
   isSuccess: (log) => log?.status === 'done' || log?.status === 'mini',
 
   // O gun Bugun ekraninda gorunmeli mi? successDays: alışkanligin basarili oldugu gunler (Set)

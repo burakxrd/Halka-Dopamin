@@ -212,3 +212,26 @@ test('profil: sifre degistirme ve silinmis hesap', async () => {
   await profile.deleteAccount(user.id, { password: 'yeni-sifre1' });
   await assert.rejects(profile.rename(user.id, { name: 'X' }), code('UNAUTHORIZED'));
 });
+
+test('aliskanliklar: ayni isimde aktif aliskanlik ikinci kez eklenmez', async () => {
+  const { uc, user } = habitSetup();
+  const { id } = await uc.create(user, { name: 'Akşam yürüyüşü' });
+  await assert.rejects(uc.create(user, { name: '  akşam  YÜRÜYÜŞÜ ' }), code('CONFLICT'));
+  await assert.rejects(uc.createMany(user, { items: [{ name: 'Su' }, { name: 'Akşam yürüyüşü' }] }), code('CONFLICT'));
+  await assert.rejects(uc.createMany(user, { items: [{ name: 'Su' }, { name: 'su' }] }), code('CONFLICT'));
+  assert.equal((await uc.list(user)).habits.length, 1); // hicbiri eklenmedi
+
+  // Arsivdeki ayni isim engel olmaz; ama geri alinirken aktif kopya varsa olmaz
+  await uc.archive(user, id);
+  const again = await uc.create(user, { name: 'Akşam yürüyüşü' });
+  assert.ok(again.id);
+  await assert.rejects(uc.restore(user, id), code('CONFLICT'));
+});
+
+test('aliskanliklar: duzenlerken baska bir aliskanligin adi verilemez', async () => {
+  const { uc, user } = habitSetup();
+  const { id } = await uc.create(user, { name: 'Kitap' });
+  await uc.create(user, { name: 'Su' });
+  await uc.update(user, id, { name: 'Kitap okuma' }); // kendi adini degistirmek serbest
+  await assert.rejects(uc.update(user, id, { name: 'su' }), code('CONFLICT'));
+});

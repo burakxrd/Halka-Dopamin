@@ -1,6 +1,6 @@
 import { HABIT_LIMIT, Habit, overallStreak } from '../../domain/Habit.js';
 import { Prefs } from '../../domain/Prefs.js';
-import { ValidationError } from '../../domain/errors.js';
+import { ConflictError, ValidationError } from '../../domain/errors.js';
 import { addDays, daysInMonth, diffDays, isDay, todayIn, weekday } from '../../domain/dates.js';
 
 const EDITABLE_DAYS_BACK = 2; // "Unuttugun bir gunu 2 gun icinde duzeltebilirsin"
@@ -79,8 +79,18 @@ export const makeHabitUseCases = ({ habits, prefs, timezone }) => {
   };
 
   // Ayni anda en fazla HABIT_LIMIT aktif aliskanlik. Sinirin ustundeki eski hesaplarda hicbir sey silinmez; yalnizca yenisi eklenemez.
-  const assertRoom = async (userId, adding) => {
-    const active = (await habits.list(userId)).length;
+  // Ayni isimde iki aktif aliskanlik olmaz (buyuk/kucuk harf ve bosluk farki sayilmaz). Arsivdekiler engel olmaz.
+  const assertRoom = async (userId, names, { exceptId } = {}) => {
+    const list = await habits.list(userId);
+    const taken = new Set(list.filter((h) => h.id !== exceptId).map((h) => Habit.nameKey(h.name)));
+    for (const name of names) {
+      const key = Habit.nameKey(name);
+      if (taken.has(key)) throw ConflictError(`"${String(name).trim()}" adında bir alışkanlığın zaten var.`);
+      taken.add(key);
+    }
+    if (exceptId) return; // duzenleme sayiyi degistirmez
+    const active = list.length;
+    const adding = names.length;
     if (active + adding > HABIT_LIMIT) {
       const left = Math.max(0, HABIT_LIMIT - active);
       throw ValidationError(
@@ -221,15 +231,16 @@ export const makeHabitUseCases = ({ habits, prefs, timezone }) => {
     },
 
     async create(userId, input) {
-      await assertRoom(userId, 1);
-      return { id: await habits.create(userId, await validated(userId, input)) };
+      const data = await validated(userId, input);
+      await assertRoom(userId, [data.name]);
+      return { id: await habits.create(userId, data) };
     },
 
     // Kutuphaneden toplu ekleme: kategori adiyla gelir, yoksa olusturulur
     async createMany(userId, { items } = {}) {
       if (!Array.isArray(items) || !items.length || items.length > 40) throw ValidationError('Geçersiz liste.');
       for (const item of items) Habit.validate(item ?? {}); // biri gecersizse hicbiri eklenmesin
-      await assertRoom(userId, items.length);
+      await assertRoom(userId, items.map((i) => Habit.validate(i).name));
       const cats = await categories(userId);
       const byName = new Map(cats.map((c) => [c.name, c.id]));
       const ids = [];
@@ -245,14 +256,16 @@ export const makeHabitUseCases = ({ habits, prefs, timezone }) => {
     },
 
     async update(userId, id, input) {
-      if (!(await habits.update(userId, id, await validated(userId, input)))) throw notFound();
+      const data = await validated(userId, input);
+      await assertRoom(userId, [data.name], { exceptId: id });
+      if (!(await habits.update(userId, id, data))) throw notFound();
     },
     async archive(userId, id) {
       if (!(await habits.setArchived(userId, id, true))) throw notFound();
     },
     async restore(userId, id) {
       const h = await habits.get(userId, id);
-      if (h?.archivedAt) await assertRoom(userId, 1);
+      if (h?.archivedAt) await assertRoom(userId, [h.name]);
       if (!(await habits.setArchived(userId, id, false))) throw notFound();
     },
     async remove(userId, id) {

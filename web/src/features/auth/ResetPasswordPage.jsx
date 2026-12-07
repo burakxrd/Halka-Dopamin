@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { authApi } from '../../core/api.js';
 import { useAction } from '../../core/useAction.js';
-import { Alert, BackLink, PASSWORD_MIN, PasswordField, PasswordRule, Screen } from '../../ui/components.jsx';
+import { Alert, BackLink, PasswordField, PasswordRule, Screen, passwordReady } from '../../ui/components.jsx';
 import { CheckIcon } from '../../ui/icons.jsx';
 
 // E-postadaki baglanti buraya gelir: /sifre-yenile?token=...
@@ -10,6 +10,7 @@ export default function ResetPasswordPage() {
   const [params] = useSearchParams();
   const token = params.get('token');
   const [password, setPassword] = useState('');
+  const [confirm, setConfirm] = useState('');
   const [done, setDone] = useState(false);
   const { run, busy, error } = useAction(async () => {
     await authApi.resetPassword({ token, password });
@@ -35,9 +36,10 @@ export default function ResetPasswordPage() {
           }}
         >
           <PasswordField label="Yeni şifre" autoComplete="new-password" placeholder="En az 8 karakter" value={password} onChange={(e) => setPassword(e.target.value)} required />
-          <PasswordRule password={password} />
+          <PasswordField label="Yeni şifre (tekrar)" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} required />
+          <PasswordRule password={password} confirm={confirm} />
           <Alert>{error}</Alert>
-          <button className="btn btn-primary" style={{ marginTop: 6 }} disabled={password.length < PASSWORD_MIN || busy}>
+          <button className="btn btn-primary" style={{ marginTop: 6 }} disabled={!passwordReady(password, confirm) || busy}>
             {busy ? 'Kaydediliyor…' : 'Şifreyi Güncelle'}
           </button>
         </form>
