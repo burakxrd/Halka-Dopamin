@@ -25,10 +25,9 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 ## 2026-12-07 Pazartesi — Yiğit
 
 - Arkadaş grubuna "Ortak Projeler" geldi. Grup bir konu seçip projeyi birkaç cümleyle anlatıyor; herkes projede kendi görevini üstleniyor, yaptığını kısa notla paylaşıyor, arkadaşlarının paylaşımlarını beğenebiliyor. İlerleme çubuğu biten görev sayısını gösteriyor. Grupta aynı anda en fazla 3 proje açık olabiliyor. Eski "ortak hedef" kaybolmadan bir projeye taşındı.
-- Aynı anda en fazla 10 aktif alışkanlık takip edilebiliyor. Arşivdekiler sayılmıyor; sınırın üstündeki eski hesaplarda hiçbir şey silinmedi, sadece yenisi eklenemiyor.
-- Oyunlara skor geldi (iki kişinin birbirine karşı skoru ve grup skor tablosu). Gizli Kelime artık tek başına da oynanıyor; 4–7 harfli 300'den fazla kelime var ve kişisel istatistik tutuluyor.
-- Bugün ekranı kişiselleşti: yeni hesap açan kişi Bugün'de yalnızca büyük bir "Ekle" düğmesi görüyor; halka, alışkanlıklar, canım çekiyor, günü değerlendir, odak seansı, 21 günlük program ve arkadaş haberlerinden istediğini ekleyip sürükleyerek sıralıyor, istemediğini kaldırıyor. Eski hesapların ekranı değişmedi, onlar da isterse düzenleyebiliyor.
-- Hesap açılışında 1 dakikalık başlangıç odak testi (bilimsel PVT-B testinin kısa hâli) var; "Sonra Yap" ile atlanabiliyor, Gelişim'den sonradan yapılabiliyor. Her pazar 3 dakikalık haftalık test Bugün'de kendiliğinden çıkıyor; Gelişim'de başlangıçtan bu yana ne kadar değiştiği görünüyor.
+- Alışkanlıklar: aynı anda en fazla 10 aktif alışkanlık. Sayılı alışkanlıklarda her dokunuşta kaç eklenecek seçilebiliyor (100 şınavda 10'ar, 1000 sayfada 100'er önerilir); hedef dolunca "tamamlandı" yazıyor ama saymaya devam ediyor. Simge sayısı 11'den 38'e çıktı.
+- Arkadaşlar: oyunlara skor geldi, Gizli Kelime tek başına da oynanıyor (4–7 harf, 300+ kelime). Arkadaşların sayılı alışkanlıklarda tamamlamasalar da ne kadar yaptığını görüyorsun ("40/100 şınav"). Herkes profil fotoğrafı yükleyebiliyor; fotoğraf profilde ve arkadaş grubunda görünüyor.
+- Yeni hesaplarda Bugün ekranı yalnızca büyük bir "Ekle" düğmesiyle başlıyor; kişi bölümleri kendisi ekleyip sürükleyerek sıralıyor (eski hesapların ekranı değişmedi). Hesap açılışında 1 dakikalık başlangıç odak testi var, her pazar 3 dakikalık haftalık test çıkıyor ve Gelişim'de başlangıçtan bu yana değişim görünüyor.
 
 ## 2026-12-06 Pazar — Burak
 

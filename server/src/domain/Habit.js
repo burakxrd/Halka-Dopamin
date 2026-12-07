@@ -1,7 +1,11 @@
 import { ValidationError } from './errors.js';
 import { addDays, diffDays, monthStart, weekday, weekStart } from './dates.js';
 
-export const HABIT_ICONS = ['book', 'drop', 'walk', 'moon', 'sun', 'phone', 'mind', 'clock', 'list', 'pencil', 'leaf'];
+export const HABIT_ICONS = [
+  'book', 'drop', 'walk', 'moon', 'sun', 'phone', 'mind', 'clock', 'list', 'pencil', 'leaf',
+  'dumbbell', 'run', 'bike', 'heart', 'music', 'code', 'coffee', 'food', 'pill', 'bed', 'study', 'money', 'home', 'globe',
+  'paint', 'star', 'nosign', 'game', 'tv', 'people', 'cart', 'calendar', 'smile', 'sparkles', 'flame', 'target', 'camera',
+];
 export const HABIT_LIMIT = 10; // ayni anda en fazla aktif aliskanlik (arsivdekiler sayilmaz)
 export const HABIT_KINDS = ['build', 'quit']; // kazanmak / birakmak
 export const HABIT_MEASURES = ['check', 'count', 'duration', 'max', 'average']; // yaptim / miktar / sure / en fazla / ortalama
@@ -28,6 +32,12 @@ export const Habit = {
     const frequency = oneOf(input.frequency ?? 'daily', HABIT_FREQUENCIES, 'sıklık');
     const target = measure === 'check' ? null : Number(input.target);
     if (target !== null && !(target > 0 && target <= 100_000)) throw ValidationError('Hedef sıfırdan büyük olmalı.');
+    // Her dokunusta eklenen miktar (or. 100 sinav icin 10). Bos ise olcume gore varsayilan kullanilir.
+    let step = null;
+    if (['count', 'duration'].includes(measure) && input.step != null && input.step !== '') {
+      step = Number(input.step);
+      if (!(step > 0 && step <= target)) throw ValidationError('Her dokunuştaki artış sıfırdan büyük ve hedeften küçük olmalı.');
+    }
 
     let freqDays = null;
     if (frequency === 'days') {
@@ -54,6 +64,7 @@ export const Habit = {
       measure,
       target,
       unit: measure === 'check' ? null : text(input.unit, 20, 'Birim'),
+      step,
       frequency,
       freqDays,
       freqCount,

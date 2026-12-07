@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { habitApi } from '../../core/api.js';
 import { Alert, Screen, Switch } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
-import { ANCHORS, FREQUENCIES, ICONS, MEASURES, PICKER, WEEKDAYS_LONG, WEEKDAYS_SHORT, frequencyText } from './habitMeta.js';
+import { ANCHORS, FREQUENCIES, ICONS, MEASURES, PICKER, WEEKDAYS_LONG, WEEKDAYS_SHORT, frequencyText, suggestStep } from './habitMeta.js';
 
 const TARGET_DEFAULT = { count: 20, duration: 25, max: 30, average: 7 };
 const UNIT_DEFAULT = { count: '', duration: 'dk', max: 'dk', average: 'sa' };
@@ -12,8 +12,8 @@ const COUNT_DEFAULT = { weekly: 3, monthly: 10, interval: 2 };
 const TARGET_LABEL = { count: 'Günlük hedef', duration: 'Günlük süre', max: 'Üst sınır', average: 'Haftalık ortalama' };
 const MEASURE_HELP = {
   check: 'Tek dokunuşla tamamlanır.',
-  count: '+ düğmesine her dokunduğunda 1 eklenir.',
-  duration: '+ düğmesine her dokunduğunda 5 dakika eklenir. Süre dolunca alışkanlık tamamlanır.',
+  count: 'Hedefe ulaşınca tamamlanır; sonra da saymaya devam eder.',
+  duration: 'Süre dolunca alışkanlık tamamlanır; sonra da saymaya devam eder.',
   max: 'Bu sınırı aşmadığın günler başarılı sayılır.',
   average: 'Haftanın ortalaması hesaplanır.',
 };
@@ -33,6 +33,7 @@ const EMPTY = {
   kind: 'build',
   measure: 'check',
   target: null,
+  step: null,
   unit: '',
   frequency: 'daily',
   freqDays: [0, 2, 4],
@@ -42,8 +43,15 @@ const EMPTY = {
   reminderTime: null,
 };
 
+// Deger elle de yazilabilir (or. 1000 sayfa); kutudan cikinca sinirlara cekilir
 function Stepper({ label, value, onChange, step, min, max = 100000, suffix }) {
   const fmt = (v) => String(v).replace('.', ',');
+  const [draft, setDraft] = useState(null);
+  const commit = () => {
+    const v = Number(String(draft).replace(',', '.'));
+    if (draft != null && Number.isFinite(v)) onChange(Math.min(max, Math.max(min, +v.toFixed(1))));
+    setDraft(null);
+  };
   return (
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
       <span className="sub" style={{ fontSize: 15 }}>
@@ -53,10 +61,20 @@ function Stepper({ label, value, onChange, step, min, max = 100000, suffix }) {
         <button className="step-btn" aria-label="Azalt" onClick={() => onChange(Math.max(min, +(value - step).toFixed(1)))}>
           −
         </button>
-        <b style={{ minWidth: 52, textAlign: 'center', fontSize: 17 }}>
-          {fmt(value)}
-          {suffix ? ` ${suffix}` : ''}
-        </b>
+        <span style={{ display: 'flex', alignItems: 'baseline', gap: 4 }}>
+          <input
+            className="step-input"
+            inputMode="decimal"
+            aria-label={label}
+            value={draft ?? fmt(value)}
+            onFocus={(e) => e.target.select()}
+            onChange={(e) => setDraft(e.target.value)}
+            onBlur={commit}
+            onKeyDown={(e) => e.key === 'Enter' && e.target.blur()}
+            style={{ width: `${Math.max(2, String(draft ?? fmt(value)).length) + 1}ch` }}
+          />
+          {suffix && <b style={{ fontSize: 17 }}>{suffix}</b>}
+        </span>
         <button className="step-btn" aria-label="Arttır" onClick={() => onChange(Math.min(max, +(value + step).toFixed(1)))}>
           +
         </button>
@@ -117,10 +135,15 @@ export default function HabitFormPage() {
     }
   };
 
+  // Sayili aliskanlikta her dokunusta eklenen miktar: secilmediyse hedefe gore onerilir (100 -> 10)
+  const hasStep = f.kind === 'build' && (f.measure === 'count' || f.measure === 'duration');
+  const target = f.target ?? TARGET_DEFAULT[f.measure];
+  const stepValue = Math.min(target, f.step ?? suggestStep(target, f.measure));
+
   const save = async () => {
     setBusy(true);
     setError('');
-    const body = { ...f, target: f.measure === 'check' ? null : f.target, unit: f.unit || null, mini: f.mini || null };
+    const body = { ...f, target: f.measure === 'check' ? null : f.target, unit: f.unit || null, mini: f.mini || null, step: hasStep ? stepValue : null };
     try {
       if (editing) await habitApi.update(id, body);
       else await habitApi.create(body);
@@ -243,6 +266,17 @@ export default function HabitFormPage() {
                 />
                 {f.measure !== 'duration' && (
                   <input className="input-plain" maxLength={20} placeholder="Birim (örn. sayfa, bardak, dk)" value={f.unit} onChange={(e) => set({ unit: e.target.value })} />
+                )}
+                {hasStep && (
+                  <Stepper
+                    label="Her dokunuşta"
+                    value={stepValue}
+                    step={f.measure === 'duration' ? 5 : 1}
+                    min={1}
+                    max={target}
+                    suffix={f.unit}
+                    onChange={(v) => set({ step: v })}
+                  />
                 )}
               </>
             )}

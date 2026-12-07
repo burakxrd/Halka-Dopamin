@@ -106,6 +106,7 @@ export const gameApi = {
 export const profileApi = {
   summary: () => request('/profile/summary'),
   rename: (name) => request('/profile', { method: 'PATCH', body: { name } }),
+  setAvatar: (image) => request('/profile/avatar', { method: 'PUT', body: { image } }),
   changePassword: (current, next) => post('/profile/password', { current, next }),
   exportData: () => request('/profile/export'),
   remove: () => request('/profile', { method: 'DELETE', body: { confirm: true } }),

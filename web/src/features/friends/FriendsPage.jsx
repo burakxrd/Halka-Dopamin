@@ -117,12 +117,14 @@ function Setup({ onCreated }) {
   );
 }
 
+const fmtAmount = (v) => String(+(+v).toFixed(1)).replace('.', ',');
+
 function Friend({ m, color, onPoke, onSupport }) {
   return (
     <div className="friend">
       <div className="friend-head">
-        <span className="row-icon" style={{ background: color, borderRadius: '50%', fontWeight: 700, width: 38, height: 38 }}>
-          {initial(m.name)}
+        <span className="row-icon" style={{ background: color, borderRadius: '50%', fontWeight: 700, width: 38, height: 38, overflow: 'hidden' }}>
+          {m.avatar ? <img className="friend-photo" src={m.avatar} alt="" /> : initial(m.name)}
         </span>
         <span style={{ flex: 1, minWidth: 0 }}>
           <b style={{ display: 'block', fontSize: 17 }}>{m.me ? 'Sen' : m.name}</b>
@@ -135,9 +137,16 @@ function Friend({ m, color, onPoke, onSupport }) {
       {m.done.length > 0 && (
         <div className="done-list" aria-label="Bugün yaptıkları">
           {m.done.map((h, i) => (
-            <span key={i}>
-              <Sf name={ICONS[h.icon]} size={15} style={{ color: h.color }} />
+            // Sayili aliskanliklarda yapilan miktar: tamamlanmasa da gorunur
+            <span key={i} className={h.complete === false ? 'partial' : undefined}>
+              <Sf name={ICONS[h.icon] ?? 'checkmark'} size={15} style={{ color: h.color }} />
               {h.name}
+              {h.value != null && (
+                <span className="amount">
+                  {fmtAmount(h.value)}/{fmtAmount(h.target)}
+                  {h.unit ? ` ${h.unit}` : ''}
+                </span>
+              )}
             </span>
           ))}
         </div>

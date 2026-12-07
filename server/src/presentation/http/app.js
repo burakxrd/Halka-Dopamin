@@ -36,6 +36,8 @@ export const createApp = ({ useCases, tokens, appleConfig = {}, ping, staticDir,
     res.set({ 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'same-origin', 'X-Frame-Options': 'DENY' });
     next();
   });
+  // Profil fotografi istemcide kucultulur; yalnizca bu adres icin daha buyuk govde kabul edilir
+  app.use('/api/profile/avatar', express.json({ limit: '256kb' }));
   app.use(express.json({ limit: '20kb' }));
   app.use((req, _res, next) => {
     req.body ??= {}; // govdesiz istek 500 degil, dogrulama hatasi versin

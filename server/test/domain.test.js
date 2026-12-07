@@ -157,3 +157,20 @@ test('Prefs: Bugun duzeni (todayLayout)', () => {
   rejects(() => Prefs.validatePatch({ todayLayout: { ring: 1 } }));
   rejects(() => Prefs.validatePatch({ todayLayout: 'ring' }));
 });
+
+test('Habit.validate: dokunus basina artis (step)', () => {
+  assert.equal(Habit.validate({ name: 'Sinav', measure: 'count', target: 100, step: 10 }).step, 10);
+  assert.equal(Habit.validate({ name: 'Sinav', measure: 'count', target: 100 }).step, null); // varsayilan: olcume gore
+  assert.equal(Habit.validate({ name: 'Kitap', step: 5 }).step, null); // tek dokunuslu aliskanlikta step yok
+  rejects(() => Habit.validate({ name: 'x', measure: 'count', target: 100, step: 0 }));
+  rejects(() => Habit.validate({ name: 'x', measure: 'count', target: 100, step: 101 }));
+});
+
+test('User.validateAvatar: kucuk resim veri adresi', () => {
+  const ok = 'data:image/jpeg;base64,' + 'A'.repeat(1000);
+  assert.equal(User.validateAvatar(ok), ok);
+  assert.equal(User.validateAvatar(null), null);
+  rejects(() => User.validateAvatar('data:text/html;base64,AAAA'));
+  rejects(() => User.validateAvatar('data:image/png;base64,' + 'A'.repeat(300_000)));
+  rejects(() => User.validateAvatar('https://ornek.com/a.jpg'));
+});

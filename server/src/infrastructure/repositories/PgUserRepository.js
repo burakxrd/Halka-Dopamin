@@ -9,6 +9,7 @@ const toUser = (row) =>
     passwordHash: row.password_hash,
     appleSub: row.apple_sub,
     createdAt: row.created_at,
+    avatar: row.avatar,
   });
 
 /** @returns {import('../../application/ports.js').UserRepository} */
@@ -34,6 +35,9 @@ export const makeUserRepository = (pool) => ({
   },
   async updatePassword(id, passwordHash) {
     await pool.query('update users set password_hash = $2 where id = $1', [id, passwordHash]);
+  },
+  async updateAvatar(id, avatar) {
+    await pool.query('update users set avatar = $2 where id = $1', [id, avatar]);
   },
   async updateName(id, name) {
     await pool.query('update users set name = $2 where id = $1', [id, name]);

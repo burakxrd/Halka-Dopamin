@@ -13,11 +13,11 @@ export const makeCircleRepository = (pool) => ({
 
   async members(circleId) {
     const { rows } = await pool.query(
-      `select m.user_id, u.name, m.paused, m.notify_struggle from circle_members m join users u on u.id = m.user_id
+      `select m.user_id, u.name, u.avatar, m.paused, m.notify_struggle from circle_members m join users u on u.id = m.user_id
         where m.circle_id = $1 order by m.joined_at`,
       [circleId],
     );
-    return rows.map((r) => ({ userId: r.user_id, name: r.name, paused: r.paused, notifyStruggle: r.notify_struggle }));
+    return rows.map((r) => ({ userId: r.user_id, name: r.name, avatar: r.avatar, paused: r.paused, notifyStruggle: r.notify_struggle }));
   },
 
   // Cember + ilk uye tek islemde
@@ -104,14 +104,28 @@ export const makeCircleRepository = (pool) => ({
   // Birakilmaya calisilan ve sinirlanan aliskanliklar hassas olabilir; hicbir zaman gosterilmez
   async activityOn(circleId, day) {
     const { rows } = await pool.query(
-      `select l.user_id, h.name, h.icon, h.color, l.updated_at
+      `select l.user_id, h.name, h.icon, h.color, h.measure, h.target, h.unit, l.value, l.status, l.updated_at
          from habit_logs l join habits h on h.id = l.habit_id join circle_members m on m.user_id = l.user_id
-        where m.circle_id = $1 and m.share_habits and not m.paused and l.day = $2 and l.status in ('done', 'mini')
+        where m.circle_id = $1 and m.share_habits and not m.paused and l.day = $2
+          and (l.status in ('done', 'mini') or (h.measure in ('count', 'duration') and l.value > 0))
           and h.kind = 'build' and h.measure <> 'max' and h.archived_at is null
         order by l.updated_at desc`,
       [circleId, day],
     );
-    return rows.map((r) => ({ userId: r.user_id, name: r.name, icon: r.icon, color: r.color, at: r.updated_at }));
+    // Sayili aliskanliklarda yapilan miktar da gider; tamamlanmasa bile gorunur ("45 / 100 sinav")
+    return rows.map((r) => ({
+      userId: r.user_id,
+      name: r.name,
+      icon: r.icon,
+      color: r.color,
+      at: r.updated_at,
+      complete: r.status === 'done' || r.status === 'mini',
+      ...(['count', 'duration'].includes(r.measure) && {
+        value: Number(r.value),
+        target: Number(r.target),
+        unit: r.unit ?? (r.measure === 'duration' ? 'dk' : ''),
+      }),
+    }));
   },
 
   // ---- Durtme ----

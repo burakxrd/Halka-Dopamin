@@ -40,6 +40,9 @@ export function makeUsers() {
     async updateName(id, name) {
       rows.get(id).name = name;
     },
+    async updateAvatar(id, avatar) {
+      rows.get(id).avatar = avatar;
+    },
     async remove(id) {
       rows.delete(id);
     },

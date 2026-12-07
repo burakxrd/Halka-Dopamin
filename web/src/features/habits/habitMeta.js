@@ -16,6 +16,33 @@ export const ICONS = {
   list: 'list.bullet',
   pencil: 'pencil',
   leaf: 'leaf',
+  dumbbell: 'dumbbell',
+  run: 'figure.run',
+  bike: 'bicycle',
+  heart: 'heart',
+  music: 'music.note',
+  code: 'chevron.left.forwardslash.chevron.right',
+  coffee: 'cup.and.saucer',
+  food: 'fork.knife',
+  pill: 'pills',
+  bed: 'bed.double',
+  study: 'graduationcap',
+  money: 'banknote',
+  home: 'house',
+  globe: 'globe',
+  paint: 'paintbrush',
+  star: 'star',
+  nosign: 'nosign',
+  game: 'gamecontroller',
+  tv: 'tv',
+  people: 'person.2',
+  cart: 'cart',
+  calendar: 'calendar',
+  smile: 'face.smiling',
+  sparkles: 'sparkles',
+  flame: 'flame',
+  target: 'target',
+  camera: 'camera',
 };
 
 // Yeni aliskanlik ekranindaki ikon secici (ikon + rengi)
@@ -26,6 +53,38 @@ export const PICKER = [
   { icon: 'moon', color: '#5e5ce6' },
   { icon: 'sun', color: '#ff9500' },
   { icon: 'phone', color: '#ff375f' },
+  { icon: 'dumbbell', color: '#ff453a' },
+  { icon: 'run', color: '#ff9f0a' },
+  { icon: 'bike', color: '#30c48d' },
+  { icon: 'mind', color: '#20b8a0' },
+  { icon: 'heart', color: '#ff2d55' },
+  { icon: 'food', color: '#ff9500' },
+  { icon: 'coffee', color: '#a2845e' },
+  { icon: 'pill', color: '#64d2ff' },
+  { icon: 'bed', color: '#5e5ce6' },
+  { icon: 'study', color: '#0a84ff' },
+  { icon: 'pencil', color: '#bf5af2' },
+  { icon: 'code', color: '#32ade6' },
+  { icon: 'globe', color: '#30b0c7' },
+  { icon: 'music', color: '#ff375f' },
+  { icon: 'paint', color: '#ff9f0a' },
+  { icon: 'camera', color: '#8e8e93' },
+  { icon: 'money', color: '#34c759' },
+  { icon: 'cart', color: '#ff6482' },
+  { icon: 'home', color: '#ac8e68' },
+  { icon: 'people', color: '#0a84ff' },
+  { icon: 'smile', color: '#ffcc00' },
+  { icon: 'sparkles', color: '#bf5af2' },
+  { icon: 'leaf', color: '#30d158' },
+  { icon: 'clock', color: '#636366' },
+  { icon: 'calendar', color: '#ff453a' },
+  { icon: 'list', color: '#5ac8fa' },
+  { icon: 'star', color: '#ffcc00' },
+  { icon: 'flame', color: '#ff6b00' },
+  { icon: 'target', color: '#5ac8fa' },
+  { icon: 'game', color: '#5856d6' },
+  { icon: 'tv', color: '#8e8e93' },
+  { icon: 'nosign', color: '#ff3b30' },
 ];
 
 export const MEASURES = [
@@ -82,7 +141,17 @@ export function listSubtitle(h) {
 export const isCounter = (h) => h.kind === 'build' && (h.measure === 'count' || h.measure === 'duration');
 // "Basardim" dugmesi
 export const isShield = (h) => h.kind === 'quit' || h.measure === 'max';
-export const stepOf = (h) => (h.measure === 'duration' ? 5 : 1);
+export const stepOf = (h) => h.step || (h.measure === 'duration' ? 5 : 1);
+// Hedefe gore onerilen dokunus basina artis: hedefin yaklasik onda biri, yuvarlak bir sayi (100 -> 10, 1000 -> 100, 8 -> 1)
+export function suggestStep(target, measure) {
+  const base = measure === 'duration' ? 5 : 1;
+  const t = Number(target);
+  if (!(t > 0) || t < base * 20) return base;
+  const raw = t / 10;
+  const p = 10 ** Math.floor(Math.log10(raw));
+  const nice = [1, 2, 5, 10].map((m) => m * p).reduce((a, b) => (Math.abs(b - raw) < Math.abs(a - raw) ? b : a));
+  return Math.max(base, nice);
+}
 export const isSuccess = (log) => log?.status === 'done' || log?.status === 'mini';
 
 const clock = (iso) => new Date(iso).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
@@ -92,6 +161,8 @@ export function todaySubtitle(h, log) {
   if (log?.status === 'mini') return 'Kolay hali yapıldı';
   if (log?.status === 'done') {
     if (isShield(h)) return h.kind === 'quit' ? `${h.streak} gündür yapmıyorsun` : 'Sınırı aşmadın';
+    // Sayili aliskanlikta hedef dolduktan sonra da sayim surer
+    if (isCounter(h)) return `${fmt(log.value ?? 0)} / ${amount(h, h.target)} · tamamlandı`;
     return `${clock(log.updatedAt)} · tamamlandı`;
   }
   if (isCounter(h)) return `${fmt(log?.value ?? 0)} / ${amount(h, h.target)}`;

@@ -43,6 +43,13 @@ export const makeProfileUseCases = ({ users, habits, cravings, focus, circles, h
     return (await existing(userId)).toPublic();
   },
 
+  async setAvatar(userId, { image } = {}) {
+    const clean = User.validateAvatar(image);
+    await existing(userId);
+    await users.updateAvatar(userId, clean);
+    return (await existing(userId)).toPublic();
+  },
+
   async changePassword(userId, { current, next } = {}) {
     const user = await existing(userId);
     // Yalnizca Apple ile acilan hesap ilk sifresini mevcut sifre sormadan belirler

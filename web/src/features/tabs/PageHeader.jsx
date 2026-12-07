@@ -13,7 +13,7 @@ export default function PageHeader({ eyebrow, title, actions }) {
       <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
         {actions}
         <Link to="/profil" className="avatar" aria-label="Profil">
-          {user.name.charAt(0).toLocaleUpperCase('tr-TR')}
+          {user.avatar ? <img src={user.avatar} alt="" /> : user.name.charAt(0).toLocaleUpperCase('tr-TR')}
         </Link>
       </div>
     </div>

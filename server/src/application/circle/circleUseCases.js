@@ -61,6 +61,7 @@ export const makeCircleUseCases = ({ circles, habits, cravings, prefs, push, tim
           return {
             id: p.userId,
             name: firstName(p.name),
+            avatar: p.avatar ?? null,
             me: p.userId === userId,
             status: Circle.status({ paused: p.paused, notifyStruggle: p.notifyStruggle, hardMoment, days }),
             closedToday: todayScore.total > 0 && todayScore.done === todayScore.total,

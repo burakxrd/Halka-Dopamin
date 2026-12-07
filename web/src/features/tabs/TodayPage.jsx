@@ -86,14 +86,15 @@ function CounterRing({ frac }) {
 }
 
 // ---- Aliskanlik satiri ----
-function HabitRow({ h, menuOpen, onMenu, onTap, onFull, onMini, onArchive, chainTo }) {
+function HabitRow({ h, menuOpen, onMenu, onTap, onFull, onMini, onReset, onArchive, chainTo }) {
   const done = isSuccess(h.log);
   const counter = isCounter(h);
   const frac = done ? 1 : counter ? Math.min(1, (h.log?.value ?? 0) / h.target) : 0;
-  const tapLabel = done
-    ? `${h.name} geri al`
-    : counter
-      ? `+${stepOf(h)} ${unitOf(h)}`
+  // Sayili aliskanlik hedefe ulasinca da "+" ile saymaya devam eder
+  const tapLabel = counter
+    ? `+${stepOf(h)} ${unitOf(h)}`
+    : done
+      ? `${h.name} geri al`
       : isShield(h)
         ? 'Bugün başardım'
         : `${h.name} tamamla`;
@@ -110,12 +111,12 @@ function HabitRow({ h, menuOpen, onMenu, onTap, onFull, onMini, onArchive, chain
           <span>{todaySubtitle(h, h.log)}</span>
         </button>
         <button className="tap" onClick={onTap} aria-label={tapLabel}>
-          {done ? (
+          {counter ? (
+            <CounterRing frac={frac} />
+          ) : done ? (
             <span className="tick">
               <Sf name="checkmark" size={18} stroke={2.6} />
             </span>
-          ) : counter ? (
-            <CounterRing frac={frac} />
           ) : isShield(h) ? (
             <span className="shield">Başardım</span>
           ) : (
@@ -132,6 +133,11 @@ function HabitRow({ h, menuOpen, onMenu, onTap, onFull, onMini, onArchive, chain
               {h.kind === 'build' && (
                 <button role="menuitem" onClick={onMini}>
                   Kolay Halini Yaptım
+                </button>
+              )}
+              {counter && (h.log?.value > 0 || done) && (
+                <button role="menuitem" onClick={onReset}>
+                  Sıfırla
                 </button>
               )}
               <Link role="menuitem" to={`/aliskanlik/${h.id}/duzenle`}>
@@ -362,8 +368,10 @@ export default function TodayPage() {
     setMenu(null);
     patchHabit(h.id, { ...next, updatedAt: new Date().toISOString() });
     // Ses dokunur dokunmaz calar; sunucuyu beklemez
-    const ringFull = isSuccess(next) && data.habits.every((x) => x.id === h.id || isSuccess(x.log));
-    play(ringFull ? 'ringFull' : isSuccess(next) ? 'done' : isSuccess(prev) || (next.value ?? 0) < (prev?.value ?? 0) ? 'undo' : 'tap');
+    // Zaten tamamlanmis sayaca eklemek tamamlanma sesini tekrar caldirmaz
+    const completes = isSuccess(next) && !isSuccess(prev);
+    const ringFull = completes && data.habits.every((x) => x.id === h.id || isSuccess(x.log));
+    play(ringFull ? 'ringFull' : completes ? 'done' : isSuccess(prev) || (next.value ?? 0) < (prev?.value ?? 0) ? 'undo' : 'tap');
     try {
       const saved = await sendLog(h.id, { day: data.day, ...next });
       if (!isLatest()) return; // arkadan yeni dokunus geldi; ekrani o belirler
@@ -376,7 +384,7 @@ export default function TodayPage() {
       };
       toast(message, undo);
       const willComplete = data.habits.every((x) => (x.id === h.id ? isSuccess(next) : isSuccess(x.log)));
-      if (willComplete && isSuccess(next)) navigator.vibrate?.(30); // halka doldu: tek titresim
+      if (willComplete && completes) navigator.vibrate?.(30); // halka doldu: tek titresim
     } catch (e) {
       if (!isLatest()) return;
       patchHabit(h.id, prev);
@@ -386,15 +394,16 @@ export default function TodayPage() {
 
   const onTap = (h) => {
     const value = h.log?.value ?? 0;
-    if (isSuccess(h.log)) {
-      const back = isCounter(h) ? Math.max(0, h.target - stepOf(h)) : 0;
-      return saveLog(h, { value: back, status: null }, `${h.name} geri alındı`);
-    }
+    // Sayili aliskanlik: her dokunus ekler; hedef dolunca "tamamlandi" olur ama sayim surer
     if (isCounter(h)) {
-      const n = value + stepOf(h);
+      const n = +(value + stepOf(h)).toFixed(1);
+      const wasDone = isSuccess(h.log);
       const full = n >= h.target;
-      return saveLog(h, { value: n, status: full ? 'done' : null }, full ? `${h.name} tamamlandı` : `+${stepOf(h)} ${unitOf(h)} · ${n} / ${h.target}`);
+      const status = full ? 'done' : h.log?.status === 'mini' ? 'mini' : null;
+      const msg = full && !wasDone ? `${h.name} tamamlandı · ${n} / ${h.target}` : `+${stepOf(h)} ${unitOf(h)} · ${n} / ${h.target}`;
+      return saveLog(h, { value: n, status }, msg);
     }
+    if (isSuccess(h.log)) return saveLog(h, { value: 0, status: null }, `${h.name} geri alındı`);
     if (isShield(h)) return saveLog(h, { value, status: 'done' }, 'Bugün başardın');
     saveLog(h, { value, status: 'done' }, `${h.name} tamamlandı`);
   };
@@ -657,7 +666,8 @@ export default function TodayPage() {
                         menuOpen={menu === h.id}
                         onMenu={() => setMenu(menu === h.id ? null : h.id)}
                         onTap={() => onTap(h)}
-                        onFull={() => saveLog(h, { value: isCounter(h) ? h.target : h.log?.value ?? 0, status: 'done' }, `${h.name} tamamlandı`)}
+                        onFull={() => saveLog(h, { value: isCounter(h) ? Math.max(h.target, h.log?.value ?? 0) : h.log?.value ?? 0, status: 'done' }, `${h.name} tamamlandı`)}
+                        onReset={() => saveLog(h, { value: 0, status: null }, `${h.name} sıfırlandı`)}
                         onMini={() => saveLog(h, { value: h.log?.value ?? 0, status: 'mini' }, `${h.name}: kolay hali yapıldı`)}
                         onArchive={() => archive(h)}
                         chainTo={g.chain && i < g.visible.length - 1 ? g.visible[i + 1].color : null}

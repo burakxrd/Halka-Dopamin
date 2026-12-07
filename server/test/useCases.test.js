@@ -204,6 +204,9 @@ test('profil: sifre degistirme ve silinmis hesap', async () => {
   await profile.changePassword(user.id, { current: 'gizli-sifre', next: 'yeni-sifre1' });
   assert.equal(users.rows.get(user.id).passwordHash, 'hashed:yeni-sifre1');
   assert.equal((await profile.rename(user.id, { name: ' Ece Y ' })).name, 'Ece Y');
+  const img = 'data:image/jpeg;base64,' + 'B'.repeat(500);
+  assert.equal((await profile.setAvatar(user.id, { image: img })).avatar, img);
+  assert.equal((await profile.setAvatar(user.id, { image: null })).avatar, null);
 
   await assert.rejects(profile.deleteAccount(user.id, {}), code('VALIDATION'));
   await profile.deleteAccount(user.id, { confirm: true });

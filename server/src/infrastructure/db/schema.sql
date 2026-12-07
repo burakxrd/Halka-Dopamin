@@ -119,6 +119,10 @@ create table if not exists public.user_prefs (
 
 alter table public.habit_categories enable row level security;
 alter table public.habits enable row level security;
+-- Sayili aliskanliklarda her dokunusta eklenen miktar (bos: olcume gore varsayilan)
+alter table public.habits add column if not exists step numeric;
+-- Profil fotografi: istemcide kucultulmus resim (data:image/...;base64)
+alter table public.users add column if not exists avatar text;
 alter table public.habit_logs enable row level security;
 alter table public.day_notes enable row level security;
 alter table public.user_prefs enable row level security;

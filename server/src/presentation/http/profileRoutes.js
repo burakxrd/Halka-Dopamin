@@ -5,6 +5,7 @@ export const makeProfileRoutes = ({ profile, limit = (_q, _s, n) => n() }) => {
   const r = Router();
   r.get('/summary', async (req, res) => res.json(await profile.summary(req.userId)));
   r.patch('/', async (req, res) => res.json({ user: await profile.rename(req.userId, req.body) }));
+  r.put('/avatar', async (req, res) => res.json({ user: await profile.setAvatar(req.userId, req.body) }));
   r.post('/password', limit, async (req, res) => {
     await profile.changePassword(req.userId, req.body);
     res.json({ ok: true });
