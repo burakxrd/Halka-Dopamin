@@ -13,7 +13,7 @@ import { makeGameRoutes } from './gameRoutes.js';
 import { makePushRoutes } from './pushRoutes.js';
 import { makeRequireAuth } from './requireAuth.js';
 import { makeRateLimit, makeUserRateLimit } from './rateLimit.js';
-import { USER_RATE_LIMITS } from '../../domain/RateLimits.js';
+import { LOGIN_EMAIL_LIMIT, USER_RATE_LIMITS } from '../../domain/RateLimits.js';
 import { errorHandler } from './errorHandler.js';
 
 /**
@@ -91,8 +91,12 @@ export const createApp = ({ useCases, appleConfig = {}, ping, staticDir, trustPr
     gameCreate: userLimit('gameCreate'),
     gameMove: userLimit('gameMove'),
     pushSubscribe: userLimit('pushSubscribe'),
+    passwordConfirm: userLimit('passwordConfirm'),
+    profileEdit: userLimit('profileEdit'),
   };
-  app.use('/api/auth', makeAuthRoutes({ useCases, requireAuth, appleConfig, limit }));
+  // Giris: IP sinirinin yaninda ayni e-postaya gelen denemeler de sayilir (dagitik sifre tahmini)
+  const loginEmail = makeRateLimit({ ...LOGIN_EMAIL_LIMIT, key: (req) => String(req.body.email ?? '').trim().toLowerCase() });
+  app.use('/api/auth', makeAuthRoutes({ useCases, requireAuth, appleConfig, limit, loginEmail }));
   app.use('/api/cravings', requireAuth, makeCravingRoutes({ useCases }));
   app.use('/api/focus', requireAuth, makeFocusRoutes({ useCases }));
   app.use('/api/focus-tests', requireAuth, makeFocusTestRoutes({ useCases }));

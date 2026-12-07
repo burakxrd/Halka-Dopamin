@@ -30,10 +30,12 @@ const makeCounter = ({ windowMs, now }) => {
 const routeOf = (req) => `${req.baseUrl}${req.route?.path ?? req.path}`;
 
 // IP basina sinir: giris, kayit ve sifre sifirlama gibi tahmin saldirisina acik uclari korur.
-export const makeRateLimit = ({ windowMs, max, now = Date.now }) => {
+// key verilirse sayac IP yerine ona gore tutulur (or. giriste e-posta: farkli IP'lerden tek hesaba deneme)
+export const makeRateLimit = ({ windowMs, max, key, now = Date.now }) => {
   const over = makeCounter({ windowMs, now });
   return (req, _res, next) => {
-    if (over(`${req.ip}|${routeOf(req)}`, max)) throw TooManyRequestsError('Çok fazla deneme yaptın. Birkaç dakika sonra tekrar dene.');
+    const k = key ? `key:${key(req)}` : req.ip;
+    if (over(`${k}|${routeOf(req)}`, max)) throw TooManyRequestsError('Çok fazla deneme yaptın. Birkaç dakika sonra tekrar dene.');
     next();
   };
 };
