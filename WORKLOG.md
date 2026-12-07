@@ -22,6 +22,11 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 
 ---
 
+## 2026-12-07 Pazartesi — Burak
+
+- Claude için "bitirmeden önce kontrol listesi" yazıldı. Kod taramasında bulunan tekrar eden hatalar (sınırsız kayıt ekleme, onaysız hesap silme, şifre değişince açık kalan oturumlar, yavaş yüklenen ekranlar, sessizce yutulan hatalar gibi) artık her işin sonunda kontrol ediliyor.
+- Claude kuralları (CLAUDE.md ve Claude/GitHub ayarları) artık sadece Burak tarafından değiştiriliyor. Başkasının Claude'u bu dosyalara dokunamıyor; biri elle değiştirip gönderirse Burak'a GitHub üzerinden otomatik bildirim gidiyor. Kural önerin varsa Burak'a ilet.
+
 ## 2026-12-07 Pazartesi — Yiğit
 
 - Arkadaş grubuna "Ortak Projeler" geldi. Grup bir konu seçip projeyi birkaç cümleyle anlatıyor; herkes projede kendi görevini üstleniyor, yaptığını kısa notla paylaşıyor, arkadaşlarının paylaşımlarını beğenebiliyor. İlerleme çubuğu biten görev sayısını gösteriyor. Grupta aynı anda en fazla 3 proje açık olabiliyor. Eski "ortak hedef" kaybolmadan bir projeye taşındı. Paylaşıma istenirse o anın fotoğrafı (kamerayla ya da galeriden) eklenebiliyor; fotoğrafı yalnızca grup görüyor.

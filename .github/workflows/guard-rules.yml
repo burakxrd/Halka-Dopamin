@@ -1,0 +1,55 @@
+name: Kural dosyasi bekcisi
+
+# CLAUDE.md, .claude/ ya da .github/ altindaki bir dosyayi Burak disinda biri
+# degistirip main'e pushlarsa bir issue acar ve Burak'i atar. Burak e-posta ile haberdar olur.
+# Siteyi yeniden derlemez, docker.yml'den bagimsizdir.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'CLAUDE.md'
+      - '**/CLAUDE.md'
+      - '.claude/**'
+      - '.github/**'
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Burak disindaki degisiklikleri bul ve issue ac
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          OWNER: burakxrd
+        run: |
+          # Commit bilgileri dogrudan olay dosyasindan okunur; mesajlar kabuga hic gomulmez.
+          # Pusher GitHub tarafindan dogrulanir; commit yazari taklit edilebilir.
+          # Bu yuzden pusher Burak degilse, yazar kim gorunurse gorunsun bildirilir.
+          jq -r --arg owner "$OWNER" '
+            .pusher.name as $pusher
+            | [.commits[]
+              | select($pusher != $owner or (.author.username // "") != $owner)
+              | {id: .id[0:7], url, msg: (.message | split("\n")[0]),
+                 who: ((.author.username // .author.name) + " (push: " + $pusher + ")"),
+                 files: ((.added + .modified + .removed)
+                   | map(select(test("(^|/)CLAUDE\\.md$|^\\.claude/|^\\.github/"))))}
+              | select(.files | length > 0)]
+            | if length == 0 then empty else
+                (["Kural dosyalari Burak disinda biri tarafindan degistirildi. Degisikligi incele; uygun degilse geri al.", ""]
+                 + map("- [`\(.id)`](\(.url)) **\(.who)**: \(.msg)\n  - " + (.files | join("\n  - "))))
+                | join("\n")
+              end
+          ' "$GITHUB_EVENT_PATH" > body.md
+          if [ ! -s body.md ]; then
+            echo "Degisiklikler Burak'a ait, bildirim yok."
+            exit 0
+          fi
+          gh issue create --repo "$REPO" \
+            --title "Kural dosyasi degisti (${GITHUB_SHA:0:7})" \
+            --assignee "$OWNER" \
+            --body-file body.md

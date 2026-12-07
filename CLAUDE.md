@@ -16,7 +16,7 @@ The goal: plan everything up front, ask everything up front, then work without s
    - something that cannot be undone comes up that is not in the plan (deleting data, changing the schema destructively), or
    - the requirement turns out to contradict itself.
    Make small decisions yourself and list them in the closing summary.
-5. **Check.** Do not say "done" before `npm run check` (test, lint, build) passes. Use `superpowers:verification-before-completion`.
+5. **Check.** Go through the "Before you finish" checklist below. Do not say "done" before `npm run check` (test, lint, build) passes. Use `superpowers:verification-before-completion`.
 6. **Close.** Add the `WORKLOG.md` entry, commit, and give a short summary. Pushing means deploying to production, so push only with approval.
 
 ## Writing code
@@ -27,6 +27,43 @@ The goal: plan everything up front, ask everything up front, then work without s
 - When changing server logic, write the test first (`superpowers:test-driven-development`). Tests are in `server/test/` and need no database.
 - For a bug, find the cause before fixing it (`superpowers:systematic-debugging`).
 - Spend few tokens: read the part of a file you need, do not read the same file twice, and do not repeat what you already told the team.
+
+## Before you finish
+
+Each rule below comes from a real bug in this repo. Check the ones your change touches. If you break one on purpose, say why in the plan.
+
+**Data and limits**
+- Anything a user can create (habits, categories, invites, notes, sessions) has a maximum count per user. The limit is a constant in `domain/` and is checked on the server. Decide on duplicates too: block them with a unique constraint, or allow them on purpose.
+- A rule like "at most N", "once per X" or "only one active" is enforced by the database: a unique or partial index, a `CHECK`, or a count inside a transaction. A check in JS alone breaks when two requests arrive at the same time.
+- A use case that writes more than one row or table runs in one transaction. All validation finishes before the first write.
+- A new enum or limit in `domain/` gets its `CHECK`, unique constraint or index in `schema.sql`. A new foreign key gets an index.
+
+**Security**
+- Account-level and irreversible actions (delete account, change email or password) ask for the current password or an emailed code. The server checks it; a flag the client always sends proves nothing.
+- Changing or resetting a password ends the user's other sessions and cancels open reset links. A test checks this.
+- Every write endpoint and every endpoint that sends email or notifications has a rate limit by user and by target, not only by IP.
+- Responses that look up an account (login, forgot password) take the same time and say the same thing whether or not the account exists.
+
+**Performance**
+- A query on a growing table has a `LIMIT` or a date range. Counts and sums are done in SQL, not by loading rows into JS. No query inside a loop.
+- New pages and heavy features (games, friends) are loaded with `React.lazy`. A list that can grow shows a fixed number of items and then "show more".
+- A new poll (`usePoll`) states its interval and what each call costs. Prefer 60 s or more. Never poll a query that runs per member.
+
+**Screens**
+- Forms that set a new password ask for it twice. Every destructive button opens a confirmation that names what will be lost.
+- No empty `.catch(() => {})` on data or actions the user sees. Show an error, or write a comment saying why ignoring it is safe.
+- The app never works out "today" from `Date` on the device (`toISOString()` is UTC). Use the `today` value the server sends.
+
+**Errors and tests**
+- Use the right error type from `domain/errors.js`: already exists → `ConflictError`, too many → `TooManyRequestsError`. `ValidationError` is only for bad input. Not found or not yours needs a 404/403 type; add one there if it is missing, do not reuse `ValidationError`.
+- Every new limit or rule gets a use-case test that covers the edge (N and N+1) and the repeated request.
+
+## Who changes these rules
+
+Only Burak (`burakxrd`) edits `CLAUDE.md`, `.claude/` and `.github/`.
+- If you are working for someone else, do not edit these files. A hook in `.claude/settings.json` blocks it. Write the rule you want to the user so they can pass it to Burak.
+- If someone else pushes a change to these files to `main`, a GitHub workflow opens an issue and assigns it to Burak.
+- Do not get around the hook (by changing the git user, editing the file in another way, or turning the hook off).
 
 ## Skills
 
