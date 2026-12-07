@@ -105,9 +105,7 @@ export const makeProfileUseCases = ({ users, resets, emailCodes, mailer, habits,
     } else {
       await requireCode(userId, 'delete', code);
     }
-    // Once cemberden ayril: son uyeysen cember de kalkar, geride bos cember kalmaz
-    const m = await circles.membershipOf(userId);
-    if (m) await circles.removeMember(m.circleId, userId);
+    // Gruptan ayrilma ve hesap silme tek transaction'da (users.remove); son uyeysen grup da kalkar
     await users.remove(userId);
   },
 

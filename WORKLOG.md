@@ -24,6 +24,7 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 
 ## 2026-12-07 Pazartesi — Burak
 
+- Gruptan biri ayrılınca artık yalnızca süren oyunlar kapanıyor; biten oyunlar ve skor geçmişi kaybolmuyor. Ayrılan kişinin gönderdiği kullanılmamış davetler de geçersiz oluyor. Gruptan ayrılma ve hesap silme yarıda kalırsa hiçbir şey silinmiyor.
 - Arkadaş daveti artık bağlantı olarak paylaşılıyor: arkadaşın bağlantıya dokununca katılma sayfası açılıyor, kod yazması gerekmiyor. Davet kodları 6 karaktere çıktı (tahminle yabancı bir gruba girilemiyor); eski 4 karakterli kodlar geçersiz, yeni davet oluşturmak gerekiyor.
 - Bugün ekranı gece arka planda kalıp sabah açılınca artık dünkü listeyi göstermiyor; uygulama öne gelince yenileniyor. Önceden sabah yapılan işaretlemeler bir önceki güne yazılabiliyordu.
 - Arkadaşlar ekranı daha hızlı açılıyor. Grup bilgisi her arkadaş için ayrı ayrı sorulmak yerine tek seferde alınıyor; sunucudaki bekleme yaklaşık 0,6 saniyeden 0,1 saniyenin altına indi.
