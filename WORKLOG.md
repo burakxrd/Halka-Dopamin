@@ -24,6 +24,7 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 
 ## 2026-12-07 Pazartesi — Burak
 
+- Odak seansları artık kaybolmuyor ve iki kez sayılmıyor: kayıt başarısız olursa "Tekrar Dene" çıkıyor, "Bitti/Bitmedi" cevabı erken verilse de kaydediliyor, ertesi gün bitirilen seans da kaydediliyor. İki sekmede açık kalan seans bir kez sayılıyor.
 - Bahçe ekranındaki seri artık her 1 Ocak'ta sıfırlanmıyor; Bugün ekranındaki seriyle aynı sayıyı gösteriyor.
 - Gruptan biri ayrılınca artık yalnızca süren oyunlar kapanıyor; biten oyunlar ve skor geçmişi kaybolmuyor. Ayrılan kişinin gönderdiği kullanılmamış davetler de geçersiz oluyor. Gruptan ayrılma ve hesap silme yarıda kalırsa hiçbir şey silinmiyor.
 - Arkadaş daveti artık bağlantı olarak paylaşılıyor: arkadaşın bağlantıya dokununca katılma sayfası açılıyor, kod yazması gerekmiyor. Davet kodları 6 karaktere çıktı (tahminle yabancı bir gruba girilemiyor); eski 4 karakterli kodlar geçersiz, yeni davet oluşturmak gerekiyor.

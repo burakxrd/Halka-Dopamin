@@ -377,3 +377,6 @@ where h.archived_at is null and exists (
 create unique index if not exists habits_user_active_name_uidx on public.habits
   (user_id, lower(translate(regexp_replace(regexp_replace(name, '\s+', ' ', 'g'), '^ | $', '', 'g'), 'Iİ', 'ıi')))
   where archived_at is null;
+
+-- Ayni odak seansi iki kez sayilmasin (iki sekme ya da tekrar deneme ayni baslangic zamaniyla gelir)
+create unique index if not exists focus_sessions_user_started_uidx on public.focus_sessions(user_id, started_at);
