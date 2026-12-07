@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { makeCircleUseCases } from '../src/application/circle/circleUseCases.js';
 import { Habit } from '../src/domain/Habit.js';
 import { todayIn } from '../src/domain/dates.js';
+import { INVITE_MAX_OPEN } from '../src/domain/Circle.js';
 import { TZ, makeHabits } from './fakes.js';
 
 const ME = 'u1';
@@ -35,6 +36,9 @@ const setup = async () => {
     activityOn: async () => [],
     unseenPokes: async () => [],
     recentlyPoked: async () => [FRIEND],
+    invites: [],
+    countMembers: async () => members.length,
+    createInvite: async (circleId, userId, code, expiresAt, maxOpen) => circles.invites.push({ circleId, userId, code, maxOpen }),
     memberAvatar: async (circleId, userId) => (circleId === 'c1' && members.some((p) => p.userId === userId) ? (avatars[userId] ?? null) : null),
   };
   const cravings = {
@@ -42,7 +46,7 @@ const setup = async () => {
     notifiedOnMany: async (ids) => new Set(ids.filter((id) => id === FRIEND)),
   };
   const circle = makeCircleUseCases({ circles, habits, cravings, timezone: TZ });
-  return { circle, perMember };
+  return { circle, perMember, circles };
 };
 
 test('arkadaslar: uye basina sorgu atilmaz, durumlar dogru', async () => {
@@ -69,6 +73,13 @@ test('arkadaslar: uye basina sorgu atilmaz, durumlar dogru', async () => {
 test('arkadaslar: grupta degilse bos doner', async () => {
   const { circle } = await setup();
   assert.deepEqual(await circle.get('yabanci'), { circle: null });
+});
+
+test('davet: grupta en fazla INVITE_MAX_OPEN acik kod kalir', async () => {
+  const { circle, circles } = await setup();
+  await circle.newInvite(ME);
+  assert.equal(circles.invites.at(-1).maxOpen, INVITE_MAX_OPEN);
+  assert.match(circles.invites.at(-1).code, /^HLK-.{6}$/);
 });
 
 test('arkadas fotografi ayri uctan: yalnizca ayni gruptaki uye, yoksa 404', async () => {

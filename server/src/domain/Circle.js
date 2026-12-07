@@ -2,15 +2,18 @@ import { randomInt } from 'node:crypto';
 
 export const CIRCLE_MAX_MEMBERS = 6;
 export const INVITE_TTL_MS = 48 * 60 * 60 * 1000; // 48 saat
+// Bir grupta ayni anda gecerli en fazla davet kodu (fazlasi olusunca en eskisi silinir)
+export const INVITE_MAX_OPEN = CIRCLE_MAX_MEMBERS - 1;
+const CODE_LEN = 6; // 31^6 ~ 887 milyon: tahminle yabanci gruba girilemesin
 const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // karistirilabilen 0/O, 1/I/L yok
 
 export const Circle = {
-  newInviteCode: () => 'HLK-' + Array.from({ length: 4 }, () => ALPHABET[randomInt(ALPHABET.length)]).join(''),
+  newInviteCode: () => 'HLK-' + Array.from({ length: CODE_LEN }, () => ALPHABET[randomInt(ALPHABET.length)]).join(''),
 
   normalizeCode: (code) => {
     const raw = String(code ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
     const body = raw.startsWith('HLK') ? raw.slice(3) : raw;
-    return body.length === 4 ? `HLK-${body}` : null;
+    return body.length === CODE_LEN ? `HLK-${body}` : null;
   },
 
   // Uyenin cembere gorunen durumu. Yuzde, aliskanlik, durtu ya da not asla disari cikmaz; yalnizca etiket.

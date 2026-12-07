@@ -109,9 +109,11 @@ test('Prefs: varsayilanlar ve yama dogrulama', () => {
 });
 
 test('Circle: davet kodu ve durum etiketi', () => {
-  assert.match(Circle.newInviteCode(), /^HLK-[A-HJ-KMNP-Z2-9]{4}$/);
-  assert.equal(Circle.normalizeCode('hlk-ab2c'), 'HLK-AB2C');
-  assert.equal(Circle.normalizeCode('ab2c'), 'HLK-AB2C');
+  // 6 karakter (~887 milyon olasilik): tahminle yabanci gruba girilemesin
+  assert.match(Circle.newInviteCode(), /^HLK-[A-HJ-KMNP-Z2-9]{6}$/);
+  assert.equal(Circle.normalizeCode('hlk-ab2cd3'), 'HLK-AB2CD3');
+  assert.equal(Circle.normalizeCode('ab2cd3'), 'HLK-AB2CD3');
+  assert.equal(Circle.normalizeCode('HLK-AB2C'), null); // eski 4 karakterli kodlar gecersiz
   assert.equal(Circle.normalizeCode('HLK-ABC'), null);
   assert.equal(Circle.normalizeCode(null), null);
 

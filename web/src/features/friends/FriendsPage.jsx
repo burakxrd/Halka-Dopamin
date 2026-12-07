@@ -18,21 +18,24 @@ export const MEMBER_COLORS = ['#ff375f', '#5e5ce6', '#20b8a0', '#ff9f0a', '#30b0
 const STATUS_COLOR = { good: 'var(--green)', hard: '#F4A06B', quiet: 'var(--sub2)', paused: 'var(--sub2)' };
 
 const initial = (name) => name.charAt(0).toLocaleUpperCase('tr-TR');
-const inviteLink = (code) => `${location.origin}/arkadaslar/davet/${code}`;
+// Davet bağlantı olarak paylaşılır; arkadaş dokununca katılma sayfası açılır, kod yazmaz.
+// Telefon uygulamasında location.origin 'https://localhost' olduğu için sitenin adresi kullanılır.
+const SITE = import.meta.env.VITE_API_URL || location.origin;
+const inviteLink = (code) => `${SITE}/arkadaslar/davet/${code}`;
 
 function CodeBox({ code }) {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(code);
+      await navigator.clipboard.writeText(inviteLink(code));
       setCopied(true);
     } catch {
-      // kopyalanamazsa kod ekranda yazili
+      // kopyalanamazsa kod ekranda yazili; arkadas "Davet Koduyla Katil" ile yazabilir
     }
   };
   const share = async () => {
     try {
-      await navigator.share({ title: 'Halka', text: `Halka’da arkadaş grubuma katıl. Davet kodu: ${code}`, url: inviteLink(code) });
+      await navigator.share({ title: 'Halka', text: 'Halka’da arkadaş grubuma katıl:', url: inviteLink(code) });
     } catch {
       // paylasim iptal edildi
     }
@@ -43,7 +46,7 @@ function CodeBox({ code }) {
       <div style={{ display: 'flex', gap: 8 }}>
         <button className="btn" style={{ background: 'var(--field)', color: 'var(--text)' }} onClick={copy}>
           <Sf name="doc.on.doc" size={18} stroke={2} />
-          {copied ? 'Kopyalandı' : 'Kodu Kopyala'}
+          {copied ? 'Kopyalandı' : 'Bağlantıyı Kopyala'}
         </button>
         {navigator.share && (
           <button className="btn btn-primary" onClick={share}>
@@ -51,7 +54,7 @@ function CodeBox({ code }) {
           </button>
         )}
       </div>
-      <div className="small">Kod 48 saat geçerlidir ve bir kişi kullanabilir. Her arkadaşın için yeni bir kod oluştur.</div>
+      <div className="small">Bağlantı 48 saat geçerlidir ve bir kişi kullanabilir. Her arkadaşın için yeni bir davet oluştur.</div>
     </>
   );
 }
@@ -104,10 +107,10 @@ function Setup({ onCreated }) {
       </button>
       {joining && (
         <Sheet title="Davet Koduyla Katıl" action="Vazgeç" onClose={() => setJoining(false)}>
-          <input className="input-plain" aria-label="Davet kodu" placeholder="HLK-0000" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} />
+          <input className="input-plain" aria-label="Davet kodu" placeholder="HLK-000000" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} />
           <button
             className="btn btn-primary"
-            disabled={code.replace(/[^a-z0-9]/gi, '').length < 7}
+            disabled={code.replace(/[^a-z0-9]/gi, '').replace(/^HLK/i, '').length !== 6}
             onClick={() => navigate(`/arkadaslar/davet/${code.replace(/[^A-Z0-9]/g, '')}`)}
           >
             Devam
@@ -416,7 +419,7 @@ export default function FriendsPage() {
 
       {sheet === 'invite' && invite && (
         <Sheet title="Arkadaşını Davet Et" onClose={() => setSheet(null)}>
-          <div className="sub">Bu kodu arkadaşına gönder. Arkadaşın “Davet Koduyla Katıl” düğmesine dokunup kodu yazsın.</div>
+          <div className="sub">Bu bağlantıyı arkadaşına gönder. Dokununca gruba katılma sayfası açılır.</div>
           <CodeBox code={invite.code} />
         </Sheet>
       )}

@@ -47,7 +47,7 @@ test('hedef anahtarli sinir: ayni e-postaya farkli IP lerden gelen denemeler bir
 });
 
 test('sinirlar tanimli ve makul', () => {
-  for (const name of ['poke', 'support', 'export', 'invite', 'gameCreate', 'gameMove', 'pushSubscribe', 'passwordConfirm', 'profileEdit']) {
+  for (const name of ['poke', 'support', 'export', 'invite', 'inviteTry', 'gameCreate', 'gameMove', 'pushSubscribe', 'passwordConfirm', 'profileEdit']) {
     const l = USER_RATE_LIMITS[name];
     assert.ok(l && l.windowMs > 0 && l.max > 0, name);
     if (l.perTarget) assert.ok(l.perTarget < l.max, name);

@@ -170,15 +170,15 @@ test('gruba katilma: sinir ve kod kontrolu veritabaninda tek islemde yapilir', a
     },
   };
   const circle = makeCircleUseCases({ circles, users: makeUsers(), timezone: TZ });
-  await circle.join('u1', { code: 'HLK-AB12' });
-  assert.equal(calls[0].c, 'HLK-AB12');
+  await circle.join('u1', { code: 'HLK-AB12CD' });
+  assert.equal(calls[0].c, 'HLK-AB12CD');
   assert.equal(calls[0].userId, 'u1');
   assert.equal(calls[0].max, 6);
 
   outcome.value = 'full';
-  await assert.rejects(circle.join('u1', { code: 'HLK-AB12' }), code('VALIDATION'));
+  await assert.rejects(circle.join('u1', { code: 'HLK-AB12CD' }), code('VALIDATION'));
   outcome.value = 'invalid';
-  await assert.rejects(circle.join('u1', { code: 'HLK-AB12' }), code('VALIDATION'));
+  await assert.rejects(circle.join('u1', { code: 'HLK-AB12CD' }), code('VALIDATION'));
   await assert.rejects(circle.join('u1', { code: '' }), code('VALIDATION'));
 });
 
