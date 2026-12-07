@@ -183,6 +183,31 @@ export function makeHabits() {
       Object.assign(h, d);
       return true;
     },
+    // Gercek repo bunlari kilit altinda tek transaction'da yapar; burada ayni kurallar
+    async insertHabits(userId, entries, { activeMax, totalMax, categoryMax }) {
+      const mine = habits.filter((h) => h.userId === userId);
+      if (mine.filter((h) => !h.archivedAt).length + entries.length > activeMax) return { full: 'active' };
+      if (mine.length + entries.length > totalMax) return { full: 'total' };
+      const ids = [];
+      for (const { data, categoryName } of entries) {
+        let categoryId = data.categoryId;
+        if (categoryName) {
+          const c = await this.createCategory(userId, categoryName, categoryMax);
+          if (!c) return { full: 'category' };
+          categoryId = c.id;
+        }
+        ids.push(await this.create(userId, { ...data, categoryId }));
+      }
+      return { ids };
+    },
+    async restoreHabit(userId, id, activeMax) {
+      const h = habits.find((x) => x.userId === userId && x.id === id);
+      if (!h) return 'missing';
+      if (!h.archivedAt) return 'ok';
+      if (habits.filter((x) => x.userId === userId && !x.archivedAt).length >= activeMax) return 'full';
+      h.archivedAt = null;
+      return 'ok';
+    },
     async setArchived(userId, id, archived) {
       const h = habits.find((x) => x.userId === userId && x.id === id);
       if (!h) return false;

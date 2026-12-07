@@ -185,14 +185,15 @@ test('aliskanlik siniri: aktif aliskanlik sayisi sinirli, arsivdekiler sayilmaz'
   const uc = makeHabitUseCases({ habits: makeHabits(), prefs: makePrefs(), timezone: TZ });
   const ids = [];
   for (let i = 0; i < HABIT_LIMIT; i++) ids.push((await uc.create('u', { name: `Alışkanlık ${i}` })).id);
-  await assert.rejects(uc.create('u', { name: 'Fazla' }), bad);
+  const tooMany = (e) => e.code === 'TOO_MANY';
+  await assert.rejects(uc.create('u', { name: 'Fazla' }), tooMany);
   await uc.archive('u', ids[0]);
   const { id } = await uc.create('u', { name: 'Yer açıldı' });
-  await assert.rejects(uc.restore('u', ids[0]), bad); // geri alinca sinir asilirdi
+  await assert.rejects(uc.restore('u', ids[0]), tooMany); // geri alinca sinir asilirdi
   await uc.archive('u', id);
   await uc.restore('u', ids[0]);
   await uc.archive('u', ids[1]);
-  await assert.rejects(uc.createMany('u', { items: [{ name: 'Bir' }, { name: 'İki' }] }), bad);
+  await assert.rejects(uc.createMany('u', { items: [{ name: 'Bir' }, { name: 'İki' }] }), tooMany);
   await uc.createMany('u', { items: [{ name: 'Bir' }] });
   assert.equal((await uc.list('u')).habits.length, HABIT_LIMIT);
 });

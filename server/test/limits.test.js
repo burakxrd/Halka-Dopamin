@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { makeHabitUseCases } from '../src/application/habits/habitUseCases.js';
 import { makeLogCraving } from '../src/application/cravings/cravingUseCases.js';
 import { makeLogFocusSession } from '../src/application/focus/focusUseCases.js';
-import { CATEGORY_LIMIT } from '../src/domain/Habit.js';
+import { CATEGORY_LIMIT, HABIT_TOTAL_LIMIT } from '../src/domain/Habit.js';
 import { CRAVING_MAX_PER_DAY } from '../src/domain/Craving.js';
 import { FOCUS_MAX_PER_DAY } from '../src/domain/FocusSession.js';
 import { TZ, makeHabits, makePrefs } from './fakes.js';
@@ -36,4 +36,25 @@ test('odak: gunde en fazla FOCUS_MAX_PER_DAY seans', async () => {
   const s = () => ({ plannedMinutes: 15, actualMinutes: 1, startedAt: new Date(Date.now() - 60_000).toISOString() });
   for (let i = 0; i < FOCUS_MAX_PER_DAY; i++) await log('u', s());
   await assert.rejects(log('u', s()), tooMany);
+});
+
+test('aliskanlik: arsiv dahil toplam HABIT_TOTAL_LIMIT (arsivleyip yeniden acarak sinir asilmaz)', async () => {
+  const habits = makeHabits();
+  const uc = makeHabitUseCases({ habits, prefs: makePrefs(), timezone: TZ });
+  for (let i = 0; i < HABIT_TOTAL_LIMIT; i++) {
+    const { id } = await uc.create('u', { name: `A${i}` });
+    await uc.archive('u', id);
+  }
+  await assert.rejects(uc.create('u', { name: 'Bir tane daha' }), tooMany);
+});
+
+test('toplu ekleme: biri gecersizse (kategori adi) hicbiri eklenmez', async () => {
+  const habits = makeHabits();
+  const uc = makeHabitUseCases({ habits, prefs: makePrefs(), timezone: TZ });
+  const items = [{ name: 'Oku', categoryName: 'Zihin' }, { name: 'Yuru', categoryName: 'x'.repeat(31) }];
+  await assert.rejects(uc.createMany('u', { items }), (e) => e.code === 'VALIDATION');
+  assert.equal((await uc.list('u')).habits.length, 0);
+  // tekrar denenebilir: once eklenen yarim kayit yok
+  const { ids } = await uc.createMany('u', { items: [items[0], { name: 'Yuru', categoryName: 'Beden' }] });
+  assert.equal(ids.length, 2);
 });

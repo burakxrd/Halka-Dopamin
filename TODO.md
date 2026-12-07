@@ -25,8 +25,7 @@ Numaralar 2026-12-07 kod taramasından (4 ajan, sayfa sayfa). Küçük numara da
 
 ## Backend (Muhammet, Caner)
 
-- [ ] **#10** "En fazla N" kuralları yalnızca JS'te: 10 aktif alışkanlık, 3 aktif proje, aynı türden tek aktif oyun. Aynı anda gelen iki istek sınırı aşıyor. Veritabanında zorla (kilit + sayım tek transaction'da ya da unique index) ve N / N+1 testi yaz. _(Claude yapıyor)_
-- [ ] **#11** Toplu alışkanlık ekleme (`createMany`) tek transaction'da değil ve kategori adı doğrulaması ilk kayıttan sonra çalışıyor; yarısı eklenip Kütüphane akışı tıkanıyor. Önce hepsini doğrula, sonra tek transaction'da yaz. _(Claude yapıyor)_
+- [ ] **#10** "En fazla N" kuralları yalnızca JS'te: ~~10 aktif alışkanlık~~ (yapıldı), 3 aktif proje, aynı türden tek aktif oyun. Aynı anda gelen iki istek sınırı aşıyor. Veritabanında zorla (kilit + sayım tek transaction'da ya da unique index) ve N / N+1 testi yaz. _(Claude yapıyor)_
 - [ ] **#14** Yanlış hata türleri: bulunamadı / senin değil için `NotFoundError` (404) kullan (alışkanlık, oyun, proje, odak seansı); zaten var için `ConflictError` (odak testi); çok fazla için `TooManyRequestsError` (alışkanlık sınırı).
 - [ ] **#19** Profil özeti her açılışta tüm geçmişi JS'e çekip sayıyor (`habits.logs` 2000'den beri, `cravings.listAll`, `focus.listAll`). Sayıları SQL'de hesapla; `findById` yerine gereken kolonları oku.
 - [ ] **#20** Gelişim ve arşiv 400–1100 günlük kaydı JS'e çekiyor; arşivdeki alışkanlıklar da her gün için tek tek dolaşılıyor. Günlük toplamları SQL'de al, arşiv listesini sayfala, `HabitsPage` yalnızca arşiv sayısını istesin.
@@ -37,7 +36,6 @@ Numaralar 2026-12-07 kod taramasından (4 ajan, sayfa sayfa). Küçük numara da
 
 ## DevSecOps (Burak)
 
-- [ ] **#9b** Arşivleyip yeniden açarak sınırsız alışkanlık oluşuyor: toplam (arşiv dahil) alışkanlık sınırı koy. _(Claude, #10 ile birlikte)_
 - [ ] **#15** Ara veren üyenin bugün işlerini kapatıp kapatmadığı (`closedToday`, `closedCount`) `/api/circle` cevabında gidiyor. Ara verenlerde gönderme.
 - [ ] **#17** Oturum anahtarı 30 gün geçerli, `localStorage`'da duruyor, çıkışta sunucuda iptal edilmiyor; CSP ve HSTS başlıkları yok. Çıkışta `token_version` artır, CSP/HSTS ekle, süreyi kısaltmayı düşün. Üretimde SMTP yoksa sıfırlama bağlantıları loglara yazılmasın.
 - [ ] **#18** Veritabanı bağlantısı sertifikayı doğrulamıyor (`rejectUnauthorized: false`). Supabase CA sertifikasını ekleyip doğrulamayı aç.
