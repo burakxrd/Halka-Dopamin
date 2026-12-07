@@ -43,6 +43,16 @@ export const makeCravingRepository = (pool, { timezone }) => ({
     return rowCount > 0;
   },
 
+  // notifiedOn'un birden cok kullanicili hali: o gun haber veren kullanicilar (Set)
+  async notifiedOnMany(userIds, day) {
+    const { rows } = await pool.query(
+      `select distinct user_id from cravings
+        where user_id = any($1::uuid[]) and notify_circle and (created_at at time zone $3)::date = $2`,
+      [userIds, day, timezone],
+    );
+    return new Set(rows.map((r) => r.user_id));
+  },
+
   async listAll(userId) {
     const { rows } = await pool.query(
       'select type, outcome, alternative, notify_circle, created_at from cravings where user_id = $1 order by created_at',

@@ -24,6 +24,10 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 
 ## 2026-12-07 Pazartesi — Burak
 
+- Arkadaşlar ekranı daha hızlı açılıyor. Grup bilgisi her arkadaş için ayrı ayrı sorulmak yerine tek seferde alınıyor; sunucudaki bekleme yaklaşık 0,6 saniyeden 0,1 saniyenin altına indi.
+
+## 2026-12-07 Pazartesi — Burak
+
 - Arkadaşları dürtme, destek gönderme, veri indirme, davet kodu üretme, oyun açma, oyun hamlesi ve bildirim aboneliğine kullanıcı başına sınır geldi. Bir arkadaşa saatte en fazla 3 dürtme, 5 destek gidebiliyor; sınır aşılırsa "Çok sık istek gönderdin" uyarısı çıkıyor. Normal kullanımda kimse fark etmez, kötüye kullanım ve bildirim yağdırma engelleniyor.
 
 ## 2026-12-07 Pazartesi — Burak
