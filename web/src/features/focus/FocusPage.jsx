@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { focusApi } from '../../core/api.js';
 import { play } from '../../core/sound.js';
 import { useAuth } from '../../core/AuthContext.jsx';
-import { Screen } from '../../ui/components.jsx';
+import { Alert, Screen } from '../../ui/components.jsx';
 import { ChevronRightIcon, PauseIcon, PlayIcon } from '../../ui/icons.jsx';
 import PageHeader from '../tabs/PageHeader.jsx';
 import { useFocusTimer } from './useFocusTimer.js';
@@ -164,11 +164,19 @@ function RunningView({ timer, sessionIndex, onEditTask }) {
 }
 
 // Seans bitti: ozet + gorev bitti mi?
-function DoneView({ timer }) {
-  const answer = (value) => {
-    timer.setAnswer(value);
-    if (timer.result?.id) focusApi.setTaskDone(timer.result.id, value === 'done').catch(() => {});
-  };
+function DoneView({ timer, onRetrySave }) {
+  const r = timer.result ?? {};
+  const { setResult } = timer;
+  // Cevap, seans kaydi donmeden verilse de kaybolmaz: id gelince gonderilir
+  useEffect(() => {
+    if (!r.id || !r.answer || r.sent) return;
+    focusApi
+      .setTaskDone(r.id, r.answer === 'done')
+      .then(() => setResult({ sent: true, error: '' }))
+      .catch((e) => setResult({ error: e.message }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- yalnizca id, cevap ya da "tekrar dene" degisince
+  }, [r.id, r.answer, r.sent, r.retry]);
+  const retry = () => (r.id ? setResult({ error: '', retry: (r.retry ?? 0) + 1 }) : onRetrySave(r.session));
   return (
     <div className="card phase" style={{ padding: 22, marginTop: 10 }}>
       <div style={{ fontSize: 13, color: '#6f8cff', fontWeight: 700, letterSpacing: 0.4 }}>SEANS TAMAM</div>
@@ -179,12 +187,20 @@ function DoneView({ timer }) {
       <Segmented
         tall
         value={timer.result?.answer}
-        onChange={answer}
+        onChange={timer.setAnswer}
         options={[
           { value: 'done', label: 'Bitti' },
           { value: 'later', label: 'Bitmedi' },
         ]}
       />
+      {r.error && (
+        <>
+          <Alert>{r.id ? `Cevabın kaydedilemedi: ${r.error}` : `Seans kaydedilemedi: ${r.error}`}</Alert>
+          <button className="btn" style={{ background: 'var(--field)', color: 'var(--text)' }} onClick={retry}>
+            Tekrar Dene
+          </button>
+        </>
+      )}
       <button className="btn btn-indigo" style={{ marginTop: 4 }} onClick={timer.reset}>
         Yeni Seans Hazırla
       </button>
@@ -236,16 +252,20 @@ export default function FocusPage() {
     refresh();
   }, [refresh]);
 
-  const timer = useFocusTimer(user.id, async (session) => {
-    navigator.vibrate?.(200); // sure bitti
-    play('bell');
+  // Kayit basarisiz olursa ozet ekraninda hata ve "Tekrar Dene" gorunur
+  const save = async (session) => {
     try {
       const { id } = await focusApi.log(session);
-      timer.setResultId(id);
-    } catch {
-      // Kayit basarisiz olsa da ozet ekrani gosterilir
+      timer.setResult({ id, error: '' });
+    } catch (e) {
+      timer.setResult({ error: e.message });
     }
     refresh();
+  };
+  const timer = useFocusTimer(user.id, (session) => {
+    navigator.vibrate?.(200); // sure bitti
+    play('bell');
+    save(session);
   });
 
   const active = timer.status === 'running' || timer.status === 'paused';
@@ -256,7 +276,7 @@ export default function FocusPage() {
 
       {timer.status === 'ready' && <ReadyView timer={timer} summary={summary} />}
       {active && <RunningView timer={timer} sessionIndex={summary?.todayCount ?? 0} onEditTask={() => setSheet(true)} />}
-      {timer.status === 'done' && <DoneView timer={timer} />}
+      {timer.status === 'done' && <DoneView timer={timer} onRetrySave={save} />}
 
       {sheet && active && <TaskSheet timer={timer} onClose={() => setSheet(false)} />}
     </Screen>

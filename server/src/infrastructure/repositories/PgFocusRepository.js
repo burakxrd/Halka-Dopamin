@@ -4,8 +4,14 @@ const UUID_RE = /^[0-9a-f-]{36}$/i;
 export const makeFocusRepository = (pool, { timezone }) => ({
   async create({ userId, task, plannedMinutes, actualMinutes, startedAt }) {
     const { rows } = await pool.query(
-      `insert into focus_sessions (user_id, task, planned_minutes, actual_minutes, started_at)
-       values ($1, $2, $3, $4, $5) returning id`,
+      // Ayni seans iki kez gelirse (iki sekme, tekrar deneme) yeni kayit acilmaz, mevcut id doner
+      `with added as (
+         insert into focus_sessions (user_id, task, planned_minutes, actual_minutes, started_at)
+         values ($1, $2, $3, $4, $5) on conflict (user_id, started_at) do nothing returning id
+       )
+       select id from added
+       union all
+       select id from focus_sessions where user_id = $1 and started_at = $5 and not exists (select 1 from added)`,
       [userId, task, plannedMinutes, actualMinutes, startedAt],
     );
     return rows[0].id;

@@ -132,7 +132,7 @@ test('Craving ve FocusSession dogrulama', () => {
   assert.equal(Craving.passRate({ total: 4, passed: 3 }), 75);
   assert.equal(Craving.passRate({ total: 0, passed: 0 }), null);
 
-  const ok = FocusSession.validate({ task: ' Rapor ', plannedMinutes: 25, actualMinutes: 20, startedAt: new Date().toISOString() });
+  const ok = FocusSession.validate({ task: ' Rapor ', plannedMinutes: 25, actualMinutes: 20, startedAt: new Date(Date.now() - 20 * 60_000).toISOString() });
   assert.equal(ok.task, 'Rapor');
   rejects(() => FocusSession.validate({ plannedMinutes: 30, actualMinutes: 20, startedAt: new Date() }));
   rejects(() => FocusSession.validate({ plannedMinutes: 25, actualMinutes: 0, startedAt: new Date() }));
