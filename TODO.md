@@ -14,7 +14,6 @@ Ayrıntılı görev tarifleri (1 ve 2) en altta.
 
 Numaralar 2026-12-07 kod taramasından (4 ajan, sayfa sayfa). Küçük numara daha önemli.
 
-- [ ] **#1** Bugün ekranı gece yarısından sonra eski günde kalıyor: uygulama arka planda kalıp sabah açılınca dünkü liste görünüyor ve işaretlemeler düne yazılıyor. Uygulama öne gelince ve gün değişince yeniden yükle. _(Claude yapıyor)_
 - [ ] **#8** Odak: "Bitti/Bitmedi" cevabı seans kaydı dönmeden basılırsa kayboluyor; 24 saatten eski seans sessizce kaydedilmiyor; iki sekmede aynı seans iki kez sayılıyor; süre değişince geçen süre siliniyor. Hata olursa göster. _(Claude yapıyor)_
 - [ ] **#12** "Bugün" cihaz saatinden hesaplanıyor: 21 günlük program (`programData`, `ProgramPage`), proje tarihleri (`activityMeta`, `Workspace`), Gelişim yıl başlığı, hatırlatıcı, `TodayPage` ilk gün ipucu, `HabitDetailPage` ay etiketi. Sunucunun `today` değerini kullan (gerekirse backend'den iste).
 - [ ] **#13** Sessizce yutulan hatalar: alışkanlık silme (`HabitDetailPage`, başarısız olsa da sayfa kapanıyor), kriz notu ve kaydı (`CravingPage`), profil özeti (`ProfilePage`; Apple hesabına şifre soruluyor), `ChainPage`, `ProgressPage`, `HabitsPage`, `ArchivePage`, `StreakBrokenPage`, kategori penceresi, `WidgetPage`, `FocusPage`. Hata mesajı ve "tekrar dene" göster.
