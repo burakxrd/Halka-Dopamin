@@ -4,7 +4,9 @@ name: PR kontrolleri
 # oldugu icin GitHub bunu zorlamiyor, kirmizi PR'i birlestiren gorunur).
 on:
   pull_request:
-    types: [opened, synchronize, reopened, labeled, unlabeled]
+    types: [opened, synchronize, reopened]
+  pull_request_review:
+    types: [submitted, dismissed]
 
 permissions:
   contents: read
@@ -68,39 +70,34 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: read
-      issues: read
-      pull-requests: write # yeni commit gelince onay etiketini kaldirmak icin
+      pull-requests: read
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      # schema.sql her konteyner acilisinda calisir. Veri silen ya da degistiren yeni kod varsa PR durur.
-      # Gecmesi icin Burak inceler ve "sema-onayli" etiketini ekler. Etiketi Burak disinda biri eklediyse
-      # sayilmaz; PR'a yeni commit gelirse etiket kaldirilir ve Burak yeniden bakar.
+      # schema.sql her konteyner acilisinda calisir. Veri silebilecek ya da degistirebilecek yeni kod
+      # varsa PR durur. Gecmesi icin Burak PR'i inceler ve "Approve" verir; onay yalnizca verildigi
+      # commit icin gecerlidir, yeni commit gelirse yeniden onay gerekir. Burak'in kendi PR'i onaysiz gecer.
       - env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}
-          ACTION: ${{ github.event.action }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
           OWNER: burakxrd
         run: |
-          # Eklenen satirlar tek metin olarak taranir: komut birkac satira bolunse de yakalanir
-          added=$(git diff "$BASE...$HEAD" -- server/src/infrastructure/db/schema.sql | grep '^+[^+]' | cut -c2- | tr '\n' ' ' | tr -s '[:space:]' ' ' | tr '[:upper:]' '[:lower:]' || true)
-          pattern='\b(truncate|delete from|update [a-z_."]+ set|execute|rename (column|to)|do \$)|drop (table|column|schema|index|constraint|type|function|view|policy|trigger|extension|owned)\b|alter column [a-z_"]+ (set data )?type\b'
+          # Eklenen satirlar: yorumlar silinir, hepsi tek metin olarak taranir (komut satirlara bolunse de yakalanir)
+          added=$(git diff "$BASE...$HEAD" -- server/src/infrastructure/db/schema.sql | grep '^+[^+]' | cut -c2- \
+            | sed 's/--.*$//' | tr '\n' ' ' | perl -pe 's{/\*.*?\*/}{ }gs' | tr -s '[:space:]' ' ' | tr '[:upper:]' '[:lower:]' || true)
+          # Bilerek genis: supheli her kelime onay ister (zararsiz "drop not null" da dahil)
+          pattern='\b(drop|delete|update|truncate|rename|execute|grant|revoke)\b|\bdo \$|\balter [^;]*\btype\b'
           risky=$(printf '%s' "$added" | grep -oE "$pattern" | sort -u || true)
-          if [ -z "$risky" ]; then echo "Semada yikici degisiklik yok."; exit 0; fi
-          echo "Semada veri silen ya da degistiren kod var:"; printf '%s\n' "$risky"
-
-          if [ "$ACTION" = "synchronize" ]; then
-            gh pr edit "$PR" --repo "$REPO" --remove-label sema-onayli >/dev/null 2>&1 || true
-            echo "::error::PR'a yeni commit geldi; Burak'in yeniden bakip 'sema-onayli' etiketini eklemesi gerekiyor."
-            exit 1
-          fi
-          approver=$(gh api "repos/$REPO/issues/$PR/events" --paginate \
-            --jq '[.[] | select(.event == "labeled" and .label.name == "sema-onayli")] | last | .actor.login // ""')
-          labeled=$(gh pr view "$PR" --repo "$REPO" --json labels --jq '[.labels[].name] | index("sema-onayli") != null')
-          if [ "$labeled" = "true" ] && [ "$approver" = "$OWNER" ]; then echo "Burak onayladi."; exit 0; fi
-          echo "::error::Bu degisiklik Burak'in onayini ister. Burak inceleyip PR'a 'sema-onayli' etiketini ekler (baskasinin ekledigi sayilmaz)."
+          if [ -z "$risky" ]; then echo "Semada yikici olabilecek degisiklik yok."; exit 0; fi
+          echo "Semada veri silebilecek ya da degistirebilecek kod var:"; printf '%s\n' "$risky"
+          if [ "$AUTHOR" = "$OWNER" ]; then echo "PR Burak'in, onay gerekmez."; exit 0; fi
+          approved=$(gh api "repos/$REPO/pulls/$PR/reviews" --paginate \
+            --jq "[.[] | select(.user.login == \"$OWNER\" and .state == \"APPROVED\" and .commit_id == \"$HEAD\")] | length")
+          if [ "${approved:-0}" -gt 0 ]; then echo "Burak bu commit'i onayladi."; exit 0; fi
+          echo "::error::Bu degisiklik Burak'in onayini ister. Burak PR'i inceleyip 'Approve' verir (yeni commit gelirse yeniden)."
           exit 1

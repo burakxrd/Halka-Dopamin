@@ -27,7 +27,7 @@ Each area has owners. Work inside your own area; nobody waits for anybody else.
 5. When the checks pass (and Burak approves, if his files are touched), merge with "Squash and merge". The merge to `main` deploys the site.
 6. The other owner of your area reads the merged change on their own day. If they find a problem, they add a task to `TODO.md`. This review never blocks a merge.
 
-A schema change that deletes or rewrites data (`DROP`, `DELETE`, `UPDATE ... SET`, column type change, rename) stops the schema guard. Only Burak adds the `sema-onayli` label to let it through.
+A schema change that could delete or rewrite data (`DROP`, `DELETE`, `UPDATE`, `TRUNCATE`, rename, type change, `DO` blocks) stops the schema guard. It passes only after Burak approves the PR on its latest commit.
 
 ## How to work
 
