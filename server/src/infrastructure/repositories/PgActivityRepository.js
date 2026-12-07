@@ -116,12 +116,33 @@ export const makeActivityRepository = (pool) => ({
       likedByMe: r.liked,
     }));
   },
-  async addReport(activityId, userId, { day, note, photo = null }) {
-    const { rows } = await pool.query(
-      'insert into circle_activity_reports (activity_id, user_id, day, note, photo) values ($1, $2, $3, $4, $5) returning id',
-      [activityId, userId, day, note, photo],
-    );
-    return rows[0].id;
+  // Kisi + proje + gun icin kilit alinir, sayilir, sinirin altindaysa eklenir (ayni anda gelen istekler siniri asamaz).
+  // Sinir doluysa null.
+  async addReport(activityId, userId, { day, note, photo = null }, maxPerDay) {
+    const client = await pool.connect();
+    try {
+      await client.query('begin');
+      await client.query('select pg_advisory_xact_lock(hashtext($1))', [`report|${activityId}|${userId}|${day}`]);
+      const { rows: [{ n }] } = await client.query(
+        'select count(*)::int as n from circle_activity_reports where activity_id = $1 and user_id = $2 and day = $3',
+        [activityId, userId, day],
+      );
+      if (n >= maxPerDay) {
+        await client.query('rollback');
+        return null;
+      }
+      const { rows } = await client.query(
+        'insert into circle_activity_reports (activity_id, user_id, day, note, photo) values ($1, $2, $3, $4, $5) returning id',
+        [activityId, userId, day, note, photo],
+      );
+      await client.query('commit');
+      return rows[0].id;
+    } catch (e) {
+      await client.query('rollback').catch(() => {}); // asil hata asagida firlatilir
+      throw e;
+    } finally {
+      client.release();
+    }
   },
   async reportPhoto(id) {
     const { rows } = await pool.query('select photo from circle_activity_reports where id = $1', [id]);

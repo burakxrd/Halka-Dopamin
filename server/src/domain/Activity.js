@@ -11,6 +11,7 @@ export const DESCRIPTION_MIN = 20; // "birkac cumle": tek kelimelik tanim olmasi
 export const DESCRIPTION_MAX = 600;
 export const NOTE_MAX = 300;
 export const TASK_MAX = 80;
+export const REPORT_MAX_PER_DAY = 10; // kisi basina bir projede gunluk paylasim (fotograf tasiyabilir, veritabani dolmasin)
 export const PHOTO_MAX = 500_000; // paylasim fotografi (~370 KB resim; istemci 1080 px'e kucultur)
 
 const clean = (v) => (typeof v === 'string' ? v.trim().replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n') : '');

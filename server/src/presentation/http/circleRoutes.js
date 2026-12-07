@@ -6,7 +6,7 @@ export const makeCircleRoutes = ({ circle, activities, limit, limits }) => {
   const ok = (res) => res.json({ ok: true });
 
   r.get('/', async (req, res) => res.json(await circle.get(req.userId)));
-  r.post('/', async (req, res) => res.status(201).json(await circle.create(req.userId)));
+  r.post('/', limits.circleWrite, async (req, res) => res.status(201).json(await circle.create(req.userId)));
   r.post('/invites', limits.invite, async (req, res) => res.status(201).json(await circle.newInvite(req.userId)));
   r.get('/invites/:code', limit, limits.inviteTry, async (req, res) => res.json(await circle.invitePreview(req.params.code)));
   r.post('/join', limit, limits.inviteTry, async (req, res) => ok(res, await circle.join(req.userId, req.body)));
@@ -22,21 +22,21 @@ export const makeCircleRoutes = ({ circle, activities, limit, limits }) => {
   // Ortak calisma alani
   const act = activities;
   r.get('/activities', async (req, res) => res.json(await act.list(req.userId)));
-  r.post('/activities', async (req, res) => res.status(201).json(await act.create(req.userId, req.body)));
+  r.post('/activities', limits.circleWrite, async (req, res) => res.status(201).json(await act.create(req.userId, req.body)));
   r.get('/activities/:id', async (req, res) => res.json(await act.get(req.userId, req.params.id)));
-  r.patch('/activities/:id', async (req, res) => ok(res, await act.update(req.userId, req.params.id, req.body)));
-  r.delete('/activities/:id', async (req, res) => ok(res, await act.remove(req.userId, req.params.id)));
-  r.put('/activities/:id/task', async (req, res) => ok(res, await act.setTask(req.userId, req.params.id, req.body)));
-  r.post('/activities/:id/reports', async (req, res) => res.status(201).json(await act.report(req.userId, req.params.id, req.body)));
-  r.delete('/activities/:id/reports/:rid', async (req, res) => ok(res, await act.removeReport(req.userId, req.params.id, req.params.rid)));
+  r.patch('/activities/:id', limits.circleWrite, async (req, res) => ok(res, await act.update(req.userId, req.params.id, req.body)));
+  r.delete('/activities/:id', limits.circleWrite, async (req, res) => ok(res, await act.remove(req.userId, req.params.id)));
+  r.put('/activities/:id/task', limits.circleWrite, async (req, res) => ok(res, await act.setTask(req.userId, req.params.id, req.body)));
+  r.post('/activities/:id/reports', limits.reportCreate, async (req, res) => res.status(201).json(await act.report(req.userId, req.params.id, req.body)));
+  r.delete('/activities/:id/reports/:rid', limits.circleWrite, async (req, res) => ok(res, await act.removeReport(req.userId, req.params.id, req.params.rid)));
   r.get('/activities/:id/reports/:rid/photo', async (req, res) => {
     // Tarayici onbellegi oturuma bakmaz: ayni cihazda hesap degisirse fotograf baskasina gitmesin (istemci bellekte tutar)
     res.set('Cache-Control', 'no-store');
     res.json(await act.photo(req.userId, req.params.id, req.params.rid));
   });
-  r.put('/activities/:id/reports/:rid/like', async (req, res) => ok(res, await act.like(req.userId, req.params.id, req.params.rid, req.body)));
-  r.patch('/me', async (req, res) => ok(res, await circle.updateMe(req.userId, req.body)));
-  r.delete('/me', async (req, res) => ok(res, await circle.leave(req.userId)));
+  r.put('/activities/:id/reports/:rid/like', limits.circleWrite, async (req, res) => ok(res, await act.like(req.userId, req.params.id, req.params.rid, req.body)));
+  r.patch('/me', limits.circleWrite, async (req, res) => ok(res, await circle.updateMe(req.userId, req.body)));
+  r.delete('/me', limits.circleWrite, async (req, res) => ok(res, await circle.leave(req.userId)));
 
   return r;
 };

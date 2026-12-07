@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { Activity } from '../src/domain/Activity.js';
 import { headToHead, scoreboard } from '../src/domain/games/score.js';
 import { makeActivityUseCases } from '../src/application/circle/activityUseCases.js';
+import { REPORT_MAX_PER_DAY } from '../src/domain/Activity.js';
 import { makeGameUseCases } from '../src/application/games/gameUseCases.js';
 import { makeHabitUseCases } from '../src/application/habits/habitUseCases.js';
 import { HABIT_LIMIT } from '../src/domain/Habit.js';
@@ -61,7 +62,9 @@ function makeActivities() {
       reports
         .filter((r) => r.activityId === id)
         .map((r) => ({ ...r, name: r.userId, likes: [...likes].filter((l) => l.startsWith(`${r.id}|`)).length, likedByMe: likes.has(`${r.id}|${viewer}`) })),
-    addReport: async (id, userId, r) => {
+    addReport: async (id, userId, r, maxPerDay) => {
+      // Gercek repo sayimi kilit altinda yapar; burada ayni kural
+      if (reports.filter((x) => x.activityId === id && x.userId === userId && x.day === r.day).length >= maxPerDay) return null;
       const rid = `r${++n}`;
       reports.push({ id: rid, activityId: id, userId, ...r });
       return rid;
@@ -260,4 +263,12 @@ test('ortak proje: paylasima istege bagli fotograf', async () => {
   assert.equal((await uc.photo('c', id, rid)).photo, PHOTO);
   await assert.rejects(uc.photo('x', id, rid), bad); // grupta olmayan goremez
   await assert.rejects(uc.photo('c', id, 'yok'), bad);
+});
+
+test('ortak proje: kisi basina projede gunde en fazla REPORT_MAX_PER_DAY paylasim', async () => {
+  const { uc } = workspace();
+  const { id } = await uc.create('a', { title: 'Geri dönüşüm haritası', description: DESC });
+  for (let i = 0; i < REPORT_MAX_PER_DAY; i++) await uc.report('b', id, { note: `not ${i}` });
+  await assert.rejects(uc.report('b', id, { note: 'bir tane daha' }), (e) => e.code === 'TOO_MANY');
+  await uc.report('a', id, { note: 'baskasi paylasabilir' }); // sinir kisi basina
 });

@@ -13,6 +13,9 @@ export const USER_RATE_LIMITS = Object.freeze({
   gameMove: { windowMs: MINUTE, max: 120 },
   pushSubscribe: { windowMs: HOUR, max: 10 },
   // Mevcut sifreyi isteyen islemler (sifre degistirme, hesap silme): calinmis oturumla sifre tahmini olmasin
+  // Ortak proje: ac/duzenle/sil, gorev, begeni, paylasim silme; grup kurma ve grup ayarlari
+  circleWrite: { windowMs: HOUR, max: 60 },
+  reportCreate: { windowMs: HOUR, max: 30 }, // paylasim (fotograf tasiyabilir)
   passwordConfirm: { windowMs: HOUR, max: 5 },
   profileEdit: { windowMs: HOUR, max: 30 }, // ad ve fotograf
 });

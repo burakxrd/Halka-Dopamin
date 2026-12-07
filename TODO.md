@@ -40,7 +40,6 @@ Numaralar 2026-12-07 kod taramasından (4 ajan, sayfa sayfa). Küçük numara da
 
 ## DevSecOps (Burak)
 
-- [ ] **#5** Ortak proje yazma uçlarında (proje aç/düzenle/sil, görev, paylaşım, beğeni) hiç sınır yok; paylaşım 500 KB fotoğraf taşıyabiliyor. İstek sınırı ve kullanıcı başına paylaşım sınırı ekle. _(Claude yapıyor)_
 - [ ] **#9** Alışkanlık, kategori, kriz, odak ve odak testi yazma uçlarında kullanıcı başına istek sınırı yok. Kategori sayısının üst sınırı yok; arşivleyip yeniden açarak sınırsız alışkanlık oluşuyor. Sınırları `domain/`'e koy, veritabanında zorla. _(Claude yapıyor)_
 - [ ] **#15** Ara veren üyenin bugün işlerini kapatıp kapatmadığı (`closedToday`, `closedCount`) `/api/circle` cevabında gidiyor. Ara verenlerde gönderme.
 - [ ] **#17** Oturum anahtarı 30 gün geçerli, `localStorage`'da duruyor, çıkışta sunucuda iptal edilmiyor; CSP ve HSTS başlıkları yok. Çıkışta `token_version` artır, CSP/HSTS ekle, süreyi kısaltmayı düşün. Üretimde SMTP yoksa sıfırlama bağlantıları loglara yazılmasın.

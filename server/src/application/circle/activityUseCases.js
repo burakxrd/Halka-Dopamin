@@ -1,5 +1,5 @@
-import { Activity, ACTIVITY_MAX_ACTIVE } from '../../domain/Activity.js';
-import { ValidationError } from '../../domain/errors.js';
+import { Activity, ACTIVITY_MAX_ACTIVE, REPORT_MAX_PER_DAY } from '../../domain/Activity.js';
+import { TooManyRequestsError, ValidationError } from '../../domain/errors.js';
 import { todayIn } from '../../domain/dates.js';
 
 const firstName = (name) => String(name).trim().split(/\s+/)[0];
@@ -139,7 +139,9 @@ export const makeActivityUseCases = ({ circles, activities, timezone }) => {
     async report(userId, id, input) {
       const { a } = await load(userId, id);
       requireActive(a);
-      return { id: await activities.addReport(a.id, userId, { ...Activity.validateReport(input), day: today() }) };
+      const rid = await activities.addReport(a.id, userId, { ...Activity.validateReport(input), day: today() }, REPORT_MAX_PER_DAY);
+      if (!rid) throw TooManyRequestsError(`Bir projede günde en fazla ${REPORT_MAX_PER_DAY} paylaşım yapabilirsin.`);
+      return { id: rid };
     },
 
     // Paylasimin fotografi: yalnizca grup uyeleri gorur
