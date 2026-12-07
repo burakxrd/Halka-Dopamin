@@ -2,7 +2,7 @@ import { Circle, CIRCLE_MAX_MEMBERS, INVITE_TTL_MS } from '../../domain/Circle.j
 import { ValidationError } from '../../domain/errors.js';
 import { PREF_DEFAULTS, Prefs } from '../../domain/Prefs.js';
 import { todayIn } from '../../domain/dates.js';
-import { dayScores } from '../habits/dayScores.js';
+import { dayScoresMany } from '../habits/dayScores.js';
 
 const firstName = (name) => String(name).trim().split(/\s+/)[0];
 
@@ -46,31 +46,34 @@ export const makeCircleUseCases = ({ circles, habits, cravings, prefs, push, tim
       const m = await circles.membershipOf(userId);
       if (!m) return { circle: null };
       const t = today();
-      const [members, supports, activity, pokes, poked] = await Promise.all([
-        circles.members(m.circleId),
+      const members = await circles.members(m.circleId);
+      const ids = members.map((p) => p.userId);
+      // Uye sayisi kadar ayri sorgu yok: her bilgi tum uyeler icin tek sorguda, hepsi ayni anda
+      const [scores, hardMoments, supports, activity, pokes, poked] = await Promise.all([
+        dayScoresMany(habits, ids, t, 4),
+        cravings.notifiedOnMany(ids, t),
         circles.supportsOn(m.circleId, t),
         circles.activityOn(m.circleId, t),
         circles.unseenPokes(userId),
         circles.recentlyPoked(userId),
       ]);
 
-      const people = await Promise.all(
-        members.map(async (p) => {
-          const [days, hardMoment] = await Promise.all([dayScores(habits, p.userId, t, 4), cravings.notifiedOn(p.userId, t)]);
-          const todayScore = days[0];
-          return {
-            id: p.userId,
-            name: firstName(p.name),
-            avatar: p.avatar ?? null,
-            me: p.userId === userId,
-            status: Circle.status({ paused: p.paused, notifyStruggle: p.notifyStruggle, hardMoment, days }),
-            closedToday: todayScore.total > 0 && todayScore.done === todayScore.total,
-            pokedByMe: poked.includes(p.userId),
-            done: activity.filter((a) => a.userId === p.userId).map(({ userId: _u, ...a }) => a),
-            supportedByMe: supports.some((s) => s.from === userId && s.to === p.userId),
-          };
-        }),
-      );
+      const people = members.map((p) => {
+        const days = scores.get(p.userId);
+        const hardMoment = hardMoments.has(p.userId);
+        const todayScore = days[0];
+        return {
+          id: p.userId,
+          name: firstName(p.name),
+          avatar: p.avatar ?? null,
+          me: p.userId === userId,
+          status: Circle.status({ paused: p.paused, notifyStruggle: p.notifyStruggle, hardMoment, days }),
+          closedToday: todayScore.total > 0 && todayScore.done === todayScore.total,
+          pokedByMe: poked.includes(p.userId),
+          done: activity.filter((a) => a.userId === p.userId).map(({ userId: _u, ...a }) => a),
+          supportedByMe: supports.some((s) => s.from === userId && s.to === p.userId),
+        };
+      });
 
       return {
         circle: {

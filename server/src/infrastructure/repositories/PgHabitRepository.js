@@ -64,6 +64,16 @@ export const makeHabitRepository = (pool, { timezone }) => {
       );
       return rows.map(toHabit);
     },
+    // Birden cok kullanicinin aktif aliskanliklari tek sorguda (Arkadaslar ekrani); her satirda userId var
+    async listMany(userIds) {
+      const { rows } = await pool.query(
+        `select ${HABIT_COLS}, ${createdDay}, h.user_id from habits h
+          where h.user_id = any($1::uuid[]) and h.archived_at is null
+          order by h.created_at`,
+        [userIds],
+      );
+      return rows.map((r) => ({ ...toHabit(r), userId: r.user_id }));
+    },
     async get(userId, id) {
       if (!okId(id)) return null;
       const { rows } = await pool.query(`select ${HABIT_COLS}, ${createdDay} from habits h where h.id = $1 and h.user_id = $2`, [
@@ -134,6 +144,16 @@ export const makeHabitRepository = (pool, { timezone }) => {
         [userId, from, to],
       );
       return rows.map((r) => ({ habitId: r.habit_id, day: r.day, status: r.status }));
+    },
+
+    // successLogs'un birden cok kullanicili hali; her satirda userId var
+    async successLogsMany(userIds, from, to) {
+      const { rows } = await pool.query(
+        `select user_id, habit_id, day, status from habit_logs
+          where user_id = any($1::uuid[]) and day between $2 and $3 and status in ('done','mini')`,
+        [userIds, from, to],
+      );
+      return rows.map((r) => ({ userId: r.user_id, habitId: r.habit_id, day: r.day, status: r.status }));
     },
 
     // ---- Gun notlari ----

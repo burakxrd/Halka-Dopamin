@@ -159,6 +159,9 @@ export function makeHabits() {
     async list(userId, { archived = false } = {}) {
       return habits.filter((h) => h.userId === userId && Boolean(h.archivedAt) === archived).map(({ userId: _u, ...h }) => ({ ...h }));
     },
+    async listMany(userIds) {
+      return habits.filter((h) => userIds.includes(h.userId) && !h.archivedAt).map((h) => ({ ...h }));
+    },
     async get(userId, id) {
       const h = habits.find((x) => x.userId === userId && x.id === id);
       if (!h) return null;
@@ -193,6 +196,11 @@ export function makeHabits() {
     },
     async successLogs(userId, from, to) {
       return (await this.logs(userId, from, to)).filter(Habit.isSuccess).map(({ habitId, day, status }) => ({ habitId, day, status }));
+    },
+    async successLogsMany(userIds, from, to) {
+      return [...logs.values()]
+        .filter((l) => userIds.includes(l.userId) && l.day >= from && l.day <= to && Habit.isSuccess(l))
+        .map(({ userId, habitId, day, status }) => ({ userId, habitId, day, status }));
     },
     async upsertLog(userId, habitId, day, { value, status }) {
       const l = { habitId, userId, day, value, status, updatedAt: new Date() };
