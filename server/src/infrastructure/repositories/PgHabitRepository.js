@@ -1,3 +1,4 @@
+import { withLock } from '../db/locked.js';
 const UUID_RE = /^[0-9a-f-]{36}$/i;
 const okId = (id) => typeof id === 'string' && UUID_RE.test(id);
 
@@ -38,15 +39,21 @@ export const makeHabitRepository = (pool, { timezone }) => {
       const { rows } = await pool.query('select id, name from habit_categories where user_id = $1 order by sort, created_at', [userId]);
       return rows;
     },
-    async createCategory(userId, name) {
-      const { rows } = await pool.query(
-        `insert into habit_categories (user_id, name, sort)
-         values ($1, $2, (select coalesce(max(sort), 0) + 1 from habit_categories where user_id = $1))
-         on conflict (user_id, name) do update set name = excluded.name
-         returning id, name`,
-        [userId, name],
-      );
-      return rows[0];
+    // Ayni ad varsa o doner; yoksa kategori sayisi max'in altindaysa eklenir, degilse null (kilit altinda)
+    async createCategory(userId, name, max = Infinity) {
+      return withLock(pool, `category|${userId}`, async (client) => {
+        const found = await client.query('select id, name from habit_categories where user_id = $1 and name = $2', [userId, name]);
+        if (found.rows[0]) return found.rows[0];
+        const { rows: [{ n }] } = await client.query('select count(*)::int as n from habit_categories where user_id = $1', [userId]);
+        if (n >= max) return null;
+        const { rows } = await client.query(
+          `insert into habit_categories (user_id, name, sort)
+           values ($1, $2, (select coalesce(max(sort), 0) + 1 from habit_categories where user_id = $1))
+           returning id, name`,
+          [userId, name],
+        );
+        return rows[0];
+      });
     },
     async categoryExists(userId, id) {
       if (!okId(id)) return false;

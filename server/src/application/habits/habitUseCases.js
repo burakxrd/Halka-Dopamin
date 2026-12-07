@@ -1,6 +1,6 @@
-import { HABIT_LIMIT, Habit, overallStreak } from '../../domain/Habit.js';
+import { CATEGORY_LIMIT, HABIT_LIMIT, Habit, overallStreak } from '../../domain/Habit.js';
 import { Prefs } from '../../domain/Prefs.js';
-import { ConflictError, ValidationError } from '../../domain/errors.js';
+import { ConflictError, TooManyRequestsError, ValidationError } from '../../domain/errors.js';
 import { addDays, daysInMonth, diffDays, isDay, todayIn, weekday } from '../../domain/dates.js';
 
 const EDITABLE_DAYS_BACK = 2; // "Unuttugun bir gunu 2 gun icinde duzeltebilirsin"
@@ -175,7 +175,9 @@ export const makeHabitUseCases = ({ habits, prefs, timezone }) => {
     async createCategory(userId, { name } = {}) {
       const value = String(name ?? '').trim();
       if (!value || value.length > 30) throw ValidationError('Kategori adı 1-30 karakter olmalı.');
-      return habits.createCategory(userId, value);
+      const c = await habits.createCategory(userId, value, CATEGORY_LIMIT);
+      if (!c) throw TooManyRequestsError(`En fazla ${CATEGORY_LIMIT} kategori oluşturabilirsin.`);
+      return c;
     },
 
     async list(userId) {

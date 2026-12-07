@@ -1,10 +1,20 @@
+import { TODAY_START, withLock } from '../db/locked.js';
 /** @returns {import('../../application/ports.js').CravingRepository} */
 export const makeCravingRepository = (pool, { timezone }) => ({
-  async create({ userId, type, outcome, alternative, notifyCircle }) {
-    await pool.query(
-      'insert into cravings (user_id, type, outcome, alternative, notify_circle) values ($1, $2, $3, $4, $5)',
-      [userId, type, outcome, alternative, notifyCircle],
-    );
+  // Bugunku kayit sayisi max'in altindaysa ekler (kilit altinda); doluysa false
+  async create({ userId, type, outcome, alternative, notifyCircle }, max = Infinity) {
+    return withLock(pool, `craving|${userId}`, async (client) => {
+      const { rows: [{ n }] } = await client.query(
+        `select count(*)::int as n from cravings where user_id = $1 and created_at >= ${TODAY_START('$2')}`,
+        [userId, timezone],
+      );
+      if (n >= max) return false;
+      await client.query(
+        'insert into cravings (user_id, type, outcome, alternative, notify_circle) values ($1, $2, $3, $4, $5)',
+        [userId, type, outcome, alternative, notifyCircle],
+      );
+      return true;
+    });
   },
 
   // Hafta, kullanicinin saat diliminde pazartesi baslar

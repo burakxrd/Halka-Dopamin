@@ -16,6 +16,11 @@ export const USER_RATE_LIMITS = Object.freeze({
   // Ortak proje: ac/duzenle/sil, gorev, begeni, paylasim silme; grup kurma ve grup ayarlari
   circleWrite: { windowMs: HOUR, max: 60 },
   reportCreate: { windowMs: HOUR, max: 30 }, // paylasim (fotograf tasiyabilir)
+  habitLog: { windowMs: MINUTE, max: 120 }, // isaretleme: sayacli aliskanlikta art arda dokunulur
+  habitWrite: { windowMs: HOUR, max: 120 }, // aliskanlik/kategori/gun/seri/tercih yazma
+  cravingWrite: { windowMs: HOUR, max: 60 },
+  focusWrite: { windowMs: HOUR, max: 60 },
+  focusTestWrite: { windowMs: HOUR, max: 10 },
   passwordConfirm: { windowMs: HOUR, max: 5 },
   profileEdit: { windowMs: HOUR, max: 30 }, // ad ve fotograf
 });

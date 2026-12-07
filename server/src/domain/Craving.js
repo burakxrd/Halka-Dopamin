@@ -1,5 +1,7 @@
 import { ValidationError } from './errors.js';
 
+export const CRAVING_MAX_PER_DAY = 50; // kullanici basina gunluk kriz kaydi
+
 // "Canim cekiyor" kaydi: hangi durtu geldi, dalga nasil gecti, yerine ne yapildi.
 export const CRAVING_TYPES = ['social', 'snack', 'video', 'shopping', 'smoking', 'other'];
 export const CRAVING_OUTCOMES = ['passed', 'still', 'did']; // gecti / hala istiyorum / yaptim

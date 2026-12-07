@@ -91,6 +91,11 @@ export const createApp = ({ useCases, appleConfig = {}, ping, staticDir, trustPr
     inviteTry: userLimit('inviteTry'),
     circleWrite: userLimit('circleWrite'),
     reportCreate: userLimit('reportCreate'),
+    habitLog: userLimit('habitLog'),
+    habitWrite: userLimit('habitWrite'),
+    cravingWrite: userLimit('cravingWrite'),
+    focusWrite: userLimit('focusWrite'),
+    focusTestWrite: userLimit('focusTestWrite'),
     gameCreate: userLimit('gameCreate'),
     gameMove: userLimit('gameMove'),
     pushSubscribe: userLimit('pushSubscribe'),
@@ -100,15 +105,15 @@ export const createApp = ({ useCases, appleConfig = {}, ping, staticDir, trustPr
   // Giris: IP sinirinin yaninda ayni e-postaya gelen denemeler de sayilir (dagitik sifre tahmini)
   const loginEmail = makeRateLimit({ ...LOGIN_EMAIL_LIMIT, key: (req) => String(req.body.email ?? '').trim().toLowerCase() });
   app.use('/api/auth', makeAuthRoutes({ useCases, requireAuth, appleConfig, limit, loginEmail }));
-  app.use('/api/cravings', requireAuth, makeCravingRoutes({ useCases }));
-  app.use('/api/focus', requireAuth, makeFocusRoutes({ useCases }));
-  app.use('/api/focus-tests', requireAuth, makeFocusTestRoutes({ useCases }));
+  app.use('/api/cravings', requireAuth, makeCravingRoutes({ useCases, limits }));
+  app.use('/api/focus', requireAuth, makeFocusRoutes({ useCases, limits }));
+  app.use('/api/focus-tests', requireAuth, makeFocusTestRoutes({ useCases, limits }));
   app.use('/api/circle', requireAuth, makeCircleRoutes({ circle: useCases.circle, activities: useCases.activities, limit, limits }));
   app.use('/api/games', requireAuth, makeGameRoutes({ games: useCases.games, limits }));
   app.use('/api/profile', requireAuth, makeProfileRoutes({ profile: useCases.profile, limit, limits }));
   if (push && pushSubscriptions) app.use('/api/push', requireAuth, makePushRoutes({ push, subscriptions: pushSubscriptions, limits }));
   app.use('/api/progress', requireAuth, makeProgressRoutes({ progress: useCases.progress }));
-  app.use('/api', requireAuth, makeHabitRoutes({ habits: useCases.habits }));
+  app.use('/api', requireAuth, makeHabitRoutes({ habits: useCases.habits, limits }));
   app.use('/api', (_req, res) => res.status(404).json({ error: 'Bulunamadı.' }));
 
   // Uretimde: web arayuzu ayni adresten sunulur; React yonlendirmeleri icin bilinmeyen yollar index.html'e duser

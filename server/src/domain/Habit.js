@@ -6,6 +6,7 @@ export const HABIT_ICONS = [
   'dumbbell', 'run', 'bike', 'heart', 'music', 'code', 'coffee', 'food', 'pill', 'bed', 'study', 'money', 'home', 'globe',
   'paint', 'star', 'nosign', 'game', 'tv', 'people', 'cart', 'calendar', 'smile', 'sparkles', 'flame', 'target', 'camera',
 ];
+export const CATEGORY_LIMIT = 30; // kullanici basina en fazla kategori
 export const HABIT_LIMIT = 10; // ayni anda en fazla aktif aliskanlik (arsivdekiler sayilmaz)
 export const HABIT_KINDS = ['build', 'quit']; // kazanmak / birakmak
 export const HABIT_MEASURES = ['check', 'count', 'duration', 'max', 'average']; // yaptim / miktar / sure / en fazla / ortalama
