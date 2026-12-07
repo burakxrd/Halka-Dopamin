@@ -25,6 +25,7 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 ## 2026-12-07 Pazartesi — Burak
 
 - Arkadaşlar ekranı daha hızlı açılıyor. Grup bilgisi her arkadaş için ayrı ayrı sorulmak yerine tek seferde alınıyor; sunucudaki bekleme yaklaşık 0,6 saniyeden 0,1 saniyenin altına indi.
+- Arkadaş fotoğrafları artık her yenilemede baştan inmiyor: bir kez iniyor, fotoğraf değişene kadar tekrar inmiyor. Arkadaşlar ve oyun ekranları daha az veri harcıyor, daha hızlı açılıyor.
 
 ## 2026-12-07 Pazartesi — Burak
 

@@ -11,6 +11,11 @@ export const makeCircleRoutes = ({ circle, activities, limit, limits }) => {
   r.get('/invites/:code', limit, async (req, res) => res.json(await circle.invitePreview(req.params.code)));
   r.post('/join', limit, async (req, res) => ok(res, await circle.join(req.userId, req.body)));
   r.post('/support', limits.support, async (req, res) => ok(res, await circle.support(req.userId, req.body)));
+  r.get('/avatars/:id', async (req, res) => {
+    // Tarayici onbellegi oturuma bakmaz; istemci fotografi ozetine gore bellekte tutar
+    res.set('Cache-Control', 'no-store');
+    res.json(await circle.avatar(req.userId, req.params.id));
+  });
   r.get('/news', async (req, res) => res.json(await circle.news(req.userId)));
   r.post('/poke', limits.poke, async (req, res) => ok(res, await circle.poke(req.userId, req.body)));
   r.post('/pokes/seen', async (req, res) => ok(res, await circle.seePokes(req.userId)));

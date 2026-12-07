@@ -9,4 +9,5 @@ export class DomainError extends Error {
 export const ValidationError = (message) => new DomainError('VALIDATION', message);
 export const ConflictError = (message) => new DomainError('CONFLICT', message);
 export const UnauthorizedError = (message) => new DomainError('UNAUTHORIZED', message);
+export const NotFoundError = (message) => new DomainError('NOT_FOUND', message);
 export const TooManyRequestsError = (message) => new DomainError('TOO_MANY', message);

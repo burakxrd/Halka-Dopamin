@@ -11,13 +11,24 @@ export const makeCircleRepository = (pool) => ({
     return r ? { circleId: r.circle_id, paused: r.paused, notifyStruggle: r.notify_struggle, shareHabits: r.share_habits } : null;
   },
 
+  // Fotografin kendisi degil ozeti gelir: fotograflar yuzlerce KB, bu sorgu her ekranda calisir
   async members(circleId) {
     const { rows } = await pool.query(
-      `select m.user_id, u.name, u.avatar, m.paused, m.notify_struggle from circle_members m join users u on u.id = m.user_id
+      `select m.user_id, u.name, md5(u.avatar) as avatar_key, m.paused, m.notify_struggle from circle_members m join users u on u.id = m.user_id
         where m.circle_id = $1 order by m.joined_at`,
       [circleId],
     );
-    return rows.map((r) => ({ userId: r.user_id, name: r.name, avatar: r.avatar, paused: r.paused, notifyStruggle: r.notify_struggle }));
+    return rows.map((r) => ({ userId: r.user_id, name: r.name, avatarKey: r.avatar_key, paused: r.paused, notifyStruggle: r.notify_struggle }));
+  },
+
+  // Gruptaki bir uyenin fotografi; uye bu grupta degilse ya da fotografi yoksa null
+  async memberAvatar(circleId, userId) {
+    const { rows } = await pool.query(
+      `select u.avatar from circle_members m join users u on u.id = m.user_id
+        where m.circle_id = $1 and m.user_id::text = $2`,
+      [circleId, String(userId)],
+    );
+    return rows[0]?.avatar ?? null;
   },
 
   // Cember + ilk uye tek islemde
