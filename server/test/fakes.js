@@ -151,8 +151,9 @@ export function makeHabits() {
     async listCategories(userId) {
       return cats.filter((c) => c.userId === userId).map(({ id, name }) => ({ id, name }));
     },
-    async createCategory(userId, name) {
+    async createCategory(userId, name, max = Infinity) {
       let c = cats.find((x) => x.userId === userId && x.name === name);
+      if (!c && cats.filter((x) => x.userId === userId).length >= max) return null;
       if (!c) cats.push((c = { id: randomUUID(), userId, name }));
       return { id: c.id, name: c.name };
     },

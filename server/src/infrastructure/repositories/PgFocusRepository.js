@@ -1,20 +1,26 @@
+import { TODAY_START, withLock } from '../db/locked.js';
 const UUID_RE = /^[0-9a-f-]{36}$/i;
 
 /** @returns {import('../../application/ports.js').FocusRepository} */
 export const makeFocusRepository = (pool, { timezone }) => ({
-  async create({ userId, task, plannedMinutes, actualMinutes, startedAt }) {
-    const { rows } = await pool.query(
-      // Ayni seans iki kez gelirse (iki sekme, tekrar deneme) yeni kayit acilmaz, mevcut id doner
-      `with added as (
-         insert into focus_sessions (user_id, task, planned_minutes, actual_minutes, started_at)
-         values ($1, $2, $3, $4, $5) on conflict (user_id, started_at) do nothing returning id
-       )
-       select id from added
-       union all
-       select id from focus_sessions where user_id = $1 and started_at = $5 and not exists (select 1 from added)`,
-      [userId, task, plannedMinutes, actualMinutes, startedAt],
-    );
-    return rows[0].id;
+  // Ayni seans iki kez gelirse (iki sekme, tekrar deneme) yeni kayit acilmaz, mevcut id doner.
+  // Bugunku seans sayisi max'a ulastiysa null (kilit altinda).
+  async create({ userId, task, plannedMinutes, actualMinutes, startedAt }, max = Infinity) {
+    return withLock(pool, `focus|${userId}`, async (client) => {
+      const found = await client.query('select id from focus_sessions where user_id = $1 and started_at = $2', [userId, startedAt]);
+      if (found.rows[0]) return found.rows[0].id;
+      const { rows: [{ n }] } = await client.query(
+        `select count(*)::int as n from focus_sessions where user_id = $1 and created_at >= ${TODAY_START('$2')}`,
+        [userId, timezone],
+      );
+      if (n >= max) return null;
+      const { rows } = await client.query(
+        `insert into focus_sessions (user_id, task, planned_minutes, actual_minutes, started_at)
+         values ($1, $2, $3, $4, $5) returning id`,
+        [userId, task, plannedMinutes, actualMinutes, startedAt],
+      );
+      return rows[0].id;
+    });
   },
 
   async setTaskDone(userId, id, taskDone) {

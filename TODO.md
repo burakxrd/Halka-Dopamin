@@ -37,7 +37,7 @@ Numaralar 2026-12-07 kod taramasından (4 ajan, sayfa sayfa). Küçük numara da
 
 ## DevSecOps (Burak)
 
-- [ ] **#9** Alışkanlık, kategori, kriz, odak ve odak testi yazma uçlarında kullanıcı başına istek sınırı yok. Kategori sayısının üst sınırı yok; arşivleyip yeniden açarak sınırsız alışkanlık oluşuyor. Sınırları `domain/`'e koy, veritabanında zorla. _(Claude yapıyor)_
+- [ ] **#9b** Arşivleyip yeniden açarak sınırsız alışkanlık oluşuyor: toplam (arşiv dahil) alışkanlık sınırı koy. _(Claude, #10 ile birlikte)_
 - [ ] **#15** Ara veren üyenin bugün işlerini kapatıp kapatmadığı (`closedToday`, `closedCount`) `/api/circle` cevabında gidiyor. Ara verenlerde gönderme.
 - [ ] **#17** Oturum anahtarı 30 gün geçerli, `localStorage`'da duruyor, çıkışta sunucuda iptal edilmiyor; CSP ve HSTS başlıkları yok. Çıkışta `token_version` artır, CSP/HSTS ekle, süreyi kısaltmayı düşün. Üretimde SMTP yoksa sıfırlama bağlantıları loglara yazılmasın.
 - [ ] **#18** Veritabanı bağlantısı sertifikayı doğrulamıyor (`rejectUnauthorized: false`). Supabase CA sertifikasını ekleyip doğrulamayı aç.
