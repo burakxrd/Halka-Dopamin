@@ -1,5 +1,6 @@
 import { Habit, overallStreak } from '../../domain/Habit.js';
 import { ValidationError } from '../../domain/errors.js';
+import { HISTORY_DAYS } from '../habits/habitUseCases.js';
 import { addDays, daysInMonth, monthStart, todayIn, weekday, weekStart } from '../../domain/dates.js';
 
 const PERIODS = ['week', 'month', 'year'];
@@ -18,7 +19,16 @@ export const makeProgressUseCases = ({ habits, cravings, focus, focusTests, time
     const t = todayIn(timezone);
     const year = t.slice(0, 4);
     const start = `${year}-01-01`;
-    const logs = await habits.logs(userId, start, t);
+    // Halkalar yalnizca bu yil; genel seri ise Bugun ekranindaki gibi son HISTORY_DAYS gunden ve
+    // kurtarilan gunlerle hesaplanir (yoksa her 1 Ocak'ta sifirlanmis gorunurdu)
+    const from = addDays(t, -HISTORY_DAYS);
+    const [logs, history, notes] = await Promise.all([
+      habits.logs(userId, start, t),
+      habits.successLogs(userId, from, t),
+      habits.dayNotes(userId, from, t),
+    ]);
+    const streakDays = new Set(history.map((l) => l.day));
+    for (const n of notes) if (n.repaired) streakDays.add(n.day);
     const byDay = new Map();
     for (const l of logs) {
       if (l.status === 'done') byDay.set(l.day, 'full');
@@ -42,7 +52,7 @@ export const makeProgressUseCases = ({ habits, cravings, focus, focusTests, time
       rings: counted.size,
       miniSaved: [...byDay.values()].filter((s) => s === 'mini').length,
       longest,
-      streak: overallStreak(counted, t),
+      streak: overallStreak(streakDays, t),
       remaining: days.filter((d) => d.status === 'future').length,
     };
   },
