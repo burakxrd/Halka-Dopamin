@@ -1,8 +1,8 @@
 import { ValidationError } from './errors.js';
+import { validateImage } from './image.js';
 
 export const PASSWORD_MIN = 8;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const AVATAR_RE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/;
 export const AVATAR_MAX = 200_000; // ~150 KB resim
 
 export class User {
@@ -36,11 +36,7 @@ export class User {
 
   // Profil fotografi: istemci kucultup gonderir; yalnizca resim veri adresi kabul edilir
   static validateAvatar(image) {
-    if (image == null) return null;
-    const value = String(image);
-    if (!AVATAR_RE.test(value)) throw ValidationError('Fotoğraf JPEG, PNG ya da WebP olmalı.');
-    if (value.length > AVATAR_MAX) throw ValidationError('Fotoğraf çok büyük.');
-    return value;
+    return validateImage(image, AVATAR_MAX);
   }
 
   static validatePassword(password) {

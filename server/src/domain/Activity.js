@@ -1,5 +1,6 @@
 import { isDay } from './dates.js';
 import { ValidationError } from './errors.js';
+import { validateImage } from './image.js';
 
 // Grubun ortak projeleri: grup bir konu uzerinde birlikte calisir. Proje acilirken konu ve
 // birkac cumlelik tanim yazilir; herkes kendi gorevini ustlenir ve yaptigini kisa notla paylasir.
@@ -10,6 +11,7 @@ export const DESCRIPTION_MIN = 20; // "birkac cumle": tek kelimelik tanim olmasi
 export const DESCRIPTION_MAX = 600;
 export const NOTE_MAX = 300;
 export const TASK_MAX = 80;
+export const PHOTO_MAX = 500_000; // paylasim fotografi (~370 KB resim; istemci 1080 px'e kucultur)
 
 const clean = (v) => (typeof v === 'string' ? v.trim().replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n') : '');
 
@@ -36,11 +38,12 @@ export const Activity = {
   },
 
   // Paylasim: ne yaptigini kisaca yazar
-  validateReport({ note } = {}) {
+  // Not zorunlu; o anin fotografi istege bagli
+  validateReport({ note, photo } = {}) {
     const n = clean(note);
     if (n.length < 2) throw ValidationError('Ne yaptığını kısaca yaz.');
     if (n.length > NOTE_MAX) throw ValidationError(`Not en fazla ${NOTE_MAX} karakter olabilir.`);
-    return { note: n };
+    return { note: n, photo: validateImage(photo, PHOTO_MAX) };
   },
 
   // Uyenin bu projedeki kendi gorevi. Bos gorev = gorevi kaldir.

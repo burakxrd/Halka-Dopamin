@@ -24,6 +24,11 @@ export const makeCircleRoutes = ({ circle, activities, limit }) => {
   r.put('/activities/:id/task', async (req, res) => ok(res, await act.setTask(req.userId, req.params.id, req.body)));
   r.post('/activities/:id/reports', async (req, res) => res.status(201).json(await act.report(req.userId, req.params.id, req.body)));
   r.delete('/activities/:id/reports/:rid', async (req, res) => ok(res, await act.removeReport(req.userId, req.params.id, req.params.rid)));
+  r.get('/activities/:id/reports/:rid/photo', async (req, res) => {
+    // Tarayici onbellegi oturuma bakmaz: ayni cihazda hesap degisirse fotograf baskasina gitmesin (istemci bellekte tutar)
+    res.set('Cache-Control', 'no-store');
+    res.json(await act.photo(req.userId, req.params.id, req.params.rid));
+  });
   r.put('/activities/:id/reports/:rid/like', async (req, res) => ok(res, await act.like(req.userId, req.params.id, req.params.rid, req.body)));
   r.patch('/me', async (req, res) => ok(res, await circle.updateMe(req.userId, req.body)));
   r.delete('/me', async (req, res) => ok(res, await circle.leave(req.userId)));

@@ -97,7 +97,7 @@ export const makeActivityRepository = (pool) => ({
   // Son 50 rapor, begeni sayisi ve bakan kisinin begenip begenmedigi
   async reports(activityId, viewerId) {
     const { rows } = await pool.query(
-      `select r.id, r.user_id, u.name, to_char(r.day, 'YYYY-MM-DD') as day, r.note, r.created_at,
+      `select r.id, r.user_id, u.name, to_char(r.day, 'YYYY-MM-DD') as day, r.note, r.created_at, r.photo is not null as has_photo,
               (select count(*)::int from circle_report_likes l where l.report_id = r.id) as likes,
               exists (select 1 from circle_report_likes l where l.report_id = r.id and l.user_id = $2) as liked
          from circle_activity_reports r join users u on u.id = r.user_id
@@ -110,19 +110,22 @@ export const makeActivityRepository = (pool) => ({
       name: r.name,
       day: r.day,
       note: r.note,
+      hasPhoto: r.has_photo,
       createdAt: r.created_at,
       likes: r.likes,
       likedByMe: r.liked,
     }));
   },
-  async addReport(activityId, userId, { day, note }) {
-    const { rows } = await pool.query('insert into circle_activity_reports (activity_id, user_id, day, note) values ($1, $2, $3, $4) returning id', [
-      activityId,
-      userId,
-      day,
-      note,
-    ]);
+  async addReport(activityId, userId, { day, note, photo = null }) {
+    const { rows } = await pool.query(
+      'insert into circle_activity_reports (activity_id, user_id, day, note, photo) values ($1, $2, $3, $4, $5) returning id',
+      [activityId, userId, day, note, photo],
+    );
     return rows[0].id;
+  },
+  async reportPhoto(id) {
+    const { rows } = await pool.query('select photo from circle_activity_reports where id = $1', [id]);
+    return rows[0]?.photo ?? null;
   },
   async getReport(id) {
     if (!okId(id)) return null;

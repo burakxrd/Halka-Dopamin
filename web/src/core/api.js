@@ -91,6 +91,7 @@ export const activityApi = {
   report: (id, data) => post(`${A(id)}/reports`, data),
   removeReport: (id, rid) => request(`${A(id)}/reports/${encodeURIComponent(rid)}`, { method: 'DELETE' }),
   like: (id, rid, on) => request(`${A(id)}/reports/${encodeURIComponent(rid)}/like`, { method: 'PUT', body: { on } }),
+  reportPhoto: (id, rid) => request(`${A(id)}/reports/${encodeURIComponent(rid)}/photo`),
 };
 
 export const gameApi = {

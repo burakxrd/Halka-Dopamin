@@ -91,6 +91,7 @@ export const makeActivityUseCases = ({ circles, activities, timezone }) => {
           me: r.userId === userId,
           day: r.day,
           note: r.note,
+          hasPhoto: Boolean(r.hasPhoto ?? r.photo), // fotograf ayri yuklenir (sayfa hizli acilsin)
           likes: r.likes,
           likedByMe: r.likedByMe,
           createdAt: r.createdAt,
@@ -139,6 +140,16 @@ export const makeActivityUseCases = ({ circles, activities, timezone }) => {
       const { a } = await load(userId, id);
       requireActive(a);
       return { id: await activities.addReport(a.id, userId, { ...Activity.validateReport(input), day: today() }) };
+    },
+
+    // Paylasimin fotografi: yalnizca grup uyeleri gorur
+    async photo(userId, id, reportId) {
+      const { a } = await load(userId, id);
+      const r = await activities.getReport(reportId);
+      if (!r || r.activityId !== a.id) throw ValidationError('Paylaşım bulunamadı.');
+      const photo = await activities.reportPhoto(r.id);
+      if (!photo) throw ValidationError('Bu paylaşımda fotoğraf yok.');
+      return { photo };
     },
 
     // Yalnizca kendi paylasimini silebilir

@@ -1,10 +1,11 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { activityApi } from '../../core/api.js';
 import { play } from '../../core/sound.js';
 import { usePoll } from '../../core/usePoll.js';
 import { Alert, BackLink, Screen, Sheet, Skeleton, Switch, useToast } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
+import { PhotoViewer, shrinkImage } from '../../ui/photo.jsx';
 import { MEMBER_COLORS } from '../friends/FriendsPage.jsx';
 import { DESCRIPTION_MAX, DESCRIPTION_MIN, dayLabel, endsLabel, progressText } from './activityMeta.js';
 
@@ -132,6 +133,7 @@ export default function ActivityPage() {
                   <span style={{ flex: 1, minWidth: 0 }}>
                     <b style={{ display: 'block' }}>{r.me ? 'Sen' : r.name}</b>
                     {r.note && <span style={{ display: 'block', fontSize: 16, overflowWrap: 'anywhere', whiteSpace: 'pre-line' }}>{r.note}</span>}
+                    {r.hasPhoto && <ReportPhoto activityId={a.id} report={r} />}
                     <span className="small">{dayLabel(r.day)}</span>
                   </span>
                   {r.me ? (
@@ -190,12 +192,59 @@ export default function ActivityPage() {
   );
 }
 
+// Paylasimin fotografi: ilk gorundugunde yuklenir, sayfa yenilense de tekrar indirilmez
+const photoCache = new Map();
+function ReportPhoto({ activityId, report }) {
+  const [src, setSrc] = useState(() => photoCache.get(report.id) ?? null);
+  const [open, setOpen] = useState(false);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    if (src) return;
+    let live = true;
+    activityApi
+      .reportPhoto(activityId, report.id)
+      .then(({ photo }) => {
+        photoCache.set(report.id, photo);
+        if (live) setSrc(photo);
+      })
+      .catch(() => live && setFailed(true));
+    return () => {
+      live = false;
+    };
+  }, [activityId, report.id, src]);
+  if (failed) return null;
+  const who = report.me ? 'Senin' : report.name;
+  return (
+    <>
+      <button className="report-photo" aria-label={`${who} paylaştığı fotoğrafı büyüt`} disabled={!src} onClick={() => setOpen(true)}>
+        {src ? <img src={src} alt={`${who} paylaşımındaki fotoğraf`} /> : <span className="report-photo-wait" />}
+      </button>
+      {open && <PhotoViewer src={src} name={report.me ? 'Sen' : report.name} label="paylaşım fotoğrafı" rect onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
 function ReportSheet({ onSave, onClose }) {
   const [note, setNote] = useState('');
+  const [photo, setPhoto] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [photoError, setPhotoError] = useState('');
+  const camera = useRef(null);
+  const gallery = useRef(null);
+  const pick = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setPhotoError('');
+    try {
+      setPhoto(await shrinkImage(file));
+    } catch {
+      setPhotoError('Bu fotoğraf açılamadı. Başka bir fotoğraf dene.');
+    }
+  };
   const save = async () => {
     setBusy(true);
-    if (!(await onSave({ note }))) setBusy(false);
+    if (!(await onSave({ note, photo }))) setBusy(false);
   };
   return (
     <Sheet title="Ne yaptın?" action="Vazgeç" onClose={onClose}>
@@ -209,8 +258,38 @@ function ReportSheet({ onSave, onClose }) {
         value={note}
         onChange={(e) => setNote(e.target.value)}
       />
+      {photo ? (
+        <div className="report-photo-preview">
+          <img src={photo} alt="Paylaşıma eklenecek fotoğraf" />
+          <button className="photo-remove" aria-label="Fotoğrafı kaldır" onClick={() => setPhoto(null)}>
+            <span aria-hidden="true">×</span>
+          </button>
+        </div>
+      ) : (
+        <div style={{ display: 'flex', gap: 8 }}>
+          {/* capture: telefonda dogrudan kamera acilir; bilgisayarda dosya secimi */}
+          <button className="btn photo-pick" onClick={() => camera.current?.click()}>
+            <Sf name="camera" size={18} />
+            Fotoğraf Çek
+          </button>
+          <button className="btn photo-pick" onClick={() => gallery.current?.click()}>
+            <Sf name="square.grid.2x2" size={18} />
+            Galeriden Seç
+          </button>
+          <input ref={camera} type="file" accept="image/*" capture="environment" hidden onChange={pick} />
+          <input ref={gallery} type="file" accept="image/*" hidden onChange={pick} />
+        </div>
+      )}
+      {photoError && (
+        <div className="small" role="alert" style={{ color: 'var(--red)' }}>
+          {photoError}
+        </div>
+      )}
+      <div className="small" style={{ marginTop: -6 }}>
+        Fotoğraf isteğe bağlı; yalnızca grubundakiler görür.
+      </div>
       <button className="btn btn-primary" disabled={note.trim().length < 2 || busy} onClick={save}>
-        Paylaş
+        {busy ? 'Paylaşılıyor…' : 'Paylaş'}
       </button>
     </Sheet>
   );

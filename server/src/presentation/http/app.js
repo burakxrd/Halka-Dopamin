@@ -38,6 +38,8 @@ export const createApp = ({ useCases, tokens, appleConfig = {}, ping, staticDir,
   });
   // Profil fotografi istemcide kucultulur; yalnizca bu adres icin daha buyuk govde kabul edilir
   app.use('/api/profile/avatar', express.json({ limit: '256kb' }));
+  // Ortak proje paylasimi fotografla gelebilir
+  app.use(/^\/api\/circle\/activities\/[^/]+\/reports$/, express.json({ limit: '640kb' }));
   app.use(express.json({ limit: '20kb' }));
   app.use((req, _res, next) => {
     req.body ??= {}; // govdesiz istek 500 degil, dogrulama hatasi versin

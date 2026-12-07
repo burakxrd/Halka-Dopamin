@@ -558,3 +558,14 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .crop-zoom input { flex: 1; accent-color: var(--acc); }
 .avatar-open { border: 0; padding: 0; background: none; border-radius: 50%; cursor: zoom-in; }
 @media (prefers-reduced-motion: reduce) { .photo-layer, .photo-view img { animation: none; } }
+
+/* Ortak proje paylasim fotografi */
+.photo-view.rect img { width: auto; height: auto; max-width: 94vw; max-height: 78vh; border-radius: 14px; object-fit: contain; }
+.report-photo { display: block; margin: 8px 0 4px; padding: 0; border: 0; background: none; border-radius: 12px; overflow: hidden; cursor: zoom-in; width: 100%; max-width: 320px; }
+.report-photo img { display: block; width: 100%; max-height: 260px; object-fit: cover; }
+.report-photo-wait { display: block; height: 160px; background: var(--field); animation: pulse 1.2s ease-in-out infinite alternate; }
+.report-photo-preview { position: relative; border-radius: 14px; overflow: hidden; }
+.report-photo-preview img { display: block; width: 100%; max-height: 260px; object-fit: cover; }
+.photo-remove { position: absolute; top: 8px; right: 8px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(0,0,0,.6); color: #fff; font-size: 22px; line-height: 1; }
+.photo-pick { flex: 1; height: 46px; display: flex; align-items: center; justify-content: center; gap: 6px; background: var(--field); color: var(--acc); font-size: 15px; font-weight: 600; }
+@keyframes pulse { from { opacity: .55; } to { opacity: 1; } }

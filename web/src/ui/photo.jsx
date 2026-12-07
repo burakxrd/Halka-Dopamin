@@ -15,14 +15,39 @@ function useEscape(onClose) {
   }, [onClose]);
 }
 
-// Fotografa dokununca buyuk hali
-export function PhotoViewer({ src, name, onClose }) {
+// Paylasim fotografi: en uzun kenar maxSide olacak sekilde kucultulur, sinira sigana kadar kalite dusurulur
+export async function shrinkImage(file, { maxSide = 1080, maxLength = 480_000 } = {}) {
+  const url = URL.createObjectURL(file);
+  try {
+    const el = new Image();
+    el.src = url;
+    await el.decode();
+    const k = Math.min(1, maxSide / Math.max(el.naturalWidth, el.naturalHeight));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(el.naturalWidth * k);
+    canvas.height = Math.round(el.naturalHeight * k);
+    const g = canvas.getContext('2d');
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(el, 0, 0, canvas.width, canvas.height);
+    let out = '';
+    for (const q of [0.82, 0.7, 0.55, 0.4]) {
+      out = canvas.toDataURL('image/jpeg', q);
+      if (out.length <= maxLength) break;
+    }
+    return out;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+// Fotografa dokununca buyuk hali. rect: paylasim fotografi (kirpilmadan, tam hali)
+export function PhotoViewer({ src, name, label = 'profil fotoğrafı', rect = false, onClose }) {
   useEscape(onClose);
   return (
-    <div className="photo-layer" role="dialog" aria-label={`${name} profil fotoğrafı`}>
+    <div className="photo-layer" role="dialog" aria-label={`${name} ${label}`}>
       <button className="photo-scrim" aria-label="Kapat" onClick={onClose} />
-      <div className="photo-view">
-        <img src={src} alt={`${name} profil fotoğrafı`} />
+      <div className={`photo-view ${rect ? 'rect' : ''}`}>
+        <img src={src} alt={`${name} ${label}`} />
         <b>{name}</b>
       </div>
       <button className="photo-close" aria-label="Kapat" onClick={onClose}>

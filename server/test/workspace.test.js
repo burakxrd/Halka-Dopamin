@@ -67,6 +67,7 @@ function makeActivities() {
       return rid;
     },
     getReport: async (rid) => reports.find((r) => r.id === rid) ?? null,
+    reportPhoto: async (rid) => reports.find((r) => r.id === rid)?.photo ?? null,
     removeReport: async (rid) => reports.splice(reports.findIndex((r) => r.id === rid), 1),
     setLike: async (rid, userId, on) => (on ? likes.add(`${rid}|${userId}`) : likes.delete(`${rid}|${userId}`)),
   };
@@ -103,7 +104,7 @@ test('ortak proje: proje kurallari', () => {
   assert.throws(() => Activity.validate({ title: 'Harita', description: DESC, endsOn: '2000-01-01' }, t), DomainError);
   assert.equal(Activity.validate({ title: 'Eski proje' }, t, { requireDescription: false }).description, null);
 
-  assert.deepEqual(Activity.validateReport({ note: ' Haritanın ilk taslağını çizdim ' }), { note: 'Haritanın ilk taslağını çizdim' });
+  assert.deepEqual(Activity.validateReport({ note: ' Haritanın ilk taslağını çizdim ' }), { note: 'Haritanın ilk taslağını çizdim', photo: null });
   assert.throws(() => Activity.validateReport({ note: ' ' }), DomainError);
   assert.throws(() => Activity.validateReport({ note: 'x'.repeat(301) }), DomainError);
   assert.deepEqual(Activity.validateTask({ task: ' Haritayı ben çizeceğim ', done: true }), { task: 'Haritayı ben çizeceğim', done: true });
@@ -241,4 +242,22 @@ test('oyun skoru: puan tablosu ve karsilikli skor', async () => {
     ],
   );
   assert.deepEqual(await uc.scores('yok'), { table: [] });
+});
+
+test('ortak proje: paylasima istege bagli fotograf', async () => {
+  const PHOTO = 'data:image/jpeg;base64,' + 'C'.repeat(2000);
+  assert.equal(Activity.validateReport({ note: 'Fotoğraflı paylaşım', photo: PHOTO }).photo, PHOTO);
+  assert.throws(() => Activity.validateReport({ note: 'Fotoğraflı', photo: 'data:image/svg+xml;base64,AAAA' }), DomainError);
+  assert.throws(() => Activity.validateReport({ note: 'Fotoğraflı', photo: 'data:image/jpeg;base64,' + 'C'.repeat(600_000) }), DomainError);
+
+  const { uc } = workspace();
+  const { id } = await uc.create('a', { title: 'Mahalle bahçesi', description: 'Boş arsayı birlikte bahçeye çevirelim, herkes bir köşeyi alsın.' });
+  const { id: rid } = await uc.report('b', id, { note: 'Fideleri diktim', photo: PHOTO });
+  await uc.report('a', id, { note: 'Toprağı hazırladım' });
+  const d = await uc.get('c', id);
+  assert.deepEqual(d.reports.map((r) => r.hasPhoto).sort(), [false, true]);
+  assert.equal(d.reports.some((r) => 'photo' in r), false); // fotograf listeyle gelmez, ayri yuklenir
+  assert.equal((await uc.photo('c', id, rid)).photo, PHOTO);
+  await assert.rejects(uc.photo('x', id, rid), bad); // grupta olmayan goremez
+  await assert.rejects(uc.photo('c', id, 'yok'), bad);
 });

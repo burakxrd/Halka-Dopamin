@@ -303,6 +303,8 @@ create table if not exists public.circle_activity_reports (
   note        text,
   created_at  timestamptz not null default now()
 );
+-- Paylasimin istege bagli fotografi (istemcide kucultulmus data:image/... adresi)
+alter table public.circle_activity_reports add column if not exists photo text;
 create index if not exists circle_activity_reports_activity_idx on public.circle_activity_reports(activity_id, created_at desc);
 
 create table if not exists public.circle_report_likes (
