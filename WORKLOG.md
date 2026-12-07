@@ -24,11 +24,11 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 
 ## 2026-12-07 Pazartesi — Yiğit
 
-- Arkadaş grubuna "Ortak Projeler" geldi. Grup bir konu seçip projeyi birkaç cümleyle anlatıyor; herkes projede kendi görevini üstleniyor, yaptığını kısa notla paylaşıyor, arkadaşlarının paylaşımlarını beğenebiliyor. İlerleme çubuğu biten görev sayısını gösteriyor. Grupta aynı anda en fazla 3 proje açık olabiliyor.
-- Eski tek "ortak hedef" bir proje olarak taşındı; önceki işaretler kaybolmadı. Tanımı yoksa projeyi açan kişi sonradan ekleyebiliyor.
+- Arkadaş grubuna "Ortak Projeler" geldi. Grup bir konu seçip projeyi birkaç cümleyle anlatıyor; herkes projede kendi görevini üstleniyor, yaptığını kısa notla paylaşıyor, arkadaşlarının paylaşımlarını beğenebiliyor. İlerleme çubuğu biten görev sayısını gösteriyor. Grupta aynı anda en fazla 3 proje açık olabiliyor. Eski "ortak hedef" kaybolmadan bir projeye taşındı.
 - Aynı anda en fazla 10 aktif alışkanlık takip edilebiliyor. Arşivdekiler sayılmıyor; sınırın üstündeki eski hesaplarda hiçbir şey silinmedi, sadece yenisi eklenemiyor.
-- Oyunlara skor geldi: oyun ekranında iki kişinin birbirine karşı skoru, Arkadaşlar sayfasında grup içi skor tablosu var (galibiyet 3, beraberlik 1 puan). Önceden oynanmış oyunlar da sayılıyor.
-- Gizli Kelime artık tek başına da oynanıyor (grup gerekmez; Sakinleş'te ve Arkadaşlar'da). Kelimeler 4–7 harfli, 300'den fazla kelime var; harf sayısını oyuncu seçiyor. Tek başına 6 tahmin hakkı var ve kişisel istatistik (oyun, bulunan, seri) tutuluyor.
+- Oyunlara skor geldi (iki kişinin birbirine karşı skoru ve grup skor tablosu). Gizli Kelime artık tek başına da oynanıyor; 4–7 harfli 300'den fazla kelime var ve kişisel istatistik tutuluyor.
+- Bugün ekranı kişiselleşti: yeni hesap açan kişi Bugün'de yalnızca büyük bir "Ekle" düğmesi görüyor; halka, alışkanlıklar, canım çekiyor, günü değerlendir, odak seansı, 21 günlük program ve arkadaş haberlerinden istediğini ekleyip sürükleyerek sıralıyor, istemediğini kaldırıyor. Eski hesapların ekranı değişmedi, onlar da isterse düzenleyebiliyor.
+- Hesap açılışında 1 dakikalık başlangıç odak testi (bilimsel PVT-B testinin kısa hâli) var; "Sonra Yap" ile atlanabiliyor, Gelişim'den sonradan yapılabiliyor. Her pazar 3 dakikalık haftalık test Bugün'de kendiliğinden çıkıyor; Gelişim'de başlangıçtan bu yana ne kadar değiştiği görünüyor.
 
 ## 2026-12-06 Pazar — Burak
 

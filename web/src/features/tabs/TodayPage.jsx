@@ -1,14 +1,16 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
 import { dayApi, focusTestApi, habitApi } from '../../core/api.js';
 import { useQuery } from '../../core/useQuery.js';
 import { play } from '../../core/sound.js';
 import { usePrefs } from '../../core/PrefsContext.jsx';
 import { useAuth } from '../../core/AuthContext.jsx';
-import { Screen, Sheet, Skeleton, Switch, useToast } from '../../ui/components.jsx';
+import { Screen, Sheet, Skeleton, useToast } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
 import { ICONS, dayTitle, isCounter, isShield, isSuccess, stepOf, todaySubtitle, unitOf } from '../habits/habitMeta.js';
+import { PROGRAM_DAYS, programState } from '../calm/programData.js';
 import PageHeader from './PageHeader.jsx';
+import { AddSheet, LayoutEditor, WIDGETS, widgetOn } from './todayLayout.jsx';
 
 const R = 80;
 const CIRC = 2 * Math.PI * R; // 502.7
@@ -154,7 +156,9 @@ function FocusTestCard() {
   const { data: st } = useQuery('focusTest', focusTestApi.status);
   if (!st?.available) return null;
   const done = st.done;
-  const diff = done && st.previous ? done.score - st.previous.score : null;
+  const prev = st.previous ?? st.baseline;
+  const than = st.previous ? 'geçen haftadan' : 'başlangıçtan';
+  const diff = done && prev ? done.score - prev.score : null;
   return (
     <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 4 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
@@ -165,7 +169,7 @@ function FocusTestCard() {
           <span style={{ display: 'block', fontSize: 19, fontWeight: 600 }}>Haftalık odak testi</span>
           <span className="sub" style={{ display: 'block' }}>
             {done
-              ? `Bu haftanın puanı ${done.score}${diff == null ? '' : diff > 0 ? ` · geçen haftadan +${diff}` : diff < 0 ? ` · geçen haftadan −${-diff}` : ' · geçen haftayla aynı'}`
+              ? `Bu haftanın puanı ${done.score}${diff == null ? '' : diff > 0 ? ` · ${than} +${diff}` : diff < 0 ? ` · ${than} −${-diff}` : ` · ${than} değişmedi`}`
               : 'Pazar günleri · 3 dakika'}
           </span>
         </span>
@@ -295,31 +299,6 @@ function CategorySheet({ existing, onClose, onCreated }) {
   );
 }
 
-const TODAY_TOGGLES = [
-  ['showCraving', 'Canım çekiyor düğmesi'],
-  ['showEvening', 'Günü değerlendir'],
-  ['showCompleted', 'Tamamlananları göster'],
-];
-
-function LayoutSheet({ prefs, onChange, onClose }) {
-  return (
-    <Sheet title="Bugün’ü Düzenle" onClose={onClose}>
-      <div className="sub">Bugün ekranında ne görmek istediğini seç.</div>
-      <div className="list-card" style={{ background: 'var(--field)' }}>
-        {TODAY_TOGGLES.map(([key, label]) => (
-          <div key={key} className="setting-row">
-            <span>{label}</span>
-            <Switch checked={prefs[key]} onChange={(v) => onChange({ [key]: v })} label={label} />
-          </div>
-        ))}
-      </div>
-      <Link to="/moduller" className="link" style={{ alignSelf: 'center', fontSize: 16, minHeight: 44, display: 'flex', alignItems: 'center' }}>
-        Uygulamanın Bölümlerini Düzenle
-      </Link>
-    </Sheet>
-  );
-}
-
 // ---- Ekran ----
 export default function TodayPage() {
   const navigate = useNavigate();
@@ -329,7 +308,8 @@ export default function TodayPage() {
   const { data, error, reload: load, mutate: setData } = useQuery(`today:${pastDay ?? ''}`, () => habitApi.today(pastDay));
   const [menu, setMenu] = useState(null);
   const [closed, setClosed] = useState({});
-  const [sheet, setSheet] = useState(null); // 'close' | 'week' | 'category' | 'layout'
+  const [sheet, setSheet] = useState(null); // 'close' | 'week' | 'category' | 'add'
+  const [editing, setEditing] = useState(false); // Bugun'u duzenle: bloklari sirala, kaldir
   const [toast, toastView] = useToast();
   const { prefs: p, loaded: prefsLoaded, update: updatePrefs } = usePrefs();
   const { user } = useAuth();
@@ -484,6 +464,220 @@ export default function TodayPage() {
     })
     .filter((g) => g.list.length); // bos kategoriler aliskanlik formunda secilir
 
+  // Kullanici duzeni: null ise hic duzenlenmemis (eski hesaplar) ve klasik gorunum korunur
+  const custom = Array.isArray(p.todayLayout);
+  const classic = ['ring', ...(prefs.showEvening ? ['evening'] : []), 'habits'];
+  const layout = (custom ? p.todayLayout : classic).filter((id) => widgetOn(p, id));
+  // Modulu kapali bloklar duzende saklanir; modul acilinca yerlerine donerler
+  const hidden = custom ? p.todayLayout.filter((id) => !widgetOn(p, id)) : [];
+  // Duzenleme listesi: klasik gorunumdeki Canim cekiyor dugmesi de bir blok olur
+  const editItems = custom ? layout : [...layout, ...(prefs.showCraving ? ['craving'] : [])];
+  const saveLayout = (next) => updatePrefs({ todayLayout: [...next, ...hidden] });
+  const addWidget = (id) => {
+    setSheet(null);
+    saveLayout([...editItems, id]);
+    play('tap');
+    toast(`${WIDGETS[id].title} eklendi`);
+  };
+  const canAdd = Object.keys(WIDGETS).some((id) => widgetOn(p, id) && !editItems.includes(id));
+  const program = programState(p);
+  const chevron = (
+    <span style={{ color: 'var(--sub2)', display: 'flex' }}>
+      <Sf name="chevron.right" size={16} stroke={2.2} />
+    </span>
+  );
+  const shortcut = (id, to, text) => (
+    <Link to={to} className="row-card">
+      <span className="badge" style={{ background: WIDGETS[id].color }}>
+        <Sf name={WIDGETS[id].icon} size={20} />
+      </span>
+      <span style={{ flex: 1, minWidth: 0 }}>
+        <span style={{ display: 'block', fontSize: 19, fontWeight: 600 }}>{WIDGETS[id].title}</span>
+        <span className="sub" style={{ display: 'block' }}>
+          {text}
+        </span>
+      </span>
+      {chevron}
+    </Link>
+  );
+
+  const blocks = {
+    ring: (
+      <div className="card ring-card">
+        <DayRing done={done} total={habits.length} />
+        <div className="ring-links">
+          <Link to="/gelisim" style={{ color: 'var(--acc)' }}>
+            <Sf name="flame" size={18} stroke={2.2} />
+            {data.streak} gün seri
+          </Link>
+        </div>
+      </div>
+    ),
+
+    craving: shortcut('craving', '/canim-cekiyor', 'Aklın telefona kaydıysa · 90 saniye nefes'),
+    focus: shortcut('focus', '/sakinles/odak', 'Süre tut ve çalış'),
+    program: shortcut(
+      'program',
+      '/program',
+      program.finished
+        ? '21 günü tamamladın'
+        : program.paused
+          ? 'Ara verildi'
+          : program.doneToday
+            ? 'Bugünkü görevi yaptın'
+            : `Gün ${program.index + 1}: ${PROGRAM_DAYS[program.index][0]}`,
+    ),
+    friends: shortcut(
+      'friends',
+      '/arkadaslar',
+      news.pokes.length ? `${news.pokes.join(', ')} seni dürttü` : news.turns ? `${news.turns} oyunda sıra sende` : 'Yeni bir şey yok',
+    ),
+
+    evening: (
+      <>
+        {data.promise && (
+          <button
+            className={`row-card promise-card ${data.promise.done ? 'done' : ''}`}
+            aria-pressed={data.promise.done}
+            aria-label={`${isToday ? 'Dün' : 'Önceki gün'} kendine söz verdin: ${data.promise.text}. ${data.promise.done ? 'Yapıldı' : 'Yapıldı olarak işaretle'}`}
+            onClick={togglePromise}
+          >
+            <span className="badge" style={{ background: data.promise.done ? 'var(--green)' : '#ff9f0a' }}>
+              <Sf name="target" size={20} />
+            </span>
+            <span style={{ flex: 1, minWidth: 0 }}>
+              <span className="sub" style={{ display: 'block', fontSize: 14 }}>
+                {isToday ? 'Dün' : 'Önceki gün'} kendine söz verdin
+              </span>
+              <span style={{ display: 'block', fontSize: 17, fontWeight: 600, textDecoration: data.promise.done ? 'line-through' : 'none' }}>{data.promise.text}</span>
+            </span>
+            {data.promise.done ? (
+              <span className="tick" style={{ background: 'var(--green)' }}>
+                <Sf name="checkmark" size={18} stroke={2.6} />
+              </span>
+            ) : (
+              <span className="empty-circle" />
+            )}
+          </button>
+        )}
+
+        {isToday && (
+          <button className="row-card" style={{ marginTop: 4 }} onClick={() => setSheet('close')}>
+            <span className="badge" style={{ background: '#5e5ce6' }}>
+              <Sf name="moon" size={20} />
+            </span>
+            <span style={{ flex: 1 }}>
+              <span style={{ display: 'block', fontSize: 19, fontWeight: 600 }}>Günü değerlendir</span>
+              <span className="sub" style={{ display: 'block' }}>
+                {dayMood ? (
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--text)', fontWeight: 500 }}>
+                    <i style={{ width: 10, height: 10, borderRadius: '50%', background: dayMood.color, flexShrink: 0 }} />
+                    {dayMood.text}
+                  </span>
+                ) : data.dayNote ? (
+                  'Kaydedildi · Değiştirmek için dokun'
+                ) : (
+                  'Bugün nasıl geçti? · 1 dakika'
+                )}
+              </span>
+              {data.dayNote?.intention && (
+                <span className="small" style={{ display: 'block', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  Yarın: {data.dayNote.intention}
+                </span>
+              )}
+            </span>
+            {chevron}
+          </button>
+        )}
+      </>
+    ),
+
+    habits: (
+      <>
+        <div style={{ display: 'flex', alignItems: 'center', marginTop: 14 }}>
+          <h2 className="h2" style={{ margin: 0, flex: 1 }}>
+            Alışkanlıklar
+          </h2>
+          <Link to="/kutuphane" className="link" style={{ fontSize: 18, fontWeight: 500, display: 'flex', alignItems: 'center', gap: 4, minHeight: 36 }}>
+            <Sf name="plus" size={18} stroke={2.2} />
+            Ekle
+          </Link>
+          <Link to="/aliskanliklar" className="link" style={{ fontSize: 18, fontWeight: 500, marginLeft: 16, minHeight: 36, display: 'flex', alignItems: 'center' }}>
+            Tümü
+          </Link>
+        </div>
+
+        {!habits.length && (
+          <div className="card empty" style={{ gap: 8 }}>
+            <div style={{ fontSize: 20, fontWeight: 700 }}>{isToday ? 'Henüz alışkanlık eklemedin' : 'Bu gün için alışkanlık yok'}</div>
+            <div className="sub">Örneğin su içmek, kitap okumak ya da yürümek. Eklediğin alışkanlıkları her gün burada işaretlersin.</div>
+            <Link to="/aliskanlik/yeni" className="btn btn-primary" style={{ marginTop: 8 }}>
+              İlk Alışkanlığını Ekle
+            </Link>
+            <Link to="/baslangic?bolum=hedef" className="nav-btn" style={{ alignSelf: 'center', display: 'flex', alignItems: 'center' }}>
+              Bana Öneri Ver
+            </Link>
+          </div>
+        )}
+
+        {/* Ilk gun ipucu: kolay hali de seriyi korur */}
+        {isToday && habits.length > 0 && done === 0 && user.createdAt?.slice(0, 10) === new Date().toISOString().slice(0, 10) && (
+          <div className="banner" style={{ alignItems: 'flex-start' }}>
+            <Sf name="lightbulb" size={20} stroke={2} style={{ color: '#ff9f0a', flex: 'none' }} />
+            <span>
+              <b>İpucu:</b> Yapınca sağdaki yuvarlağa dokun. Az vaktin varsa alışkanlığın adına dokunup “Kolay Halini Yaptım” seçeneğini kullan.
+            </span>
+          </div>
+        )}
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          {groups.map((g) => {
+            const key = g.id ?? 'other';
+            const open = !closed[key];
+            return (
+              <div key={key} style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 6 }}>
+                {g.name && (
+                  <button className="group-head" aria-expanded={open} onClick={() => setClosed((c) => ({ ...c, [key]: open }))}>
+                    <span className="name">
+                      {g.name}
+                      {g.chain && <span className="chain-badge">sıralı</span>}
+                    </span>
+                    <span className="count">{`${g.doneCount}/${g.list.length}`}</span>
+                    <span className="chev" style={{ transform: `rotate(${open ? 0 : -90}deg)` }}>
+                      <Sf name="chevron.down" size={16} stroke={2.6} />
+                    </span>
+                  </button>
+                )}
+                {open && (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                    {g.visible.map((h, i) => (
+                      <HabitRow
+                        key={h.id}
+                        h={h}
+                        menuOpen={menu === h.id}
+                        onMenu={() => setMenu(menu === h.id ? null : h.id)}
+                        onTap={() => onTap(h)}
+                        onFull={() => saveLog(h, { value: isCounter(h) ? h.target : h.log?.value ?? 0, status: 'done' }, `${h.name} tamamlandı`)}
+                        onMini={() => saveLog(h, { value: h.log?.value ?? 0, status: 'mini' }, `${h.name}: kolay hali yapıldı`)}
+                        onArchive={() => archive(h)}
+                        chainTo={g.chain && i < g.visible.length - 1 ? g.visible[i + 1].color : null}
+                      />
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+          {prefs.categories && (
+            <button className="dashed-btn" style={{ marginTop: 6 }} onClick={() => setSheet('category')}>
+              + Yeni Kategori
+            </button>
+          )}
+        </div>
+      </>
+    ),
+  };
+
   return (
     <Screen className="with-tabs">
       <button
@@ -497,6 +691,8 @@ export default function TodayPage() {
       <PageHeader
         title={isToday ? 'Bugün' : 'Geçmiş gün'}
         actions={
+          !custom &&
+          !editing &&
           prefs.showCraving && (
             <Link to="/canim-cekiyor" className="pill">
               <Sf name="water.waves" size={18} stroke={2} />
@@ -515,7 +711,7 @@ export default function TodayPage() {
         </div>
       )}
 
-      {isToday && news.pokes.length > 0 && (
+      {!custom && isToday && news.pokes.length > 0 && (
         <Link to="/arkadaslar" className="banner">
           <span>
             <b>{news.pokes.join(', ')}</b> seni dürttü.
@@ -524,158 +720,40 @@ export default function TodayPage() {
         </Link>
       )}
 
-      <div className="card ring-card">
-        <DayRing done={done} total={habits.length} />
-        <div className="ring-links">
-          <Link to="/gelisim" style={{ color: 'var(--acc)' }}>
-            <Sf name="flame" size={18} stroke={2.2} />
-            {data.streak} gün seri
-          </Link>
-        </div>
-      </div>
+      {/* Haftalik odak testi duzenden bagimsiz: her pazar kendiliginden cikar */}
+      {!editing && isToday && isSunday(data.today) && <FocusTestCard />}
 
-      {prefs.showEvening && data.promise && (
-        <button
-          className={`row-card promise-card ${data.promise.done ? 'done' : ''}`}
-          aria-pressed={data.promise.done}
-          aria-label={`${isToday ? 'Dün' : 'Önceki gün'} kendine söz verdin: ${data.promise.text}. ${data.promise.done ? 'Yapıldı' : 'Yapıldı olarak işaretle'}`}
-          onClick={togglePromise}
-        >
-          <span className="badge" style={{ background: data.promise.done ? 'var(--green)' : '#ff9f0a' }}>
-            <Sf name="target" size={20} />
-          </span>
-          <span style={{ flex: 1, minWidth: 0 }}>
-            <span className="sub" style={{ display: 'block', fontSize: 14 }}>
-              {isToday ? 'Dün' : 'Önceki gün'} kendine söz verdin
-            </span>
-            <span style={{ display: 'block', fontSize: 17, fontWeight: 600, textDecoration: data.promise.done ? 'line-through' : 'none' }}>{data.promise.text}</span>
-          </span>
-          {data.promise.done ? (
-            <span className="tick" style={{ background: 'var(--green)' }}>
-              <Sf name="checkmark" size={18} stroke={2.6} />
-            </span>
-          ) : (
-            <span className="empty-circle" />
-          )}
-        </button>
-      )}
-
-      {prefs.showEvening && isToday && (
-        <button className="row-card" style={{ marginTop: 4 }} onClick={() => setSheet('close')}>
-          <span className="badge" style={{ background: '#5e5ce6' }}>
-            <Sf name="moon" size={20} />
-          </span>
-          <span style={{ flex: 1 }}>
-            <span style={{ display: 'block', fontSize: 19, fontWeight: 600 }}>Günü değerlendir</span>
-            <span className="sub" style={{ display: 'block' }}>
-              {dayMood ? (
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--text)', fontWeight: 500 }}>
-                  <i style={{ width: 10, height: 10, borderRadius: '50%', background: dayMood.color, flexShrink: 0 }} />
-                  {dayMood.text}
-                </span>
-              ) : data.dayNote ? (
-                'Kaydedildi · Değiştirmek için dokun'
-              ) : (
-                'Bugün nasıl geçti? · 1 dakika'
-              )}
-            </span>
-            {data.dayNote?.intention && (
-              <span className="small" style={{ display: 'block', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                Yarın: {data.dayNote.intention}
-              </span>
+      {editing ? (
+        <LayoutEditor
+          items={editItems}
+          showCompleted={prefs.showCompleted}
+          onChange={saveLayout}
+          onAdd={() => setSheet('add')}
+          onShowCompleted={(v) => updatePrefs({ showCompleted: v })}
+          onDone={() => setEditing(false)}
+        />
+      ) : layout.length ? (
+        <>
+          {layout.map((id) => (
+            <Fragment key={id}>{blocks[id]}</Fragment>
+          ))}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 4 }}>
+            {custom && canAdd && (
+              <button className="dashed-btn" onClick={() => setSheet('add')}>
+                + Ekle
+              </button>
             )}
-          </span>
-          <span style={{ color: 'var(--sub2)', display: 'flex' }}>
-            <Sf name="chevron.right" size={16} stroke={2.2} />
-          </span>
-        </button>
-      )}
-
-      {isToday && isSunday(data.today) && <FocusTestCard />}
-
-      <div style={{ display: 'flex', alignItems: 'center', marginTop: 14 }}>
-        <h2 className="h2" style={{ margin: 0, flex: 1 }}>
-          Alışkanlıklar
-        </h2>
-        <Link to="/kutuphane" className="link" style={{ fontSize: 18, fontWeight: 500, display: 'flex', alignItems: 'center', gap: 4, minHeight: 36 }}>
-          <Sf name="plus" size={18} stroke={2.2} />
+            <button className="nav-btn" style={{ fontSize: 16, fontWeight: 600, alignSelf: 'center' }} onClick={() => setEditing(true)}>
+              Bugün’ü Düzenle
+            </button>
+          </div>
+        </>
+      ) : (
+        <button className="today-add" onClick={() => setSheet('add')}>
+          <Sf name="plus" size={40} stroke={2.2} />
           Ekle
-        </Link>
-        <Link to="/aliskanliklar" className="link" style={{ fontSize: 18, fontWeight: 500, marginLeft: 16, minHeight: 36, display: 'flex', alignItems: 'center' }}>
-          Tümü
-        </Link>
-      </div>
-
-      {!habits.length && (
-        <div className="card empty" style={{ gap: 8 }}>
-          <div style={{ fontSize: 20, fontWeight: 700 }}>{isToday ? 'Henüz alışkanlık eklemedin' : 'Bu gün için alışkanlık yok'}</div>
-          <div className="sub">Örneğin su içmek, kitap okumak ya da yürümek. Eklediğin alışkanlıkları her gün burada işaretlersin.</div>
-          <Link to="/aliskanlik/yeni" className="btn btn-primary" style={{ marginTop: 8 }}>
-            İlk Alışkanlığını Ekle
-          </Link>
-          <Link to="/baslangic?bolum=hedef" className="nav-btn" style={{ alignSelf: 'center', display: 'flex', alignItems: 'center' }}>
-            Bana Öneri Ver
-          </Link>
-        </div>
-      )}
-
-      {/* Ilk gun ipucu: kolay hali de seriyi korur */}
-      {isToday && habits.length > 0 && done === 0 && user.createdAt?.slice(0, 10) === new Date().toISOString().slice(0, 10) && (
-        <div className="banner" style={{ alignItems: 'flex-start' }}>
-          <Sf name="lightbulb" size={20} stroke={2} style={{ color: '#ff9f0a', flex: 'none' }} />
-          <span>
-            <b>İpucu:</b> Yapınca sağdaki yuvarlağa dokun. Az vaktin varsa alışkanlığın adına dokunup “Kolay Halini Yaptım” seçeneğini kullan.
-          </span>
-        </div>
-      )}
-
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-        {groups.map((g) => {
-          const key = g.id ?? 'other';
-          const open = !closed[key];
-          return (
-            <div key={key} style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 6 }}>
-              {g.name && (
-                <button className="group-head" aria-expanded={open} onClick={() => setClosed((c) => ({ ...c, [key]: open }))}>
-                  <span className="name">
-                    {g.name}
-                    {g.chain && <span className="chain-badge">sıralı</span>}
-                  </span>
-                  <span className="count">{`${g.doneCount}/${g.list.length}`}</span>
-                  <span className="chev" style={{ transform: `rotate(${open ? 0 : -90}deg)` }}>
-                    <Sf name="chevron.down" size={16} stroke={2.6} />
-                  </span>
-                </button>
-              )}
-              {open && (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                  {g.visible.map((h, i) => (
-                    <HabitRow
-                      key={h.id}
-                      h={h}
-                      menuOpen={menu === h.id}
-                      onMenu={() => setMenu(menu === h.id ? null : h.id)}
-                      onTap={() => onTap(h)}
-                      onFull={() => saveLog(h, { value: isCounter(h) ? h.target : h.log?.value ?? 0, status: 'done' }, `${h.name} tamamlandı`)}
-                      onMini={() => saveLog(h, { value: h.log?.value ?? 0, status: 'mini' }, `${h.name}: kolay hali yapıldı`)}
-                      onArchive={() => archive(h)}
-                      chainTo={g.chain && i < g.visible.length - 1 ? g.visible[i + 1].color : null}
-                    />
-                  ))}
-                </div>
-              )}
-            </div>
-          );
-        })}
-        <button className="nav-btn" style={{ marginTop: 4, fontSize: 16, fontWeight: 600, alignSelf: 'center' }} onClick={() => setSheet('layout')}>
-          Bugün’ü Düzenle
         </button>
-        {prefs.categories && (
-          <button className="dashed-btn" style={{ marginTop: 6 }} onClick={() => setSheet('category')}>
-            + Yeni Kategori
-          </button>
-        )}
-      </div>
+      )}
 
       {toastView}
       {sheet === 'close' && (
@@ -709,13 +787,7 @@ export default function TodayPage() {
           onCreated={(c) => navigate(`/aliskanlik/yeni?kategori=${c.id}`)}
         />
       )}
-      {sheet === 'layout' && (
-        <LayoutSheet
-          prefs={Object.fromEntries(TODAY_TOGGLES.map(([k]) => [k, p[k] !== false]))}
-          onChange={updatePrefs}
-          onClose={() => setSheet(null)}
-        />
-      )}
+      {sheet === 'add' && <AddSheet items={editItems} prefs={p} onAdd={addWidget} onClose={() => setSheet(null)} />}
     </Screen>
   );
 }

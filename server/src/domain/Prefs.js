@@ -6,6 +6,8 @@ export const PREF_DEFAULTS = {
   showCraving: true,
   showEvening: true,
   showCompleted: true,
+  // Bugun ekraninin kullanici duzeni: blok kimlikleri sirasiyla. null = hic duzenlenmemis (klasik gorunum)
+  todayLayout: null,
   // Bildirimler (Profil > Bildirimler)
   notifMorning: true,
   notifWarning: true,
@@ -40,11 +42,16 @@ export const PREF_DEFAULTS = {
   focusMute: false,
 };
 
+// Bugun ekranina eklenebilen bloklar
+export const TODAY_WIDGETS = ['ring', 'habits', 'craving', 'evening', 'focus', 'program', 'friends'];
+
 // Sayi ve metin alanlari icin ek kurallar
 const RULES = {
   programDone: (v) => Number.isInteger(v) && v >= 0 && v <= 21,
   programLastDay: (v) => v === '' || /^\d{4}-\d{2}-\d{2}$/.test(v),
   pauseWait: (v) => [3, 5, 10].includes(v),
+  todayLayout: (v) =>
+    v === null || (Array.isArray(v) && v.every((id) => TODAY_WIDGETS.includes(id)) && new Set(v).size === v.length),
   hardHour: (v) => ['', 'morning', 'afternoon', 'evening', 'night'].includes(v),
 };
 

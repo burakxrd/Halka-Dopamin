@@ -146,3 +146,14 @@ test('User dogrulama', () => {
   const u = new User({ id: '1', name: 'A', email: 'a@b.co', passwordHash: 'gizli' });
   assert.ok(!('passwordHash' in u.toPublic()));
 });
+
+test('Prefs: Bugun duzeni (todayLayout)', () => {
+  assert.equal(PREF_DEFAULTS.todayLayout, null); // null: duzenlenmemis, klasik gorunum
+  assert.deepEqual(Prefs.validatePatch({ todayLayout: [] }), { todayLayout: [] });
+  assert.deepEqual(Prefs.validatePatch({ todayLayout: ['habits', 'ring'] }), { todayLayout: ['habits', 'ring'] });
+  assert.deepEqual(Prefs.validatePatch({ todayLayout: null }), { todayLayout: null });
+  rejects(() => Prefs.validatePatch({ todayLayout: ['bilinmeyen'] }));
+  rejects(() => Prefs.validatePatch({ todayLayout: ['ring', 'ring'] }));
+  rejects(() => Prefs.validatePatch({ todayLayout: { ring: 1 } }));
+  rejects(() => Prefs.validatePatch({ todayLayout: 'ring' }));
+});

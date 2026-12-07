@@ -77,7 +77,7 @@ export const makeProgressUseCases = ({ habits, cravings, focus, focusTests, time
     }
     prevEnd = addDays(start, -1);
 
-    const [active, archived, logs, cravingRows, notes, tests] = await Promise.all([
+    const [active, archived, logs, cravingRows, notes, tests, baseline] = await Promise.all([
       habits.list(userId),
       habits.list(userId, { archived: true }),
       habits.logs(userId, addDays(prevStart, -400), t),
@@ -85,6 +85,7 @@ export const makeProgressUseCases = ({ habits, cravings, focus, focusTests, time
       habits.dayNotes(userId, addDays(start, -1), t),
       // Tablo henuz yoksa (migrate edilmediyse) Gelisim yine acilir
       focusTests ? focusTests.recent(userId, 60).catch(() => []) : [],
+      focusTests?.getBaseline ? focusTests.getBaseline(userId).catch(() => null) : null,
     ]);
     // Gunun degerlendirmesi: bugunku kayit gun icinde degisebilir, gun bitince (00.00) son hali yazilir
     const moodOf = new Map(notes.filter((n) => n.mood && n.day >= start && n.day < t).map((n) => [n.day, n.mood]));
@@ -200,6 +201,8 @@ export const makeProgressUseCases = ({ habits, cravings, focus, focusTests, time
       // Haftalik odak testi (PVT-B): donem icindeki testler (eskiden yeniye) ve donemden onceki son test (karsilastirma icin)
       focusTests: tests.filter((x) => x.day >= start).reverse().map(focusRow),
       focusPrev: focusRow(tests.find((x) => x.day < start)),
+      // Hesap acilisindaki 1 dakikalik baslangic testi (gelisimin cikis noktasi)
+      focusBaseline: focusRow(baseline),
       habits: habitRows,
       insight,
       cravings: {

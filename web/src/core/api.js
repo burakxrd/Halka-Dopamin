@@ -130,6 +130,7 @@ export const focusApi = {
 export const focusTestApi = {
   status: () => request('/focus-tests'),
   submit: (body) => post('/focus-tests', body),
+  submitBaseline: (body) => post('/focus-tests/baseline', body),
 };
 
 export const pushApi = {

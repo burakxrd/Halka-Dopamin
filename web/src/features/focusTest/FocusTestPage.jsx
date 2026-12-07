@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { focusTestApi } from '../../core/api.js';
 import { Screen } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
 
 // PVT-B (Basner, Mollicone & Dinges, 2011): 3 dakika, uyaran 1-4 sn aralikla.
+// Hesap acilisindaki baslangic testi ayni olcumun 1 dakikalik hali.
 // Esikler sunucudaki domain/FocusTest.js ile ayni olmali.
 const DURATION = 180_000;
+const BASELINE_DURATION = 60_000;
 const MIN_ISI = 1000;
 const MAX_ISI = 4000;
 const FALSE_START = 100;
@@ -16,24 +18,24 @@ const FEEDBACK_MS = 800;
 
 const isi = () => MIN_ISI + Math.random() * (MAX_ISI - MIN_ISI);
 
-function Intro({ status, onStart }) {
+function Intro({ status, baseline, onStart }) {
   return (
     <>
       <Link to="/" className="nav-btn" style={{ alignSelf: 'flex-start', display: 'flex', alignItems: 'center' }}>
-        Kapat
+        {baseline ? 'Sonra Yap' : 'Kapat'}
       </Link>
       <span className="badge" style={{ background: '#5ac8fa', width: 56, height: 56, borderRadius: 16 }}>
         <Sf name="target" size={30} />
       </span>
-      <h1 style={{ fontSize: 30, fontWeight: 700 }}>Haftalık Odak Testi</h1>
+      <h1 style={{ fontSize: 30, fontWeight: 700 }}>{baseline ? 'Başlangıç Odak Testi' : 'Haftalık Odak Testi'}</h1>
       <div className="sub" style={{ fontSize: 17, lineHeight: 1.45 }}>
-        Ekranın ortasında bir sayaç belirecek. <b style={{ color: 'var(--text)' }}>Görür görmez ekrana dokun.</b> Sayaç belirmeden dokunma. Test 3 dakika sürer.
+        Ekranın ortasında bir sayaç belirecek. <b style={{ color: 'var(--text)' }}>Görür görmez ekrana dokun.</b> Sayaç belirmeden dokunma. Test {baseline ? '1 dakika' : '3 dakika'} sürer.
       </div>
       <div className="list-card">
         {[
           ['bell.slash', 'Bildirimleri sessize al'],
           ['iphone', 'Telefonu elinde tut, tek parmakla dokun'],
-          ['clock', 'Testi her pazar aynı saatte yapmaya çalış'],
+          baseline ? ['flame', 'Her pazar haftalık testle gelişimini göreceksin'] : ['clock', 'Testi her pazar aynı saatte yapmaya çalış'],
         ].map(([icon, text]) => (
           <div key={text} className="list-row" style={{ gap: 12 }}>
             <Sf name={icon} size={18} style={{ color: 'var(--sub)' }} />
@@ -41,7 +43,7 @@ function Intro({ status, onStart }) {
           </div>
         ))}
       </div>
-      {status?.previous && (
+      {!baseline && status?.previous && (
         <div className="small" style={{ textAlign: 'center' }}>
           Son testindeki puanın: <b>{status.previous.score}</b>
         </div>
@@ -50,13 +52,13 @@ function Intro({ status, onStart }) {
         Başla
       </button>
       <div className="small" style={{ textAlign: 'center', color: 'var(--sub2)' }}>
-        Bilimsel bir dikkat testinin (PVT-B) kısa hâlidir. Tanı aracı değildir; yalnızca kendi haftalık değişimini görmen içindir.
+        Bilimsel bir dikkat testinin (PVT-B) kısa hâlidir. Tanı aracı değildir; yalnızca kendi {baseline ? 'başlangıç noktanı' : 'haftalık değişimini'} görmen içindir.
       </div>
     </>
   );
 }
 
-function Run({ onDone, onAbort, onExit }) {
+function Run({ duration, onDone, onAbort, onExit }) {
   const [elapsed, setElapsed] = useState(0);
   const [shownAt, setShownAt] = useState(null); // uyaran ekranda mi
   const [counter, setCounter] = useState(0);
@@ -127,7 +129,7 @@ function Run({ onDone, onAbort, onExit }) {
           schedule();
         }
       }
-      if (el >= DURATION) {
+      if (el >= duration) {
         st.over = true;
         clearTimeout(st.timer);
         onDone({ rts: st.rts, falseStarts: st.falseStarts });
@@ -160,9 +162,9 @@ function Run({ onDone, onAbort, onExit }) {
       document.removeEventListener('visibilitychange', onHide);
       window.removeEventListener('keydown', onKey);
     };
-  }, [schedule, respond, onDone, onAbort]);
+  }, [schedule, respond, onDone, onAbort, duration]);
 
-  const left = Math.max(0, Math.ceil((DURATION - elapsed) / 1000));
+  const left = Math.max(0, Math.ceil((duration - elapsed) / 1000));
   return (
     <div
       className="pvt-area"
@@ -186,7 +188,7 @@ function Run({ onDone, onAbort, onExit }) {
         Testi Bitir
       </button>
       <div className="pvt-progress" aria-hidden="true">
-        <span style={{ width: `${Math.min(100, (elapsed / DURATION) * 100)}%` }} />
+        <span style={{ width: `${Math.min(100, (elapsed / duration) * 100)}%` }} />
       </div>
       <div className="small" style={{ textAlign: 'center' }}>
         {Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}
@@ -209,19 +211,21 @@ function Run({ onDone, onAbort, onExit }) {
   );
 }
 
-function Result({ status }) {
-  const r = status.done;
-  const prev = status.previous;
+function Result({ status, baseline }) {
+  const r = baseline ? status.baseline : status.done;
+  // Haftalik testte onceki test yoksa baslangic testiyle karsilastirilir
+  const prev = baseline ? null : (status.previous ?? status.baseline);
+  const than = status.previous ? 'Geçen teste' : 'Başlangıç testine';
   const diff = prev ? r.score - prev.score : null;
   return (
     <>
-      <h1 style={{ fontSize: 30, fontWeight: 700, marginTop: 24 }}>Bu haftanın odak puanı</h1>
+      <h1 style={{ fontSize: 30, fontWeight: 700, marginTop: 24 }}>{baseline ? 'Başlangıç odak puanın' : 'Bu haftanın odak puanı'}</h1>
       <div className="card" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, padding: 24 }}>
         <b style={{ fontSize: 64, letterSpacing: -2, lineHeight: 1 }}>{r.score}</b>
         <span className="sub">100 üzerinden</span>
         {diff != null && (
           <span style={{ fontWeight: 600, color: diff > 0 ? 'var(--green)' : 'var(--sub)' }}>
-            {diff > 0 ? `↑ Geçen teste göre +${diff}` : diff < 0 ? `↓ Geçen teste göre −${-diff}` : '→ Geçen testle aynı'}
+            {diff > 0 ? `↑ ${than} göre +${diff}` : diff < 0 ? `↓ ${than} göre −${-diff}` : `→ ${than} göre aynı`}
           </span>
         )}
       </div>
@@ -241,6 +245,7 @@ function Result({ status }) {
       </div>
       <div className="sub" style={{ fontSize: 15, lineHeight: 1.45 }}>
         {r.stimuli} sayaçtan {r.lapses} tanesinde geç kaldın (355 ms ve üstü). Puan; geç kalma ve erken dokunmalar azaldıkça yükselir. Uykusuzluk ve yorgunluk puanı düşürür.
+        {baseline && ' Bu senin başlangıç noktan; her pazar 3 dakikalık haftalık testle gelişimini Gelişim sayfasında göreceksin.'}
       </div>
       <Link to="/" className="btn btn-primary" style={{ height: 56, borderRadius: 28, marginTop: 6 }}>
         Bugün’e Dön
@@ -251,6 +256,7 @@ function Result({ status }) {
 
 export default function FocusTestPage() {
   const navigate = useNavigate();
+  const baseline = useSearchParams()[0].has('baslangic');
   const [status, setStatus] = useState(null);
   const [phase, setPhase] = useState('intro'); // intro | run | saving | result | aborted | error
   const [error, setError] = useState('');
@@ -261,24 +267,24 @@ export default function FocusTestPage() {
     focusTestApi
       .status()
       .then((st) => {
-        if (!st.available) return navigate('/', { replace: true });
+        if (!baseline && !st.available) return navigate('/', { replace: true });
         setStatus(st);
-        if (st.done) setPhase('result');
+        if (baseline ? st.baseline : st.done) setPhase('result');
       })
       .catch(() => navigate('/', { replace: true }));
-  }, [navigate]);
+  }, [navigate, baseline]);
 
   const save = useCallback(async (data) => {
     pending.current = data;
     setPhase('saving');
     try {
-      setStatus(await focusTestApi.submit(data));
+      setStatus(await (baseline ? focusTestApi.submitBaseline(data) : focusTestApi.submit(data)));
       setPhase('result');
     } catch (e) {
       setError(e.message);
       setPhase('error');
     }
-  }, []);
+  }, [baseline]);
   const [quit, setQuit] = useState(false); // kendisi mi bitirdi, uygulamadan mi cikti
   const abort = useCallback(() => {
     setQuit(false);
@@ -291,13 +297,14 @@ export default function FocusTestPage() {
 
   if (!status) return <Screen />;
 
-  if (phase === 'run') return <Run key={attempt} onDone={save} onAbort={abort} onExit={exit} />;
+  if (phase === 'run') return <Run key={attempt} duration={baseline ? BASELINE_DURATION : DURATION} onDone={save} onAbort={abort} onExit={exit} />;
 
   return (
     <Screen className="craving">
       {phase === 'intro' && (
         <Intro
           status={status}
+          baseline={baseline}
           onStart={() => {
             setAttempt((a) => a + 1);
             setPhase('run');
@@ -305,13 +312,13 @@ export default function FocusTestPage() {
         />
       )}
       {phase === 'saving' && <div className="sub" style={{ marginTop: 80, textAlign: 'center' }}>Sonuç hesaplanıyor…</div>}
-      {phase === 'result' && <Result status={status} />}
+      {phase === 'result' && <Result status={status} baseline={baseline} />}
       {phase === 'aborted' && (
         <>
           <h1 style={{ fontSize: 28, fontWeight: 700, marginTop: 40 }}>Test yarıda kaldı</h1>
           <div className="sub" style={{ fontSize: 17, lineHeight: 1.45 }}>
-            {quit ? 'Testi bitirmeden çıktın, sonuç kaydedilmedi.' : 'Uygulamadan çıktığın için ölçüm geçersiz oldu.'} Bugün gün bitene kadar
-            testi istediğin zaman baştan yapabilirsin.
+            {quit ? 'Testi bitirmeden çıktın, sonuç kaydedilmedi.' : 'Uygulamadan çıktığın için ölçüm geçersiz oldu.'}{' '}
+            {baseline ? 'Testi istediğin zaman baştan yapabilirsin.' : 'Bugün gün bitene kadar testi istediğin zaman baştan yapabilirsin.'}
           </div>
           <button className="btn btn-primary" onClick={() => setPhase('intro')}>
             Baştan Başla

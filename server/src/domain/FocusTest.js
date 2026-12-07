@@ -12,7 +12,11 @@ export const FOCUS_TEST = {
   falseStartMs: 100,
   lapseMs: 355,
   timeoutMs: 10_000, // bu kadar beklenirse tepki "kopma" sayilir ve test devam eder
+  minStimuli: 10,
 };
+
+// Hesap acilisindaki baslangic testi: ayni olcum, 1 dakikaya kisaltilmis (haftalik test 3 dakika kalir)
+export const BASELINE_TEST = { ...FOCUS_TEST, durationMs: 60_000, minStimuli: 8 };
 
 const median = (xs) => {
   const s = [...xs].sort((a, b) => a - b);
@@ -22,8 +26,9 @@ const median = (xs) => {
 
 export const FocusTest = {
   // Istemciden gelen ham tepki sureleri dogrulanir, olcumler sunucuda hesaplanir
-  score({ rts, falseStarts } = {}) {
-    if (!Array.isArray(rts) || rts.length < 10 || rts.length > 200) throw ValidationError('Test tamamlanmadı.');
+  score({ rts, falseStarts } = {}, { kind = 'weekly' } = {}) {
+    const min = (kind === 'baseline' ? BASELINE_TEST : FOCUS_TEST).minStimuli;
+    if (!Array.isArray(rts) || rts.length < min || rts.length > 200) throw ValidationError('Test tamamlanmadı.');
     if (!rts.every((x) => Number.isFinite(x) && x >= FOCUS_TEST.falseStartMs && x <= FOCUS_TEST.timeoutMs)) {
       throw ValidationError('Geçersiz tepki süresi.');
     }

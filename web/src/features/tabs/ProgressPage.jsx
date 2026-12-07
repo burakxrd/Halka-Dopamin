@@ -70,9 +70,36 @@ function FocusEmpty({ text }) {
   );
 }
 
-function FocusTestSection({ period, tests, prev }) {
+// Hesap acilisindaki 1 dakikalik baslangic testi: gelisimin cikis noktasi. Yapilmadiysa sonradan yapilabilir.
+function FocusBaseline({ baseline, last }) {
+  if (!baseline) {
+    return (
+      <Link to="/odak-testi?baslangic=1" className="link" style={{ fontSize: 15, minHeight: 36, display: 'flex', alignItems: 'center' }}>
+        Başlangıç testini yap (1 dakika)
+      </Link>
+    );
+  }
+  const diff = last ? last.score - baseline.score : null;
+  return (
+    <div className="small">
+      Başlangıç puanın {baseline.score} ({shortDate(baseline.day)})
+      {diff != null && <b style={{ color: diff > 0 ? 'var(--green)' : 'var(--sub)' }}> · başlangıçtan bu yana {diff > 0 ? `+${diff}` : diff < 0 ? `−${-diff}` : 'aynı'}</b>}
+    </div>
+  );
+}
+
+function FocusTestSection({ period, tests, prev, baseline }) {
   const text = FOCUS_TEXT[period];
-  if (!tests.length) return <FocusEmpty text={text.empty} />;
+  if (!tests.length) {
+    return (
+      <>
+        <FocusEmpty text={text.empty} />
+        <div style={{ padding: '0 4px' }}>
+          <FocusBaseline baseline={baseline} />
+        </div>
+      </>
+    );
+  }
   const last = tests[tests.length - 1];
   // Karsilastirma: donemdeki bir onceki test, yoksa donemden onceki son test
   const before = tests.length > 1 ? tests[tests.length - 2] : prev;
@@ -99,6 +126,7 @@ function FocusTestSection({ period, tests, prev }) {
           <div className="small">{text.more}</div>
         </>
       )}
+      <FocusBaseline baseline={baseline} last={last} />
     </div>
   );
 }
@@ -313,7 +341,7 @@ export default function ProgressPage() {
       {detailed && data && (
         <>
           <h2 className="h2">Odak testi</h2>
-          <FocusTestSection period={period} tests={data.focusTests ?? []} prev={data.focusPrev ?? null} />
+          <FocusTestSection period={period} tests={data.focusTests ?? []} prev={data.focusPrev ?? null} baseline={data.focusBaseline ?? null} />
         </>
       )}
 

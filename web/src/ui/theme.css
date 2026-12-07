@@ -512,3 +512,15 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .vs-score { display: flex; align-items: baseline; justify-content: center; flex-wrap: wrap; gap: 4px 12px; font-size: 16px; color: var(--sub); }
 .vs-score b { font-size: 28px; color: var(--text); font-variant-numeric: tabular-nums; }
 .vs-score small { flex-basis: 100%; text-align: center; font-size: 13px; }
+
+/* Bugun ekrani duzeni: bos ekrandaki buyuk Ekle, duzenleme listesi */
+.today-add { margin-top: 18vh; align-self: center; width: 168px; height: 168px; border-radius: 50%; border: 2px dashed var(--sub2); background: var(--card); color: var(--acc); font-size: 20px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; transition: transform .15s; }
+.today-add:active { transform: scale(.96); }
+.layout-list { display: flex; flex-direction: column; gap: 8px; }
+.layout-row { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 0 6px 0 12px; background: var(--card); border-radius: 14px; transition: transform .18s cubic-bezier(.3,.7,.3,1), box-shadow .18s; position: relative; }
+.layout-row.dragging { z-index: 2; box-shadow: 0 10px 28px rgba(0,0,0,.22); }
+.layout-remove { width: 28px; height: 28px; border-radius: 50%; border: 0; background: var(--red); flex: none; display: flex; align-items: center; justify-content: center; }
+.layout-remove span { width: 12px; height: 2.5px; border-radius: 2px; background: #fff; }
+.drag-handle { width: 48px; height: 48px; border: 0; background: transparent; color: var(--sub2); display: flex; align-items: center; justify-content: center; touch-action: none; cursor: grab; flex: none; }
+.layout-row.dragging .drag-handle { cursor: grabbing; }
+@media (prefers-reduced-motion: reduce) { .layout-row, .today-add { transition: none; } }

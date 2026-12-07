@@ -241,6 +241,19 @@ create table if not exists public.focus_tests (
 );
 alter table public.focus_tests enable row level security;
 
+-- Hesap acilisindaki 1 dakikalik baslangic odak testi: kullanici basina bir kez
+create table if not exists public.focus_baselines (
+  user_id      uuid primary key references public.users(id) on delete cascade,
+  score        int not null,
+  median_rt    int not null,
+  speed        numeric not null,
+  lapses       int not null,
+  false_starts int not null,
+  stimuli      int not null,
+  created_at   timestamptz not null default now()
+);
+alter table public.focus_baselines enable row level security;
+
 -- Bildirim aboneligi (Web Push): cihaz/tarayici basina bir kayit. Hesap degisirse ayni cihaz yeni kullaniciya gecer.
 create table if not exists public.push_subscriptions (
   endpoint   text primary key,

@@ -26,6 +26,15 @@ const fakeRepo = () => {
       rows.push({ userId, day, ...t });
       return true;
     },
+    baselines: new Map(),
+    async getBaseline(userId) {
+      return this.baselines.get(userId) ?? null;
+    },
+    async createBaseline(userId, t) {
+      if (this.baselines.has(userId)) return false;
+      this.baselines.set(userId, { day: '2000-01-01', ...t });
+      return true;
+    },
     async recent(userId, limit) {
       return rows.filter((r) => r.userId === userId).sort((a, b) => b.day.localeCompare(a.day)).slice(0, limit);
     },
@@ -63,4 +72,22 @@ test('odak testi: yalnizca pazar, haftada bir', async (t) => {
   assert.equal(after.done.score, 100);
   assert.equal(after.previous.score, 70);
   await assert.rejects(uc.submit('u1', { rts, falseStarts: 0 }), code('VALIDATION')); // ayni gun ikinci kez
+});
+
+test('baslangic odak testi: 1 dakika, gun fark etmez, bir kez', async () => {
+  const rts = Array(9).fill(280);
+  const r = FocusTest.score({ rts, falseStarts: 0 }, { kind: 'baseline' });
+  assert.equal(r.stimuli, 9);
+  assert.throws(() => FocusTest.score({ rts: Array(5).fill(280), falseStarts: 0 }, { kind: 'baseline' }), code('VALIDATION'));
+  assert.throws(() => FocusTest.score({ rts, falseStarts: 0 }), code('VALIDATION')); // haftalik test 9 uyaranla bitmez
+
+  const repo = fakeRepo();
+  for (const tz of [tzWhere(true), tzWhere(false)].filter(Boolean)) {
+    const uc = makeFocusTestUseCases({ focusTests: repo, timezone: tz });
+    const before = await uc.status('u' + tz);
+    assert.equal(before.baseline, null);
+    const after = await uc.submitBaseline('u' + tz, { rts, falseStarts: 1 });
+    assert.equal(after.baseline.score, Math.round((1 - 1 / 10) * 100));
+    await assert.rejects(uc.submitBaseline('u' + tz, { rts, falseStarts: 0 }), code('VALIDATION')); // ikinci kez
+  }
 });

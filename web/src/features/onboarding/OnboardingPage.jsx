@@ -102,7 +102,7 @@ export default function OnboardingPage() {
   const [params] = useSearchParams();
   const part = params.get('bolum');
   const { user } = useAuth();
-  const { update } = usePrefs();
+  const { prefs, update } = usePrefs();
   const slides = part === 'hedef' ? [] : intro(user.name.trim().split(/\s+/)[0]);
   const total = slides.length + (part === 'tanitim' ? 0 : 2);
   const [step, setStep] = useState(0);
@@ -125,8 +125,13 @@ export default function OnboardingPage() {
 
   const leave = async () => {
     if (part === 'tanitim') return navigate('/profil', { replace: true });
-    await update({ onboarded: true });
-    navigate('/', { replace: true });
+    if (prefs.onboarded) {
+      await update({ onboarded: true });
+      return navigate('/', { replace: true });
+    }
+    // Ilk kez: Bugun bos baslar (kullanici bloklari kendi ekler), ardindan 1 dakikalik baslangic odak testi
+    await update({ onboarded: true, todayLayout: [] });
+    navigate('/odak-testi?baslangic=1', { replace: true });
   };
 
   const finish = async () => {
