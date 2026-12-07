@@ -123,8 +123,19 @@ export const makeCircleRepository = (pool) => ({
   },
 
   // ---- Davetler ----
-  async createInvite(circleId, userId, code, expiresAt) {
-    await pool.query('insert into circle_invites (code, circle_id, created_by, expires_at) values ($1, $2, $3, $4)', [code, circleId, userId, expiresAt]);
+  // Yeni kod eklenir; grupta maxOpen'dan fazla kullanilmamis kod kalirsa en eskileri silinir (tek islemde)
+  async createInvite(circleId, userId, code, expiresAt, maxOpen) {
+    await pool.query(
+      `with added as (
+         insert into circle_invites (code, circle_id, created_by, expires_at) values ($1, $2, $3, $4) returning code
+       )
+       delete from circle_invites where code in (
+         select code from circle_invites
+          where circle_id = $2 and used_at is null
+          order by expires_at desc offset $5 - 1
+       )`,
+      [code, circleId, userId, expiresAt, maxOpen],
+    );
   },
   async findInvite(code) {
     const { rows } = await pool.query(

@@ -1,4 +1,4 @@
-import { Circle, CIRCLE_MAX_MEMBERS, INVITE_TTL_MS } from '../../domain/Circle.js';
+import { Circle, CIRCLE_MAX_MEMBERS, INVITE_MAX_OPEN, INVITE_TTL_MS } from '../../domain/Circle.js';
 import { NotFoundError, ValidationError } from '../../domain/errors.js';
 import { PREF_DEFAULTS, Prefs } from '../../domain/Prefs.js';
 import { todayIn } from '../../domain/dates.js';
@@ -21,7 +21,7 @@ export const makeCircleUseCases = ({ circles, habits, cravings, prefs, push, tim
       const code = Circle.newInviteCode();
       try {
         const expiresAt = new Date(Date.now() + INVITE_TTL_MS);
-        await circles.createInvite(circleId, userId, code, expiresAt);
+        await circles.createInvite(circleId, userId, code, expiresAt, INVITE_MAX_OPEN);
         return { code, expiresAt };
       } catch (e) {
         if (e.code !== '23505') throw e; // unique ihlali disinda hata

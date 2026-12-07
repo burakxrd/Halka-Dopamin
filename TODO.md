@@ -40,7 +40,6 @@ Numaralar 2026-12-07 kod taramasından (4 ajan, sayfa sayfa). Küçük numara da
 
 ## DevSecOps (Burak)
 
-- [ ] **#4** Davet kodu 4 karakter (~923 bin olasılık), saatte 10 kod üretilebiliyor, 48 saat geçerli. Kodu 6 karaktere çıkar, kullanıcı başına katılma/önizleme sınırı ekle, gruptaki açık davet sayısını sınırla. Davet bağlantı olarak paylaşılsın; kullanıcı kod yazmak zorunda kalmasın. _(Claude yapıyor)_
 - [ ] **#5** Ortak proje yazma uçlarında (proje aç/düzenle/sil, görev, paylaşım, beğeni) hiç sınır yok; paylaşım 500 KB fotoğraf taşıyabiliyor. İstek sınırı ve kullanıcı başına paylaşım sınırı ekle. _(Claude yapıyor)_
 - [ ] **#9** Alışkanlık, kategori, kriz, odak ve odak testi yazma uçlarında kullanıcı başına istek sınırı yok. Kategori sayısının üst sınırı yok; arşivleyip yeniden açarak sınırsız alışkanlık oluşuyor. Sınırları `domain/`'e koy, veritabanında zorla. _(Claude yapıyor)_
 - [ ] **#15** Ara veren üyenin bugün işlerini kapatıp kapatmadığı (`closedToday`, `closedCount`) `/api/circle` cevabında gidiyor. Ara verenlerde gönderme.

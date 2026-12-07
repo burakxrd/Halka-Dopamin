@@ -8,8 +8,8 @@ export const makeCircleRoutes = ({ circle, activities, limit, limits }) => {
   r.get('/', async (req, res) => res.json(await circle.get(req.userId)));
   r.post('/', async (req, res) => res.status(201).json(await circle.create(req.userId)));
   r.post('/invites', limits.invite, async (req, res) => res.status(201).json(await circle.newInvite(req.userId)));
-  r.get('/invites/:code', limit, async (req, res) => res.json(await circle.invitePreview(req.params.code)));
-  r.post('/join', limit, async (req, res) => ok(res, await circle.join(req.userId, req.body)));
+  r.get('/invites/:code', limit, limits.inviteTry, async (req, res) => res.json(await circle.invitePreview(req.params.code)));
+  r.post('/join', limit, limits.inviteTry, async (req, res) => ok(res, await circle.join(req.userId, req.body)));
   r.post('/support', limits.support, async (req, res) => ok(res, await circle.support(req.userId, req.body)));
   r.get('/avatars/:id', async (req, res) => {
     // Tarayici onbellegi oturuma bakmaz; istemci fotografi ozetine gore bellekte tutar
