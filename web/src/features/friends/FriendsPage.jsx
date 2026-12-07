@@ -7,6 +7,7 @@ import { usePoll } from '../../core/usePoll.js';
 import { play as playSound } from '../../core/sound.js';
 import { Alert, Screen, Sheet, Skeleton, Switch, useToast } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
+import { PhotoViewer } from '../../ui/photo.jsx';
 import { GAMES } from '../games/gameMeta.js';
 import WordStartSheet from '../games/WordStart.jsx';
 import { ICONS } from '../habits/habitMeta.js';
@@ -120,12 +121,22 @@ function Setup({ onCreated }) {
 const fmtAmount = (v) => String(+(+v).toFixed(1)).replace('.', ',');
 
 function Friend({ m, color, onPoke, onSupport }) {
+  const [viewing, setViewing] = useState(false); // fotografin buyuk hali
   return (
     <div className="friend">
       <div className="friend-head">
-        <span className="row-icon" style={{ background: color, borderRadius: '50%', fontWeight: 700, width: 38, height: 38, overflow: 'hidden' }}>
-          {m.avatar ? <img className="friend-photo" src={m.avatar} alt="" /> : initial(m.name)}
-        </span>
+        {m.avatar ? (
+          <button className="avatar-open" aria-label={`${m.me ? 'Profil' : m.name} fotoğrafını büyüt`} onClick={() => setViewing(true)}>
+            <span className="row-icon" style={{ borderRadius: '50%', width: 38, height: 38, overflow: 'hidden' }}>
+              <img className="friend-photo" src={m.avatar} alt="" />
+            </span>
+          </button>
+        ) : (
+          <span className="row-icon" style={{ background: color, borderRadius: '50%', fontWeight: 700, width: 38, height: 38 }}>
+            {initial(m.name)}
+          </span>
+        )}
+        {viewing && <PhotoViewer src={m.avatar} name={m.me ? 'Sen' : m.name} onClose={() => setViewing(false)} />}
         <span style={{ flex: 1, minWidth: 0 }}>
           <b style={{ display: 'block', fontSize: 17 }}>{m.me ? 'Sen' : m.name}</b>
           <span className="small" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>

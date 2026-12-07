@@ -7,6 +7,7 @@ import { getThemePref, setThemePref } from '../../core/theme.js';
 import { Alert, BackLink, PasswordField, Screen, Sheet, Switch, useToast } from '../../ui/components.jsx';
 import { play } from '../../core/sound.js';
 import { Sf } from '../../ui/sf.jsx';
+import { PhotoCropper, PhotoViewer } from '../../ui/photo.jsx';
 import { MODULES } from './ModulesPage.jsx';
 
 const THEMES = [
@@ -15,32 +16,18 @@ const THEMES = [
   { id: 'dark', label: 'Karanlık' },
 ];
 
-// Secilen fotograf telefonda 256x256'ya kirpilip kucultulur, sonra kaydedilir
-const AVATAR_PX = 256;
-async function shrinkPhoto(file) {
-  const url = URL.createObjectURL(file);
-  try {
-    const img = new Image();
-    img.src = url;
-    await img.decode();
-    const side = Math.min(img.naturalWidth, img.naturalHeight);
-    const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = AVATAR_PX;
-    canvas.getContext('2d').drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, AVATAR_PX, AVATAR_PX);
-    return canvas.toDataURL('image/jpeg', 0.85);
-  } finally {
-    URL.revokeObjectURL(url);
-  }
-}
-
+// Fotografa dokununca buyuk hali acilir; kamera dugmesi yeni fotograf secer, secilen fotograf kirpilir
 function AvatarPicker({ user, onSaved, toast }) {
   const input = useRef(null);
   const [busy, setBusy] = useState(false);
+  const [file, setFile] = useState(null); // kirpilacak dosya
+  const [viewing, setViewing] = useState(false);
   const save = async (image, message) => {
     setBusy(true);
     try {
       const { user: u } = await profileApi.setAvatar(image);
       onSaved(u);
+      setFile(null);
       toast(message);
     } catch (e) {
       toast(e.message || 'Fotoğraf yüklenemedi.');
@@ -48,30 +35,39 @@ function AvatarPicker({ user, onSaved, toast }) {
       setBusy(false);
     }
   };
-  const pick = async (e) => {
-    const file = e.target.files?.[0];
+  const choose = () => input.current?.click();
+  const pick = (e) => {
+    const f = e.target.files?.[0];
     e.target.value = '';
-    if (!file) return;
-    try {
-      await save(await shrinkPhoto(file), 'Profil fotoğrafın güncellendi');
-    } catch {
-      toast('Bu fotoğraf açılamadı. Başka bir fotoğraf dene.');
-    }
+    if (f) setFile(f);
   };
+  const letter = user.name.charAt(0).toLocaleUpperCase('tr-TR');
   return (
     <>
-      <button className="profile-avatar-btn" disabled={busy} onClick={() => input.current?.click()} aria-label={user.avatar ? 'Profil fotoğrafını değiştir' : 'Profil fotoğrafı ekle'}>
-        <span className="profile-avatar">{user.avatar ? <img src={user.avatar} alt="" /> : user.name.charAt(0).toLocaleUpperCase('tr-TR')}</span>
-        <span className="cam" aria-hidden="true">
+      <span className="profile-avatar-btn">
+        {user.avatar ? (
+          <button className="avatar-open" aria-label="Profil fotoğrafını büyüt" onClick={() => setViewing(true)}>
+            <span className="profile-avatar">
+              <img src={user.avatar} alt="" />
+            </span>
+          </button>
+        ) : (
+          <button className="avatar-open" style={{ cursor: 'pointer' }} aria-label="Profil fotoğrafı ekle" onClick={choose}>
+            <span className="profile-avatar">{letter}</span>
+          </button>
+        )}
+        <button className="cam" disabled={busy} aria-label={user.avatar ? 'Profil fotoğrafını değiştir' : 'Profil fotoğrafı ekle'} onClick={choose}>
           <Sf name="camera" size={15} stroke={2.2} />
-        </span>
-      </button>
+        </button>
+      </span>
       <input ref={input} type="file" accept="image/*" hidden onChange={pick} />
       {user.avatar && (
         <button className="text-btn" style={{ fontSize: 14, minHeight: 28, color: 'var(--sub)' }} disabled={busy} onClick={() => save(null, 'Profil fotoğrafı kaldırıldı')}>
           Fotoğrafı kaldır
         </button>
       )}
+      {file && <PhotoCropper file={file} busy={busy} onCancel={() => setFile(null)} onSave={(img) => save(img, 'Profil fotoğrafın güncellendi')} />}
+      {viewing && user.avatar && <PhotoViewer src={user.avatar} name={user.name} onClose={() => setViewing(false)} />}
     </>
   );
 }

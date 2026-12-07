@@ -26,7 +26,7 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 
 - Arkadaş grubuna "Ortak Projeler" geldi. Grup bir konu seçip projeyi birkaç cümleyle anlatıyor; herkes projede kendi görevini üstleniyor, yaptığını kısa notla paylaşıyor, arkadaşlarının paylaşımlarını beğenebiliyor. İlerleme çubuğu biten görev sayısını gösteriyor. Grupta aynı anda en fazla 3 proje açık olabiliyor. Eski "ortak hedef" kaybolmadan bir projeye taşındı.
 - Alışkanlıklar: aynı anda en fazla 10 aktif alışkanlık. Sayılı alışkanlıklarda her dokunuşta kaç eklenecek seçilebiliyor (100 şınavda 10'ar, 1000 sayfada 100'er önerilir); hedef dolunca "tamamlandı" yazıyor ama saymaya devam ediyor. Simge sayısı 11'den 38'e çıktı.
-- Arkadaşlar: oyunlara skor geldi, Gizli Kelime tek başına da oynanıyor (4–7 harf, 300+ kelime). Arkadaşların sayılı alışkanlıklarda tamamlamasalar da ne kadar yaptığını görüyorsun ("40/100 şınav"). Herkes profil fotoğrafı yükleyebiliyor; fotoğraf profilde ve arkadaş grubunda görünüyor.
+- Arkadaşlar: oyunlara skor geldi, Gizli Kelime tek başına da oynanıyor (4–7 harf, 300+ kelime). Arkadaşların sayılı alışkanlıklarda tamamlamasalar da ne kadar yaptığını görüyorsun ("40/100 şınav"). Herkes profil fotoğrafını kırparak yükleyebiliyor; fotoğraf profilde ve arkadaş grubunda görünüyor, dokununca büyüyor.
 - Yeni hesaplarda Bugün ekranı yalnızca büyük bir "Ekle" düğmesiyle başlıyor; kişi bölümleri kendisi ekleyip sürükleyerek sıralıyor (eski hesapların ekranı değişmedi). Hesap açılışında 1 dakikalık başlangıç odak testi var, her pazar 3 dakikalık haftalık test çıkıyor ve Gelişim'de başlangıçtan bu yana değişim görünüyor.
 
 ## 2026-12-06 Pazar — Burak

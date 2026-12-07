@@ -533,8 +533,28 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .avatar, .profile-avatar { overflow: hidden; }
 .avatar img, .profile-avatar img, .friend-photo { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
 .profile-avatar-btn { position: relative; border: 0; padding: 0; background: none; border-radius: 50%; }
-.profile-avatar-btn .cam { position: absolute; right: -2px; bottom: -2px; width: 30px; height: 30px; border-radius: 50%; background: var(--acc); color: #fff; display: flex; align-items: center; justify-content: center; border: 2.5px solid var(--bg); }
+.profile-avatar-btn .cam { border: 2.5px solid var(--bg); padding: 0; position: absolute; right: -2px; bottom: -2px; width: 30px; height: 30px; border-radius: 50%; background: var(--acc); color: #fff; display: flex; align-items: center; justify-content: center; border: 2.5px solid var(--bg); }
 
 /* Arkadasin bugunku ilerlemesi (yarim kalanlar da) */
 .done-list span.partial { background: transparent; border: 1px dashed var(--line); }
 .done-list span .amount { padding: 0; background: none; border: 0; color: var(--sub); font-variant-numeric: tabular-nums; }
+
+/* Profil fotografi: tam ekran goruntuleme ve kirpma */
+.photo-layer { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.92); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 16px; animation: hfade .25s ease both; }
+.photo-scrim { position: absolute; inset: 0; border: 0; background: transparent; }
+.photo-view { position: relative; display: flex; flex-direction: column; align-items: center; gap: 14px; pointer-events: none; }
+.photo-view img { width: min(86vw, 420px); height: min(86vw, 420px); border-radius: 50%; object-fit: cover; box-shadow: 0 20px 60px rgba(0,0,0,.5); animation: photoin .3s var(--ease) both; }
+.photo-view b { color: #fff; font-size: 20px; }
+.photo-close { position: absolute; top: calc(16px + env(safe-area-inset-top)); right: 16px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255,255,255,.15); color: #fff; font-size: 28px; line-height: 1; }
+@keyframes photoin { from { transform: scale(.85); opacity: 0; } }
+.photo-layer.crop { justify-content: flex-start; padding-top: calc(12px + env(safe-area-inset-top)); }
+.crop-bar { width: 100%; max-width: 430px; display: flex; align-items: center; justify-content: space-between; color: #fff; }
+.crop-bar .nav-btn { color: #fff; }
+.crop-stage { position: relative; width: min(88vw, 380px); aspect-ratio: 1; overflow: hidden; touch-action: none; cursor: grab; margin-top: 24px; border-radius: 8px; outline: none; }
+.crop-stage:focus-visible { box-shadow: 0 0 0 3px var(--acc); }
+.crop-stage img { position: absolute; max-width: none; user-select: none; pointer-events: none; }
+.crop-mask { position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 999px rgba(0,0,0,.6); border: 2px solid rgba(255,255,255,.85); pointer-events: none; }
+.crop-zoom { width: min(88vw, 380px); display: flex; align-items: center; gap: 12px; color: #fff; }
+.crop-zoom input { flex: 1; accent-color: var(--acc); }
+.avatar-open { border: 0; padding: 0; background: none; border-radius: 50%; cursor: zoom-in; }
+@media (prefers-reduced-motion: reduce) { .photo-layer, .photo-view img { animation: none; } }
