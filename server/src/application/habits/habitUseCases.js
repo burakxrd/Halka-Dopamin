@@ -4,7 +4,7 @@ import { ConflictError, ValidationError } from '../../domain/errors.js';
 import { addDays, daysInMonth, diffDays, isDay, todayIn, weekday } from '../../domain/dates.js';
 
 const EDITABLE_DAYS_BACK = 2; // "Unuttugun bir gunu 2 gun icinde duzeltebilirsin"
-const HISTORY_DAYS = 400; // seri hesaplari icin geriye bakilan en uzun sure
+export const HISTORY_DAYS = 400; // seri hesaplari icin geriye bakilan en uzun sure
 export const SHORT_DAYS = 62; // haftalik/aylik/aralikli vade icin yeterli; seriler cogu zaman bundan kisa
 const DEFAULT_CATEGORIES = ['Sabah rutini', 'Sağlık', 'Zihin ve odak', 'Telefon kullanımı', 'Akşam'];
 const MOODS = ['hard', 'flat', 'good', 'great']; // Zor / Durgun / Iyi / Harika

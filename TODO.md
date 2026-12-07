@@ -26,7 +26,6 @@ Numaralar 2026-12-07 kod taramasından (4 ajan, sayfa sayfa). Küçük numara da
 
 ## Backend (Muhammet, Caner)
 
-- [ ] **#7** Bahçe ekranındaki genel seri her 1 Ocak'ta sıfırlanıyor (`progressUseCases.chain` yalnızca yılbaşından beri okuyor). Bugün ekranındaki seriyle aynı hesabı kullan. _(Claude yapıyor)_
 - [ ] **#10** "En fazla N" kuralları yalnızca JS'te: 10 aktif alışkanlık, 3 aktif proje, aynı türden tek aktif oyun. Aynı anda gelen iki istek sınırı aşıyor. Veritabanında zorla (kilit + sayım tek transaction'da ya da unique index) ve N / N+1 testi yaz. _(Claude yapıyor)_
 - [ ] **#11** Toplu alışkanlık ekleme (`createMany`) tek transaction'da değil ve kategori adı doğrulaması ilk kayıttan sonra çalışıyor; yarısı eklenip Kütüphane akışı tıkanıyor. Önce hepsini doğrula, sonra tek transaction'da yaz. _(Claude yapıyor)_
 - [ ] **#14** Yanlış hata türleri: bulunamadı / senin değil için `NotFoundError` (404) kullan (alışkanlık, oyun, proje, odak seansı); zaten var için `ConflictError` (odak testi); çok fazla için `TooManyRequestsError` (alışkanlık sınırı).
