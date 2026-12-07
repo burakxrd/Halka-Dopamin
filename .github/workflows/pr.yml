@@ -1,0 +1,105 @@
+name: PR kontrolleri
+
+# Her PR'da calisir. Hepsi gecmeden PR birlestirilmez (kural CLAUDE.md'de; repo private ve ucretsiz
+# oldugu icin GitHub bunu zorlamiyor, kirmizi PR'i birlestiren gorunur).
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  pull_request_review:
+    types: [submitted, dismissed]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test, lint, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            server/package-lock.json
+            web/package-lock.json
+      - run: |
+          npm ci --prefix server --no-audit --no-fund
+          npm ci --prefix web --no-audit --no-fund
+          npm run check
+
+  audit:
+    name: Bagimlilik taramasi
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      # Yalnizca canli koddaki (dev olmayan) yuksek ve kritik aciklar PR'i durdurur
+      - run: |
+          npm audit --prefix server --omit=dev --audit-level=high
+          npm audit --prefix web --omit=dev --audit-level=high
+
+  secrets:
+    name: Gizli anahtar taramasi
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      # Yalnizca bu PR'in commit'leri taranir
+      - env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          docker run --rm -v "$PWD:/repo" -w /repo ghcr.io/gitleaks/gitleaks:v8.30.1 \
+            git --no-banner --redact --log-opts="$BASE..$HEAD" .
+
+  schema:
+    name: Veritabani semasi korumasi
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      # schema.sql her konteyner acilisinda calisir. Veri silebilecek ya da degistirebilecek yeni kod
+      # varsa PR durur. Gecmesi icin Burak PR'i inceler ve "Approve" verir; onay yalnizca verildigi
+      # commit icin gecerlidir, yeni commit gelirse yeniden onay gerekir. Burak'in kendi PR'i onaysiz gecer.
+      - env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          OWNER: burakxrd
+        run: |
+          # Eklenen satirlar oldugu gibi, tek metin olarak taranir (komut satirlara bolunse de yakalanir).
+          # Yorumlar bilerek silinmez: '--' bir metin icinde gecebilir ve arkasindaki komutu gizleyebilir.
+          # Bedeli: yorumda gecen supheli kelime de onay ister.
+          added=$(git diff "$BASE...$HEAD" -- server/src/infrastructure/db/schema.sql | grep '^+[^+]' | cut -c2- \
+            | tr '\n' ' ' | tr -s '[:space:]' ' ' | tr '[:upper:]' '[:lower:]' || true)
+          # Bilerek genis: supheli her kelime onay ister (zararsiz "drop not null" da dahil)
+          pattern='\b(drop|delete|update|truncate|rename|execute|grant|revoke)\b|\bdo \$|\balter [^;]*\btype\b'
+          risky=$(printf '%s' "$added" | grep -oE "$pattern" | sort -u || true)
+          if [ -z "$risky" ]; then echo "Semada yikici olabilecek degisiklik yok."; exit 0; fi
+          echo "Semada veri silebilecek ya da degistirebilecek kod var:"; printf '%s\n' "$risky"
+          if [ "$AUTHOR" = "$OWNER" ]; then echo "PR Burak'in, onay gerekmez."; exit 0; fi
+          approved=$(gh api "repos/$REPO/pulls/$PR/reviews" --paginate \
+            --jq "[.[] | select(.user.login == \"$OWNER\" and .state == \"APPROVED\" and .commit_id == \"$HEAD\")] | length")
+          if [ "${approved:-0}" -gt 0 ]; then echo "Burak bu commit'i onayladi."; exit 0; fi
+          echo "::error::Bu degisiklik Burak'in onayini ister. Burak PR'i inceleyip 'Approve' verir (yeni commit gelirse yeniden)."
+          exit 1

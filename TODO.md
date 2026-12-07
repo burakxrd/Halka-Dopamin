@@ -1,10 +1,47 @@
 # Yapılacaklar
 
-Herkes işini buradan alır. Biten görevi listeden sil. En önemli iş en üstte durur.
+Herkes kendi alanının bölümünden iş alır (alanlar CLAUDE.md'de). Biten görevi listeden sil. Her bölümde en önemli iş en üstte durur.
+
+- **Frontend:** Yiğit, Kaan
+- **Backend:** Muhammet, Caner
+- **DevSecOps:** Burak
+
+Ayrıntılı görev tarifleri (1 ve 2) en altta.
 
 ---
 
-## 1. Mobilde "Uygulamayı indir" bandı (Burak'tan, Yiğit'e)
+## Frontend (Yiğit, Kaan)
+
+- [ ] Mobilde "Uygulamayı indir" bandı. Tarifi aşağıda (1).
+- [ ] Dürtme bildirimi büyük ölçüde yapıldı (service worker, abonelik, gönderim). Tarifteki (2) adımlarla karşılaştır, eksik kalanı tamamla ya da bu satırı sil.
+- [ ] Hata olunca boş kalan ekranlar: `ProfilePage`, `WidgetPage`, `ChainPage`, `FocusPage`, `HabitsPage`, `StreakBrokenPage`, `HabitDetailPage`. Hata mesajı ve "tekrar dene" göster.
+- [ ] Uygulama "bugün"ü bazı yerlerde cihaz saatinden (UTC) hesaplıyor (`HabitDetailPage`, `TodayPage`, `calm/programData`). Gece 00:00–03:00 arası yanlış gün çıkıyor; sunucunun `today` değerini kullan.
+- [ ] Kayıt ekranındaki "Kullanım Koşulları" ve "Gizlilik" yazıları gerçek sayfalara bağlansın (App Store için de gerekli).
+- [ ] Oyun ekranı 3 saniyede bir sunucuya soruyor. Sıra sende değilken aralığı uzat.
+
+## Backend (Muhammet, Caner)
+
+- [ ] Arkadaşlar ekranı: sunucu her üye için ayrı sorgu atıyor, istemci bunu 30 saniyede bir tekrarlıyor. Üyelerin skorlarını tek sorguda al; yoklamayı 60 saniyeye çıkarmak için frontend'e haber ver.
+- [ ] Hesap silme ve gruptan ayrılma tek transaction'da çalışsın (`deleteAccount`, `PgCircleRepository.removeMember`). Şu an yarıda kalırsa veri yarım siliniyor.
+- [ ] Toplu alışkanlık ekleme (`createMany`) tek transaction'da çalışsın. Uzun kategori adında bir kısmı eklenip kalıyor.
+- [ ] Aynı anda tek aktif oyun kuralı için `games` tablosuna partial unique index ekle. Şu an iki istek aynı anda gelirse iki oyun açılıyor.
+- [ ] Profil özeti 2000 yılından beri bütün kayıtları çekiyor. Sayıları SQL'de hesapla.
+- [ ] "Bulunamadı" ve "üye değilsin" hataları 400 yerine 404/403 dönsün (`NotFoundError`, `ForbiddenError` ekle).
+- [ ] Şemaya `CHECK` kısıtları (kind, measure, frequency, status, outcome) ve eksik indeksler (`games.circle_id`, `circle_invites.circle_id`, `habits.category_id`) ekle.
+- [ ] Arkadaş grubu use case'lerine test yaz: üye sınırı, davet süresi, dürtme sınırı, ayrılınca temizlik.
+
+## DevSecOps (Burak)
+
+- [ ] Apple ile açılan hesapta silme ve ilk şifre belirleme için e-postayla gelen kod iste. Şu an çalınan oturum anahtarıyla "SİL" yazılıp hesap silinebiliyor.
+- [ ] Dürtme, destek, dışa aktarma, davet kodu ve oyun uçlarına kullanıcı başına istek sınırı ekle.
+- [ ] Aynı isimde iki aktif alışkanlığı veritabanı da engellesin (unique index). Önce mevcut tekrar eden kayıtlar temizlenmeli (veri silme, `sema-onayli` gerekir).
+
+---
+
+## Görev tarifleri
+
+
+### 1. Mobilde "Uygulamayı indir" bandı (Burak'tan, Yiğit'e)
 
 **Amaç:** Site telefondan açılınca alttan "Halka'yı telefonuna indir" bandı çıksın. Bilgisayarda hiç çıkmasın, uygulama zaten yüklüyse de çıkmasın. Android'de Chrome'un kendi "Uygulamayı yükle" penceresi açılsın, iPhone'da da ana ekrana ekleme adımları gösterilsin.
 
@@ -37,7 +74,7 @@ Site zaten yüklenebilir bir web uygulaması (PWA): `web/public/manifest.webmani
 - iPhone Safari'de talimat çıkmalı. Ana ekrandan açılınca bant çıkmamalı.
 - Bilgisayarda bant hiç çıkmamalı.
 
-## 2. Dürtme bildirimi (Web Push), bildirim izni alındıktan sonra (Burak'tan, Yiğit'e, 1'den sonra)
+### 2. Dürtme bildirimi (Web Push), bildirim izni alındıktan sonra (Burak'tan, Yiğit'e, 1'den sonra)
 
 **Amaç:** Biri seni dürttüğünde telefonuna bildirim gelsin. Bildirim izni sadece kullanıcı bir butona bastığında istensin. İzin verilmediyse ya da "Arkadaşlar" bildirimi kapalıysa hiçbir şey gönderilmesin.
 
@@ -77,30 +114,3 @@ Site zaten yüklenebilir bir web uygulaması (PWA): `web/public/manifest.webmani
 **Kapsam dışı:** Capacitor telefon uygulamalarında bildirim farklı yoldan çalışır (FCM/APNs ve `@capacitor/push-notifications`), o ayrı bir görev. Sabah, seri ve akşam hatırlatmaları da sonra gelecek; ama aynı altyapıyı kullanacakları için bu işi onlara uygun kur.
 
 ---
-
-## Kod incelemesinden çıkan öneriler
-
-Yiğit, kod incelemesinden çıkardığın görevleri buraya ekle.
-
-Burak'ın kod taramasından (2026-12-07). Önem sırasına göre; her biri yarım günlük iş:
-
-**Hatalar ve güvenlik**
-- [ ] Apple ile açılan hesapta silme ve ilk şifre belirleme için e-postayla gelen kod iste. Şu an çalınan oturum anahtarıyla "SİL" yazılıp hesap silinebiliyor.
-- [ ] Hesap silme ve gruptan ayrılma tek transaction'da çalışsın (`deleteAccount`, `PgCircleRepository.removeMember`). Şu an yarıda kalırsa veri yarım siliniyor.
-- [ ] Toplu alışkanlık ekleme (`createMany`) tek transaction'da çalışsın. Uzun kategori adında bir kısmı eklenip kalıyor.
-- [ ] Aynı anda tek aktif oyun kuralı için `games` tablosuna partial unique index ekle. Şu an iki istek aynı anda gelirse iki oyun açılıyor.
-- [ ] Aynı isimde iki aktif alışkanlığı veritabanı da engellesin (unique index). Önce mevcut tekrar eden kayıtlar temizlenmeli; bu bir veri silme işi, Burak'ın onayıyla yapılır.
-- [ ] Dürtme, destek, dışa aktarma, davet kodu ve oyun uçlarına kullanıcı başına istek sınırı ekle.
-
-**Kullanıcının fark edeceği iyileştirmeler**
-- [ ] Arkadaşlar ekranı: sunucu her üye için ayrı sorgu atıyor ve bunu 30 saniyede bir tekrarlıyor. Üyelerin skorlarını tek sorguda al, yoklamayı 60 saniyeye çıkar.
-- [ ] Oyun ekranı 3 saniyede bir sunucuya soruyor. Sıra sende değilken aralığı uzat.
-- [ ] Profil özeti 2000 yılından beri bütün kayıtları çekiyor. Sayıları SQL'de hesapla.
-- [ ] Uygulama "bugün"ü bazı yerlerde cihaz saatinden (UTC) hesaplıyor (`HabitDetailPage`, `TodayPage`, `calm/programData`). Gece 00:00–03:00 arası yanlış gün çıkıyor; sunucunun `today` değerini kullan.
-- [ ] Hata olunca boş kalan ekranlar: `ProfilePage`, `WidgetPage`, `ChainPage`, `FocusPage`, `HabitsPage`, `StreakBrokenPage`, `HabitDetailPage`. Hata mesajı ve "tekrar dene" göster.
-- [ ] Kayıt ekranındaki "Kullanım Koşulları" ve "Gizlilik" yazıları gerçek sayfalara bağlansın.
-
-**Kod temizliği**
-- [ ] "Bulunamadı" ve "üye değilsin" hataları 400 yerine 404/403 dönsün (`NotFoundError`, `ForbiddenError` ekle).
-- [ ] Şemaya `CHECK` kısıtları (kind, measure, frequency, status, outcome) ve eksik indeksler (`games.circle_id`, `circle_invites.circle_id`, `habits.category_id`) ekle.
-- [ ] Arkadaş grubu use case'lerine test yaz: üye sınırı, davet süresi, dürtme sınırı, ayrılınca temizlik.

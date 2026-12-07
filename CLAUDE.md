@@ -4,6 +4,31 @@ Halka is a habit and digital balance app. The server is in `server/` (Node + Exp
 
 Talk to the team in Turkish. Write code comments, commit messages and `WORKLOG.md` in Turkish too.
 
+## Team and areas
+
+Each area has owners. Work inside your own area; nobody waits for anybody else.
+
+| Area | Owners | Files |
+|---|---|---|
+| Frontend (UI/UX decisions) | Yiğit, Kaan | `web/src/` |
+| Backend (API, data, schema) | Muhammet, Caner | `server/src/`, `schema.sql` |
+| DevSecOps (security, bugs, pipeline) | Burak | `CLAUDE.md`, `.claude/`, `.github/`, `Dockerfile`, login and session code (see `.github/CODEOWNERS`) |
+
+- Take work from your area's section in `TODO.md`. If a job needs a change in another area, keep that change as small as possible and say so in the PR description. If it needs more than that, add a task to the other area's section instead.
+- Files listed in `.github/CODEOWNERS` belong to Burak. A PR that touches them waits for his approval. Everything else is merged once the automatic checks pass.
+- The repo is private on the free plan, so GitHub does not enforce these rules. They are enforced by people and made visible: Claude is not allowed to push to `main`, and a direct push to `main` opens an issue for Burak.
+
+## How a change lands
+
+1. Start a branch from an up-to-date `main`: `git switch -c <area>/<short-name>` (for example `frontend/indir-bandi`, `backend/tek-sorgu`).
+2. Keep the PR small: one job, ideally one area. Open it with `gh pr create`. Write in Turkish what changed and how you checked it.
+3. The PR checks run: test, lint, build, dependency audit, secret scan, schema guard. All of them must pass. If one fails, fix it in the same PR.
+4. Codex and Claude may leave review comments. They do not block the PR; read them and fix what is right. Burak may also ask Claude to fix a PR based on those comments.
+5. When the checks pass (and Burak approves, if his files are touched), merge with "Squash and merge". The merge to `main` deploys the site.
+6. The other owner of your area reads the merged change on their own day. If they find a problem, they add a task to `TODO.md`. This review never blocks a merge.
+
+A schema change that could delete or rewrite data (`DROP`, `DELETE`, `UPDATE`, `TRUNCATE`, rename, type change, `DO` blocks) stops the schema guard. It passes only after Burak approves the PR on its latest commit.
+
 ## How to work
 
 The goal: plan everything up front, ask everything up front, then work without stopping until the job is done.
@@ -17,7 +42,7 @@ The goal: plan everything up front, ask everything up front, then work without s
    - the requirement turns out to contradict itself.
    Make small decisions yourself and list them in the closing summary.
 5. **Check.** Go through the "Before you finish" checklist below. Do not say "done" before `npm run check` (test, lint, build) passes. Use `superpowers:verification-before-completion`.
-6. **Close.** Add the `WORKLOG.md` entry, commit, and give a short summary. Pushing means deploying to production, so push only with approval.
+6. **Close.** Add the `WORKLOG.md` entry, commit, push the branch and open a PR (see "How a change lands"). Never push to `main` directly: merging to `main` deploys to production.
 
 ## Writing code
 
@@ -62,7 +87,7 @@ Each rule below comes from a real bug in this repo. Check the ones your change t
 
 Only Burak (`burakxrd`) edits `CLAUDE.md`, `.claude/` and `.github/`.
 - If you are working for someone else, do not edit these files. A hook in `.claude/settings.json` blocks it. Write the rule you want to the user so they can pass it to Burak.
-- If someone else pushes a change to these files to `main`, a GitHub workflow opens an issue and assigns it to Burak.
+- If a change to these files reaches `main` from someone else, a GitHub workflow opens an issue and assigns it to Burak.
 - Do not get around the hook (by changing the git user, editing the file in another way, or turning the hook off).
 
 ## Skills
@@ -94,9 +119,9 @@ Everyone has their own working day. The days and who works when are in `WORKLOG.
 
 ## Deploying
 
-- A push to `main` that changes the code running on the site (`server/`, `web/` except `android` and `ios`, `Dockerfile`, package files) starts GitHub Actions. Test, lint and build run, the image is published to `ghcr.io/joygun-arch/halka-dopamin:latest`, and Watchtower on the server refreshes halka.aegis.net.tr within a minute.
+- A push to `main` that changes the code running on the site (`server/`, `web/` except `android` and `ios`, `Dockerfile`, package files) starts GitHub Actions. Test, lint and build run, the image is published to `ghcr.io/burakxrd/halka-dopamin:latest`, and Watchtower on the server refreshes halka.aegis.net.tr within a minute.
 - If only the log, README or CLAUDE.md changes, CI does not start.
 - GitHub skips CI if `[skip ci]` appears anywhere in the commit message. If you do a job in several commits, put it on the intermediate commits and leave it off the last one, so the site updates once when the job is done. Do not write it into a commit message by accident.
-- Do not push broken code to `main`.
+- Do not push to `main` directly. Changes reach `main` only through a PR whose checks passed.
 - The database schema is updated from `schema.sql` every time the container starts. Changes must be safe to run again, so use guards like `IF NOT EXISTS`. Do not write destructive changes (`DROP`, deleting a column) without approval.
 - Secrets (`.env`, Supabase password, Resend key) do not go into the repo.
