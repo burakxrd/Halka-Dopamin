@@ -1,7 +1,7 @@
 import { Router } from 'express';
 
 // Profil: ozet, ad, sifre, veri indirme, hesap silme (oturum ister)
-export const makeProfileRoutes = ({ profile, limit = (_q, _s, n) => n() }) => {
+export const makeProfileRoutes = ({ profile, limit = (_q, _s, n) => n(), limits }) => {
   const r = Router();
   r.get('/summary', async (req, res) => res.json(await profile.summary(req.userId)));
   r.patch('/', async (req, res) => res.json({ user: await profile.rename(req.userId, req.body) }));
@@ -16,7 +16,7 @@ export const makeProfileRoutes = ({ profile, limit = (_q, _s, n) => n() }) => {
     const { token } = await profile.changePassword(req.userId, req.body);
     res.json({ ok: true, token });
   });
-  r.get('/export', async (req, res) => {
+  r.get('/export', limits.export, async (req, res) => {
     res.setHeader('Content-Disposition', 'attachment; filename="halka-verilerim.json"');
     res.json(await profile.exportData(req.userId));
   });

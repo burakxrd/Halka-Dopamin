@@ -32,7 +32,6 @@ Ayrıntılı görev tarifleri (1 ve 2) en altta.
 
 ## DevSecOps (Burak)
 
-- [ ] Dürtme, destek, dışa aktarma, davet kodu ve oyun uçlarına kullanıcı başına istek sınırı ekle.
 - [ ] Aynı isimde iki aktif alışkanlığı veritabanı da engellesin (unique index). Önce mevcut tekrar eden kayıtlar temizlenmeli (veri silme, `sema-onayli` gerekir).
 
 ---
