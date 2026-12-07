@@ -1,6 +1,33 @@
 const UUID_RE = /^[0-9a-f-]{36}$/i;
 
 /** @returns {import('../../application/ports.js').CircleRepository} */
+// Bir transaction icinde (client) gruptan ayrilma adimlari. Hesap silme de bunu kullanir.
+export const leaveCircle = async (client, circleId, userId) => {
+  await client.query('delete from circle_members where circle_id = $1 and user_id = $2', [circleId, userId]);
+  // Yalnizca suren oyunlar kapanir; bitenler ve skorlar kalir (skor tablosu zaten yalnizca uyeleri gosterir)
+  await client.query(`delete from games where circle_id = $1 and $2 in (player1, player2) and status = 'active'`, [circleId, userId]);
+  await client.query('delete from circle_pokes where circle_id = $1 and $2 in (from_user, to_user)', [circleId, userId]);
+  // Ayrilanin kullanilmamis davetleri gecersiz: ayrildiktan sonra gruba kimse onun davetiyle girmesin
+  await client.query('delete from circle_invites where circle_id = $1 and created_by = $2 and used_at is null', [circleId, userId]);
+  // Son uye de ayrildiysa cemberi tamamen kaldir
+  await client.query('delete from circles c where c.id = $1 and not exists (select 1 from circle_members where circle_id = c.id)', [circleId]);
+};
+
+export const inTransaction = async (pool, fn) => {
+  const client = await pool.connect();
+  try {
+    await client.query('begin');
+    const r = await fn(client);
+    await client.query('commit');
+    return r;
+  } catch (e) {
+    await client.query('rollback').catch(() => {}); // asil hata asagida firlatilir
+    throw e;
+  } finally {
+    client.release();
+  }
+};
+
 export const makeCircleRepository = (pool) => ({
   async membershipOf(userId) {
     const { rows } = await pool.query(
@@ -101,13 +128,9 @@ export const makeCircleRepository = (pool) => ({
     }
   },
 
+  // Gruptan ayrilma tek transaction'da: yarida kalirsa hicbiri olmaz.
   async removeMember(circleId, userId) {
-    await pool.query('delete from circle_members where circle_id = $1 and user_id = $2', [circleId, userId]);
-    // Gruptan ayrilanla surmekte olan oyunlar da kapanir
-    await pool.query('delete from games where circle_id = $1 and $2 in (player1, player2)', [circleId, userId]);
-    await pool.query('delete from circle_pokes where circle_id = $1 and $2 in (from_user, to_user)', [circleId, userId]);
-    // Son uye de ayrildiysa cemberi tamamen kaldir
-    await pool.query('delete from circles c where c.id = $1 and not exists (select 1 from circle_members where circle_id = c.id)', [circleId]);
+    await inTransaction(pool, (client) => leaveCircle(client, circleId, userId));
   },
   async countMembers(circleId) {
     const { rows } = await pool.query('select count(*)::int as n from circle_members where circle_id = $1', [circleId]);

@@ -1,4 +1,5 @@
 import { User } from '../../domain/User.js';
+import { inTransaction, leaveCircle } from './PgCircleRepository.js';
 
 const toUser = (row) =>
   row &&
@@ -54,8 +55,13 @@ export const makeUserRepository = (pool) => ({
     await pool.query('update users set name = $2 where id = $1', [id, name]);
   },
   // Tum veriler (aliskanliklar, kayitlar, durtuler, seanslar...) "on delete cascade" ile birlikte silinir
+  // Hesap silme tek transaction'da: once gruptan ayrilir (son uyeyse grup da kalkar), sonra kullanici silinir
   async remove(id) {
-    await pool.query('delete from users where id = $1', [id]);
+    await inTransaction(pool, async (client) => {
+      const { rows } = await client.query('select circle_id from circle_members where user_id = $1', [id]);
+      if (rows[0]) await leaveCircle(client, rows[0].circle_id, id);
+      await client.query('delete from users where id = $1', [id]);
+    });
   },
   async linkApple(id, appleSub) {
     await pool.query('update users set apple_sub = $2 where id = $1', [id, appleSub]);
