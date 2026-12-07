@@ -29,6 +29,9 @@ export function makeUsers() {
     async findById(id) {
       return rows.get(id) ?? null;
     },
+    async sessionVersion(id) {
+      return rows.get(id)?.tokenVersion ?? null;
+    },
     async findByAppleSub(sub) {
       return [...rows.values()].find((u) => u.appleSub === sub) ?? null;
     },

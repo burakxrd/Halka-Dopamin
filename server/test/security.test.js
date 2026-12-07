@@ -38,6 +38,13 @@ test('sifre degisince diger oturumlar kapanir, degistiren cihaz yeni oturum alir
   assert.equal(await authenticate((await makeLogin(d)({ email: 'ece@ornek.com', password: 'yeni-sifre2' })).token), user.id);
 });
 
+test('oturum kontrolu kullanicinin tum kaydini (fotograf dahil) okumaz', async () => {
+  const { d, authenticate } = setup();
+  const { user, token } = await makeRegister(d)({ name: 'Ece', email: 'ece@ornek.com', password: 'gizli-sifre' });
+  d.users.findById = async () => assert.fail('her istekte findById cagrilmamali');
+  assert.equal(await authenticate(token), user.id);
+});
+
 test('silinmis hesabin oturumu gecersiz', async () => {
   const { d, profile, authenticate } = setup();
   const { user, token } = await makeRegister(d)({ name: 'Ece', email: 'ece@ornek.com', password: 'gizli-sifre' });

@@ -23,6 +23,11 @@ export const makeUserRepository = (pool) => ({
     const { rows } = await pool.query('select * from users where id = $1', [id]);
     return toUser(rows[0]) ?? null;
   },
+  // Her istekte oturum kontrolu icin: yalnizca oturum surumu (fotograf gibi buyuk kolonlar okunmaz). Hesap yoksa null.
+  async sessionVersion(id) {
+    const { rows } = await pool.query('select token_version from users where id = $1', [id]);
+    return rows[0]?.token_version ?? null;
+  },
   async findByAppleSub(sub) {
     const { rows } = await pool.query('select * from users where apple_sub = $1', [sub]);
     return toUser(rows[0]) ?? null;
