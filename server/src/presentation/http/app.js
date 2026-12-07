@@ -12,7 +12,8 @@ import { makeCircleRoutes } from './circleRoutes.js';
 import { makeGameRoutes } from './gameRoutes.js';
 import { makePushRoutes } from './pushRoutes.js';
 import { makeRequireAuth } from './requireAuth.js';
-import { makeRateLimit } from './rateLimit.js';
+import { makeRateLimit, makeUserRateLimit } from './rateLimit.js';
+import { USER_RATE_LIMITS } from '../../domain/RateLimits.js';
 import { errorHandler } from './errorHandler.js';
 
 /**
@@ -25,8 +26,9 @@ import { errorHandler } from './errorHandler.js';
  * @param {object} [o.push]  Bildirim gonderici (publicKey icin)
  * @param {object} [o.pushSubscriptions]
  * @param {{windowMs: number, max: number}} [o.authLimit]
+ * @param {object} [o.userLimits]  Kullanici basina sinirlar (varsayilan: domain/RateLimits.js)
  */
-export const createApp = ({ useCases, appleConfig = {}, ping, staticDir, trustProxy, push, pushSubscriptions, authLimit = { windowMs: 15 * 60_000, max: 20 } }) => {
+export const createApp = ({ useCases, appleConfig = {}, ping, staticDir, trustProxy, push, pushSubscriptions, authLimit = { windowMs: 15 * 60_000, max: 20 }, userLimits = USER_RATE_LIMITS }) => {
   const app = express();
   app.disable('x-powered-by');
   if (trustProxy !== undefined && trustProxy !== false) app.set('trust proxy', trustProxy);
@@ -78,14 +80,26 @@ export const createApp = ({ useCases, appleConfig = {}, ping, staticDir, trustPr
 
   const requireAuth = makeRequireAuth(useCases.authenticate);
   const limit = makeRateLimit(authLimit);
+  // Kullanici basina sinirlar; durtme ve destekte ayni arkadasa ayrica dar sinir
+  const toFriend = (req) => req.body.to;
+  const userLimit = (name, target) => makeUserRateLimit({ ...userLimits[name], target });
+  const limits = {
+    poke: userLimit('poke', toFriend),
+    support: userLimit('support', toFriend),
+    export: userLimit('export'),
+    invite: userLimit('invite'),
+    gameCreate: userLimit('gameCreate'),
+    gameMove: userLimit('gameMove'),
+    pushSubscribe: userLimit('pushSubscribe'),
+  };
   app.use('/api/auth', makeAuthRoutes({ useCases, requireAuth, appleConfig, limit }));
   app.use('/api/cravings', requireAuth, makeCravingRoutes({ useCases }));
   app.use('/api/focus', requireAuth, makeFocusRoutes({ useCases }));
   app.use('/api/focus-tests', requireAuth, makeFocusTestRoutes({ useCases }));
-  app.use('/api/circle', requireAuth, makeCircleRoutes({ circle: useCases.circle, activities: useCases.activities, limit }));
-  app.use('/api/games', requireAuth, makeGameRoutes({ games: useCases.games }));
-  app.use('/api/profile', requireAuth, makeProfileRoutes({ profile: useCases.profile, limit }));
-  if (push && pushSubscriptions) app.use('/api/push', requireAuth, makePushRoutes({ push, subscriptions: pushSubscriptions }));
+  app.use('/api/circle', requireAuth, makeCircleRoutes({ circle: useCases.circle, activities: useCases.activities, limit, limits }));
+  app.use('/api/games', requireAuth, makeGameRoutes({ games: useCases.games, limits }));
+  app.use('/api/profile', requireAuth, makeProfileRoutes({ profile: useCases.profile, limit, limits }));
+  if (push && pushSubscriptions) app.use('/api/push', requireAuth, makePushRoutes({ push, subscriptions: pushSubscriptions, limits }));
   app.use('/api/progress', requireAuth, makeProgressRoutes({ progress: useCases.progress }));
   app.use('/api', requireAuth, makeHabitRoutes({ habits: useCases.habits }));
   app.use('/api', (_req, res) => res.status(404).json({ error: 'Bulunamadı.' }));

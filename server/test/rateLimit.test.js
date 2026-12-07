@@ -1,0 +1,47 @@
+// Kullanici basina istek siniri: ayni kullanici N kez gecer, N+1'de 429 alir;
+// hedefli sinirda (durtme, destek) ayni kisiye ayri, daha dar bir sinir uygulanir.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { makeUserRateLimit } from '../src/presentation/http/rateLimit.js';
+import { USER_RATE_LIMITS } from '../src/domain/RateLimits.js';
+
+const run = (mw, req) => {
+  try {
+    let passed = false;
+    mw({ ip: '1.1.1.1', baseUrl: '/api/x', path: '/', route: { path: '/' }, body: {}, ...req }, {}, () => (passed = true));
+    return passed ? 200 : 0;
+  } catch (err) {
+    return err.code === 'TOO_MANY' ? 429 : 500;
+  }
+};
+
+test('kullanici siniri: N istek gecer, N+1 reddedilir, baska kullanici etkilenmez', () => {
+  let t = 0;
+  const mw = makeUserRateLimit({ windowMs: 1000, max: 2, now: () => t });
+  assert.equal(run(mw, { userId: 'a' }), 200);
+  assert.equal(run(mw, { userId: 'a' }), 200);
+  assert.equal(run(mw, { userId: 'a' }), 429);
+  // ayni IP'den gelen baska kullanici kendi sayacini kullanir
+  assert.equal(run(mw, { userId: 'b' }), 200);
+  // pencere dolunca sayac sifirlanir
+  t = 1000;
+  assert.equal(run(mw, { userId: 'a' }), 200);
+});
+
+test('hedefli sinir: ayni kisiye perTarget, toplamda max', () => {
+  const mw = makeUserRateLimit({ windowMs: 1000, max: 3, perTarget: 1, target: (req) => req.body.to, now: () => 0 });
+  assert.equal(run(mw, { userId: 'a', body: { to: 'x' } }), 200);
+  assert.equal(run(mw, { userId: 'a', body: { to: 'x' } }), 429);
+  assert.equal(run(mw, { userId: 'a', body: { to: 'y' } }), 200);
+  assert.equal(run(mw, { userId: 'a', body: { to: 'z' } }), 200);
+  // toplam 3 hak doldu (hedef sinirina takilan istek toplami tuketmez)
+  assert.equal(run(mw, { userId: 'a', body: { to: 'w' } }), 429);
+});
+
+test('sinirlar tanimli ve makul', () => {
+  for (const name of ['poke', 'support', 'export', 'invite', 'gameCreate', 'gameMove', 'pushSubscribe']) {
+    const l = USER_RATE_LIMITS[name];
+    assert.ok(l && l.windowMs > 0 && l.max > 0, name);
+    if (l.perTarget) assert.ok(l.perTarget < l.max, name);
+  }
+});

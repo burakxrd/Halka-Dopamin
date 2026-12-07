@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { createApp } from '../src/presentation/http/app.js';
 import { makeJwtTokenService } from '../src/infrastructure/security/jwtTokenService.js';
 import { ValidationError } from '../src/domain/errors.js';
+import { USER_RATE_LIMITS } from '../src/domain/RateLimits.js';
 
 const tokens = makeJwtTokenService({ secret: 'test-secret-'.padEnd(40, 'x'), expiresIn: '1h' });
 const USER = '11111111-1111-1111-1111-111111111111';
@@ -34,7 +35,7 @@ const useCases = {
   },
   progress: {},
   profile: { changePassword: async (userId) => ({ token: `yeni:${userId}` }) },
-  circle: {},
+  circle: { poke: async () => {} },
 };
 
 let base;
@@ -48,6 +49,7 @@ before(async () => {
       if (!pingOk) throw new Error('baglanti yok');
     },
     authLimit: { windowMs: 60_000, max: 3 },
+    userLimits: { ...USER_RATE_LIMITS, poke: { windowMs: 60_000, max: 3, perTarget: 2 } },
   });
   await new Promise((r) => (server = app.listen(0, '127.0.0.1', r)));
   base = `http://127.0.0.1:${server.address().port}`;
@@ -118,6 +120,17 @@ test('giris denemeleri sinirlanir (en son calisir)', async () => {
   for (let i = 0; i < 4; i++) statuses.push((await call('/api/auth/login', { method: 'POST', body })).status);
   // sinir 3: dorduncu deneme reddedilir (bozuk JSON govde okunurken elendigi icin sayilmaz)
   assert.equal(statuses.at(-1), 429);
+});
+
+test('durtme kullanici ve hedef basina sinirlanir', async () => {
+  const poke = (to) => call('/api/circle/poke', { method: 'POST', headers: auth, body: JSON.stringify({ to }) });
+  assert.equal((await poke('x')).status, 200);
+  assert.equal((await poke('x')).status, 200);
+  const third = await poke('x');
+  assert.equal(third.status, 429); // ayni arkadasa 2 sinir
+  assert.match(third.body.error, /Çok sık/);
+  assert.equal((await poke('y')).status, 200); // baska arkadas: toplam 3. hak
+  assert.equal((await poke('z')).status, 429); // toplam sinir doldu
 });
 
 test('sifre degistirme yeni oturum anahtarini dondurur', async () => {
