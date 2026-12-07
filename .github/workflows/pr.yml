@@ -66,21 +66,41 @@ jobs:
     name: Veritabani semasi korumasi
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: write # yeni commit gelince onay etiketini kaldirmak icin
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      # schema.sql her konteyner acilisinda calisir. Veri silen ya da degistiren yeni satir
-      # varsa PR durur; Burak inceleyip "sema-onayli" etiketini eklerse gecer.
+      # schema.sql her konteyner acilisinda calisir. Veri silen ya da degistiren yeni kod varsa PR durur.
+      # Gecmesi icin Burak inceler ve "sema-onayli" etiketini ekler. Etiketi Burak disinda biri eklediyse
+      # sayilmaz; PR'a yeni commit gelirse etiket kaldirilir ve Burak yeniden bakar.
       - env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          ACTION: ${{ github.event.action }}
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
-          APPROVED: ${{ contains(github.event.pull_request.labels.*.name, 'sema-onayli') }}
+          OWNER: burakxrd
         run: |
-          added=$(git diff "$BASE...$HEAD" -- server/src/infrastructure/db/schema.sql | grep '^+[^+]' || true)
-          risky=$(printf '%s\n' "$added" | grep -inE '\b(truncate|delete[[:space:]]+from|update[[:space:]]+[a-z_.]+[[:space:]]+set)\b|drop[[:space:]]+(table|column|schema|index|constraint|type|function|view|policy|trigger)\b|rename[[:space:]]+(column|to)\b|alter[[:space:]]+column[[:space:]]+[a-z_]+[[:space:]]+(set[[:space:]]+data[[:space:]]+)?type\b' || true)
+          # Eklenen satirlar tek metin olarak taranir: komut birkac satira bolunse de yakalanir
+          added=$(git diff "$BASE...$HEAD" -- server/src/infrastructure/db/schema.sql | grep '^+[^+]' | cut -c2- | tr '\n' ' ' | tr -s '[:space:]' ' ' | tr '[:upper:]' '[:lower:]' || true)
+          pattern='\b(truncate|delete from|update [a-z_."]+ set|execute|rename (column|to)|do \$)|drop (table|column|schema|index|constraint|type|function|view|policy|trigger|extension|owned)\b|alter column [a-z_"]+ (set data )?type\b'
+          risky=$(printf '%s' "$added" | grep -oE "$pattern" | sort -u || true)
           if [ -z "$risky" ]; then echo "Semada yikici degisiklik yok."; exit 0; fi
-          echo "Semada veri silen ya da degistiren satirlar var:"; printf '%s\n' "$risky"
-          if [ "$APPROVED" = "true" ]; then echo "Burak onayladi (sema-onayli)."; exit 0; fi
-          echo "::error::Bu degisiklik Burak'in onayini ister. Burak inceleyip PR'a 'sema-onayli' etiketini ekler."
+          echo "Semada veri silen ya da degistiren kod var:"; printf '%s\n' "$risky"
+
+          if [ "$ACTION" = "synchronize" ]; then
+            gh pr edit "$PR" --repo "$REPO" --remove-label sema-onayli >/dev/null 2>&1 || true
+            echo "::error::PR'a yeni commit geldi; Burak'in yeniden bakip 'sema-onayli' etiketini eklemesi gerekiyor."
+            exit 1
+          fi
+          approver=$(gh api "repos/$REPO/issues/$PR/events" --paginate \
+            --jq '[.[] | select(.event == "labeled" and .label.name == "sema-onayli")] | last | .actor.login // ""')
+          labeled=$(gh pr view "$PR" --repo "$REPO" --json labels --jq '[.labels[].name] | index("sema-onayli") != null')
+          if [ "$labeled" = "true" ] && [ "$approver" = "$OWNER" ]; then echo "Burak onayladi."; exit 0; fi
+          echo "::error::Bu degisiklik Burak'in onayini ister. Burak inceleyip PR'a 'sema-onayli' etiketini ekler (baskasinin ekledigi sayilmaz)."
           exit 1
