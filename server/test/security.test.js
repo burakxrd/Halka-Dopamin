@@ -38,6 +38,20 @@ test('sifre degisince diger oturumlar kapanir, degistiren cihaz yeni oturum alir
   assert.equal(await authenticate((await makeLogin(d)({ email: 'ece@ornek.com', password: 'yeni-sifre2' })).token), user.id);
 });
 
+test('giris: hesap olsun olmasin sifre karsilastirmasi calisir (sure hesabi ele vermez)', async () => {
+  const { d } = setup();
+  await makeRegister(d)({ name: 'Ece', email: 'ece@ornek.com', password: 'gizli-sifre' });
+  const compares = [];
+  const hasher = { ...d.hasher, compare: async (p, h) => (compares.push(h), d.hasher.compare(p, h)) };
+  const login = makeLogin({ ...d, hasher });
+  for (const email of ['yok@ornek.com', 'ece@ornek.com']) {
+    await assert.rejects(login({ email, password: 'yanlis' }), code('UNAUTHORIZED'));
+  }
+  assert.equal(compares.length, 2); // bilinmeyen e-postada da karsilastirma yapildi
+  assert.ok(compares[0]); // sahte ozetle
+  assert.ok((await login({ email: 'ece@ornek.com', password: 'gizli-sifre' })).token);
+});
+
 test('oturum kontrolu kullanicinin tum kaydini (fotograf dahil) okumaz', async () => {
   const { d, authenticate } = setup();
   const { user, token } = await makeRegister(d)({ name: 'Ece', email: 'ece@ornek.com', password: 'gizli-sifre' });
