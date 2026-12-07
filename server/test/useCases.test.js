@@ -23,7 +23,7 @@ test('kayit + giris', async () => {
 
   const r = await register({ name: 'Ayşe', email: 'Ayse@Ornek.com', password: 'gizli-sifre' });
   assert.equal(r.user.email, 'ayse@ornek.com');
-  assert.equal(r.token, `token:${r.user.id}`);
+  assert.equal(r.token, `token:${r.user.id}:0`);
   assert.ok(!('passwordHash' in r.user));
 
   await assert.rejects(register({ name: 'B', email: 'ayse@ornek.com', password: 'gizli-sifre' }), code('CONFLICT'));
@@ -198,7 +198,7 @@ test('profil: sifre degistirme ve silinmis hesap', async () => {
   const d = { users, hasher: fakeHasher, tokens: fakeTokens };
   const { user } = await makeRegister(d)({ name: 'Ece', email: 'ece@ornek.com', password: 'gizli-sifre' });
   const circles = { membershipOf: async () => null, removeMember: async () => {} };
-  const profile = makeProfileUseCases({ users, habits: makeHabits(), circles, hasher: fakeHasher, timezone: TZ });
+  const profile = makeProfileUseCases({ users, resets: makeResets(), habits: makeHabits(), circles, hasher: fakeHasher, tokens: fakeTokens, timezone: TZ });
 
   await assert.rejects(profile.changePassword(user.id, { current: 'yanlis', next: 'yeni-sifre1' }), code('VALIDATION'));
   await profile.changePassword(user.id, { current: 'gizli-sifre', next: 'yeni-sifre1' });
@@ -209,6 +209,6 @@ test('profil: sifre degistirme ve silinmis hesap', async () => {
   assert.equal((await profile.setAvatar(user.id, { image: null })).avatar, null);
 
   await assert.rejects(profile.deleteAccount(user.id, {}), code('VALIDATION'));
-  await profile.deleteAccount(user.id, { confirm: true });
+  await profile.deleteAccount(user.id, { password: 'yeni-sifre1' });
   await assert.rejects(profile.rename(user.id, { name: 'X' }), code('UNAUTHORIZED'));
 });

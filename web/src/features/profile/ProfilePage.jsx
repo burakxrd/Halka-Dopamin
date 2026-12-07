@@ -4,7 +4,7 @@ import { profileApi } from '../../core/api.js';
 import { useAuth } from '../../core/AuthContext.jsx';
 import { usePrefs } from '../../core/PrefsContext.jsx';
 import { getThemePref, setThemePref } from '../../core/theme.js';
-import { Alert, BackLink, PasswordField, Screen, Sheet, Switch, useToast } from '../../ui/components.jsx';
+import { Alert, BackLink, Field, PasswordField, Screen, Sheet, Switch, useToast } from '../../ui/components.jsx';
 import { play } from '../../core/sound.js';
 import { Sf } from '../../ui/sf.jsx';
 import { PhotoCropper, PhotoViewer } from '../../ui/photo.jsx';
@@ -116,6 +116,39 @@ function NameSheet({ onClose, onSaved }) {
   );
 }
 
+// Geri alinamaz: sunucu sifreyi (Apple hesabinda "SİL" yazilmasini) kontrol eder
+function DeleteSheet({ hasPassword, onClose, onDeleted }) {
+  const [value, setValue] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const ready = hasPassword ? value.length > 0 : value.trim().toLocaleUpperCase('tr') === 'SİL';
+  const remove = async () => {
+    setBusy(true);
+    setError('');
+    try {
+      await profileApi.remove(hasPassword ? { password: value } : { confirmText: value });
+      onDeleted();
+    } catch (e) {
+      setError(e.message);
+      setBusy(false);
+    }
+  };
+  return (
+    <Sheet title="Hesap silinsin mi?" action="Vazgeç" onClose={onClose}>
+      <div className="sub">Hesabın, alışkanlıkların, geçmişin, oyunların ve arkadaş grubu üyeliğin kalıcı olarak silinir. Bu geri alınamaz. İstersen önce verilerini indir.</div>
+      {hasPassword ? (
+        <PasswordField label="Onaylamak için şifren" autoComplete="current-password" value={value} onChange={(e) => setValue(e.target.value)} />
+      ) : (
+        <Field label="Onaylamak için SİL yaz" autoComplete="off" autoCapitalize="characters" value={value} onChange={(e) => setValue(e.target.value)} />
+      )}
+      <Alert>{error}</Alert>
+      <button className="btn" style={{ background: 'var(--red)', color: '#fff' }} disabled={!ready || busy} onClick={remove}>
+        {busy ? 'Siliniyor…' : 'Hesabı Kalıcı Olarak Sil'}
+      </button>
+    </Sheet>
+  );
+}
+
 function PasswordSheet({ hasPassword, onClose, onSaved }) {
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
@@ -160,15 +193,6 @@ export default function ProfilePage() {
       a.click();
       URL.revokeObjectURL(url);
       toast('Verilerin indirildi');
-    } catch (e) {
-      toast(e.message);
-    }
-  };
-
-  const deleteAccount = async () => {
-    try {
-      await profileApi.remove();
-      logout();
     } catch (e) {
       toast(e.message);
     }
@@ -303,12 +327,7 @@ export default function ProfilePage() {
         </Sheet>
       )}
       {sheet === 'delete' && (
-        <Sheet title="Hesap silinsin mi?" action="Vazgeç" onClose={() => setSheet(null)}>
-          <div className="sub">Hesabın, alışkanlıkların, geçmişin, oyunların ve arkadaş grubu üyeliğin kalıcı olarak silinir. Bu geri alınamaz. İstersen önce verilerini indir.</div>
-          <button className="btn" style={{ background: 'var(--red)', color: '#fff' }} onClick={deleteAccount}>
-            Hesabı Kalıcı Olarak Sil
-          </button>
-        </Sheet>
+        <DeleteSheet hasPassword={s?.hasPassword !== false} onClose={() => setSheet(null)} onDeleted={logout} />
       )}
       {toastView}
     </Screen>

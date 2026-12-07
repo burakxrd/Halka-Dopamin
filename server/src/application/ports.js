@@ -9,7 +9,7 @@
  * @property {(id: string) => Promise<User|null>} findById
  * @property {(sub: string) => Promise<User|null>} findByAppleSub
  * @property {(data: {name: string, email: string, passwordHash?: string|null, appleSub?: string|null}) => Promise<User>} create
- * @property {(id: string, passwordHash: string) => Promise<void>} updatePassword
+ * @property {(id: string, passwordHash: string) => Promise<number>} updatePassword  Oturum surumunu de artirir, yenisini dondurur.
  * @property {(id: string, appleSub: string) => Promise<void>} linkApple
  *
  * @typedef {Object} CravingRepository
@@ -53,16 +53,17 @@
  * @property {(idToken: string, nonce: string) => Promise<{sub: string, email: string|null}>} verify  Gecersizse hata firlatir.
  *
  * @typedef {Object} PasswordResetRepository
- * @property {(data: {tokenHash: string, userId: string, expiresAt: Date}) => Promise<void>} create
  * @property {(tokenHash: string) => Promise<{userId: string}|null>} consume  Gecerli ve kullanilmamis token'i tuketir.
+ * @property {(data: {tokenHash: string, userId: string, expiresAt: Date, max: number}) => Promise<boolean>} createLimited  Son 1 saatte max'tan az baglanti varsa ekler.
+ * @property {(userId: string) => Promise<void>} revokeAll  Kullanilmamis tum baglantilari kapatir.
  *
  * @typedef {Object} PasswordHasher
  * @property {(plain: string) => Promise<string>} hash
  * @property {(plain: string, hash: string) => Promise<boolean>} compare
  *
  * @typedef {Object} TokenService
- * @property {(userId: string) => string} sign
- * @property {(token: string) => string|null} verify  Gecerliyse userId dondurur.
+ * @property {(userId: string, version: number) => string} sign
+ * @property {(token: string) => {userId: string, version: number}|null} verify  Gecerliyse kullanici ve oturum surumu.
  *
  * @typedef {Object} Mailer
  * @property {(to: string, link: string) => Promise<void>} sendPasswordReset

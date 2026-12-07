@@ -18,7 +18,6 @@ import { errorHandler } from './errorHandler.js';
 /**
  * @param {object} o
  * @param {object} o.useCases
- * @param {object} o.tokens
  * @param {object} [o.appleConfig]
  * @param {() => Promise<void>} [o.ping]  Veritabani erisilebilir mi (saglik kontrolu icin)
  * @param {string} [o.staticDir]  Derlenmis web arayuzu (web/dist); varsa ayni sunucudan sunulur
@@ -27,7 +26,7 @@ import { errorHandler } from './errorHandler.js';
  * @param {object} [o.pushSubscriptions]
  * @param {{windowMs: number, max: number}} [o.authLimit]
  */
-export const createApp = ({ useCases, tokens, appleConfig = {}, ping, staticDir, trustProxy, push, pushSubscriptions, authLimit = { windowMs: 15 * 60_000, max: 20 } }) => {
+export const createApp = ({ useCases, appleConfig = {}, ping, staticDir, trustProxy, push, pushSubscriptions, authLimit = { windowMs: 15 * 60_000, max: 20 } }) => {
   const app = express();
   app.disable('x-powered-by');
   if (trustProxy !== undefined && trustProxy !== false) app.set('trust proxy', trustProxy);
@@ -77,7 +76,7 @@ export const createApp = ({ useCases, tokens, appleConfig = {}, ping, staticDir,
     }
   });
 
-  const requireAuth = makeRequireAuth(tokens);
+  const requireAuth = makeRequireAuth(useCases.authenticate);
   const limit = makeRateLimit(authLimit);
   app.use('/api/auth', makeAuthRoutes({ useCases, requireAuth, appleConfig, limit }));
   app.use('/api/cravings', requireAuth, makeCravingRoutes({ useCases }));

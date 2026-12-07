@@ -12,8 +12,11 @@ export const fakeHasher = {
 };
 
 export const fakeTokens = {
-  sign: (id) => `token:${id}`,
-  verify: (t) => (t?.startsWith('token:') ? t.slice(6) : null),
+  sign: (id, v = 0) => `token:${id}:${v}`,
+  verify: (t) => {
+    const [kind, userId, v] = String(t ?? '').split(':');
+    return kind === 'token' && userId ? { userId, version: Number(v) } : null;
+  },
 };
 
 export function makeUsers() {
@@ -35,7 +38,9 @@ export function makeUsers() {
       return u;
     },
     async updatePassword(id, h) {
-      rows.get(id).passwordHash = h;
+      const u = rows.get(id);
+      u.passwordHash = h;
+      return ++u.tokenVersion;
     },
     async updateName(id, name) {
       rows.get(id).name = name;
@@ -57,7 +62,16 @@ export function makeResets() {
   return {
     rows,
     async create({ tokenHash, userId, expiresAt }) {
-      rows.set(tokenHash, { userId, expiresAt, usedAt: null });
+      rows.set(tokenHash, { userId, expiresAt, usedAt: null, createdAt: new Date() });
+    },
+    async createLimited({ tokenHash, userId, expiresAt, max }) {
+      const recent = [...rows.values()].filter((r) => r.userId === userId && r.expiresAt > new Date()).length;
+      if (recent >= max) return false;
+      await this.create({ tokenHash, userId, expiresAt });
+      return true;
+    },
+    async revokeAll(userId) {
+      for (const r of rows.values()) if (r.userId === userId && !r.usedAt) r.usedAt = new Date();
     },
     async consume(tokenHash) {
       const r = rows.get(tokenHash);

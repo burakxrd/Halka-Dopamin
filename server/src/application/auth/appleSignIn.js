@@ -31,5 +31,5 @@ export const makeAppleSignIn = ({ users, apple, tokens }) => async ({ idToken, n
     });
   }
 
-  return { token: tokens.sign(user.id), user: user.toPublic() };
+  return { token: tokens.sign(user.id, user.tokenVersion), user: user.toPublic() };
 };

@@ -1,11 +1,12 @@
 import { Router } from 'express';
 import { ValidationError } from '../../domain/errors.js';
+import { isAllowedPushEndpoint } from '../../domain/PushEndpoint.js';
 
 // Bildirim aboneligi (oturum ister)
 export const makePushRoutes = ({ push, subscriptions }) => {
   const r = Router();
   const valid = (s) =>
-    s && typeof s.endpoint === 'string' && /^https:\/\//.test(s.endpoint) && s.endpoint.length < 1000 &&
+    s && isAllowedPushEndpoint(s.endpoint) &&
     typeof s.keys?.p256dh === 'string' && typeof s.keys?.auth === 'string';
 
   r.get('/key', (_req, res) => res.json({ publicKey: push.publicKey }));

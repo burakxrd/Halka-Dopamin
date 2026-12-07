@@ -6,5 +6,5 @@ export const makeLogin = ({ users, hasher, tokens }) => async ({ email, password
   // Yalnizca Apple ile acilmis hesaplarin sifresi yok
   const ok = user?.passwordHash && (await hasher.compare(String(password ?? ''), user.passwordHash));
   if (!ok) throw UnauthorizedError('E-posta ya da şifre hatalı.');
-  return { token: tokens.sign(user.id), user: user.toPublic() };
+  return { token: tokens.sign(user.id, user.tokenVersion), user: user.toPublic() };
 };

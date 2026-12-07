@@ -6,7 +6,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const AVATAR_MAX = 200_000; // ~150 KB resim
 
 export class User {
-  constructor({ id, name, email, passwordHash, appleSub, createdAt, avatar = null }) {
+  constructor({ id, name, email, passwordHash, appleSub, createdAt, avatar = null, tokenVersion = 0 }) {
     this.id = id;
     this.name = name;
     this.email = email;
@@ -14,6 +14,7 @@ export class User {
     this.appleSub = appleSub; // Apple kimligi (Apple ile giris yapildiysa)
     this.createdAt = createdAt;
     this.avatar = avatar; // profil fotografi (kucuk data URL) ya da null
+    this.tokenVersion = tokenVersion; // sifre degisince artar; eski oturumlar kapanir
   }
 
   // Disariya acilan, sifre icermeyen gorunum

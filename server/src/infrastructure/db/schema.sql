@@ -343,3 +343,6 @@ update public.circle_activities set kind = 'free' where kind <> 'free';
 alter table public.games alter column player2 drop not null;
 alter table public.games alter column circle_id drop not null;
 create index if not exists games_solo_idx on public.games(player1, type, status) where player2 is null;
+
+-- Oturum surumu: sifre degisince ya da sifirlaninca artar, eski oturum anahtarlari gecersiz olur
+alter table public.users add column if not exists token_version integer not null default 0;

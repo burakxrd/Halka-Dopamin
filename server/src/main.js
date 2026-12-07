@@ -26,6 +26,7 @@ import { makeGameUseCases } from './application/games/gameUseCases.js';
 import { makeCircleUseCases } from './application/circle/circleUseCases.js';
 import { makeActivityUseCases } from './application/circle/activityUseCases.js';
 import { makeRegister } from './application/auth/register.js';
+import { makeAuthenticate } from './application/auth/authenticate.js';
 import { makeLogin } from './application/auth/login.js';
 import { makeGetCurrentUser } from './application/auth/getCurrentUser.js';
 import { makeRequestPasswordReset, makeResetPassword } from './application/auth/passwordReset.js';
@@ -55,6 +56,7 @@ const deps = {
 };
 
 const useCases = {
+  authenticate: makeAuthenticate(deps),
   register: makeRegister(deps),
   login: makeLogin(deps),
   getCurrentUser: makeGetCurrentUser(deps),
@@ -78,7 +80,6 @@ const useCases = {
 
 const app = createApp({
   useCases,
-  tokens: deps.tokens,
   push: deps.push,
   pushSubscriptions,
   appleConfig: config.apple,

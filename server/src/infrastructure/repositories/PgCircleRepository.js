@@ -37,9 +37,39 @@ export const makeCircleRepository = (pool) => ({
     }
   },
 
-  async addMember(circleId, userId) {
-    await pool.query('insert into circle_members (circle_id, user_id) values ($1, $2)', [circleId, userId]);
+  // Davetle katilma tek islemde. Grup satiri kilitlenir: ayni gruba ayni anda gelen istekler sirayla calisir.
+  // Sonuc: 'ok' | 'full' | 'invalid'. Hata ya da sinir durumunda kod harcanmaz.
+  async joinWithInvite(code, userId, max) {
+    const client = await pool.connect();
+    try {
+      await client.query('begin');
+      const inv = await client.query(
+        'select circle_id from circle_invites where code = $1 and used_at is null and expires_at > now() for update',
+        [code],
+      );
+      const circleId = inv.rows[0]?.circle_id;
+      if (!circleId) {
+        await client.query('rollback');
+        return 'invalid';
+      }
+      await client.query('select id from circles where id = $1 for update', [circleId]);
+      const { rows } = await client.query('select count(*)::int as n from circle_members where circle_id = $1', [circleId]);
+      if (rows[0].n >= max) {
+        await client.query('rollback');
+        return 'full';
+      }
+      await client.query('update circle_invites set used_at = now() where code = $1', [code]);
+      await client.query('insert into circle_members (circle_id, user_id) values ($1, $2)', [circleId, userId]);
+      await client.query('commit');
+      return 'ok';
+    } catch (e) {
+      await client.query('rollback');
+      throw e;
+    } finally {
+      client.release();
+    }
   },
+
   async removeMember(circleId, userId) {
     await pool.query('delete from circle_members where circle_id = $1 and user_id = $2', [circleId, userId]);
     // Gruptan ayrilanla surmekte olan oyunlar da kapanir
@@ -73,14 +103,6 @@ export const makeCircleRepository = (pool) => ({
     );
     const r = rows[0];
     return r ? { circleId: r.circle_id, expiresAt: r.expires_at, usedAt: r.used_at, inviter: r.inviter } : null;
-  },
-  // Gecerli ve kullanilmamis kodu tuketir; ayni kod iki kez kullanilamaz
-  async consumeInvite(code) {
-    const { rows } = await pool.query(
-      `update circle_invites set used_at = now() where code = $1 and used_at is null and expires_at > now() returning circle_id`,
-      [code],
-    );
-    return rows[0]?.circle_id ?? null;
   },
 
   // ---- Yanindayim ----

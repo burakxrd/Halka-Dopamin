@@ -5,7 +5,7 @@ import { todayIn } from '../../domain/dates.js';
 
 const EPOCH = '2000-01-01';
 
-export const makeProfileUseCases = ({ users, habits, cravings, focus, circles, hasher, timezone }) => {
+export const makeProfileUseCases = ({ users, resets, habits, cravings, focus, circles, hasher, tokens, timezone }) => {
   // Token gecerli ama hesap silinmis olabilir
   const existing = async (userId) => {
     const user = await users.findById(userId);
@@ -57,11 +57,21 @@ export const makeProfileUseCases = ({ users, habits, cravings, focus, circles, h
       throw ValidationError('Mevcut şifre hatalı.');
     }
     const plain = User.validatePassword(next);
-    await users.updatePassword(userId, await hasher.hash(plain));
+    // Diger cihazlardaki oturumlar kapanir; bu cihaz yeni anahtarla devam eder
+    const version = await users.updatePassword(userId, await hasher.hash(plain));
+    await resets.revokeAll(userId); // daha once istenmis sifirlama baglantilari da kapanir
+    return { token: tokens.sign(userId, version) };
   },
 
-  async deleteAccount(userId, { confirm } = {}) {
-    if (confirm !== true) throw ValidationError('Silme onayı gerekli.');
+  // Geri alinamaz: sifresi olan hesap mevcut sifreyi, yalnizca Apple ile acilan hesap "SİL" yazmayi onaylar.
+  // Calinan bir oturum anahtari tek basina hesabi silmeye yetmez.
+  async deleteAccount(userId, { password, confirmText } = {}) {
+    const user = await existing(userId);
+    if (user.passwordHash) {
+      if (!(await hasher.compare(String(password ?? ''), user.passwordHash))) throw ValidationError('Şifre hatalı.');
+    } else if (String(confirmText ?? '').trim().toLocaleUpperCase('tr') !== 'SİL') {
+      throw ValidationError('Onaylamak için SİL yaz.');
+    }
     // Once cemberden ayril: son uyeysen cember de kalkar, geride bos cember kalmaz
     const m = await circles.membershipOf(userId);
     if (m) await circles.removeMember(m.circleId, userId);

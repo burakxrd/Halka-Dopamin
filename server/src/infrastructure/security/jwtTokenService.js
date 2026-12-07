@@ -2,10 +2,12 @@ import jwt from 'jsonwebtoken';
 
 /** @returns {import('../../application/ports.js').TokenService} */
 export const makeJwtTokenService = ({ secret, expiresIn }) => ({
-  sign: (userId) => jwt.sign({}, secret, { subject: userId, expiresIn }),
+  // v: kullanicinin oturum surumu. Eski anahtarlarda yoktur, 0 sayilir.
+  sign: (userId, version = 0) => jwt.sign({ v: version }, secret, { subject: userId, expiresIn }),
   verify: (token) => {
     try {
-      return jwt.verify(token, secret).sub;
+      const p = jwt.verify(token, secret);
+      return p.sub ? { userId: p.sub, version: p.v ?? 0 } : null;
     } catch {
       return null;
     }

@@ -11,5 +11,5 @@ export const makeRegister = ({ users, hasher, tokens }) => async ({ name, email,
   if (await users.findByEmail(data.email)) throw ConflictError('Bu e-posta ile zaten bir hesap var.');
 
   const user = await users.create({ ...data, passwordHash: await hasher.hash(plain) });
-  return { token: tokens.sign(user.id), user: user.toPublic() };
+  return { token: tokens.sign(user.id, user.tokenVersion), user: user.toPublic() };
 };

@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { DomainError } from '../../domain/errors.js';
 
 export const makeAuthRoutes = ({ useCases, requireAuth, appleConfig, limit = (_q, _s, n) => n() }) => {
   const r = Router();
@@ -13,8 +14,11 @@ export const makeAuthRoutes = ({ useCases, requireAuth, appleConfig, limit = (_q
   r.post('/login', limit, async (req, res) => res.json(await useCases.login(req.body)));
   r.get('/me', requireAuth, async (req, res) => res.json({ user: await useCases.getCurrentUser(req.userId) }));
 
-  r.post('/forgot-password', limit, async (req, res) => {
-    await useCases.requestPasswordReset(req.body);
+  // Cevap, hesap olsun olmasin hemen ve ayni sekilde doner: sure farkindan hesap varligi anlasilmasin
+  r.post('/forgot-password', limit, (req, res) => {
+    useCases.requestPasswordReset(req.body).catch((err) => {
+      if (!(err instanceof DomainError)) console.error('Sifre sifirlama e-postasi:', err.message); // gecersiz e-posta sessizce gecer
+    });
     res.json({ ok: true });
   });
   r.post('/reset-password', limit, async (req, res) => {

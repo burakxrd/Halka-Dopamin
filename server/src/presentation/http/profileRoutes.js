@@ -7,8 +7,9 @@ export const makeProfileRoutes = ({ profile, limit = (_q, _s, n) => n() }) => {
   r.patch('/', async (req, res) => res.json({ user: await profile.rename(req.userId, req.body) }));
   r.put('/avatar', async (req, res) => res.json({ user: await profile.setAvatar(req.userId, req.body) }));
   r.post('/password', limit, async (req, res) => {
-    await profile.changePassword(req.userId, req.body);
-    res.json({ ok: true });
+    // Yeni oturum anahtari doner: diger cihazlar cikis yapar, bu cihaz devam eder
+    const { token } = await profile.changePassword(req.userId, req.body);
+    res.json({ ok: true, token });
   });
   r.get('/export', async (req, res) => {
     res.setHeader('Content-Disposition', 'attachment; filename="halka-verilerim.json"');

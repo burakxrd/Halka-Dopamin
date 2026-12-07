@@ -110,11 +110,11 @@ export const makeCircleUseCases = ({ circles, habits, cravings, prefs, push, tim
     async join(userId, { code } = {}) {
       if (await circles.membershipOf(userId)) throw ValidationError('Zaten bir arkadaş grubundasın. Başka bir gruba katılmak için önce ondan ayrılmalısın.');
       const c = Circle.normalizeCode(code);
-      const preview = c && (await circles.findInvite(c));
-      if (preview && (await circles.countMembers(preview.circleId)) >= CIRCLE_MAX_MEMBERS) throw ValidationError('Bu grup dolu.');
-      const circleId = c && (await circles.consumeInvite(c));
-      if (!circleId) throw ValidationError('Bu davet kodu geçersiz ya da süresi dolmuş.');
-      await circles.addMember(circleId, userId);
+      // Kod kontrolu, sinir ve ekleme tek islemde: ayni anda gelen istekler 6 kisiyi asamaz,
+      // katilma olmazsa kod harcanmaz
+      const result = c ? await circles.joinWithInvite(c, userId, CIRCLE_MAX_MEMBERS) : 'invalid';
+      if (result === 'full') throw ValidationError('Bu grup dolu.');
+      if (result !== 'ok') throw ValidationError('Bu davet kodu geçersiz ya da süresi dolmuş.');
     },
 
     // Alt menudeki isaret ve ustteki bildirim icin hafif ozet

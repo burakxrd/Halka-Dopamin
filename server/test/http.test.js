@@ -9,12 +9,13 @@ import { ValidationError } from '../src/domain/errors.js';
 
 const tokens = makeJwtTokenService({ secret: 'test-secret-'.padEnd(40, 'x'), expiresIn: '1h' });
 const USER = '11111111-1111-1111-1111-111111111111';
-const auth = { Authorization: `Bearer ${tokens.sign(USER)}` };
+const auth = { Authorization: `Bearer ${tokens.sign(USER, 0)}` };
 
 const staticDir = mkdtempSync(join(tmpdir(), 'halka-web-'));
 writeFileSync(join(staticDir, 'index.html'), '<!doctype html><title>halka</title>');
 
 const useCases = {
+  authenticate: async (t) => tokens.verify(t)?.userId ?? null,
   login: async ({ email }) => {
     if (email !== 'a@b.co') throw ValidationError('hayir');
     return { token: 't', user: { id: USER } };
@@ -32,7 +33,7 @@ const useCases = {
     },
   },
   progress: {},
-  profile: {},
+  profile: { changePassword: async (userId) => ({ token: `yeni:${userId}` }) },
   circle: {},
 };
 
@@ -42,7 +43,6 @@ let pingOk = true;
 before(async () => {
   const app = createApp({
     useCases,
-    tokens,
     staticDir,
     ping: async () => {
       if (!pingOk) throw new Error('baglanti yok');
@@ -118,4 +118,10 @@ test('giris denemeleri sinirlanir (en son calisir)', async () => {
   for (let i = 0; i < 4; i++) statuses.push((await call('/api/auth/login', { method: 'POST', body })).status);
   // sinir 3: dorduncu deneme reddedilir (bozuk JSON govde okunurken elendigi icin sayilmaz)
   assert.equal(statuses.at(-1), 429);
+});
+
+test('sifre degistirme yeni oturum anahtarini dondurur', async () => {
+  const r = await call('/api/profile/password', { method: 'POST', headers: auth, body: JSON.stringify({ current: 'a', next: 'b' }) });
+  assert.equal(r.status, 200);
+  assert.equal(r.body.token, `yeni:${USER}`);
 });

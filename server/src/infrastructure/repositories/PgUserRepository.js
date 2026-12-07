@@ -10,6 +10,7 @@ const toUser = (row) =>
     appleSub: row.apple_sub,
     createdAt: row.created_at,
     avatar: row.avatar,
+    tokenVersion: row.token_version ?? 0,
   });
 
 /** @returns {import('../../application/ports.js').UserRepository} */
@@ -33,8 +34,13 @@ export const makeUserRepository = (pool) => ({
     );
     return toUser(rows[0]);
   },
+  // Sifreyle birlikte oturum surumu de artar: eski oturumlar ayni anda gecersiz olur
   async updatePassword(id, passwordHash) {
-    await pool.query('update users set password_hash = $2 where id = $1', [id, passwordHash]);
+    const { rows } = await pool.query(
+      'update users set password_hash = $2, token_version = token_version + 1 where id = $1 returning token_version',
+      [id, passwordHash],
+    );
+    return rows[0]?.token_version ?? 0;
   },
   async updateAvatar(id, avatar) {
     await pool.query('update users set avatar = $2 where id = $1', [id, avatar]);
