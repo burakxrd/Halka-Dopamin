@@ -30,6 +30,25 @@ const toHabit = (r) => ({
 const toLog = (r) => ({ habitId: r.habit_id, day: r.day, value: r.value, status: r.status, updatedAt: r.updated_at });
 
 /** @returns {import('../../application/ports.js').HabitRepository} */
+class LimitFull extends Error {
+  constructor(kind) {
+    super(kind);
+    this.kind = kind;
+  }
+}
+
+// Tek aliskanlik ekler (db: havuz ya da transaction icindeki client)
+const insertHabit = async (db, userId, d) => {
+  const { rows } = await db.query(
+    `insert into habits (user_id, category_id, name, icon, color, kind, measure, target, unit, frequency,
+       freq_days, freq_count, anchor, mini, reminder_time, step)
+     values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16) returning id`,
+    [userId, d.categoryId, d.name, d.icon, d.color, d.kind, d.measure, d.target, d.unit, d.frequency,
+      d.freqDays, d.freqCount, d.anchor, d.mini, d.reminderTime, d.step ?? null],
+  );
+  return rows[0].id;
+};
+
 export const makeHabitRepository = (pool, { timezone }) => {
   const createdDay = `(h.created_at at time zone '${timezone.replace(/'/g, '')}')::date as created_day`;
 
@@ -41,7 +60,7 @@ export const makeHabitRepository = (pool, { timezone }) => {
     },
     // Ayni ad varsa o doner; yoksa kategori sayisi max'in altindaysa eklenir, degilse null (kilit altinda)
     async createCategory(userId, name, max = Infinity) {
-      return withLock(pool, `category|${userId}`, async (client) => {
+      return withLock(pool, `habit|${userId}`, async (client) => {
         const found = await client.query('select id, name from habit_categories where user_id = $1 and name = $2', [userId, name]);
         if (found.rows[0]) return found.rows[0];
         const { rows: [{ n }] } = await client.query('select count(*)::int as n from habit_categories where user_id = $1', [userId]);
@@ -89,15 +108,56 @@ export const makeHabitRepository = (pool, { timezone }) => {
       ]);
       return rows[0] ? toHabit(rows[0]) : null;
     },
-    async create(userId, d) {
-      const { rows } = await pool.query(
-        `insert into habits (user_id, category_id, name, icon, color, kind, measure, target, unit, frequency,
-           freq_days, freq_count, anchor, mini, reminder_time, step)
-         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16) returning id`,
-        [userId, d.categoryId, d.name, d.icon, d.color, d.kind, d.measure, d.target, d.unit, d.frequency,
-          d.freqDays, d.freqCount, d.anchor, d.mini, d.reminderTime, d.step ?? null],
-      );
-      return rows[0].id;
+    // Aliskanlik ekleme: aktif ve toplam sayi kilit altinda sayilir, kategori adlari ayni islemde
+    // bulunur ya da olusturulur, hepsi tek transaction'da eklenir. Sinir doluysa { full: 'active'|'total'|'category' }.
+    // entries: [{ data, categoryName? }]
+    async insertHabits(userId, entries, { activeMax, totalMax, categoryMax }) {
+      return withLock(pool, `habit|${userId}`, async (client) => {
+        const { rows: [c] } = await client.query(
+          'select count(*) filter (where archived_at is null)::int as active, count(*)::int as total from habits where user_id = $1',
+          [userId],
+        );
+        if (c.active + entries.length > activeMax) return { full: 'active' };
+        if (c.total + entries.length > totalMax) return { full: 'total' };
+        const catIds = new Map();
+        for (const { categoryName } of entries) {
+          if (!categoryName || catIds.has(categoryName)) continue;
+          const found = await client.query('select id from habit_categories where user_id = $1 and name = $2', [userId, categoryName]);
+          if (found.rows[0]) {
+            catIds.set(categoryName, found.rows[0].id);
+            continue;
+          }
+          const { rows: [{ n }] } = await client.query('select count(*)::int as n from habit_categories where user_id = $1', [userId]);
+          if (n >= categoryMax) throw new LimitFull('category'); // withLock her seyi geri alir
+          const { rows } = await client.query(
+            `insert into habit_categories (user_id, name, sort)
+             values ($1, $2, (select coalesce(max(sort), 0) + 1 from habit_categories where user_id = $1)) returning id`,
+            [userId, categoryName],
+          );
+          catIds.set(categoryName, rows[0].id);
+        }
+        const ids = [];
+        for (const { data, categoryName } of entries) {
+          ids.push(await insertHabit(client, userId, { ...data, categoryId: categoryName ? catIds.get(categoryName) : data.categoryId }));
+        }
+        return { ids };
+      }).catch((e) => {
+        if (e instanceof LimitFull) return { full: e.kind };
+        throw e;
+      });
+    },
+    // Arsivden geri alma: aktif sayi kilit altinda sayilir. 'ok' | 'missing' | 'full'
+    async restoreHabit(userId, id, activeMax) {
+      if (!okId(id)) return 'missing';
+      return withLock(pool, `habit|${userId}`, async (client) => {
+        const { rows: [h] } = await client.query('select archived_at from habits where id = $1 and user_id = $2', [id, userId]);
+        if (!h) return 'missing';
+        if (!h.archived_at) return 'ok';
+        const { rows: [{ n }] } = await client.query('select count(*)::int as n from habits where user_id = $1 and archived_at is null', [userId]);
+        if (n >= activeMax) return 'full';
+        await client.query('update habits set archived_at = null where id = $1 and user_id = $2', [id, userId]);
+        return 'ok';
+      });
     },
     async update(userId, id, d) {
       if (!okId(id)) return false;

@@ -1,4 +1,4 @@
-import { CATEGORY_LIMIT, HABIT_LIMIT, Habit, overallStreak } from '../../domain/Habit.js';
+import { CATEGORY_LIMIT, HABIT_LIMIT, HABIT_TOTAL_LIMIT, Habit, overallStreak } from '../../domain/Habit.js';
 import { Prefs } from '../../domain/Prefs.js';
 import { ConflictError, TooManyRequestsError, ValidationError } from '../../domain/errors.js';
 import { addDays, daysInMonth, diffDays, isDay, todayIn, weekday } from '../../domain/dates.js';
@@ -93,12 +93,29 @@ export const makeHabitUseCases = ({ habits, prefs, timezone }) => {
     const adding = names.length;
     if (active + adding > HABIT_LIMIT) {
       const left = Math.max(0, HABIT_LIMIT - active);
-      throw ValidationError(
+      throw TooManyRequestsError(
         left
           ? `En fazla ${HABIT_LIMIT} alışkanlık takip edebilirsin. Şu an ${left} yerin var.`
           : `En fazla ${HABIT_LIMIT} alışkanlık takip edebilirsin. Yenisini eklemek için birini arşivle.`,
       );
     }
+  };
+
+  // Sinirlar veritabaninda kilit altinda tekrar sayilir (ayni anda gelen istekler asamaz);
+  // yukaridaki assertRoom yalnizca anlasilir mesaj icin on kontrol.
+  const LIMITS = { activeMax: HABIT_LIMIT, totalMax: HABIT_TOTAL_LIMIT, categoryMax: CATEGORY_LIMIT };
+  const fullError = (kind) =>
+    TooManyRequestsError(
+      kind === 'active'
+        ? `En fazla ${HABIT_LIMIT} alışkanlık takip edebilirsin. Yenisini eklemek için birini arşivle.`
+        : kind === 'total'
+          ? `En fazla ${HABIT_TOTAL_LIMIT} alışkanlık oluşturabilirsin (arşivdekiler dahil). Yer açmak için arşivden sil.`
+          : `En fazla ${CATEGORY_LIMIT} kategori oluşturabilirsin.`,
+    );
+  const categoryName = (name) => {
+    const value = String(name ?? '').trim();
+    if (!value || value.length > 30) throw ValidationError('Kategori adı 1-30 karakter olmalı.');
+    return value;
   };
 
   const api = {
@@ -173,8 +190,7 @@ export const makeHabitUseCases = ({ habits, prefs, timezone }) => {
     // ---- Aliskanlik yonetimi ----
     categories,
     async createCategory(userId, { name } = {}) {
-      const value = String(name ?? '').trim();
-      if (!value || value.length > 30) throw ValidationError('Kategori adı 1-30 karakter olmalı.');
+      const value = categoryName(name);
       const c = await habits.createCategory(userId, value, CATEGORY_LIMIT);
       if (!c) throw TooManyRequestsError(`En fazla ${CATEGORY_LIMIT} kategori oluşturabilirsin.`);
       return c;
@@ -235,26 +251,25 @@ export const makeHabitUseCases = ({ habits, prefs, timezone }) => {
     async create(userId, input) {
       const data = await validated(userId, input);
       await assertRoom(userId, [data.name]);
-      return { id: await habits.create(userId, data) };
+      const r = await habits.insertHabits(userId, [{ data }], LIMITS);
+      if (r.full) throw fullError(r.full);
+      return { id: r.ids[0] };
     },
 
     // Kutuphaneden toplu ekleme: kategori adiyla gelir, yoksa olusturulur
     async createMany(userId, { items } = {}) {
       if (!Array.isArray(items) || !items.length || items.length > 40) throw ValidationError('Geçersiz liste.');
-      for (const item of items) Habit.validate(item ?? {}); // biri gecersizse hicbiri eklenmesin
-      await assertRoom(userId, items.map((i) => Habit.validate(i).name));
-      const cats = await categories(userId);
-      const byName = new Map(cats.map((c) => [c.name, c.id]));
-      const ids = [];
-      for (const item of items) {
-        let categoryId = null;
-        if (item.categoryName) {
-          if (!byName.has(item.categoryName)) byName.set(item.categoryName, (await api.createCategory(userId, { name: item.categoryName })).id);
-          categoryId = byName.get(item.categoryName);
-        }
-        ids.push(await habits.create(userId, Habit.validate({ ...item, categoryId })));
-      }
-      return { ids };
+      // Once hepsi dogrulanir (kategori adi dahil); biri gecersizse hicbir sey yazilmaz
+      const entries = items.map((item) => ({
+        data: Habit.validate({ ...(item ?? {}), categoryId: null }),
+        categoryName: item?.categoryName ? categoryName(item.categoryName) : null,
+      }));
+      await assertRoom(userId, entries.map((e) => e.data.name));
+      await categories(userId); // varsayilan kategoriler (bir kez)
+      // Kategoriler ve aliskanliklar tek transaction'da: yarida kalirsa hicbiri eklenmez
+      const r = await habits.insertHabits(userId, entries, LIMITS);
+      if (r.full) throw fullError(r.full);
+      return { ids: r.ids };
     },
 
     async update(userId, id, input) {
@@ -268,7 +283,9 @@ export const makeHabitUseCases = ({ habits, prefs, timezone }) => {
     async restore(userId, id) {
       const h = await habits.get(userId, id);
       if (h?.archivedAt) await assertRoom(userId, [h.name]);
-      if (!(await habits.setArchived(userId, id, false))) throw notFound();
+      const r = await habits.restoreHabit(userId, id, HABIT_LIMIT);
+      if (r === 'missing') throw notFound();
+      if (r === 'full') throw fullError('active');
     },
     async remove(userId, id) {
       if (!(await habits.remove(userId, id))) throw notFound();
