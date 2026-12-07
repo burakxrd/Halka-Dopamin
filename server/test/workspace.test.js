@@ -29,13 +29,18 @@ function makeActivities() {
       const a = acts.find((x) => x.id === id);
       return a ? { ...a } : null;
     },
-    countActive: async (circleId) => acts.filter((a) => a.circleId === circleId && a.status === 'active').length,
-    create: async (circleId, userId, d) => {
+    create: async (circleId, userId, d, max = Infinity) => {
+      if (acts.filter((a) => a.circleId === circleId && a.status === 'active').length >= max) return null;
       const id = `a${++n}`;
       acts.push({ id, circleId, createdBy: userId, status: 'active', ...d });
       return id;
     },
-    update: async (id, patch) => Object.assign(acts.find((a) => a.id === id), patch),
+    update: async (id, patch, { maxActive = Infinity } = {}) => {
+      const a = acts.find((x) => x.id === id);
+      if (patch.status === 'active' && a.status !== 'active' && acts.filter((x) => x.circleId === a.circleId && x.status === 'active').length >= maxActive) return false;
+      Object.assign(a, patch);
+      return true;
+    },
     remove: async (id) => acts.splice(acts.findIndex((a) => a.id === id), 1),
     stats: async (ids) => {
       const out = new Map();
@@ -170,10 +175,10 @@ test('ortak proje: baska grup goremez, yalnizca acan yonetir, kendi paylasimini 
 test('ortak proje: grupta en fazla 3 acik proje, eski tanimsiz proje duzenlenebilir', async () => {
   const { uc, activities } = workspace();
   for (let i = 1; i <= 3; i++) await uc.create('b', { title: `Proje ${i}`, description: DESC });
-  await assert.rejects(uc.create('c', { title: 'Bir tane daha', description: DESC }), bad);
+  await assert.rejects(uc.create('c', { title: 'Bir tane daha', description: DESC }), code('TOO_MANY'));
   await uc.update('b', activities.acts[0].id, { status: 'done' });
   await uc.create('c', { title: 'Yer açıldı', description: DESC });
-  await assert.rejects(uc.update('b', activities.acts[0].id, { status: 'active' }), bad); // yeniden acinca sinir asilirdi
+  await assert.rejects(uc.update('b', activities.acts[0].id, { status: 'active' }), code('TOO_MANY')); // yeniden acinca sinir asilirdi
 
   // Ortak alandan once acilmis, tanimi olmayan proje: tanimsiz kalabilir
   activities.acts.push({ id: 'eski', circleId: 'c1', createdBy: 'a', status: 'done', title: 'Yatmadan ekranı bırakmak', description: null, endsOn: null });

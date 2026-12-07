@@ -33,7 +33,7 @@ export const makeActivityUseCases = ({ circles, activities, timezone }) => {
   const requireActive = (a) => {
     if (a.status !== 'active') throw ValidationError('Bu proje bitti. Önce yeniden aç.');
   };
-  const limitError = () => ValidationError(`Grupta aynı anda en fazla ${ACTIVITY_MAX_ACTIVE} proje açık olabilir. Yenisi için birini bitir.`);
+  const limitError = () => TooManyRequestsError(`Grupta aynı anda en fazla ${ACTIVITY_MAX_ACTIVE} proje açık olabilir. Yenisi için birini bitir.`);
 
   const summarize = (a, { stats, tasks }, members, userId) => ({
     id: a.id,
@@ -63,8 +63,9 @@ export const makeActivityUseCases = ({ circles, activities, timezone }) => {
     async create(userId, input) {
       const m = await requireMembership(userId);
       const data = Activity.validate(input, today());
-      if ((await activities.countActive(m.circleId)) >= ACTIVITY_MAX_ACTIVE) throw limitError();
-      return { id: await activities.create(m.circleId, userId, data) };
+      const id = await activities.create(m.circleId, userId, data, ACTIVITY_MAX_ACTIVE); // sayim kilit altinda
+      if (!id) throw limitError();
+      return { id };
     },
 
     // Proje sayfasi: tanim, herkesin gorevi, paylasimlar
@@ -117,10 +118,9 @@ export const makeActivityUseCases = ({ circles, activities, timezone }) => {
       }
       if (status !== undefined) {
         if (!['active', 'done'].includes(status)) throw ValidationError('Geçersiz durum.');
-        if (status === 'active' && a.status !== 'active' && (await activities.countActive(a.circleId)) >= ACTIVITY_MAX_ACTIVE) throw limitError();
         patch.status = status;
       }
-      await activities.update(a.id, patch);
+      if (!(await activities.update(a.id, patch, { maxActive: ACTIVITY_MAX_ACTIVE }))) throw limitError();
     },
 
     async remove(userId, id) {

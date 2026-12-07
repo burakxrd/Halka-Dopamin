@@ -343,6 +343,11 @@ update public.circle_activities set kind = 'free' where kind <> 'free';
 alter table public.games alter column player2 drop not null;
 alter table public.games alter column circle_id drop not null;
 create index if not exists games_solo_idx on public.games(player1, type, status) where player2 is null;
+-- Ayni turden tek aktif oyun: iki kisilikte cift basina, tek basinada oyuncu basina
+create unique index if not exists games_active_pair_uidx on public.games(type, least(player1, player2), greatest(player1, player2))
+  where status = 'active' and player2 is not null;
+create unique index if not exists games_active_solo_uidx on public.games(type, player1)
+  where status = 'active' and player2 is null;
 
 -- Oturum surumu: sifre degisince ya da sifirlaninca artar, eski oturum anahtarlari gecersiz olur
 alter table public.users add column if not exists token_version integer not null default 0;
