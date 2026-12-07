@@ -313,6 +313,19 @@ export default function TodayPage() {
   const pastDay = params.get('gun');
   // Son gorulen veri hemen gosterilir, arka planda yenilenir
   const { data, error, reload: load, mutate: setData } = useQuery(`today:${pastDay ?? ''}`, () => habitApi.today(pastDay));
+  // Uygulama gece arka planda kalip sabah acilinca dunku liste kalmasin (isaretlemeler dune yazilirdi).
+  // Gunu sunucu soyler: one gelince ve acik kaldikca 15 dakikada bir yenilenir.
+  // Maliyet: /habits/today, ekran acikken en fazla saatte 4 kez.
+  useEffect(() => {
+    if (pastDay) return;
+    const refresh = () => document.visibilityState === 'visible' && load();
+    const id = setInterval(refresh, 15 * 60_000);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, [pastDay, load]);
   const [menu, setMenu] = useState(null);
   const [closed, setClosed] = useState({});
   const [sheet, setSheet] = useState(null); // 'close' | 'week' | 'category' | 'add'
