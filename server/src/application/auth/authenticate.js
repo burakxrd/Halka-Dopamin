@@ -3,7 +3,8 @@
 export const makeAuthenticate = ({ tokens, users }) => async (token) => {
   const claims = tokens.verify(token);
   if (!claims) return null;
-  const user = await users.findById(claims.userId);
-  if (!user || user.tokenVersion !== claims.version) return null;
-  return user.id;
+  // Her istekte calisir: kullanicinin tum kaydi degil yalnizca oturum surumu okunur
+  const version = await users.sessionVersion(claims.userId);
+  if (version === null || version !== claims.version) return null;
+  return claims.userId;
 };
