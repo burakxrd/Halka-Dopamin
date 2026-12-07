@@ -23,7 +23,7 @@ export default function QuoteSplash({ ready, onDone }) {
       <LogoMark size={64} knockout />
       <figure>
         <blockquote>“{quote.text}”</blockquote>
-        <figcaption>{quote.author}</figcaption>
+        {quote.author && <figcaption>{quote.author}</figcaption>}
       </figure>
       <span className="small">Devam etmek için dokun</span>
     </button>
