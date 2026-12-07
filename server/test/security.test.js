@@ -9,15 +9,16 @@ import { makeRequestPasswordReset, makeResetPassword, RESET_MAX_PER_HOUR } from 
 import { makeProfileUseCases } from '../src/application/profile/profileUseCases.js';
 import { makeCircleUseCases } from '../src/application/circle/circleUseCases.js';
 import { isAllowedPushEndpoint } from '../src/domain/PushEndpoint.js';
+import { EMAIL_CODE_MAX_PER_DAY } from '../src/domain/EmailCode.js';
 import { DomainError } from '../src/domain/errors.js';
-import { TZ, fakeHasher, fakeTokens, makeHabits, makeMailer, makeResets, makeUsers } from './fakes.js';
+import { TZ, fakeHasher, fakeTokens, makeEmailCodes, makeHabits, makeMailer, makeResets, makeUsers } from './fakes.js';
 
 const code = (c) => (err) => err instanceof DomainError && err.code === c;
 const noCircle = { membershipOf: async () => null, removeMember: async () => {} };
 
 function setup() {
-  const d = { users: makeUsers(), resets: makeResets(), mailer: makeMailer(), hasher: fakeHasher, tokens: fakeTokens, appUrl: 'http://app' };
-  const profile = makeProfileUseCases({ ...d, habits: makeHabits(), circles: noCircle, timezone: TZ });
+  const d = { users: makeUsers(), resets: makeResets(), emailCodes: makeEmailCodes(), mailer: makeMailer(), hasher: fakeHasher, tokens: fakeTokens, appUrl: 'http://app' };
+  const profile = makeProfileUseCases({ ...d, habits: makeHabits(), circles: noCircle, codeSecret: 'test-kod-anahtari', timezone: TZ });
   return { d, profile, authenticate: makeAuthenticate(d) };
 }
 
@@ -67,7 +68,7 @@ test('sifre sifirlama: ayni hesaba saatte en fazla RESET_MAX_PER_HOUR e-posta', 
   assert.equal(d.mailer.sent.length, RESET_MAX_PER_HOUR);
 });
 
-test('hesap silme: sifre ister; yalnizca Apple hesabi SIL yazarak onaylar', async () => {
+test('hesap silme: sifresi olan hesap sifre ister', async () => {
   const { d, profile } = setup();
   const { user } = await makeRegister(d)({ name: 'Ece', email: 'ece@ornek.com', password: 'gizli-sifre' });
   await assert.rejects(profile.deleteAccount(user.id, {}), code('VALIDATION'));
@@ -76,11 +77,65 @@ test('hesap silme: sifre ister; yalnizca Apple hesabi SIL yazarak onaylar', asyn
   await assert.rejects(profile.deleteAccount(user.id, { confirmText: 'SİL' }), code('VALIDATION'));
   await profile.deleteAccount(user.id, { password: 'gizli-sifre' });
   assert.equal(d.users.rows.has(user.id), false);
+});
 
+const sentCode = (d) => d.mailer.codes.at(-1).code;
+
+test('Apple hesabi: silme e-postaya gelen kodla onaylanir', async () => {
+  const { d, profile } = setup();
   const apple = await d.users.create({ name: 'Can', email: 'can@ornek.com', appleSub: 'a1' });
-  await assert.rejects(profile.deleteAccount(apple.id, { confirmText: 'sil değil' }), code('VALIDATION'));
-  await profile.deleteAccount(apple.id, { confirmText: ' sil ' });
+  await assert.rejects(profile.deleteAccount(apple.id, { confirmText: 'SİL' }), code('VALIDATION'));
+  await assert.rejects(profile.deleteAccount(apple.id, { code: '123456' }), code('VALIDATION')); // kod istenmedi
+
+  await profile.sendCode(apple.id, { purpose: 'delete' });
+  assert.equal(d.mailer.codes.at(-1).to, 'can@ornek.com');
+  assert.match(sentCode(d), /^\d{6}$/);
+  await assert.rejects(profile.sendCode(apple.id, { purpose: 'delete' }), code('TOO_MANY')); // dakikada bir
+
+  const good = sentCode(d);
+  const wrong = good === '000000' ? '111111' : '000000';
+  await assert.rejects(profile.deleteAccount(apple.id, { code: wrong }), code('VALIDATION'));
+  await profile.deleteAccount(apple.id, { code: ` ${good} ` });
   assert.equal(d.users.rows.has(apple.id), false);
+});
+
+test('Apple hesabi: kod tek kullanimlik, amaca ozel ve 5 yanlista yanar', async () => {
+  const { d, profile } = setup();
+  const apple = await d.users.create({ name: 'Can', email: 'can@ornek.com', appleSub: 'a1' });
+  await profile.sendCode(apple.id, { purpose: 'set-password' });
+  const c = sentCode(d);
+  await assert.rejects(profile.deleteAccount(apple.id, { code: c }), code('VALIDATION')); // baska amac
+
+  const wrong = c === '000000' ? '111111' : '000000';
+  for (let i = 0; i < 5; i++) await assert.rejects(profile.changePassword(apple.id, { code: wrong, next: 'yeni-sifre1' }), code('VALIDATION'));
+  await assert.rejects(profile.changePassword(apple.id, { code: c, next: 'yeni-sifre1' }), code('VALIDATION')); // yandi
+  await assert.rejects(profile.sendCode(apple.id, { purpose: 'nope' }), code('VALIDATION'));
+});
+
+test('Apple hesabi: gunde en fazla EMAIL_CODE_MAX_PER_DAY kod; ozet sunucu anahtariyla', async () => {
+  const { d, profile } = setup();
+  const apple = await d.users.create({ name: 'Can', email: 'can@ornek.com', appleSub: 'a1' });
+  for (let i = 0; i < EMAIL_CODE_MAX_PER_DAY; i++) {
+    await profile.sendCode(apple.id, { purpose: 'delete' });
+    d.emailCodes.rows.get(`${apple.id}|delete`).createdAt -= 61_000; // bekleme suresi gecmis gibi
+  }
+  await assert.rejects(profile.sendCode(apple.id, { purpose: 'delete' }), code('TOO_MANY'));
+  // Ozet yalnizca kullanici kimligi + koddan hesaplanamaz (veritabani kopyasi kodu vermez)
+  const { createHash } = await import('node:crypto');
+  const plain = createHash('sha256').update(`${apple.id}:delete:${sentCode(d)}`).digest('hex');
+  assert.notEqual(d.emailCodes.rows.get(`${apple.id}|delete`).codeHash, plain);
+});
+
+test('Apple hesabi: ilk sifre kodla belirlenir, kod ikinci kez kullanilamaz', async () => {
+  const { d, profile } = setup();
+  const apple = await d.users.create({ name: 'Can', email: 'can@ornek.com', appleSub: 'a1' });
+  await assert.rejects(profile.changePassword(apple.id, { next: 'yeni-sifre1' }), code('VALIDATION'));
+  await profile.sendCode(apple.id, { purpose: 'set-password' });
+  const c = sentCode(d);
+  await profile.changePassword(apple.id, { code: c, next: 'yeni-sifre1' });
+  assert.equal(d.users.rows.get(apple.id).passwordHash, 'hashed:yeni-sifre1');
+  // Artik sifresi var: degistirmek icin mevcut sifre gerekir, kod yetmez
+  await assert.rejects(profile.changePassword(apple.id, { code: c, next: 'yeni-sifre2' }), code('VALIDATION'));
 });
 
 test('gruba katilma: sinir ve kod kontrolu veritabaninda tek islemde yapilir', async () => {

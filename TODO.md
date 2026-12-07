@@ -32,7 +32,6 @@ Ayrıntılı görev tarifleri (1 ve 2) en altta.
 
 ## DevSecOps (Burak)
 
-- [ ] Apple ile açılan hesapta silme ve ilk şifre belirleme için e-postayla gelen kod iste. Şu an çalınan oturum anahtarıyla "SİL" yazılıp hesap silinebiliyor.
 - [ ] Dürtme, destek, dışa aktarma, davet kodu ve oyun uçlarına kullanıcı başına istek sınırı ekle.
 - [ ] Aynı isimde iki aktif alışkanlığı veritabanı da engellesin (unique index). Önce mevcut tekrar eden kayıtlar temizlenmeli (veri silme, `sema-onayli` gerekir).
 

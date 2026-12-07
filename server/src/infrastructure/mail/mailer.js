@@ -1,5 +1,6 @@
 import nodemailer from 'nodemailer';
 import { passwordResetEmail } from './passwordResetEmail.js';
+import { emailCodeEmail } from './emailCodeEmail.js';
 
 /** @returns {import('../../application/ports.js').Mailer} */
 export const makeMailer = (smtp) => {
@@ -8,6 +9,9 @@ export const makeMailer = (smtp) => {
     return {
       async sendPasswordReset(to, link) {
         console.log(`[mail] ${to} icin sifre sifirlama baglantisi: ${link}`);
+      },
+      async sendCode(to, code, purpose) {
+        console.log(`[mail] ${to} icin onay kodu (${purpose}): ${code}`);
       },
     };
   }
@@ -22,6 +26,10 @@ export const makeMailer = (smtp) => {
   return {
     async sendPasswordReset(to, link) {
       const { subject, text, html } = passwordResetEmail(link);
+      await transport.sendMail({ from: smtp.from, to, subject, text, html });
+    },
+    async sendCode(to, code, purpose) {
+      const { subject, text, html } = emailCodeEmail(code, purpose);
       await transport.sendMail({ from: smtp.from, to, subject, text, html });
     },
   };

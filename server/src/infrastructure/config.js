@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const required = (name) => {
@@ -25,6 +26,10 @@ const trustProxy = (v) => (v === undefined || v === '' || v === 'false' ? false 
 export const config = {
   databaseUrl: withPassword(required('DATABASE_URL'), process.env.DB_PASSWORD),
   jwtSecret: jwtSecret(),
+  // E-posta kodu ozeti icin anahtar: JWT anahtarindan turetilir, ayri bir ayar gerekmez
+  get codeSecret() {
+    return createHash('sha256').update(`halka-email-code:${this.jwtSecret}`).digest('hex');
+  },
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '30d',
   host: process.env.HOST || '0.0.0.0',
   port: Number(process.env.PORT) || 3000,

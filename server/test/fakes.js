@@ -84,7 +84,43 @@ export function makeResets() {
 
 export function makeMailer() {
   const sent = [];
-  return { sent, sendPasswordReset: async (to, link) => void sent.push({ to, link }) };
+  const codes = [];
+  return {
+    sent,
+    codes,
+    sendPasswordReset: async (to, link) => void sent.push({ to, link }),
+    sendCode: async (to, code, purpose) => void codes.push({ to, code, purpose }),
+  };
+}
+
+// PgEmailCodeRepository ile ayni kurallar: (kullanici, amac) basina tek kod, bekleme suresi, deneme siniri
+export function makeEmailCodes() {
+  const rows = new Map();
+  const key = (userId, purpose) => `${userId}|${purpose}`;
+  return {
+    rows,
+    async save({ userId, purpose, codeHash, expiresAt, cooldownMs, maxPerDay }) {
+      const r = rows.get(key(userId, purpose));
+      const now = Date.now();
+      const fresh = !r || now - r.windowStart >= 24 * 3600_000;
+      if (r && now - r.createdAt < cooldownMs) return false;
+      if (!fresh && r.sends >= maxPerDay) return false;
+      rows.set(key(userId, purpose), {
+        codeHash, expiresAt, attempts: 0, createdAt: now,
+        sends: fresh ? 1 : r.sends + 1, windowStart: fresh ? now : r.windowStart,
+      });
+      return true;
+    },
+    async consume({ userId, purpose, codeHash, maxAttempts }) {
+      const k = key(userId, purpose);
+      const r = rows.get(k);
+      if (!r || r.expiresAt <= new Date() || r.attempts >= maxAttempts) return false;
+      r.attempts++;
+      if (r.codeHash !== codeHash) return false;
+      rows.delete(k);
+      return true;
+    },
+  };
 }
 
 export function makePrefs() {

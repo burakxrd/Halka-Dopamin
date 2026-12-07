@@ -346,3 +346,18 @@ create index if not exists games_solo_idx on public.games(player1, type, status)
 
 -- Oturum surumu: sifre degisince ya da sifirlaninca artar, eski oturum anahtarlari gecersiz olur
 alter table public.users add column if not exists token_version integer not null default 0;
+
+-- E-postayla gelen onay kodu (yalnizca Apple ile acilan hesaplarda silme ve ilk sifre).
+-- Kullanici ve amac basina tek kod; kodun kendisi degil ozeti saklanir.
+create table if not exists public.email_codes (
+  user_id    uuid not null references public.users(id) on delete cascade,
+  purpose    text not null check (purpose in ('delete', 'set-password')),
+  code_hash  text not null,
+  expires_at timestamptz not null,
+  attempts   smallint not null default 0,
+  sends      smallint not null default 1,          -- son 24 saatte gonderilen kod sayisi
+  window_start timestamptz not null default now(), -- 24 saatlik pencerenin baslangici
+  created_at timestamptz not null default now(),
+  primary key (user_id, purpose)
+);
+alter table public.email_codes enable row level security;

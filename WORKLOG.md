@@ -24,6 +24,7 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 
 ## 2026-12-07 Pazartesi — Burak
 
+- Yalnızca Apple ile giriş yapılan hesaplarda hesabı silmek ve ilk şifreyi belirlemek artık e-postaya gelen 6 haneli kodla onaylanıyor. Kod 10 dakika geçerli, 5 yanlış denemede iptal oluyor.
 - Repo artık Burak'ın hesabında. Ekip alanlara ayrıldı: arayüz Yiğit ve Kaan'da, sunucu Muhammet ve Caner'de, güvenlik ve dağıtım hattı Burak'ta. Yapılacaklar listesi de bu alanlara bölündü; herkes kendi bölümünden iş alır.
 - Değişiklikler artık doğrudan ana dala gitmiyor: herkes küçük bir PR açıyor, testler, güvenlik taramaları ve veritabanı koruması otomatik çalışıyor, hepsi geçince PR birleştirilip site güncelleniyor. Kimse kimseyi beklemiyor; yalnızca güvenlik ve ayar dosyaları Burak'ın onayını istiyor.
 - Claude için "bitirmeden önce kontrol listesi" yazıldı. Kod taramasında bulunan tekrar eden hatalar (sınırsız kayıt ekleme, onaysız hesap silme, şifre değişince açık kalan oturumlar, yavaş yüklenen ekranlar, sessizce yutulan hatalar gibi) artık her işin sonunda kontrol ediliyor.

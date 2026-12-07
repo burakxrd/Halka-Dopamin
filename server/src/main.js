@@ -3,6 +3,7 @@ import { config } from './infrastructure/config.js';
 import { pool } from './infrastructure/db/pool.js';
 import { makeUserRepository } from './infrastructure/repositories/PgUserRepository.js';
 import { makePasswordResetRepository } from './infrastructure/repositories/PgPasswordResetRepository.js';
+import { makeEmailCodeRepository } from './infrastructure/repositories/PgEmailCodeRepository.js';
 import { bcryptHasher } from './infrastructure/security/bcryptHasher.js';
 import { makeJwtTokenService } from './infrastructure/security/jwtTokenService.js';
 import { makeMailer } from './infrastructure/mail/mailer.js';
@@ -38,6 +39,7 @@ const pushSubscriptions = makePushRepository(pool);
 const deps = {
   users: makeUserRepository(pool),
   resets: makePasswordResetRepository(pool),
+  emailCodes: makeEmailCodeRepository(pool),
   cravings: makeCravingRepository(pool, { timezone: config.timezone }),
   focus: makeFocusRepository(pool, { timezone: config.timezone }),
   focusTests: makeFocusTestRepository(pool),
@@ -48,6 +50,7 @@ const deps = {
   games: makeGameRepository(pool),
   push: makePushSender({ vapid: config.vapid, subscriptions: pushSubscriptions }),
   timezone: config.timezone,
+  codeSecret: config.codeSecret,
   hasher: bcryptHasher,
   tokens: makeJwtTokenService({ secret: config.jwtSecret, expiresIn: config.jwtExpiresIn }),
   mailer: makeMailer(config.smtp),
