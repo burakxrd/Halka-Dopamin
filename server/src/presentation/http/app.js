@@ -89,6 +89,8 @@ export const createApp = ({ useCases, appleConfig = {}, ping, staticDir, trustPr
     export: userLimit('export'),
     invite: userLimit('invite'),
     inviteTry: userLimit('inviteTry'),
+    circleWrite: userLimit('circleWrite'),
+    reportCreate: userLimit('reportCreate'),
     gameCreate: userLimit('gameCreate'),
     gameMove: userLimit('gameMove'),
     pushSubscribe: userLimit('pushSubscribe'),
