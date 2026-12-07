@@ -43,10 +43,10 @@ export const makeCircleUseCases = ({ circles, habits, cravings, prefs, push, tim
   const api = {
     // Cember ekrani: uyeler ve durumlari, yanindayim'lar (ortak aktiviteler activityUseCases'te)
     async get(userId) {
-      const m = await circles.membershipOf(userId);
-      if (!m) return { circle: null };
+      const found = await circles.membershipWithMembers(userId); // uyelik + uyeler tek sorguda
+      if (!found) return { circle: null };
+      const { membership: m, members } = found;
       const t = today();
-      const members = await circles.members(m.circleId);
       const ids = members.map((p) => p.userId);
       // Uye sayisi kadar ayri sorgu yok: her bilgi tum uyeler icin tek sorguda, hepsi ayni anda
       const [scores, hardMoments, supports, activity, pokes, poked] = await Promise.all([

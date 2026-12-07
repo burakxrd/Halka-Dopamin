@@ -19,16 +19,18 @@ const setup = async () => {
   await habits.upsertLog(ME, a, today, { value: 1, status: 'done' });
 
   // Uye basina cagrilan eski yollar sayilir: hic cagrilmamali
-  const perMember = { list: 0, successLogs: 0, notifiedOn: 0 };
+  const perMember = { list: 0, successLogs: 0, notifiedOn: 0, membershipOf: 0, members: 0 };
   for (const k of ['list', 'successLogs']) {
     const orig = habits[k].bind(habits);
     habits[k] = (...args) => (perMember[k]++, orig(...args));
   }
   const members = [ME, FRIEND, LAZY].map((userId) => ({ userId, name: `${userId} Soyad`, avatarKey: userId === FRIEND ? 'k2' : null, paused: false, notifyStruggle: true }));
   const avatars = { [FRIEND]: 'data:image/jpeg;base64,AAAA' };
+  const membership = { circleId: 'c1', paused: false, notifyStruggle: true, shareHabits: true };
   const circles = {
-    membershipOf: async () => ({ circleId: 'c1', paused: false, notifyStruggle: true, shareHabits: true }),
-    members: async () => members,
+    membershipOf: async () => (perMember.membershipOf++, membership),
+    members: async () => (perMember.members++, members),
+    membershipWithMembers: async (userId) => (members.some((p) => p.userId === userId) ? { membership, members } : null),
     supportsOn: async () => [{ from: FRIEND, to: ME }],
     activityOn: async () => [],
     unseenPokes: async () => [],
@@ -46,7 +48,8 @@ const setup = async () => {
 test('arkadaslar: uye basina sorgu atilmaz, durumlar dogru', async () => {
   const { circle, perMember } = await setup();
   const { circle: c } = await circle.get(ME);
-  assert.deepEqual(perMember, { list: 0, successLogs: 0, notifiedOn: 0 });
+  // grup ve uyeler tek sorguda gelir; uye basina sorgu yok
+  assert.deepEqual(perMember, { list: 0, successLogs: 0, notifiedOn: 0, membershipOf: 0, members: 0 });
 
   const by = Object.fromEntries(c.members.map((m) => [m.id, m]));
   assert.equal(by[ME].closedToday, true);
@@ -61,6 +64,11 @@ test('arkadaslar: uye basina sorgu atilmaz, durumlar dogru', async () => {
   assert.equal(by[FRIEND].avatarKey, 'k2');
   assert.equal(by[ME].avatarKey, null);
   assert.equal('avatar' in by[FRIEND], false);
+});
+
+test('arkadaslar: grupta degilse bos doner', async () => {
+  const { circle } = await setup();
+  assert.deepEqual(await circle.get('yabanci'), { circle: null });
 });
 
 test('arkadas fotografi ayri uctan: yalnizca ayni gruptaki uye, yoksa 404', async () => {
