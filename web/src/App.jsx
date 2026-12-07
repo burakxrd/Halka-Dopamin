@@ -29,6 +29,7 @@ import PausePreviewPage from './features/calm/PausePreviewPage.jsx';
 import FriendsPage from './features/friends/FriendsPage.jsx';
 import InvitePage from './features/friends/InvitePage.jsx';
 import GamePage from './features/games/GamePage.jsx';
+import ActivityPage from './features/workspace/ActivityPage.jsx';
 import OnboardingPage from './features/onboarding/OnboardingPage.jsx';
 import ChainPage from './features/progress/ChainPage.jsx';
 import WidgetPage from './features/profile/WidgetPage.jsx';
@@ -114,6 +115,7 @@ export default function App() {
         <Route path="/duraklama" element={<PausePreviewPage />} />
         <Route path="/arkadaslar/davet/:code" element={<InvitePage />} />
         <Route path="/oyun/:id" element={<GamePage />} />
+        <Route path="/arkadaslar/aktivite/:id" element={<ActivityPage />} />
         <Route path="/baslangic" element={<OnboardingPage />} />
         <Route path="/bahce" element={<ChainPage />} />
         <Route path="/widget" element={<WidgetPage />} />

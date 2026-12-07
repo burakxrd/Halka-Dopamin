@@ -20,9 +20,11 @@ import { makeHabitUseCases } from './application/habits/habitUseCases.js';
 import { makeProgressUseCases } from './application/progress/progressUseCases.js';
 import { makeProfileUseCases } from './application/profile/profileUseCases.js';
 import { makeCircleRepository } from './infrastructure/repositories/PgCircleRepository.js';
+import { makeActivityRepository } from './infrastructure/repositories/PgActivityRepository.js';
 import { makeGameRepository } from './infrastructure/repositories/PgGameRepository.js';
 import { makeGameUseCases } from './application/games/gameUseCases.js';
 import { makeCircleUseCases } from './application/circle/circleUseCases.js';
+import { makeActivityUseCases } from './application/circle/activityUseCases.js';
 import { makeRegister } from './application/auth/register.js';
 import { makeLogin } from './application/auth/login.js';
 import { makeGetCurrentUser } from './application/auth/getCurrentUser.js';
@@ -41,6 +43,7 @@ const deps = {
   habits: makeHabitRepository(pool, { timezone: config.timezone }),
   prefs: makePrefsRepository(pool),
   circles: makeCircleRepository(pool),
+  activities: makeActivityRepository(pool),
   games: makeGameRepository(pool),
   push: makePushSender({ vapid: config.vapid, subscriptions: pushSubscriptions }),
   timezone: config.timezone,
@@ -69,6 +72,7 @@ const useCases = {
   progress: makeProgressUseCases(deps),
   profile: makeProfileUseCases(deps),
   circle: makeCircleUseCases(deps),
+  activities: makeActivityUseCases(deps),
   games: makeGameUseCases(deps),
 };
 

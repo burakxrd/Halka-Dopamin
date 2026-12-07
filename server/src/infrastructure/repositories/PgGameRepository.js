@@ -31,6 +31,19 @@ export const makeGameRepository = (pool) => ({
     const { rows } = await pool.query(`${SELECT} where g.id = $1`, [id]);
     return rows[0] ? toGame(rows[0]) : null;
   },
+  // Skor icin biten oyunlar: yalnizca oyuncular ve kazanan
+  async finishedBetween(a, b, type) {
+    const { rows } = await pool.query(
+      `select player1, player2, winner from games where status = 'finished' and type = $3
+          and ((player1 = $1 and player2 = $2) or (player1 = $2 and player2 = $1))`,
+      [a, b, type],
+    );
+    return rows.map((r) => ({ players: [r.player1, r.player2], winner: r.winner }));
+  },
+  async finishedIn(circleId) {
+    const { rows } = await pool.query(`select player1, player2, winner from games where circle_id = $1 and status = 'finished'`, [circleId]);
+    return rows.map((r) => ({ players: [r.player1, r.player2], winner: r.winner }));
+  },
   async findActive(type, a, b) {
     const { rows } = await pool.query(
       `select id from games where type = $1 and status = 'active'

@@ -79,7 +79,7 @@ export const createApp = ({ useCases, tokens, appleConfig = {}, ping, staticDir,
   app.use('/api/cravings', requireAuth, makeCravingRoutes({ useCases }));
   app.use('/api/focus', requireAuth, makeFocusRoutes({ useCases }));
   app.use('/api/focus-tests', requireAuth, makeFocusTestRoutes({ useCases }));
-  app.use('/api/circle', requireAuth, makeCircleRoutes({ circle: useCases.circle, limit }));
+  app.use('/api/circle', requireAuth, makeCircleRoutes({ circle: useCases.circle, activities: useCases.activities, limit }));
   app.use('/api/games', requireAuth, makeGameRoutes({ games: useCases.games }));
   app.use('/api/profile', requireAuth, makeProfileRoutes({ profile: useCases.profile, limit }));
   if (push && pushSubscriptions) app.use('/api/push', requireAuth, makePushRoutes({ push, subscriptions: pushSubscriptions }));

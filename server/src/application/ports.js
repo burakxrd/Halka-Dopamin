@@ -31,8 +31,16 @@
  * @property {Function} logs @property {Function} upsertLog @property {Function} successLogs
  * @property {Function} dayNotes @property {Function} upsertDayNote @property {Function} repairsInMonth
  *
+ * @typedef {Object} ActivityRepository  Grubun ortak calisma alani: aktiviteler, gorevler, raporlar, begeniler
+ * @property {Function} list @property {Function} get @property {Function} countActive @property {Function} create
+ * @property {Function} update @property {Function} remove @property {Function} stats @property {Function} tasks
+ * @property {Function} setTask @property {Function} reports @property {Function} hasReportOn @property {Function} addReport
+ * @property {Function} getReport @property {Function} removeReport @property {Function} setLike
+ *
  * @typedef {Object} GameRepository
  * @property {Function} listFor @property {Function} get @property {Function} findActive @property {Function} create
+ * @property {Function} finishedBetween  Iki kisinin bir turdeki biten oyunlari (skor)
+ * @property {Function} finishedIn  Grubun biten oyunlari (skor tablosu)
  * @property {(game: object) => Promise<boolean>} save  Surum eskiyse false
  *
  * @typedef {Object} PrefsRepository

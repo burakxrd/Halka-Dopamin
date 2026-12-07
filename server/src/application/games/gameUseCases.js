@@ -1,5 +1,6 @@
 import { GAMES } from '../../domain/games/index.js';
 import { ConflictError, ValidationError } from '../../domain/errors.js';
+import { headToHead, scoreboard } from '../../domain/games/score.js';
 
 const firstName = (name) => String(name).trim().split(/\s+/)[0];
 
@@ -25,9 +26,11 @@ export const makeGameUseCases = ({ games, circles }) => {
     };
   };
 
-  const present = (g, seat) => {
+  // Oyun ekrani: tahta + bu oyunda ikisinin birbirine karsi skoru
+  const present = async (g, seat) => {
     const s = summary(g, seat);
-    return { ...s, view: GAMES[g.type].view(g.state, seat, s) };
+    const score = headToHead(await games.finishedBetween(g.players[0], g.players[1], g.type), g.players[seat], g.players[1 - seat]);
+    return { ...s, score, view: GAMES[g.type].view(g.state, seat, s) };
   };
 
   const save = async (g, seat, patch) => {
@@ -48,6 +51,15 @@ export const makeGameUseCases = ({ games, circles }) => {
       if (friend === userId || !members.some((p) => p.userId === friend)) throw ValidationError('Bu kişi arkadaş grubunda değil.');
       const current = await games.findActive(type, userId, friend);
       return { id: current ?? (await games.create({ circleId: m.circleId, type, players: [userId, friend], state: GAMES[type].create() })) };
+    },
+
+    // Grup ici skor tablosu (yalnizca su an grupta olanlar)
+    async scores(userId) {
+      const m = await circles.membershipOf(userId);
+      if (!m) return { table: [] };
+      const [finished, members] = await Promise.all([games.finishedIn(m.circleId), circles.members(m.circleId)]);
+      const named = members.map((p) => ({ userId: p.userId, name: firstName(p.name) }));
+      return { table: scoreboard(finished, named).map((r) => ({ ...r, me: r.id === userId })) };
     },
 
     async get(userId, id) {

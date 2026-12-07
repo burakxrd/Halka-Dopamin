@@ -1,7 +1,7 @@
 import { Circle, CIRCLE_MAX_MEMBERS, INVITE_TTL_MS } from '../../domain/Circle.js';
 import { ValidationError } from '../../domain/errors.js';
 import { PREF_DEFAULTS, Prefs } from '../../domain/Prefs.js';
-import { addDays, todayIn, weekStart } from '../../domain/dates.js';
+import { todayIn } from '../../domain/dates.js';
 import { dayScores } from '../habits/dayScores.js';
 
 const firstName = (name) => String(name).trim().split(/\s+/)[0];
@@ -41,16 +41,14 @@ export const makeCircleUseCases = ({ circles, habits, cravings, prefs, push, tim
   };
 
   const api = {
-    // Cember ekrani: uyeler ve durumlari, yanindayim'lar, ortak hedef
+    // Cember ekrani: uyeler ve durumlari, yanindayim'lar (ortak aktiviteler activityUseCases'te)
     async get(userId) {
       const m = await circles.membershipOf(userId);
       if (!m) return { circle: null };
       const t = today();
-      const ws = weekStart(t);
-      const [members, supports, marks, activity, pokes, poked] = await Promise.all([
+      const [members, supports, activity, pokes, poked] = await Promise.all([
         circles.members(m.circleId),
         circles.supportsOn(m.circleId, t),
-        circles.marksBetween(m.circleId, ws, addDays(ws, 6)),
         circles.activityOn(m.circleId, t),
         circles.unseenPokes(userId),
         circles.recentlyPoked(userId),
@@ -75,13 +73,9 @@ export const makeCircleUseCases = ({ circles, habits, cravings, prefs, push, tim
 
       return {
         circle: {
-          goal: m.goal,
           members: people,
           closedCount: people.filter((p) => p.closedToday).length,
           supportReceived: supports.filter((s) => s.to === userId).length,
-          goalMarks: marks.length,
-          goalTotal: members.length * 7,
-          markedToday: marks.some((x) => x.userId === userId && x.day === t),
           paused: m.paused,
           notifyStruggle: m.notifyStruggle,
           shareHabits: m.shareHabits,
@@ -145,19 +139,6 @@ export const makeCircleUseCases = ({ circles, habits, cravings, prefs, push, tim
       const members = await circles.members(m.circleId);
       if (!members.some((p) => p.userId === to)) throw ValidationError('Bu kişi arkadaş grubunda değil.');
       await circles.setSupport(m.circleId, userId, to, today(), Boolean(on));
-    },
-
-    // Ortak hedefi gruptaki herkes belirleyebilir/degistirebilir
-    async setGoal(userId, { goal } = {}) {
-      const m = await requireMembership(userId);
-      await circles.setGoal(m.circleId, Circle.validateGoal(goal));
-    },
-
-    // "Bu gece ben de yaptim"
-    async mark(userId, { on = true } = {}) {
-      const m = await requireMembership(userId);
-      if (!m.goal) throw ValidationError('Önce grubun ortak hedefini belirleyin.');
-      await circles.setMark(m.circleId, userId, today(), Boolean(on));
     },
 
     async updateMe(userId, { paused, notifyStruggle, shareHabits } = {}) {

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { habitApi } from '../../core/api.js';
 import { BackLink, Screen, useToast } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
-import { ICONS, listSubtitle } from './habitMeta.js';
+import { HABIT_LIMIT, ICONS, listSubtitle } from './habitMeta.js';
 
 function Section({ title, list, editing, onArchive }) {
   if (!list.length) return null;
@@ -73,6 +73,11 @@ export default function HabitsPage() {
         </button>
       </div>
       <h1 className="h1">Alışkanlıklar</h1>
+      {data && (
+        <div className="sub" style={{ marginTop: -8 }}>
+          {list.length} / {HABIT_LIMIT} alışkanlık
+        </div>
+      )}
 
       {data && !list.length && (
         <div className="card empty">
@@ -83,10 +88,16 @@ export default function HabitsPage() {
       <Section title="YAPMAK İSTEDİKLERİM" list={list.filter((h) => h.kind === 'build')} editing={editing} onArchive={archive} />
       <Section title="BIRAKMAK İSTEDİKLERİM" list={list.filter((h) => h.kind === 'quit')} editing={editing} onArchive={archive} />
 
-      <Link to="/aliskanlik/yeni" className="row-card" style={{ color: 'var(--acc)', fontSize: 17, marginTop: 6 }}>
-        <Sf name="plus" size={18} stroke={2.2} />
-        Yeni Alışkanlık
-      </Link>
+      {list.length >= HABIT_LIMIT ? (
+        <div className="card sub" style={{ fontSize: 15, marginTop: 6 }}>
+          En fazla {HABIT_LIMIT} alışkanlık takip edebilirsin. Yenisini eklemek için birini arşivle; az ama düzenli alışkanlık daha kalıcı olur.
+        </div>
+      ) : (
+        <Link to="/aliskanlik/yeni" className="row-card" style={{ color: 'var(--acc)', fontSize: 17, marginTop: 6 }}>
+          <Sf name="plus" size={18} stroke={2.2} />
+          Yeni Alışkanlık
+        </Link>
+      )}
       <Link to="/aliskanliklar/arsiv" className="row-card" style={{ justifyContent: 'space-between', fontSize: 17 }}>
         <span>Arşiv</span>
         <span className="sub" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>

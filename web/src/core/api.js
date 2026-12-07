@@ -75,14 +75,27 @@ export const circleApi = {
   poke: (to) => post('/circle/poke', { to }),
   seePokes: () => post('/circle/pokes/seen'),
   support: (to, on) => post('/circle/support', { to, on }),
-  mark: (on) => post('/circle/mark', { on }),
-  setGoal: (goal) => request('/circle/goal', { method: 'PUT', body: { goal } }),
   updateMe: (patch) => request('/circle/me', { method: 'PATCH', body: patch }),
   leave: () => request('/circle/me', { method: 'DELETE' }),
 };
 
+// Grubun ortak calisma alani
+const A = (id = '') => `/circle/activities${id && `/${encodeURIComponent(id)}`}`;
+export const activityApi = {
+  list: () => request(A()),
+  create: (data) => post(A(), data),
+  get: (id) => request(A(id)),
+  update: (id, patch) => request(A(id), { method: 'PATCH', body: patch }),
+  remove: (id) => request(A(id), { method: 'DELETE' }),
+  setTask: (id, task) => request(`${A(id)}/task`, { method: 'PUT', body: task }),
+  report: (id, data) => post(`${A(id)}/reports`, data),
+  removeReport: (id, rid) => request(`${A(id)}/reports/${encodeURIComponent(rid)}`, { method: 'DELETE' }),
+  like: (id, rid, on) => request(`${A(id)}/reports/${encodeURIComponent(rid)}/like`, { method: 'PUT', body: { on } }),
+};
+
 export const gameApi = {
   list: () => request('/games'),
+  scores: () => request('/games/scores'),
   create: (type, friend) => post('/games', { type, friend }),
   get: (id) => request(`/games/${id}`),
   move: (id, move) => post(`/games/${id}/move`, move),

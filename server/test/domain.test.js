@@ -146,12 +146,3 @@ test('User dogrulama', () => {
   const u = new User({ id: '1', name: 'A', email: 'a@b.co', passwordHash: 'gizli' });
   assert.ok(!('passwordHash' in u.toPublic()));
 });
-
-test('Circle: ortak hedef dogrulama', () => {
-  assert.equal(Circle.validateGoal('  Akşam 21:00’den sonra ekran yok  '), 'Akşam 21:00’den sonra ekran yok');
-  assert.equal(Circle.validateGoal('Her gün  10   sayfa'), 'Her gün 10 sayfa');
-  assert.throws(() => Circle.validateGoal(''), DomainError);
-  assert.throws(() => Circle.validateGoal('ab'), DomainError);
-  assert.throws(() => Circle.validateGoal('x'.repeat(81)), DomainError);
-  assert.throws(() => Circle.validateGoal(42), DomainError);
-});

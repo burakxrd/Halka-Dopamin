@@ -10,48 +10,10 @@ import { Sf } from '../../ui/sf.jsx';
 import { GAMES } from '../games/gameMeta.js';
 import { ICONS } from '../habits/habitMeta.js';
 import PageHeader from '../tabs/PageHeader.jsx';
+import Workspace from '../workspace/Workspace.jsx';
 
 export const MEMBER_COLORS = ['#ff375f', '#5e5ce6', '#20b8a0', '#ff9f0a', '#30b0c7', '#bf5af2'];
 const STATUS_COLOR = { good: 'var(--green)', hard: '#F4A06B', quiet: 'var(--sub2)', paused: 'var(--sub2)' };
-
-// Ortak hedef icin hazir oneriler (grup isterse kendisi de yazar)
-const GOAL_IDEAS = [
-  'Yatmadan 1 saat önce ekranı bırakmak',
-  'Her gün 10 sayfa kitap okumak',
-  'Her gün 20 dakika yürümek',
-  'Yemekte telefona bakmamak',
-  'Sosyal medyayı günde 30 dakikayla sınırlamak',
-];
-const GOAL_MAX = 80;
-
-function GoalSheet({ current, onSave, onClose }) {
-  const [text, setText] = useState(current ?? '');
-  const valid = text.trim().length >= 3;
-  return (
-    <Sheet title="Ortak Hedef" action="Vazgeç" onClose={onClose}>
-      <div className="sub">Gruptaki herkesin bu hafta birlikte yapacağı tek bir şey seçin. Hedefi gruptaki herkes değiştirebilir.</div>
-      <input
-        className="input-plain"
-        aria-label="Ortak hedef"
-        placeholder="Örneğin: Her gün 10 sayfa kitap okumak"
-        maxLength={GOAL_MAX}
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-      />
-      <div className="chips">
-        {GOAL_IDEAS.map((g) => (
-          <button key={g} type="button" className="chip" aria-pressed={text === g} onClick={() => setText(g)}>
-            {g}
-          </button>
-        ))}
-      </div>
-      {current && <div className="small">Hedef değişirse bu haftanın “Bugün yaptım” sayısı sıfırlanır.</div>}
-      <button className="btn btn-primary" disabled={!valid} onClick={() => onSave(text.trim())}>
-        Kaydet
-      </button>
-    </Sheet>
-  );
-}
 
 const initial = (name) => name.charAt(0).toLocaleUpperCase('tr-TR');
 const inviteLink = (code) => `${location.origin}/arkadaslar/davet/${code}`;
@@ -200,8 +162,9 @@ export default function FriendsPage() {
   const { refresh: refreshNews } = useOutletContext();
   const [c, setCircle] = useState(undefined); // undefined: yukleniyor, null: grup yok
   const [games, setGames] = useState([]);
+  const [scores, setScores] = useState([]);
   const [error, setError] = useState('');
-  const [sheet, setSheet] = useState(null); // 'invite' | 'privacy' | 'leave' | 'goal' | oyun turu
+  const [sheet, setSheet] = useState(null); // 'invite' | 'privacy' | 'leave' | oyun turu
   const [invite, setInvite] = useState(null);
   const [toast, toastView] = useToast();
   const { prefs } = usePrefs();
@@ -209,9 +172,10 @@ export default function FriendsPage() {
 
   const load = useCallback(async () => {
     try {
-      const [d, g] = await Promise.all([circleApi.get(), gameApi.list()]);
+      const [d, g, s] = await Promise.all([circleApi.get(), gameApi.list(), gameApi.scores()]);
       setCircle(d.circle);
       setGames(g);
+      setScores(s.table);
       setError('');
     } catch (e) {
       setError(e.message);
@@ -313,6 +277,8 @@ export default function FriendsPage() {
             </button>
           )}
 
+          <Workspace toast={toast} />
+
           <div className="section-label">OYUNLAR</div>
           <div className="game-tiles">
             {Object.entries(GAMES).map(([type, g]) => (
@@ -341,33 +307,43 @@ export default function FriendsPage() {
             </div>
           )}
 
-          <div className="section-label">BU HAFTANIN ORTAK HEDEFİ</div>
-          {c.goal ? (
-            <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: 17, fontWeight: 600 }}>{c.goal}</div>
-                  <div className="small">Grupça bu hafta toplam {c.goalMarks} kez yaptınız.</div>
+          {scores.some((r) => r.played > 0) && (
+            <>
+              <div className="section-label">SKOR TABLOSU</div>
+              <div className="list-card score-table" role="table" aria-label="Skor tablosu">
+                <div className="score-row head" role="row">
+                  <span role="columnheader">#</span>
+                  <span role="columnheader" style={{ textAlign: 'left' }}>
+                    Oyuncu
+                  </span>
+                  <span role="columnheader" title="Galibiyet">
+                    G
+                  </span>
+                  <span role="columnheader" title="Beraberlik">
+                    B
+                  </span>
+                  <span role="columnheader" title="Mağlubiyet">
+                    M
+                  </span>
+                  <span role="columnheader">Puan</span>
                 </div>
-                <button className="nav-btn" style={{ fontSize: 15, minHeight: 32 }} onClick={() => setSheet('goal')}>
-                  Değiştir
-                </button>
+                {scores.map((r, i) => (
+                  <div key={r.id} className={`score-row ${r.me ? 'me' : ''}`} role="row">
+                    <span role="cell">{i + 1}</span>
+                    <span role="cell" style={{ textAlign: 'left' }}>
+                      {r.me ? 'Sen' : r.name}
+                    </span>
+                    <span role="cell">{r.won}</span>
+                    <span role="cell">{r.drawn}</span>
+                    <span role="cell">{r.lost}</span>
+                    <b role="cell">{r.points}</b>
+                  </div>
+                ))}
               </div>
-              <div className="progress">
-                <div style={{ width: `${(c.goalMarks / c.goalTotal) * 100}%` }} />
+              <div className="small" style={{ textAlign: 'center' }}>
+                Galibiyet 3, beraberlik 1 puan.
               </div>
-              <button
-                className="btn"
-                style={{ background: 'var(--field)', color: c.markedToday ? 'var(--green)' : 'var(--acc)' }}
-                onClick={() => act(() => circleApi.mark(!c.markedToday))}
-              >
-                {c.markedToday ? 'Bugün Yaptın · Geri Al' : 'Bugün Yaptım'}
-              </button>
-            </div>
-          ) : (
-            <button className="dashed-btn" onClick={() => setSheet('goal')}>
-              + Bir Hedef Belirleyin
-            </button>
+            </>
           )}
 
           <button className="nav-btn" style={{ alignSelf: 'center', color: 'var(--red)' }} onClick={() => setSheet('leave')}>
@@ -423,16 +399,6 @@ export default function FriendsPage() {
             ))}
           </div>
         </Sheet>
-      )}
-      {sheet === 'goal' && c && (
-        <GoalSheet
-          current={c.goal}
-          onClose={() => setSheet(null)}
-          onSave={(goal) => {
-            setSheet(null);
-            act(() => circleApi.setGoal(goal), 'Ortak hedef kaydedildi');
-          }}
-        />
       )}
       {sheet === 'leave' && (
         <Sheet title="Gruptan ayrılmak istiyor musun?" action="Vazgeç" onClose={() => setSheet(null)}>

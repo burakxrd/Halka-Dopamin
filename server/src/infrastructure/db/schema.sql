@@ -251,3 +251,66 @@ create table if not exists public.push_subscriptions (
 );
 create index if not exists push_subscriptions_user_idx on public.push_subscriptions(user_id);
 alter table public.push_subscriptions enable row level security;
+
+-- Grubun ortak calisma alani: ortak aktiviteler, her uyenin kendi gorevi, raporlar ve begeniler
+create table if not exists public.circle_activities (
+  id         uuid primary key default gen_random_uuid(),
+  circle_id  uuid not null references public.circles(id) on delete cascade,
+  title      text not null,
+  kind       text not null check (kind in ('daily', 'target', 'free')), -- her gun / toplam hedefli / serbest
+  target     numeric check (target > 0),  -- yalnizca hedefli aktivitede
+  unit       text,                        -- kitap, km, sayfa...
+  ends_on    date,
+  status     text not null default 'active' check (status in ('active', 'done')),
+  created_by uuid references public.users(id) on delete set null,
+  created_at timestamptz not null default now()
+);
+create index if not exists circle_activities_circle_idx on public.circle_activities(circle_id, status);
+
+create table if not exists public.circle_activity_tasks (
+  activity_id uuid not null references public.circle_activities(id) on delete cascade,
+  user_id     uuid not null references public.users(id) on delete cascade,
+  task        text not null,
+  amount      numeric check (amount > 0), -- hedefli aktivitede kisinin kendi payi
+  done        boolean not null default false,
+  updated_at  timestamptz not null default now(),
+  primary key (activity_id, user_id)
+);
+
+create table if not exists public.circle_activity_reports (
+  id          uuid primary key default gen_random_uuid(),
+  activity_id uuid not null references public.circle_activities(id) on delete cascade,
+  user_id     uuid not null references public.users(id) on delete cascade,
+  day         date not null,
+  amount      numeric check (amount > 0),
+  note        text,
+  created_at  timestamptz not null default now()
+);
+create index if not exists circle_activity_reports_activity_idx on public.circle_activity_reports(activity_id, created_at desc);
+
+create table if not exists public.circle_report_likes (
+  report_id uuid not null references public.circle_activity_reports(id) on delete cascade,
+  user_id   uuid not null references public.users(id) on delete cascade,
+  primary key (report_id, user_id)
+);
+
+alter table public.circle_activities enable row level security;
+alter table public.circle_activity_tasks enable row level security;
+alter table public.circle_activity_reports enable row level security;
+alter table public.circle_report_likes enable row level security;
+
+-- Eski tek "ortak hedef", ortak alana her gun yapilan bir aktivite olarak tasinir; isaretler rapor olur.
+-- Bir kez calisir (goal_migrated). Eski hedef ve isaretler silinmez.
+alter table public.circles add column if not exists goal_migrated boolean not null default false;
+with moved as (
+  insert into public.circle_activities (circle_id, title, kind, created_by, created_at)
+  select id, goal, 'daily', created_by, created_at from public.circles where goal is not null and not goal_migrated
+  returning id, circle_id
+), marks as (
+  insert into public.circle_activity_reports (activity_id, user_id, day, amount)
+  select moved.id, m.user_id, m.day, 1 from moved join public.circle_goal_marks m on m.circle_id = moved.circle_id
+)
+update public.circles set goal_migrated = true where goal is not null and not goal_migrated;
+
+-- Oyun skor tablosu grubun biten oyunlarini okur
+create index if not exists games_circle_idx on public.games(circle_id, status);

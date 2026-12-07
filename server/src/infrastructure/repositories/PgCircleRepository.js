@@ -4,12 +4,11 @@ const UUID_RE = /^[0-9a-f-]{36}$/i;
 export const makeCircleRepository = (pool) => ({
   async membershipOf(userId) {
     const { rows } = await pool.query(
-      `select m.circle_id, m.paused, m.notify_struggle, m.share_habits, c.goal
-         from circle_members m join circles c on c.id = m.circle_id where m.user_id = $1`,
+      'select m.circle_id, m.paused, m.notify_struggle, m.share_habits from circle_members m where m.user_id = $1',
       [userId],
     );
     const r = rows[0];
-    return r ? { circleId: r.circle_id, paused: r.paused, notifyStruggle: r.notify_struggle, shareHabits: r.share_habits, goal: r.goal } : null;
+    return r ? { circleId: r.circle_id, paused: r.paused, notifyStruggle: r.notify_struggle, shareHabits: r.share_habits } : null;
   },
 
   async members(circleId) {
@@ -48,11 +47,6 @@ export const makeCircleRepository = (pool) => ({
     await pool.query('delete from circle_pokes where circle_id = $1 and $2 in (from_user, to_user)', [circleId, userId]);
     // Son uye de ayrildiysa cemberi tamamen kaldir
     await pool.query('delete from circles c where c.id = $1 and not exists (select 1 from circle_members where circle_id = c.id)', [circleId]);
-  },
-  // Hedef gercekten degistiyse eski hedefin "bugun yaptim" isaretleri silinir
-  async setGoal(circleId, goal) {
-    const { rowCount } = await pool.query('update circles set goal = $2 where id = $1 and goal is distinct from $2', [circleId, goal]);
-    if (rowCount) await pool.query('delete from circle_goal_marks where circle_id = $1', [circleId]);
   },
   async countMembers(circleId) {
     const { rows } = await pool.query('select count(*)::int as n from circle_members where circle_id = $1', [circleId]);
@@ -155,20 +149,4 @@ export const makeCircleRepository = (pool) => ({
     return rows[0].n;
   },
 
-  // ---- Ortak hedef ----
-  async marksBetween(circleId, from, to) {
-    const { rows } = await pool.query('select user_id, day from circle_goal_marks where circle_id = $1 and day between $2 and $3', [
-      circleId,
-      from,
-      to,
-    ]);
-    return rows.map((r) => ({ userId: r.user_id, day: r.day }));
-  },
-  async setMark(circleId, userId, day, on) {
-    if (on) {
-      await pool.query('insert into circle_goal_marks (circle_id, user_id, day) values ($1, $2, $3) on conflict do nothing', [circleId, userId, day]);
-    } else {
-      await pool.query('delete from circle_goal_marks where circle_id = $1 and user_id = $2 and day = $3', [circleId, userId, day]);
-    }
-  },
 });

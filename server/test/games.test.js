@@ -57,6 +57,7 @@ test('oyun kurallari: yalnizca gruptaki arkadas, sirasi gelen, oyunun oyuncusu',
   let g;
   const games = {
     findActive: async () => null,
+    finishedBetween: async () => [],
     create: async ({ type, players, state }) => {
       g = { id: 'g', type, players, names: ['Ali', 'Veli'], state, turn: players[0], status: 'active', winner: null, version: 1 };
       return 'g';

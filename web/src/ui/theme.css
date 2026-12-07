@@ -489,3 +489,19 @@ a:active, button:active:not(:disabled) { transform: scale(0.96); opacity: 0.85; 
 .pvt-feedback.ok { color: var(--green); }
 .pvt-feedback.slow { color: var(--sub); }
 .pvt-feedback.warn { color: var(--red); }
+
+/* Ortak alan */
+.activity-card { display: flex; flex-direction: column; gap: 12px; }
+.activity-head { display: flex; align-items: center; gap: 12px; width: 100%; padding: 0; border: 0; background: transparent; color: var(--text); font: inherit; text-align: left; }
+.list-row.feed-row { align-items: flex-start; padding: 12px 16px; }
+.like-btn { display: flex; align-items: center; justify-content: center; gap: 4px; min-width: 44px; min-height: 36px; border: 0; background: transparent; color: var(--sub); font-size: 14px; font-weight: 600; }
+.like-btn[aria-pressed="true"] { color: #ff375f; }
+
+/* Oyun skorlari */
+.score-row { display: grid; grid-template-columns: 22px 1fr 28px 28px 28px 44px; align-items: center; gap: 6px; min-height: 46px; padding: 0 16px; border-bottom: 1px solid var(--line); font-size: 16px; text-align: center; font-variant-numeric: tabular-nums; }
+.score-row:last-child { border-bottom: 0; }
+.score-row.head { min-height: 36px; color: var(--sub); font-size: 13px; font-weight: 600; }
+.score-row.me { color: var(--acc); }
+.vs-score { display: flex; align-items: baseline; justify-content: center; flex-wrap: wrap; gap: 4px 12px; font-size: 16px; color: var(--sub); }
+.vs-score b { font-size: 28px; color: var(--text); font-variant-numeric: tabular-nums; }
+.vs-score small { flex-basis: 100%; text-align: center; font-size: 13px; }

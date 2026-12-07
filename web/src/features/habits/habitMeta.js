@@ -1,3 +1,6 @@
+// Sunucudaki HABIT_LIMIT ile ayni: ayni anda en fazla aktif aliskanlik (arsivdekiler sayilmaz)
+export const HABIT_LIMIT = 10;
+
 // Aliskanliklarla ilgili gorunum yardimcilari: ikonlar, etiketler, ozet metinleri, hazir kutuphane.
 
 // Veritabanindaki ikon adi -> SF Symbol

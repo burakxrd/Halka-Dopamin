@@ -2,6 +2,7 @@ import { ValidationError } from './errors.js';
 import { addDays, diffDays, monthStart, weekday, weekStart } from './dates.js';
 
 export const HABIT_ICONS = ['book', 'drop', 'walk', 'moon', 'sun', 'phone', 'mind', 'clock', 'list', 'pencil', 'leaf'];
+export const HABIT_LIMIT = 10; // ayni anda en fazla aktif aliskanlik (arsivdekiler sayilmaz)
 export const HABIT_KINDS = ['build', 'quit']; // kazanmak / birakmak
 export const HABIT_MEASURES = ['check', 'count', 'duration', 'max', 'average']; // yaptim / miktar / sure / en fazla / ortalama
 export const HABIT_FREQUENCIES = ['daily', 'days', 'weekly', 'monthly', 'interval']; // her gun / belirli gunler / haftada X / ayda X / X gunde bir

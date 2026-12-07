@@ -90,6 +90,16 @@ export default function GamePage() {
             <h1 className="h1">{meta.name}</h1>
             <div className="sub">{meta.rule}</div>
           </div>
+          {game.score && (
+            <div className="vs-score" aria-label={`Skor: sen ${game.score.me}, ${game.friend.name} ${game.score.friend}, ${game.score.draws} beraberlik`}>
+              <span>Sen</span>
+              <b>
+                {game.score.me} – {game.score.friend}
+              </b>
+              <span>{game.friend.name}</span>
+              {game.score.draws > 0 && <small>{game.score.draws} berabere</small>}
+            </div>
+          )}
           <div className={`turn ${game.myTurn ? 'mine' : ''}`} role="status">
             {game.active ? (game.myTurn ? 'Sıra sende' : `Sıra rakibinde: ${game.friend.name}`) : `${RESULT[game.result]} · ${game.reason}`}
           </div>

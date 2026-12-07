@@ -1,7 +1,7 @@
 import { Router } from 'express';
 
 // Kucuk cember (oturum ister)
-export const makeCircleRoutes = ({ circle, limit }) => {
+export const makeCircleRoutes = ({ circle, activities, limit }) => {
   const r = Router();
   const ok = (res) => res.json({ ok: true });
 
@@ -14,8 +14,17 @@ export const makeCircleRoutes = ({ circle, limit }) => {
   r.get('/news', async (req, res) => res.json(await circle.news(req.userId)));
   r.post('/poke', async (req, res) => ok(res, await circle.poke(req.userId, req.body)));
   r.post('/pokes/seen', async (req, res) => ok(res, await circle.seePokes(req.userId)));
-  r.put('/goal', async (req, res) => ok(res, await circle.setGoal(req.userId, req.body)));
-  r.post('/mark', async (req, res) => ok(res, await circle.mark(req.userId, req.body)));
+  // Ortak calisma alani
+  const act = activities;
+  r.get('/activities', async (req, res) => res.json(await act.list(req.userId)));
+  r.post('/activities', async (req, res) => res.status(201).json(await act.create(req.userId, req.body)));
+  r.get('/activities/:id', async (req, res) => res.json(await act.get(req.userId, req.params.id)));
+  r.patch('/activities/:id', async (req, res) => ok(res, await act.update(req.userId, req.params.id, req.body)));
+  r.delete('/activities/:id', async (req, res) => ok(res, await act.remove(req.userId, req.params.id)));
+  r.put('/activities/:id/task', async (req, res) => ok(res, await act.setTask(req.userId, req.params.id, req.body)));
+  r.post('/activities/:id/reports', async (req, res) => res.status(201).json(await act.report(req.userId, req.params.id, req.body)));
+  r.delete('/activities/:id/reports/:rid', async (req, res) => ok(res, await act.removeReport(req.userId, req.params.id, req.params.rid)));
+  r.put('/activities/:id/reports/:rid/like', async (req, res) => ok(res, await act.like(req.userId, req.params.id, req.params.rid, req.body)));
   r.patch('/me', async (req, res) => ok(res, await circle.updateMe(req.userId, req.body)));
   r.delete('/me', async (req, res) => ok(res, await circle.leave(req.userId)));
 
