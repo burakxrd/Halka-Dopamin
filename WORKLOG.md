@@ -22,6 +22,11 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 
 ---
 
+## 2026-12-08 Salı — Yiğit
+
+- Bugün ekranı artık bir pano: bloklar iki sütunlu ızgarada duruyor. Günün halkası küçüldü; alışkanlıklara ulaşmak için eskisi kadar aşağı kaydırmak gerekmiyor. Kısayollar (Odak, Program, Arkadaşlar, Canım çekiyor) yan yana küçük kutucuk oluyor.
+- Bir bloğa basılı tutunca düzenleme modu açılıyor: bloklar titriyor, tutup sürükleyerek yerlerini değiştirebiliyor, eksiyle kaldırabiliyorsun. Basılı tutup bırakmadan doğrudan taşımaya da devam edebiliyorsun. "Bitti" ile çıkılıyor. Eski ayrı düzenleme listesi kalktı.
+
 ## 2026-12-07 Pazartesi — Burak
 
 - Kütüphaneden toplu alışkanlık eklerken bir hata çıkarsa artık yarım kayıt kalmıyor; tekrar denenebiliyor. Alışkanlık sınırı (10 aktif, arşiv dahil 100) aynı anda yapılan isteklerle de aşılamıyor.
