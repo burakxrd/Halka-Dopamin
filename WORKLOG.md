@@ -24,6 +24,8 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 
 ## 2026-12-08 Salı — Yiğit
 
+- Bugün ekranı artık bir pano: bloklar iki sütunlu ızgarada duruyor. Günün halkası küçüldü; alışkanlıklara ulaşmak için eskisi kadar aşağı kaydırmak gerekmiyor. Kısayollar (Odak, Program, Arkadaşlar, Canım çekiyor) yan yana küçük kutucuk oluyor.
+- Bir bloğa basılı tutunca düzenleme modu açılıyor: bloklar titriyor, tutup sürükleyerek yerlerini değiştirebiliyor, eksiyle kaldırabiliyorsun. Basılı tutup bırakmadan doğrudan taşımaya da devam edebiliyorsun. "Bitti" ile çıkılıyor. Eski ayrı düzenleme listesi kalktı.
 - Arkadaşını dürtürken artık kendi mesajını yazabiliyorsun: "Dürt"e basınca mesaj kutusu açılıyor, yazdığın mesaj (en fazla 60 karakter) arkadaşının telefonuna giden bildirimde görünüyor. Boş bırakılırsa eskisi gibi "Alışkanlıklarını yapma zamanı." gidiyor.
 
 ## 2026-12-07 Pazartesi — Burak

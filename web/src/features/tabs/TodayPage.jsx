@@ -10,7 +10,7 @@ import { Sf } from '../../ui/sf.jsx';
 import { ICONS, dayTitle, isCounter, isShield, isSuccess, stepOf, todaySubtitle, unitOf } from '../habits/habitMeta.js';
 import { PROGRAM_DAYS, programState } from '../calm/programData.js';
 import PageHeader from './PageHeader.jsx';
-import { AddSheet, LayoutEditor, WIDGETS, widgetOn } from './todayLayout.jsx';
+import { AddSheet, EditControls, TodayGrid, WIDGETS, widgetOn } from './todayLayout.jsx';
 import { ReminderBlock } from '../reminder/Reminder.jsx';
 
 const R = 80;
@@ -18,13 +18,15 @@ const CIRC = 2 * Math.PI * R; // 502.7
 const STREAK_SEEN = 'halka.streakSeen';
 
 // ---- Gunun halkasi ----
+// Pano icin kucuk boy: viewBox ayni, yalnizca cizim boyutu kuculur
+const RING_SIZE = 116;
 function DayRing({ done, total }) {
   const frac = total ? done / total : 0;
   const pct = Math.round(frac * 100);
   const a = frac * 2 * Math.PI;
   return (
-    <Link to="/gelisim" className={`ring ${pct === 100 ? 'glow' : ''}`} aria-label={`Halka yüzde ${pct}: ${total} alışkanlıktan ${done} tamam. Gelişimi aç.`}>
-      <svg width="196" height="196" viewBox="0 0 196 196" aria-hidden="true">
+    <Link to="/gelisim" className={`ring small ${pct === 100 ? 'glow' : ''}`} aria-label={`Halka yüzde ${pct}: ${total} alışkanlıktan ${done} tamam. Gelişimi aç.`}>
+      <svg width={RING_SIZE} height={RING_SIZE} viewBox="0 0 196 196" aria-hidden="true">
         <defs>
           <linearGradient id="hg" x1="1" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor="#b46ef0" />
@@ -330,6 +332,12 @@ export default function TodayPage() {
   const [closed, setClosed] = useState({});
   const [sheet, setSheet] = useState(null); // 'close' | 'week' | 'category' | 'add'
   const [editing, setEditing] = useState(false); // Bugun'u duzenle: bloklari sirala, kaldir
+  useEffect(() => {
+    if (!editing) return;
+    const onKey = (e) => e.key === 'Escape' && setEditing(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [editing]);
   const [toast, toastView] = useToast();
   const { prefs: p, loaded: prefsLoaded, update: updatePrefs } = usePrefs();
   const { user } = useAuth();
@@ -509,24 +517,37 @@ export default function TodayPage() {
       <Sf name="chevron.right" size={16} stroke={2.2} />
     </span>
   );
-  const shortcut = (id, to, text) => (
-    <Link to={to} className="row-card">
-      <span className="badge" style={{ background: WIDGETS[id].color }}>
-        <Sf name={WIDGETS[id].icon} size={20} />
-      </span>
-      <span style={{ flex: 1, minWidth: 0 }}>
-        <span style={{ display: 'block', fontSize: 19, fontWeight: 600 }}>{WIDGETS[id].title}</span>
-        <span className="sub" style={{ display: 'block' }}>
-          {text}
+  // Kisayol blogu: yarim genislikte kutucuk, tek basina kalinca satir
+  const shortcut = (id, to, text) => (wide) =>
+    wide ? (
+      <Link to={to} className="row-card">
+        <span className="badge" style={{ background: WIDGETS[id].color }}>
+          <Sf name={WIDGETS[id].icon} size={20} />
         </span>
-      </span>
-      {chevron}
-    </Link>
-  );
+        <span style={{ flex: 1, minWidth: 0 }}>
+          <span style={{ display: 'block', fontSize: 19, fontWeight: 600 }}>{WIDGETS[id].title}</span>
+          <span className="sub" style={{ display: 'block' }}>
+            {text}
+          </span>
+        </span>
+        {chevron}
+      </Link>
+    ) : (
+      <Link to={to} className="card tile today-tile">
+        <span className="badge" style={{ background: WIDGETS[id].color }}>
+          <Sf name={WIDGETS[id].icon} size={20} />
+        </span>
+        <span style={{ minWidth: 0 }}>
+          <span className="tile-title">{WIDGETS[id].title}</span>
+          <span className="sub clamp-2">{text}</span>
+        </span>
+      </Link>
+    );
 
+  // Bloklar: tam genislikte mi cizildigini alanlar fonksiyon
   const blocks = {
-    ring: (
-      <div className="card ring-card">
+    ring: (wide) => (
+      <div className={`card ring-card ${wide ? 'wide' : ''}`}>
         <DayRing done={done} total={habits.length} />
         <div className="ring-links">
           <Link to="/gelisim" style={{ color: 'var(--acc)' }}>
@@ -716,13 +737,18 @@ export default function TodayPage() {
       <PageHeader
         title={isToday ? 'Bugün' : 'Geçmiş gün'}
         actions={
-          !custom &&
-          !editing &&
-          prefs.showCraving && (
-            <Link to="/canim-cekiyor" className="pill">
-              <Sf name="water.waves" size={18} stroke={2} />
-              Canım Çekiyor
-            </Link>
+          editing ? (
+            <button className="pill" style={{ fontWeight: 600 }} onClick={() => setEditing(false)}>
+              Bitti
+            </button>
+          ) : (
+            !custom &&
+            prefs.showCraving && (
+              <Link to="/canim-cekiyor" className="pill">
+                <Sf name="water.waves" size={18} stroke={2} />
+                Canım Çekiyor
+              </Link>
+            )
           )
         }
       />
@@ -748,30 +774,39 @@ export default function TodayPage() {
       {/* Haftalik odak testi duzenden bagimsiz: her pazar kendiliginden cikar */}
       {!editing && isToday && isSunday(data.today) && <FocusTestCard />}
 
-      {editing ? (
-        <LayoutEditor
-          items={editItems}
-          showCompleted={prefs.showCompleted}
-          onChange={saveLayout}
-          onAdd={() => setSheet('add')}
-          onShowCompleted={(v) => updatePrefs({ showCompleted: v })}
-          onDone={() => setEditing(false)}
-        />
-      ) : layout.length ? (
+      {editing || layout.length ? (
         <>
-          {layout.map((id) => (
-            <Fragment key={id}>{blocks[id]}</Fragment>
-          ))}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 4 }}>
-            {custom && canAdd && (
-              <button className="dashed-btn" onClick={() => setSheet('add')}>
-                + Ekle
+          <TodayGrid
+            items={editing ? editItems : layout}
+            editing={editing}
+            renderBlock={(id, wide) => (typeof blocks[id] === 'function' ? blocks[id](wide) : blocks[id])}
+            onStartEdit={() => setEditing(true)}
+            onChange={saveLayout}
+          />
+          {editing ? (
+            <EditControls
+              items={editItems}
+              canAdd={canAdd}
+              showCompleted={prefs.showCompleted}
+              onAdd={() => setSheet('add')}
+              onShowCompleted={(v) => updatePrefs({ showCompleted: v })}
+              onDone={() => setEditing(false)}
+            />
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 4 }}>
+              {custom && canAdd && (
+                <button className="dashed-btn" onClick={() => setSheet('add')}>
+                  + Ekle
+                </button>
+              )}
+              <button className="nav-btn" style={{ fontSize: 16, fontWeight: 600, alignSelf: 'center' }} onClick={() => setEditing(true)}>
+                Bugün’ü Düzenle
               </button>
-            )}
-            <button className="nav-btn" style={{ fontSize: 16, fontWeight: 600, alignSelf: 'center' }} onClick={() => setEditing(true)}>
-              Bugün’ü Düzenle
-            </button>
-          </div>
+              <span className="small" style={{ alignSelf: 'center' }}>
+                Ya da bir bloğa basılı tut.
+              </span>
+            </div>
+          )}
         </>
       ) : (
         <button className="today-add" onClick={() => setSheet('add')}>
