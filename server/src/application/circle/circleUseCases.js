@@ -1,4 +1,4 @@
-import { Circle, CIRCLE_MAX_MEMBERS, INVITE_MAX_OPEN, INVITE_TTL_MS } from '../../domain/Circle.js';
+import { Circle, CIRCLE_MAX_MEMBERS, INVITE_MAX_OPEN, INVITE_TTL_MS, POKE_DEFAULT_MESSAGE } from '../../domain/Circle.js';
 import { NotFoundError, ValidationError } from '../../domain/errors.js';
 import { PREF_DEFAULTS, Prefs } from '../../domain/Prefs.js';
 import { todayIn } from '../../domain/dates.js';
@@ -31,12 +31,12 @@ export const makeCircleUseCases = ({ circles, habits, cravings, prefs, push, tim
   };
 
   // Durtulen kisinin telefonuna bildirim. Beklenmez: gonderim hatasi durtmeyi bozmaz.
-  const notifyPoke = (to, fromName) => {
+  const notifyPoke = (to, fromName, message) => {
     if (!push) return;
     (async () => {
       const p = prefs ? Prefs.withDefaults(await prefs.get(to)) : PREF_DEFAULTS;
       if (!p.notifCircle) return;
-      await push.send(to, { title: `${firstName(fromName)} seni dürttü`, body: 'Alışkanlıklarını yapma zamanı.', url: '/arkadaslar', tag: 'poke' });
+      await push.send(to, { title: `${firstName(fromName)} seni dürttü`, body: message ?? POKE_DEFAULT_MESSAGE, url: '/arkadaslar', tag: 'poke' });
     })().catch((err) => console.error('Durtme bildirimi:', err.message));
   };
 
@@ -134,13 +134,15 @@ export const makeCircleUseCases = ({ circles, habits, cravings, prefs, push, tim
       return { pokes: pokes.map((x) => firstName(x.name)), turns };
     },
 
-    async poke(userId, { to } = {}) {
+    // Mesaj yalnizca bildirimde gider, veritabanina yazilmaz
+    async poke(userId, { to, message } = {}) {
+      const text = Circle.pokeMessage(message); // kayittan once dogrula
       const m = await requireMembership(userId);
       if (to === userId) throw ValidationError('Kendini dürtemezsin.');
       const members = await circles.members(m.circleId);
       if (!members.some((p) => p.userId === to)) throw ValidationError('Bu kişi arkadaş grubunda değil.');
       if (!(await circles.poke(m.circleId, userId, to))) throw ValidationError('Bu arkadaşını az önce dürttün. 30 dakikada bir dürtebilirsin.');
-      notifyPoke(to, members.find((p) => p.userId === userId)?.name ?? 'Bir arkadaşın');
+      notifyPoke(to, members.find((p) => p.userId === userId)?.name ?? 'Bir arkadaşın', text);
     },
     seePokes: (userId) => circles.seePokes(userId),
 
