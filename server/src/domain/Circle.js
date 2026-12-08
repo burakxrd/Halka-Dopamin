@@ -1,14 +1,28 @@
 import { randomInt } from 'node:crypto';
+import { ValidationError } from './errors.js';
 
 export const CIRCLE_MAX_MEMBERS = 6;
 export const INVITE_TTL_MS = 48 * 60 * 60 * 1000; // 48 saat
 // Bir grupta ayni anda gecerli en fazla davet kodu (fazlasi olusunca en eskisi silinir)
 export const INVITE_MAX_OPEN = CIRCLE_MAX_MEMBERS - 1;
+// Durtme bildirimine yazilan mesaj (istege bagli)
+export const POKE_MESSAGE_MAX = 60;
+export const POKE_DEFAULT_MESSAGE = 'Alışkanlıklarını yapma zamanı.';
 const CODE_LEN = 6; // 31^6 ~ 887 milyon: tahminle yabanci gruba girilemesin
 const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // karistirilabilen 0/O, 1/I/L yok
 
 export const Circle = {
   newInviteCode: () => 'HLK-' + Array.from({ length: CODE_LEN }, () => ALPHABET[randomInt(ALPHABET.length)]).join(''),
+
+  // Bos ya da yoksa null (varsayilan metin gider). Satir sonu ve kontrol karakterleri tek bosluga iner.
+  pokeMessage(raw) {
+    if (raw == null) return null;
+    if (typeof raw !== 'string') throw ValidationError('Geçersiz mesaj.');
+    const text = raw.replace(/[\p{Cc}\s]+/gu, ' ').trim();
+    if (!text) return null;
+    if ([...text].length > POKE_MESSAGE_MAX) throw ValidationError(`Mesaj en fazla ${POKE_MESSAGE_MAX} karakter olabilir.`);
+    return text;
+  },
 
   normalizeCode: (code) => {
     const raw = String(code ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');

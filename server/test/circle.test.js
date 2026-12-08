@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { makeCircleUseCases } from '../src/application/circle/circleUseCases.js';
 import { Habit } from '../src/domain/Habit.js';
 import { todayIn } from '../src/domain/dates.js';
-import { INVITE_MAX_OPEN } from '../src/domain/Circle.js';
+import { INVITE_MAX_OPEN, POKE_MESSAGE_MAX } from '../src/domain/Circle.js';
 import { TZ, makeHabits } from './fakes.js';
 
 const ME = 'u1';
@@ -87,4 +87,50 @@ test('arkadas fotografi ayri uctan: yalnizca ayni gruptaki uye, yoksa 404', asyn
   assert.deepEqual(await circle.avatar(ME, FRIEND), { avatar: 'data:image/jpeg;base64,AAAA' });
   await assert.rejects(circle.avatar(ME, LAZY), (e) => e.code === 'NOT_FOUND'); // fotografi yok
   await assert.rejects(circle.avatar(ME, 'yabanci'), (e) => e.code === 'NOT_FOUND'); // grupta degil
+});
+
+// Durtme mesaji: bildirimde yazilan mesaj gider; bos ise varsayilan metin
+const pokeSetup = async () => {
+  const { circles } = await setup();
+  const sent = [];
+  let pokes = 0;
+  circles.poke = async () => (pokes++, true);
+  const push = { send: async (to, payload) => sent.push({ to, payload }) };
+  const circle = makeCircleUseCases({ circles, habits: makeHabits(), cravings: {}, push, timezone: TZ });
+  const flush = () => new Promise((r) => setImmediate(r)); // bildirim beklenmeden gonderiliyor
+  return { circle, sent, flush, pokeCount: () => pokes };
+};
+
+test('durtme: yazilan mesaj bildirim govdesine gider (bosluklar sadelesir)', async () => {
+  const { circle, sent, flush } = await pokeSetup();
+  await circle.poke(ME, { to: FRIEND, message: '  Hadi   kalk,\n yürüyüşe çık!  ' });
+  await flush();
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].to, FRIEND);
+  assert.equal(sent[0].payload.title, 'u1 seni dürttü');
+  assert.equal(sent[0].payload.body, 'Hadi kalk, yürüyüşe çık!');
+});
+
+test('durtme: mesaj yoksa ya da bossa varsayilan metin gider', async () => {
+  const { circle, sent, flush } = await pokeSetup();
+  await circle.poke(ME, { to: FRIEND });
+  await circle.poke(ME, { to: LAZY, message: '   ' });
+  await flush();
+  assert.deepEqual(sent.map((s) => s.payload.body), ['Alışkanlıklarını yapma zamanı.', 'Alışkanlıklarını yapma zamanı.']);
+});
+
+test('durtme: mesaj sinirda (60) gecer, 61 karakterde durtme kaydedilmez', async () => {
+  const { circle, sent, flush, pokeCount } = await pokeSetup();
+  await circle.poke(ME, { to: FRIEND, message: 'a'.repeat(POKE_MESSAGE_MAX) });
+  await assert.rejects(circle.poke(ME, { to: LAZY, message: 'a'.repeat(POKE_MESSAGE_MAX + 1) }), /60 karakter/);
+  await flush();
+  assert.equal(pokeCount(), 1);
+  assert.equal(sent.length, 1);
+});
+
+test('durtme: emoji tek karakter sayilir, metin olmayan mesaj reddedilir', async () => {
+  const { circle, pokeCount } = await pokeSetup();
+  await circle.poke(ME, { to: FRIEND, message: '💪'.repeat(POKE_MESSAGE_MAX) });
+  await assert.rejects(circle.poke(ME, { to: LAZY, message: { x: 1 } }), /Geçersiz mesaj/);
+  assert.equal(pokeCount(), 1);
 });

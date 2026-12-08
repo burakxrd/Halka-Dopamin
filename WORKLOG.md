@@ -22,6 +22,10 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 
 ---
 
+## 2026-12-08 Salı — Yiğit
+
+- Arkadaşını dürtürken artık kendi mesajını yazabiliyorsun: "Dürt"e basınca mesaj kutusu açılıyor, yazdığın mesaj (en fazla 60 karakter) arkadaşının telefonuna giden bildirimde görünüyor. Boş bırakılırsa eskisi gibi "Alışkanlıklarını yapma zamanı." gidiyor.
+
 ## 2026-12-07 Pazartesi — Burak
 
 - Kütüphaneden toplu alışkanlık eklerken bir hata çıkarsa artık yarım kayıt kalmıyor; tekrar denenebiliyor. Alışkanlık sınırı (10 aktif, arşiv dahil 100) aynı anda yapılan isteklerle de aşılamıyor.

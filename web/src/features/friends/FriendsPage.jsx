@@ -156,6 +156,38 @@ function useAvatar(id, key) {
   return src;
 }
 
+// Sunucudaki POKE_MESSAGE_MAX ile ayni. Emoji tek karakter sayilir (sunucu da boyle sayar).
+const POKE_MESSAGE_MAX = 60;
+const cutChars = (s, n) => [...s].slice(0, n).join('');
+
+// Durt'e basinca acilir: istege bagli mesaj bildirimde gorunur, bos ise varsayilan metin gider
+function PokeSheet({ friend, onSend, onClose }) {
+  const [text, setText] = useState('');
+  const send = () => onSend(text.trim());
+  return (
+    <Sheet title={`${friend.name} adlı arkadaşını dürt`} action="Vazgeç" onClose={onClose}>
+      <div className="sub">Yazdığın mesaj bildirimde görünür. Boş bırakırsan “Alışkanlıklarını yapma zamanı.” gider.</div>
+      <input
+        className="input-plain"
+        aria-label="Dürtme mesajı"
+        placeholder="Örn. Hadi, yürüyüş zamanı!"
+        autoFocus
+        enterKeyHint="send"
+        value={text}
+        onChange={(e) => setText(cutChars(e.target.value, POKE_MESSAGE_MAX))}
+        onKeyDown={(e) => e.key === 'Enter' && send()}
+      />
+      <div className="small" style={{ textAlign: 'right' }} aria-live="polite">
+        {[...text].length}/{POKE_MESSAGE_MAX}
+      </div>
+      <button className="btn btn-primary" onClick={send}>
+        <Sf name="hand.point" size={17} />
+        Dürt
+      </button>
+    </Sheet>
+  );
+}
+
 function Friend({ m, color, onPoke, onSupport }) {
   const avatar = useAvatar(m.id, m.avatarKey);
   const [viewing, setViewing] = useState(false); // fotografin buyuk hali
@@ -272,7 +304,8 @@ export default function FriendsPage() {
       .catch((e) => toast(e.message));
 
   const friends = c?.members.filter((m) => !m.me) ?? [];
-  const poke = (m) => act(() => circleApi.poke(m.id), `${m.name} dürtüldü`, 'pop');
+  const [poking, setPoking] = useState(null); // mesaj yazilan arkadas
+  const poke = (m, message) => act(() => circleApi.poke(m.id, message || undefined), `${m.name} dürtüldü`, 'pop');
 
   return (
     <Screen className="with-tabs">
@@ -331,7 +364,7 @@ export default function FriendsPage() {
                 key={m.id}
                 m={m}
                 color={MEMBER_COLORS[i % MEMBER_COLORS.length]}
-                onPoke={() => poke(m)}
+                onPoke={() => setPoking(m)}
                 onSupport={() => act(() => circleApi.support(m.id, !m.supportedByMe), null, m.supportedByMe ? null : 'pop')}
               />
             ))}
@@ -417,6 +450,16 @@ export default function FriendsPage() {
         </>
       )}
 
+      {poking && (
+        <PokeSheet
+          friend={poking}
+          onClose={() => setPoking(null)}
+          onSend={(message) => {
+            setPoking(null);
+            poke(poking, message);
+          }}
+        />
+      )}
       {sheet === 'invite' && invite && (
         <Sheet title="Arkadaşını Davet Et" onClose={() => setSheet(null)}>
           <div className="sub">Bu bağlantıyı arkadaşına gönder. Dokununca gruba katılma sayfası açılır.</div>
