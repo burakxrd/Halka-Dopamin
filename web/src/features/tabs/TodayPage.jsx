@@ -731,7 +731,7 @@ export default function TodayPage() {
   };
 
   return (
-    <Screen className="with-tabs today-glass" glass>
+    <Screen className="with-tabs today-glass">
       <div className="today-head">
         <div style={{ minWidth: 0 }}>
           <button className="today-date" onClick={() => setSheet('week')}>

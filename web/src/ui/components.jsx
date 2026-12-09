@@ -43,8 +43,8 @@ export const Splash = () => (
   </div>
 );
 
-// glass: cam dil ekranlari (arkada renkli isiklar; ust solma yok)
-export function Screen({ children, className = '', glass = false }) {
+// Butun ekranlar cam dilde: arkada renkli isiklar (GlowBackground). glass={false} duz zemin ister.
+export function Screen({ children, className = '', glass = true }) {
   return (
     <div className={`screen ${glass ? 'glass-screen' : ''}`}>
       {glass && <GlowBackground />}
