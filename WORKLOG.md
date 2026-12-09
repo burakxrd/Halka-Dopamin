@@ -22,6 +22,14 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 
 ---
 
+## 2026-12-09 Çarşamba — Yiğit
+
+- Bugün ekranı baştan tasarlandı: renkli bulanık ışıkların üstünde buzlu cam kutular. Yeni kutular: Seri (son 7 gün), Sıradaki (yapılmamış ilk alışkanlık, tek dokunuşla ilerlet), Dürtü, Çember, Nefes, Son 4 hafta ve Günün sözü. Günün halkası artık alışkanlıkların ortalama ilerlemesini gösteriyor.
+- Alışkanlıklarda tik yerine ilerleme halkası var: dokununca bir adım ilerliyor, tamamlanana dokununca sıfırlanıyor ("Geri al" ile), sayılı alışkanlığın halkasına basılı tutunca miktar yazılabiliyor.
+- Pano düzenlemesi: bir kutuya basılı tutunca kutular sallanıyor; tutulan kutu parmağı izliyor, başka kutunun üstüne gelince yer değiştiriyor ve diğerleri kayarak yer açıyor. Kutular genişletilip daraltılabiliyor, kaldırılıp eklenebiliyor, "Varsayılan düzene dön" var. Düzen hem cihazda hem hesapta saklanıyor.
+- Uygulamanın yazı tipi Onest oldu, renkler biraz yumuşadı; alt menü cam kapsül. Sakinleş sekmesi kalktı, araçlarına Profil'den ve Bugün kutularından ulaşılıyor.
+- Yarım kalan: Su, Ruh hali, Adım, Uyku ve Ekran süresi kutuları sunucuda veri olmadığı için eklenmedi (TODO.md'de Backend'e görev olarak yazıldı).
+
 ## 2026-12-08 Salı — Yiğit
 
 - Bugün ekranı artık bir pano: bloklar iki sütunlu ızgarada duruyor. Günün halkası küçüldü; alışkanlıklara ulaşmak için eskisi kadar aşağı kaydırmak gerekmiyor. Kısayollar (Odak, Program, Arkadaşlar, Canım çekiyor) yan yana küçük kutucuk oluyor.

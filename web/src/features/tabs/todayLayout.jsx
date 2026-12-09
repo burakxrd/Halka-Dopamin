@@ -62,22 +62,25 @@ export function AddSheet({ items, prefs, onAdd, onClose }) {
   );
 }
 
-const move = (list, from, to) => {
+export const move = (list, from, to) => {
   const next = [...list];
   next.splice(to, 0, next.splice(from, 1)[0]);
   return next;
 };
 
-// Her blok tam genislikte mi? Yarim blok, yaninda yarim blok yoksa satiri tek basina doldurur.
-export const layoutSpans = (items) => {
+// Kutunun boyutu: kullanicinin sectigi, yoksa varsayilan. Aliskanliklar listesi hep uzun.
+export const sizeOf = (sizes, id) => (WIDGETS[id]?.size === 'tall' ? 'tall' : (sizes?.[id] ?? WIDGETS[id]?.size ?? 'wide'));
+
+// Her blok tam genislikte mi? Kucuk blok, yaninda kucuk blok yoksa satiri tek basina doldurur.
+export const layoutSpans = (items, sizes) => {
   const wide = [];
   let col = 0;
   items.forEach((id, i) => {
-    const half = WIDGETS[id]?.size === 'small';
-    if (!half) {
+    const small = sizeOf(sizes, id) === 'small';
+    if (!small) {
       wide.push(true);
       col = 0;
-    } else if (col === 0 && WIDGETS[items[i + 1]]?.size !== 'small') {
+    } else if (col === 0 && (i + 1 >= items.length || sizeOf(sizes, items[i + 1]) !== 'small')) {
       wide.push(true);
     } else {
       wide.push(false);
@@ -87,62 +90,117 @@ export const layoutSpans = (items) => {
   return wide;
 };
 
-const LONG_PRESS_MS = 450;
+const LONG_PRESS_MS = 400; // duzenleme modunu acan basili tutma
+const EDIT_HOLD_MS = 150; // duzenleme modunda dokunmatikte tasimayi baslatan kisa basis (daha kisa kaydirmaysa kaydirma)
 const PRESS_SLOP = 10; // bu kadar kayarsa basili tutma sayilmaz (sayfa kaydiriliyor)
+const TAP_SLOP = 6; // bundan az oynayan surukleme dokunus sayilir (kutu menusu acilir)
 const EDGE = 90; // ekran kenarina bu kadar yaklasinca sayfa kendiliginden kayar
+const SWAP_LOCK_MS = 120; // yer degistirdikten hemen sonra yeni degisim yok (titremesin)
+const SPRING = 'transform 0.42s cubic-bezier(0.34, 1.45, 0.64, 1)';
 
-// Bugun ekrani panosu: bloklar iki sutunlu izgarada.
-// Bir bloga basili tutunca duzenleme modu acilir; bloklar tutulup surukleyerek tasinir, eksiyle kaldirilir.
-export function TodayGrid({ items, editing, renderBlock, onStartEdit, onChange }) {
+// Bugun panosu: iki sutunlu izgara. Bir kutuya basili tutunca duzenleme modu acilir; kutu parmagi izler,
+// baska kutunun ustune gelince yer degistirir, digerleri yayli animasyonla kayar. Birakinca yerine oturur.
+export function TodayGrid({ items, sizes, editing, renderBlock, onStartEdit, onChange, onResize, onRemove, onMenu }) {
   const gridRef = useRef(null);
-  const pressRef = useRef(null); // { x, y, timer }
+  const els = useRef(new Map()); // kimlik -> kutu ogesi
+  const [order, setOrder] = useState(null); // surukleme sirasindaki canli sira
+  const [dragId, setDragId] = useState(null);
   const dragRef = useRef(null);
-  const pendingRef = useRef(null); // uzun basistan sonra, duzenleme modu cizilince baslayacak surukleme
+  const pressRef = useRef(null); // basili tutma bekleniyor
+  const pendingRef = useRef(null); // duzenleme modu cizilince baslayacak surukleme
+  const prevRef = useRef(null); // FLIP: sira degismeden onceki yerler
   const latest = useRef(null);
-  const [drop, setDrop] = useState(null); // { from, target, side }
-  const wide = layoutSpans(items);
-  latest.current = { items, wide, onChange };
+  latest.current = { items, onChange, onMenu };
+  const list = order ?? items;
+  const wide = layoutSpans(list, sizes);
 
-  const cancelPress = () => {
-    clearTimeout(pressRef.current?.timer);
-    pressRef.current = null;
+  // Kutunun izgaradaki yeri (transform'dan bagimsiz), ekran koordinatinda
+  const slot = (id) => {
+    const el = els.current.get(id);
+    const g = gridRef.current.getBoundingClientRect();
+    return { left: g.left + el.offsetLeft, top: g.top + el.offsetTop, width: el.offsetWidth, height: el.offsetHeight };
+  };
+  const snapshot = () => new Map([...els.current].map(([id, el]) => [id, { x: el.offsetLeft, y: el.offsetTop }]));
+
+  // Surukleneni parmagin altina koy
+  const place = () => {
+    const d = dragRef.current;
+    if (!d) return;
+    const s = slot(d.id);
+    d.el.style.transform = `translate(${d.px - d.gx - s.left}px, ${d.py - d.gy - s.top}px) scale(1.05)`;
   };
 
-  const beginDrag = (i, x, y, pointerId) => {
-    const els = [...gridRef.current.children];
-    const rects = els.map((el) => {
-      const r = el.getBoundingClientRect();
-      return { left: r.left, top: r.top + window.scrollY, width: r.width, height: r.height };
+  // Parmagin altindaki kutuyla yer degistir
+  const hitTest = () => {
+    const d = dragRef.current;
+    const now = performance.now();
+    if (now < d.lockUntil) return;
+    const over = d.order.find((id) => {
+      if (id === d.id) return false;
+      const r = slot(id);
+      return d.px >= r.left && d.px <= r.left + r.width && d.py >= r.top && d.py <= r.top + r.height;
     });
-    const { items: list, wide: spans } = latest.current;
-    // Surukleme sirasinda belge koordinatlari kullanilir: sayfa kayinca hedefler kaymaz
-    const d = { from: i, el: els[i], x0: x, y0: y + window.scrollY, px: x, py: y, target: null, side: null };
-    const update = () => {
-      const py = d.py + window.scrollY;
-      d.el.style.transform = `translate(${d.px - d.x0}px, ${py - d.y0}px) scale(1.03)`;
-      const j = rects.findIndex((r, k) => k !== i && d.px >= r.left && d.px <= r.left + r.width && py >= r.top && py <= r.top + r.height);
-      const r = rects[j];
-      const side = j < 0 ? null : spans[j] ? (py < r.top + r.height / 2 ? 'top' : 'bottom') : d.px < r.left + r.width / 2 ? 'left' : 'right';
-      const target = j < 0 ? null : j;
-      if (target !== d.target || side !== d.side) {
-        d.target = target;
-        d.side = side;
-        setDrop({ from: i, target, side });
+    if (!over) {
+      d.lastTarget = null;
+      return;
+    }
+    if (over === d.lastTarget) return; // ayni kutu: parmak cikana kadar tekrar degistirme
+    const next = move(d.order, d.order.indexOf(d.id), d.order.indexOf(over));
+    prevRef.current = snapshot();
+    d.order = next;
+    d.lastTarget = over;
+    d.lockUntil = now + SWAP_LOCK_MS;
+    setOrder(next);
+  };
+
+  // Sira degisince digerleri eski yerlerinden yeni yerlerine yayli kayar (FLIP)
+  useLayoutEffect(() => {
+    const prev = prevRef.current;
+    prevRef.current = null;
+    if (prev) {
+      for (const [id, el] of els.current) {
+        if (id === dragRef.current?.id) continue;
+        const p = prev.get(id);
+        if (!p) continue;
+        const dx = p.x - el.offsetLeft;
+        const dy = p.y - el.offsetTop;
+        if (!dx && !dy) continue;
+        el.style.transition = 'none';
+        el.style.transform = `translate(${dx}px, ${dy}px)`;
+        el.getBoundingClientRect(); // eski yeri boyat, sonra animasyonla birak
+        el.style.transition = SPRING;
+        el.style.transform = '';
       }
-    };
+    }
+    place();
+    // Yalnizca sira degisince calisir; place ve slot her cizimde ayni ref'leri okur
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [order]);
+
+  const beginDrag = (id, x, y, pointerId, fromEdit) => {
+    const el = els.current.get(id);
+    if (!el) return;
+    const s = slot(id);
+    const d = { id, el, order: [...latest.current.items], gx: x - s.left, gy: y - s.top, x0: x, y0: y, px: x, py: y, moved: false, fromEdit, lastTarget: null, lockUntil: 0 };
+    dragRef.current = d;
+    el.style.transition = 'none';
+    setDragId(id);
+    setOrder(d.order);
     const onMove = (e) => {
       if (e.pointerId !== pointerId) return;
       d.px = e.clientX;
       d.py = e.clientY;
-      update();
+      if (Math.hypot(d.px - d.x0, d.py - d.y0) > TAP_SLOP) d.moved = true;
+      place();
+      hitTest();
     };
-    const blockTouch = (e) => e.cancelable && e.preventDefault(); // parmakla surukleme sayfayi kaydirmasin
-    // Kenara yaklasinca sayfayi kaydir
+    const blockTouch = (e) => e.cancelable && e.preventDefault(); // tasirken sayfa kaymasin
     const tick = () => {
       const v = d.py < EDGE ? -(EDGE - d.py) / 6 : d.py > window.innerHeight - EDGE ? (d.py - window.innerHeight + EDGE) / 6 : 0;
       if (v) {
         window.scrollBy(0, v);
-        update();
+        place();
+        hitTest();
       }
       d.raf = requestAnimationFrame(tick);
     };
@@ -152,23 +210,22 @@ export function TodayGrid({ items, editing, renderBlock, onStartEdit, onChange }
       window.removeEventListener('pointerup', end);
       window.removeEventListener('pointercancel', end);
       window.removeEventListener('touchmove', blockTouch);
-      d.el.style.transform = '';
       dragRef.current = null;
     };
     const end = () => {
       d.stop();
-      setDrop(null);
-      if (d.target == null) return;
-      const rest = list.filter((_, k) => k !== i);
-      const at = rest.indexOf(list[d.target]) + (d.side === 'bottom' || d.side === 'right' ? 1 : 0);
-      rest.splice(at, 0, list[i]);
-      if (rest.some((id, k) => id !== list[k])) {
-        latest.current.onChange(rest);
+      // Birakinca yerine yayla oturur
+      el.style.transition = SPRING;
+      el.style.transform = '';
+      setTimeout(() => (el.style.transition = ''), 450);
+      setDragId(null);
+      setOrder(null);
+      const { items: before, onChange: save, onMenu: menu } = latest.current;
+      if (d.order.some((x, k) => x !== before[k])) {
+        save(d.order);
         play('tap');
-      }
+      } else if (!d.moved && d.fromEdit) menu(id); // tasimadan birakti: kutu menusu
     };
-    dragRef.current = d;
-    setDrop({ from: i, target: null, side: null });
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', end);
     window.addEventListener('pointercancel', end);
@@ -176,14 +233,13 @@ export function TodayGrid({ items, editing, renderBlock, onStartEdit, onChange }
     d.raf = requestAnimationFrame(tick);
   };
 
-  // Uzun basis duzenleme modunu acti: bloklar yeni haliyle cizildikten sonra ayni dokunusla surukleme baslar
+  // Uzun basis duzenleme modunu acti: kutular yeni haliyle cizildikten sonra ayni dokunusla surukleme baslar
   useLayoutEffect(() => {
     const p = pendingRef.current;
     if (!p || !editing) return;
     pendingRef.current = null;
     window.removeEventListener('pointerup', p.lift);
-    const i = items.indexOf(p.id);
-    if (i >= 0) beginDrag(i, p.x, p.y, p.pointerId);
+    beginDrag(p.id, p.x, p.y, p.pointerId, false);
   });
 
   // Ayrilirken acik dinleyici ve zamanlayici kalmasin
@@ -195,16 +251,26 @@ export function TodayGrid({ items, editing, renderBlock, onStartEdit, onChange }
     [],
   );
 
-  const onPointerDown = (e, i) => {
+  const cancelPress = () => {
+    clearTimeout(pressRef.current?.timer);
+    pressRef.current = null;
+  };
+
+  const onPointerDown = (e, id) => {
     if (e.button > 0 || dragRef.current) return;
+    const { clientX: x, clientY: y, pointerId, pointerType } = e;
     if (editing) {
-      e.preventDefault();
-      beginDrag(i, e.clientX, e.clientY, e.pointerId);
+      // Fare hemen tasir; parmak kisa basili tutunca (hemen kayarsa sayfa kayar)
+      if (pointerType === 'mouse') {
+        e.preventDefault();
+        beginDrag(id, x, y, pointerId, true);
+        return;
+      }
+      cancelPress();
+      pressRef.current = { x, y, timer: setTimeout(() => ((pressRef.current = null), beginDrag(id, x, y, pointerId, true)), EDIT_HOLD_MS) };
       return;
     }
     if (e.target.closest('input, textarea, select, [contenteditable="true"]')) return;
-    const { clientX: x, clientY: y, pointerId } = e;
-    const id = items[i];
     cancelPress();
     pressRef.current = {
       x,
@@ -224,64 +290,101 @@ export function TodayGrid({ items, editing, renderBlock, onStartEdit, onChange }
     const p = pressRef.current;
     if (p && Math.hypot(e.clientX - p.x, e.clientY - p.y) > PRESS_SLOP) cancelPress();
   };
-  // Dokunmatikte uzun basis tarayici menusunu acmasin
+  const onPressUp = (id) => {
+    // Duzenleme modunda kisa dokunus: kutu menusu
+    if (editing && pressRef.current) {
+      cancelPress();
+      onMenu(id);
+      return;
+    }
+    cancelPress();
+  };
+  // Uzun basis tarayici menusunu acmasin
   const onContextMenu = (e) => {
     if (editing || pressRef.current || dragRef.current || e.nativeEvent.pointerType === 'touch') e.preventDefault();
   };
 
-  // Klavye: duzenleme modunda ok tuslari blogu bir onceki/sonraki yere tasir
+  // Klavye: duzenleme modunda ok tuslari kutuyu bir onceki/sonraki yere tasir
   const onKey = (e, i) => {
     const to = ['ArrowUp', 'ArrowLeft'].includes(e.key) ? i - 1 : ['ArrowDown', 'ArrowRight'].includes(e.key) ? i + 1 : null;
     if (to == null || to < 0 || to >= items.length) return;
     e.preventDefault();
     onChange(move(items, i, to));
-    requestAnimationFrame(() => gridRef.current?.children[to]?.querySelector('.block-shield')?.focus());
+    requestAnimationFrame(() => els.current.get(items[i])?.querySelector('.block-shield')?.focus());
   };
 
   return (
     <div ref={gridRef} className={`today-grid ${editing ? 'editing' : ''}`}>
-      {items.map((id, i) => (
-        <div
-          key={id}
-          className={`today-block ${wide[i] ? '' : 'half'} ${drop?.from === i ? 'dragging' : ''}`}
-          style={{ gridColumn: wide[i] ? '1 / -1' : undefined, '--i': i }}
-          data-drop={drop?.target === i ? drop.side : undefined}
-          onPointerDown={(e) => onPointerDown(e, i)}
-          onPointerMove={onPressMove}
-          onPointerUp={cancelPress}
-          onPointerCancel={cancelPress}
-          onPointerLeave={cancelPress}
-          onContextMenu={onContextMenu}
-        >
-          <div className="block-body" inert={editing || undefined}>
-            {renderBlock(id, wide[i])}
+      {list.map((id, i) => {
+        const size = sizeOf(sizes, id);
+        return (
+          <div
+            key={id}
+            ref={(el) => (el ? els.current.set(id, el) : els.current.delete(id))}
+            className={`today-block ${wide[i] ? '' : 'half'} ${dragId === id ? 'dragging' : ''}`}
+            style={{ gridColumn: wide[i] ? '1 / -1' : undefined, '--i': i }}
+            onPointerDown={(e) => onPointerDown(e, id)}
+            onPointerMove={onPressMove}
+            onPointerUp={() => onPressUp(id)}
+            onPointerCancel={cancelPress}
+            onContextMenu={onContextMenu}
+          >
+            <div className="block-body" inert={editing || undefined}>
+              {renderBlock(id, wide[i])}
+            </div>
+            {editing && (
+              <>
+                <button
+                  className="block-shield"
+                  aria-label={`${WIDGETS[id].title}: seçenekler için dokun, taşımak için sürükle ya da ok tuşlarını kullan`}
+                  onKeyDown={(e) => onKey(e, i)}
+                  onClick={(e) => e.detail === 0 && onMenu(id)} // klavyeyle Enter/Bosluk; dokunus yukarida
+                />
+                <button
+                  className="block-corner remove"
+                  aria-label={`${WIDGETS[id].title} kaldır`}
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onClick={() => onRemove(id)}
+                >
+                  <span aria-hidden="true" />
+                </button>
+                {size !== 'tall' && (
+                  <button
+                    className="block-corner resize"
+                    aria-label={`${WIDGETS[id].title} ${size === 'small' ? 'genişlet' : 'daralt'}`}
+                    onPointerDown={(e) => e.stopPropagation()}
+                    onClick={() => onResize(id)}
+                  >
+                    <ResizeIcon expand={size === 'small'} />
+                  </button>
+                )}
+              </>
+            )}
           </div>
-          {editing && (
-            <>
-              <button className="block-shield" aria-label={`${WIDGETS[id].title}: taşımak için sürükle ya da ok tuşlarını kullan`} onKeyDown={(e) => onKey(e, i)} />
-              <button
-                className="layout-remove block-remove"
-                aria-label={`${WIDGETS[id].title} kaldır`}
-                onPointerDown={(e) => e.stopPropagation()}
-                onClick={() => onChange(items.filter((x) => x !== id))}
-              >
-                <span aria-hidden="true" />
-              </button>
-            </>
-          )}
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }
 
-// Duzenleme modunun alt kismi: ekle, tamamlananlar, bolumler, bitti
-export function EditControls({ items, canAdd, showCompleted, onAdd, onShowCompleted, onDone }) {
+// Genislet (⇔) / daralt (⇥) isareti
+const ResizeIcon = ({ expand }) => (
+  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    {expand ? (
+      <path d="M1.5 7h11M4 4.5 1.5 7 4 9.5M10 4.5 12.5 7 10 9.5" />
+    ) : (
+      <path d="M1 7h9M7.5 4.5 10 7 7.5 9.5M12.5 3.5v7" />
+    )}
+  </svg>
+);
+
+// Duzenleme modunun alt kismi: kutu ekle, tamamlananlar, bolumler, varsayilana don
+export function EditControls({ items, canAdd, showCompleted, onAdd, onShowCompleted, onReset }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 4 }}>
       {canAdd && (
         <button className="dashed-btn" onClick={onAdd}>
-          + Ekle
+          + Kutu Ekle
         </button>
       )}
       {items.includes('habits') && (
@@ -292,12 +395,12 @@ export function EditControls({ items, canAdd, showCompleted, onAdd, onShowComple
           </div>
         </div>
       )}
+      <button className="link" style={{ alignSelf: 'center', fontSize: 16, minHeight: 44, background: 'none', border: 0 }} onClick={onReset}>
+        Varsayılan Düzene Dön
+      </button>
       <Link to="/moduller" className="link" style={{ alignSelf: 'center', fontSize: 16, minHeight: 44, display: 'flex', alignItems: 'center' }}>
         Uygulamanın Bölümlerini Düzenle
       </Link>
-      <button className="btn btn-primary" onClick={onDone}>
-        Bitti
-      </button>
     </div>
   );
 }

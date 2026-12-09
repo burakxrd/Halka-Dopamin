@@ -10,7 +10,7 @@ import { Sf } from '../../ui/sf.jsx';
 import { ICONS, dayTitle, isCounter, isShield, isSuccess, stepOf, todaySubtitle, unitOf } from '../habits/habitMeta.js';
 import { PROGRAM_DAYS, programState } from '../calm/programData.js';
 import PageHeader from './PageHeader.jsx';
-import { AddSheet, DEFAULT_LAYOUT, EditControls, TodayGrid, WIDGETS, widgetOn } from './todayLayout.jsx';
+import { AddSheet, DEFAULT_LAYOUT, EditControls, TodayGrid, WIDGETS, move, sizeOf, widgetOn } from './todayLayout.jsx';
 import {
   BreathBlock,
   CravingBlock,
@@ -28,6 +28,7 @@ import { ReminderBlock } from '../reminder/Reminder.jsx';
 
 const STREAK_SEEN = 'halka.streakSeen';
 const LONG_PRESS_MS = 450;
+const LAYOUT_CACHE = 'halka.todayLayout'; // duzenin cihazdaki kopyasi (kullanici kimligiyle)
 
 // ---- Aliskanlik satiri: ikon kutusu + ad + alt yazi + ilerleme halkasi ----
 // Halkaya dokun: adim kadar ilerle (tamamsa sifirla, "Geri al" ile). Uzun bas: deger gir (sayili) / secenekler.
@@ -115,6 +116,30 @@ function HabitRow({ h, menuOpen, onMenu, onTap, onLong, onFull, onMini, onReset,
 }
 
 // ---- Haftalik odak testi (yalnizca pazar) ----
+// Duzenleme modunda kutuya dokununca: surukle-birakin erisilebilir karsiligi
+function BlockMenuSheet({ id, index, count, size, onMove, onResize, onRemove, onClose }) {
+  return (
+    <Sheet title={WIDGETS[id].title} action="Bitti" onClose={onClose}>
+      <div className="list-card" style={{ background: 'var(--field)' }}>
+        <button className="list-row" disabled={index === 0} onClick={() => onMove(-1)}>
+          Yukarı Taşı
+        </button>
+        <button className="list-row" disabled={index === count - 1} onClick={() => onMove(1)}>
+          Aşağı Taşı
+        </button>
+        {size !== 'tall' && (
+          <button className="list-row" onClick={onResize}>
+            {size === 'small' ? 'Genişlet' : 'Daralt'}
+          </button>
+        )}
+        <button className="list-row" style={{ color: 'var(--red)' }} onClick={onRemove}>
+          Kaldır
+        </button>
+      </div>
+    </Sheet>
+  );
+}
+
 // Halka ortasindaki yuzde (yer darsa yalnizca sayi)
 const pctLabel = (v) => `${Math.round(v * 100)}`;
 
@@ -315,6 +340,7 @@ export default function TodayPage() {
   }, [pastDay, load]);
   const [menu, setMenu] = useState(null);
   const [valueFor, setValueFor] = useState(null); // deger girilen sayili aliskanlik
+  const [blockMenu, setBlockMenu] = useState(null); // duzenleme modunda dokunulan kutu (erisilebilir tasima menusu)
   const [closed, setClosed] = useState({});
   const [sheet, setSheet] = useState(null); // 'close' | 'week' | 'category' | 'add'
   const [editing, setEditing] = useState(false); // Bugun'u duzenle: bloklari sirala, kaldir
@@ -327,6 +353,17 @@ export default function TodayPage() {
   const [toast, toastView] = useToast();
   const { prefs: p, loaded: prefsLoaded, update: updatePrefs } = usePrefs();
   const { user } = useAuth();
+  const cacheKey = `${LAYOUT_CACHE}.${user.id}`;
+  const [cachedLayout] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem(cacheKey));
+    } catch {
+      return null; // bozuk kopya: tercihler gelince duzelir
+    }
+  });
+  useEffect(() => {
+    if (prefsLoaded) localStorage.setItem(cacheKey, JSON.stringify({ layout: p.todayLayout ?? null, sizes: p.todaySizes ?? null }));
+  }, [prefsLoaded, p.todayLayout, p.todaySizes, cacheKey]);
   const news = useOutletContext(); // arkadaslardan gelenler (TabsLayout)
   // "Bugun'u duzenle" ayari ve modul birlikte acik olmali
   const prefs = {
@@ -483,14 +520,32 @@ export default function TodayPage() {
     .filter((g) => g.list.length); // bos kategoriler aliskanlik formunda secilir
 
   // Kullanici duzeni: null ise hic duzenlenmemis, varsayilan pano gosterilir
-  const custom = Array.isArray(p.todayLayout);
-  const layout = (custom ? p.todayLayout : DEFAULT_LAYOUT).filter((id) => widgetOn(p, id));
+  // Duzen once cihazdaki kopyadan, tercihler gelince hesaptan okunur (acilista varsayilan duzen yanip sonmesin)
+  const saved = prefsLoaded ? { layout: p.todayLayout ?? null, sizes: p.todaySizes ?? null } : (cachedLayout ?? { layout: null, sizes: null });
+  const custom = Array.isArray(saved.layout);
+  const sizes = saved.sizes;
+  const layout = (custom ? saved.layout : DEFAULT_LAYOUT).filter((id) => widgetOn(p, id));
   // Modulu kapali bloklar duzende saklanir; modul acilinca yerlerine donerler
-  const hidden = custom ? p.todayLayout.filter((id) => !widgetOn(p, id)) : [];
+  const hidden = custom ? saved.layout.filter((id) => !widgetOn(p, id)) : [];
   const editItems = layout;
   // Siradaki: listede yapilmamis ilk aliskanlik
   const next = groups.flatMap((g) => g.list).find((h) => !isSuccess(h.log));
   const saveLayout = (next) => updatePrefs({ todayLayout: [...next, ...hidden] });
+  const resize = (id) => {
+    updatePrefs({ todaySizes: { ...sizes, [id]: sizeOf(sizes, id) === 'small' ? 'wide' : 'small' } });
+    play('tap');
+  };
+  const removeWidget = (id) => {
+    setBlockMenu(null);
+    saveLayout(editItems.filter((x) => x !== id));
+    toast(`${WIDGETS[id].title} kaldırıldı`, () => saveLayout(editItems));
+  };
+  const moveWidget = (id, by) => {
+    const i = editItems.indexOf(id);
+    if (i + by < 0 || i + by >= editItems.length) return;
+    saveLayout(move(editItems, i, i + by));
+    play('tap');
+  };
   const addWidget = (id) => {
     setSheet(null);
     saveLayout([...editItems, id]);
@@ -730,7 +785,11 @@ export default function TodayPage() {
             editing={editing}
             renderBlock={(id, wide) => (typeof blocks[id] === 'function' ? blocks[id](wide) : blocks[id])}
             onStartEdit={() => setEditing(true)}
+            sizes={sizes}
             onChange={saveLayout}
+            onResize={resize}
+            onRemove={removeWidget}
+            onMenu={setBlockMenu}
           />
           {editing ? (
             <EditControls
@@ -739,7 +798,7 @@ export default function TodayPage() {
               showCompleted={prefs.showCompleted}
               onAdd={() => setSheet('add')}
               onShowCompleted={(v) => updatePrefs({ showCompleted: v })}
-              onDone={() => setEditing(false)}
+              onReset={() => setSheet('reset')}
             />
           ) : null}
         </>
@@ -793,6 +852,34 @@ export default function TodayPage() {
           onClose={() => setSheet(null)}
           onCreated={(c) => navigate(`/aliskanlik/yeni?kategori=${c.id}`)}
         />
+      )}
+      {blockMenu && editItems.includes(blockMenu) && (
+        <BlockMenuSheet
+          id={blockMenu}
+          index={editItems.indexOf(blockMenu)}
+          count={editItems.length}
+          size={sizeOf(sizes, blockMenu)}
+          onMove={(by) => moveWidget(blockMenu, by)}
+          onResize={() => resize(blockMenu)}
+          onRemove={() => removeWidget(blockMenu)}
+          onClose={() => setBlockMenu(null)}
+        />
+      )}
+      {sheet === 'reset' && (
+        <Sheet title="Varsayılan düzene dönülsün mü?" action="Vazgeç" onClose={() => setSheet(null)}>
+          <div className="sub">Kutuların sırası, boyutları ve eklediğin ya da kaldırdığın kutular sıfırlanır. Alışkanlıkların ve kayıtların silinmez.</div>
+          <button
+            className="grad-btn"
+            style={{ justifyContent: 'center' }}
+            onClick={() => {
+              setSheet(null);
+              updatePrefs({ todayLayout: null, todaySizes: null });
+              toast('Varsayılan düzene dönüldü');
+            }}
+          >
+            Varsayılana Dön
+          </button>
+        </Sheet>
       )}
       {sheet === 'add' && <AddSheet items={editItems} prefs={p} onAdd={addWidget} onClose={() => setSheet(null)} />}
     </Screen>

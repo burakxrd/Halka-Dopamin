@@ -546,27 +546,13 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 /* Bugun ekrani duzeni: bos ekrandaki buyuk Ekle, duzenleme listesi */
 .today-add { margin-top: 18vh; align-self: center; width: 168px; height: 168px; border-radius: 50%; border: 2px dashed var(--sub2); background: var(--card); color: var(--acc); font-size: 20px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; transition: transform .15s; }
 .today-add:active { transform: scale(.96); }
-.layout-remove { width: 28px; height: 28px; border-radius: 50%; border: 0; background: var(--red); flex: none; display: flex; align-items: center; justify-content: center; }
-.layout-remove span { width: 12px; height: 2.5px; border-radius: 2px; background: #fff; }
 /* Bugun panosu: iki sutunlu izgara; basili tutunca duzenleme modu */
 .today-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .today-block { position: relative; min-width: 0; display: flex; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .block-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
 .today-block.half .block-body > * { flex: 1; }
-.today-grid.editing .today-block { touch-action: none; cursor: grab; }
-.today-grid.editing .block-body { animation: wiggle .28s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -70ms); }
-.today-block.dragging { z-index: 5; cursor: grabbing; transition: none; }
-.today-block.dragging .block-body { animation: none; opacity: .92; filter: drop-shadow(0 12px 24px rgba(0,0,0,.3)); }
 .block-shield { position: absolute; inset: 0; border: 0; border-radius: 12px; background: transparent; padding: 0; cursor: inherit; }
 .block-shield:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
-.block-remove { position: absolute; top: -8px; left: -8px; z-index: 1; box-shadow: 0 0 0 3px var(--bg); }
-.block-remove::after { content: ""; position: absolute; inset: -8px; } /* 44 px dokunma alani */
-.today-block[data-drop]::after { content: ""; position: absolute; background: var(--acc); border-radius: 2px; pointer-events: none; }
-.today-block[data-drop="top"]::after { top: -8px; left: 8px; right: 8px; height: 3px; }
-.today-block[data-drop="bottom"]::after { bottom: -8px; left: 8px; right: 8px; height: 3px; }
-.today-block[data-drop="left"]::after { left: -8px; top: 8px; bottom: 8px; width: 3px; }
-.today-block[data-drop="right"]::after { right: -8px; top: 8px; bottom: 8px; width: 3px; }
-@keyframes wiggle { from { transform: rotate(-0.5deg); } to { transform: rotate(0.5deg); } }
 .today-tile { color: var(--text); min-height: 0; }
 .clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .ring.small { width: 116px; height: 116px; }
@@ -696,7 +682,7 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .today-tip { margin: -2px 0 0; font-size: 14px; color: var(--sub); }
 .today-glass .today-grid { gap: 12px; }
 .today-glass .block-body > .glass { flex: 1; }
-.today-glass .block-shield, .today-glass .block-remove { border-radius: 26px; }
+.today-glass .block-shield { border-radius: 26px; }
 /* eski opak kartlar (Hatirlat, odak testi, aksam satirlari) panoda cam gorunur */
 .today-glass .card, .today-glass .reminder-card { background: var(--glass-fill); -webkit-backdrop-filter: blur(26px) saturate(1.6); backdrop-filter: blur(26px) saturate(1.6); border: 1px solid var(--glass-border); border-radius: 26px; box-shadow: var(--glass-hi), var(--glass-shadow); }
 .today-glass .blk-stack .row-card { background: transparent; padding: 10px 0; }
@@ -765,3 +751,19 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .blk-breath.wide .blk-head { grid-column: 1 / -1; }
 .blk-breath.wide .breath-dot { width: 64px; height: 64px; margin: 4px 14px; }
 .blk-breath.wide .blk-strong { margin-top: 0; }
+
+/* ---- Pano duzenleme: surukle-birak (3. adim) ---- */
+.today-grid { position: relative; }
+.today-block { will-change: auto; touch-action: pan-y; }
+.today-grid.editing .today-block { cursor: grab; }
+.today-block.dragging { z-index: 10; cursor: grabbing; will-change: transform; }
+.today-block.dragging .block-body { animation: none; }
+.today-block.dragging .block-body > * { box-shadow: var(--glass-hi), 0 22px 48px rgba(20, 20, 50, 0.28); }
+.block-corner { position: absolute; top: -9px; z-index: 2; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--glass-border); display: flex; align-items: center; justify-content: center; padding: 0; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18); }
+.block-corner::after { content: ""; position: absolute; inset: -8px; } /* 44 px dokunma alani */
+.block-corner.remove { left: -9px; background: var(--red); }
+.block-corner.remove span { width: 12px; height: 2.5px; border-radius: 2px; background: #fff; }
+.block-corner.resize { right: -9px; background: var(--glass-sheet); color: var(--text); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.today-grid.editing .today-block:not(.dragging) .block-body { animation: wiggle 0.26s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -70ms); }
+@keyframes wiggle { from { transform: rotate(-0.6deg); } to { transform: rotate(0.6deg); } }
+@media (prefers-reduced-motion: reduce) { .today-grid.editing .today-block .block-body { animation: none; } }
