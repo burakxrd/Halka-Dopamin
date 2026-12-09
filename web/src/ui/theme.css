@@ -97,7 +97,11 @@
 }
 
 * { box-sizing: border-box; }
-html, body { margin: 0; background: var(--bg); }
+/* Zemin rengi yalnizca html'de (tuval). body'ye renk verilirse arka plan isiklari (.glow-bg, z-index -1)
+   sayfa belirme animasyonu bitince body renginin altinda kalir ve cam gorunum kaybolur. */
+html { background: var(--bg); }
+body { margin: 0; }
+html { margin: 0; }
 html { scrollbar-gutter: stable; } /* kaydirma cubugu cikip kaybolunca sayfa yana kaymasin */
 body {
   color: var(--text);
