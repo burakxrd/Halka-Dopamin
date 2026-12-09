@@ -91,7 +91,7 @@ export default function ModulesPage() {
       </div>
 
       <div style={{ display: 'flex', gap: 10 }}>
-        <button className="btn" style={{ background: 'var(--card)', color: 'var(--text)' }} onClick={() => update(Object.fromEntries(MODULES.map(([k]) => [k, false])))}>
+        <button className="btn btn-glass" style={{ color: 'var(--text)' }} onClick={() => update(Object.fromEntries(MODULES.map(([k]) => [k, false])))}>
           Hepsini Kapat
         </button>
         <button className="btn btn-primary" onClick={() => update(Object.fromEntries(MODULES.map(([k]) => [k, true])))}>

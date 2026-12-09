@@ -102,7 +102,7 @@ function Setup({ onCreated }) {
       <button className="btn btn-primary" onClick={create}>
         Grup Kur
       </button>
-      <button className="btn" style={{ background: 'var(--card)', color: 'var(--acc)' }} onClick={() => setJoining(true)}>
+      <button className="btn btn-glass" style={{ color: 'var(--acc)' }} onClick={() => setJoining(true)}>
         Davet Koduyla Katıl
       </button>
       {joining && (

@@ -828,3 +828,24 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .heat.narrow { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .heat.narrow i { border-radius: 4px; }
 .blk-quote.narrow .quote { font-size: 15.5px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* Cam dil: kendi stilini tasiyan kalan yuzeyler (oyun kutucuklari, not/istatistik kartlari, ikincil butonlar) */
+.game-tiles button, .note-card, .stat, .btn-plain, .btn-glass, .add-bar {
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: blur(26px) saturate(1.6);
+  backdrop-filter: blur(26px) saturate(1.6);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-hi), var(--glass-shadow);
+}
+.game-tiles button, .note-card, .stat { border-radius: 20px; }
+/* Acilir menuler ve hatirlatma penceresi: cam ama yazi net okunsun diye neredeyse opak */
+.menu, .row-menu, .reminder-pop {
+  background: var(--glass-sheet);
+  -webkit-backdrop-filter: blur(30px) saturate(1.6);
+  backdrop-filter: blur(30px) saturate(1.6);
+  border: 1px solid var(--glass-border);
+}
+.menu, .row-menu { border-radius: 18px; }
+@media (prefers-reduced-transparency: reduce) {
+  .game-tiles button, .note-card, .stat, .btn-plain, .btn-glass, .add-bar, .menu, .row-menu, .reminder-pop { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}

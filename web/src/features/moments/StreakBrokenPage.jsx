@@ -62,8 +62,8 @@ export default function StreakBrokenPage() {
       {(s.canRepair || repaired) && (
         <>
           <button
-            className="btn"
-            style={{ background: 'var(--card)', color: repaired ? 'var(--green)' : 'var(--acc)' }}
+            className="btn btn-glass"
+            style={{ color: repaired ? 'var(--green)' : 'var(--acc)' }}
             disabled={Boolean(repaired)}
             onClick={repair}
           >

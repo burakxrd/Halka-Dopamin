@@ -60,7 +60,7 @@ export default function PausePreviewPage() {
               <button className="btn btn-primary" onClick={() => setResult('skip')}>
                 Açma
               </button>
-              <button className="btn" style={{ background: 'var(--card)', color: 'var(--text)' }} onClick={() => setResult('swap')}>
+              <button className="btn btn-glass" style={{ color: 'var(--text)' }} onClick={() => setResult('swap')}>
                 Bunun Yerine 10 Sayfa Kitap Oku
               </button>
               <button className="btn" style={{ background: 'transparent', color: 'var(--sub)' }} onClick={() => setResult('open')}>

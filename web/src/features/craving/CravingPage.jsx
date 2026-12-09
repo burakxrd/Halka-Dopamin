@@ -178,7 +178,7 @@ function BreathePhase({ typeLabel, onDone }) {
         <div style={{ width: `${Math.round((t / DURATION) * 100)}%` }} />
       </div>
       <div style={{ display: 'flex', gap: 10, alignSelf: 'stretch', marginTop: 8 }}>
-        <button className="btn" style={{ background: 'var(--card)', color: 'var(--text)' }} onClick={onDone}>
+        <button className="btn btn-glass" style={{ color: 'var(--text)' }} onClick={onDone}>
           Egzersizi Bitir
         </button>
       </div>
