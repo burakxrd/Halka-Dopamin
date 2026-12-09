@@ -22,6 +22,12 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 
 ---
 
+## 2026-12-10 Perşembe — Yiğit
+
+- Bugün panosunda kutular genişletilip daraltılınca artık düzgün görünüyor: Seri, Dürtü ve Çember genişleyince yan yana düzene geçiyor; Sıradaki, Son 4 hafta ve Günün sözü daralınca sığacak şekilde küçülüyor. Günü değerlendir ve Hatırlat dar alanda kullanılamadığı için hep geniş kalıyor.
+- Küçük kutular kendiliğinden genişlemiyor; sürüklerken kutular zıplamıyor ve boş kalan yarım hücreye kutu sürüklenip bırakılabiliyor.
+- Alışkanlık halkasına, "İlerlet" ve "Dürtü geldi" düğmelerine basılı tutmak artık yanlışlıkla düzenleme modunu açmıyor. İpucu satırı pano bir kez düzenlenince gizleniyor.
+
 ## 2026-12-09 Çarşamba — Yiğit
 
 - Bugün ekranı baştan tasarlandı: renkli bulanık ışıkların üstünde buzlu cam kutular. Yeni kutular: Seri (son 7 gün), Sıradaki (yapılmamış ilk alışkanlık, tek dokunuşla ilerlet), Dürtü, Çember, Nefes, Son 4 hafta ve Günün sözü. Günün halkası artık alışkanlıkların ortalama ilerlemesini gösteriyor.

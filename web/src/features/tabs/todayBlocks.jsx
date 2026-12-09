@@ -53,31 +53,48 @@ const lastDays = (chain, n) => {
 const filled = (d) => d && (d.status === 'full' || d.status === 'mini');
 
 // ---- Seri: guncel seri, son 7 gun, en uzun ----
-export function StreakBlock({ streak }) {
+// Genisken solda sayi, sagda gun harfli 7 sutun; darken altta 7 cizgi.
+const DAY_LETTERS = ['P', 'S', 'Ç', 'P', 'C', 'C', 'P']; // pazartesiden baslar
+const dayLetter = (day) => DAY_LETTERS[(new Date(`${day}T12:00:00Z`).getUTCDay() + 6) % 7];
+export function StreakBlock({ streak, wide }) {
   const { data: chain } = useQuery('chain', progressApi.chain);
   const days = lastDays(chain, 7);
   const longest = Math.max(chain?.longest ?? 0, streak);
+  const cls = (d, i) => (filled(d) ? (i === days.length - 1 ? 'on now' : 'on') : '');
   return (
-    <GlassCard as={Link} to="/gelisim" className="blk" aria-label={`Seri ${streak} gün. En uzun ${longest} gün.`}>
-      <Label>Seri</Label>
-      <div className="blk-big">
-        <span aria-hidden="true">🔥</span> {streak} gün
-      </div>
-      <div className="streak-bars" aria-hidden="true">
-        {days.map((d, i) => (
-          <i key={i} className={filled(d) ? (i === days.length - 1 ? 'on now' : 'on') : ''} />
-        ))}
-      </div>
-      <span className="blk-sub">En uzun: {longest} gün</span>
+    <GlassCard as={Link} to="/gelisim" className={`blk ${wide ? 'blk-split' : ''}`} aria-label={`Seri ${streak} gün. En uzun ${longest} gün.`}>
+      <span className="blk-col">
+        <Label>Seri</Label>
+        <span className="blk-big">
+          <span aria-hidden="true">🔥</span> {streak} gün
+        </span>
+        <span className="blk-sub">En uzun: {longest} gün</span>
+      </span>
+      {wide ? (
+        <span className="streak-cols" aria-hidden="true">
+          {days.map((d, i) => (
+            <span key={i}>
+              <i className={cls(d, i)} />
+              <small>{d ? dayLetter(d.day) : ''}</small>
+            </span>
+          ))}
+        </span>
+      ) : (
+        <span className="streak-bars" aria-hidden="true">
+          {days.map((d, i) => (
+            <i key={i} className={cls(d, i)} />
+          ))}
+        </span>
+      )}
     </GlassCard>
   );
 }
 
 // ---- Siradaki: yapilmamis ilk aliskanlik ----
-export function NextBlock({ habit, onTap }) {
+export function NextBlock({ habit, onTap, wide = true }) {
   if (!habit) {
     return (
-      <GlassCard className="blk blk-next">
+      <GlassCard className={`blk blk-next ${wide ? '' : 'compact'}`}>
         <Label>Sıradaki</Label>
         <div className="next-title">Bugünkü alışkanlıkların tamam</div>
         <span className="blk-sub">Halkanı doldurdun. Yarın yeni bir gün.</span>
@@ -86,15 +103,17 @@ export function NextBlock({ habit, onTap }) {
   }
   const counter = isCounter(habit);
   const value = habit.log?.value ?? 0;
+  const amount = counter ? `${value} / ${habit.target} ${unitOf(habit)}` : null;
   return (
-    <GlassCard className="blk blk-next">
-      <Label right={counter ? `${value} / ${habit.target} ${unitOf(habit)}` : null}>Sıradaki</Label>
+    <GlassCard className={`blk blk-next ${wide ? '' : 'compact'}`}>
+      <Label right={wide ? amount : null}>Sıradaki</Label>
       <div className="next-title">
         <span className="ic-box" style={{ '--c': habit.color }}>
-          <Sf name={ICONS[habit.icon] ?? 'checkmark'} size={22} />
+          <Sf name={ICONS[habit.icon] ?? 'checkmark'} size={wide ? 22 : 18} />
         </span>
         <span className="next-name">{habit.name}</span>
       </div>
+      {!wide && amount && <span className="blk-sub">{amount}</span>}
       <button className="grad-btn" onClick={onTap} aria-label={`${habit.name}, ${counter ? `${value} / ${habit.target}, ilerlet` : 'tamamla'}`}>
         {counter ? 'İlerlet' : 'Tamamla'}
       </button>
@@ -103,14 +122,16 @@ export function NextBlock({ habit, onTap }) {
 }
 
 // ---- Durtu: bu hafta gecirilen durtuler ----
-export function CravingBlock() {
+export function CravingBlock({ wide }) {
   const { data } = useQuery('cravingSummary', cravingApi.summary);
   const n = data?.weekPassed ?? 0;
   return (
-    <GlassCard className="blk">
-      <Label>Dürtü</Label>
-      <div className="blk-big">{n}</div>
-      <span className="blk-sub">bu hafta geçirdin</span>
+    <GlassCard className={`blk ${wide ? 'blk-split' : ''}`}>
+      <span className="blk-col">
+        <Label>Dürtü</Label>
+        <span className="blk-big">{n}</span>
+        <span className="blk-sub">bu hafta geçirdin</span>
+      </span>
       <Link to="/canim-cekiyor" className="glass-pill small-pill">
         Dürtü geldi
       </Link>
@@ -121,7 +142,7 @@ export function CravingBlock() {
 const AVATAR_COLORS = ['#ffa057', '#22c38e', '#7c6cff', '#2fa8ff', '#ff6680', '#c47be0'];
 
 // ---- Cember: arkadaslar, durtmeler, destek ----
-export function FriendsBlock({ pokes }) {
+export function FriendsBlock({ pokes, wide }) {
   const { data } = useQuery('circle', circleApi.get);
   const c = data?.circle;
   const others = c?.members.filter((m) => !m.me) ?? [];
@@ -133,7 +154,7 @@ export function FriendsBlock({ pokes }) {
         ? `${c.supportReceived} arkadaşın yanında 💛`
         : `${c.closedCount} / ${c.members.length} bugün halkasını kapattı`;
   return (
-    <GlassCard as={Link} to="/arkadaslar" className="blk" aria-label={`Çember: ${text}`}>
+    <GlassCard as={Link} to="/arkadaslar" className={`blk ${wide ? 'blk-friends-wide' : ''}`} aria-label={`Çember: ${text}`}>
       <Label>Çember</Label>
       <div className="avatars-row" aria-hidden="true">
         {others.slice(0, 4).map((m, i) => (
@@ -175,14 +196,22 @@ export function BreathBlock({ wide }) {
 }
 
 // ---- Son 4 hafta: 14 x 2 isi haritasi ----
-export function HeatmapBlock() {
+// Genisken 14 x 2, darken 7 x 4 (hucreler okunur boyda kalsin)
+export function HeatmapBlock({ wide = true }) {
   const { data: chain } = useQuery('chain', progressApi.chain);
   const days = lastDays(chain, 28);
   const count = days.filter(filled).length;
   return (
     <GlassCard as={Link} to="/gelisim" className="blk" aria-label={`Son 4 hafta: 28 günün ${count} gününde halka doldu`}>
-      <Label right={`${count} / 28 gün`}>Son 4 hafta</Label>
-      <div className="heat" aria-hidden="true">
+      {wide ? (
+        <Label right={`${count} / 28 gün`}>Son 4 hafta</Label>
+      ) : (
+        <span className="blk-col tight">
+          <Label>Son 4 hafta</Label>
+          <span className="blk-label strong">{count} / 28 gün</span>
+        </span>
+      )}
+      <div className={`heat ${wide ? '' : 'narrow'}`} aria-hidden="true">
         {days.map((d, i) => (
           <i key={i} className={d?.status === 'full' ? 'full' : d?.status === 'mini' ? 'mini' : d?.status === 'today' ? 'today' : ''} />
         ))}
@@ -208,10 +237,10 @@ const QUOTES = [
   'Başlamak için hazır hissetmeyi bekleme.',
   'Bir nefes al. Sonra devam et.',
 ];
-export function QuoteBlock({ day }) {
+export function QuoteBlock({ day, wide = true }) {
   const n = Math.floor(Date.parse(`${day}T12:00:00Z`) / 86_400_000);
   return (
-    <GlassCard className="blk blk-quote">
+    <GlassCard className={`blk blk-quote ${wide ? '' : 'narrow'}`}>
       <Label>Günün sözü</Label>
       <p className="quote">“{QUOTES[((n % QUOTES.length) + QUOTES.length) % QUOTES.length]}”</p>
     </GlassCard>
