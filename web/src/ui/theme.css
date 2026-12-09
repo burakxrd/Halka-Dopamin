@@ -767,3 +767,34 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .today-grid.editing .today-block:not(.dragging) .block-body { animation: wiggle 0.26s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -70ms); }
 @keyframes wiggle { from { transform: rotate(-0.6deg); } to { transform: rotate(0.6deg); } }
 @media (prefers-reduced-motion: reduce) { .today-grid.editing .today-block .block-body { animation: none; } }
+
+/* ================= Cam dil: butun ekranlar (ortak siniflar) =================
+   Bugun panosuyla ayni tokenlar: --glass-*, --grad, Onest, 26 px kose. */
+:root { --acc: #5a48d8; } /* vurgu (baglanti, secim): gradyanla uyumlu mor, acik zeminde AA */
+:root[data-theme="dark"] { --acc: #b3a8ff; }
+.h1 { font-size: 36px; font-weight: 800; letter-spacing: -1.2px; line-height: 1.05; }
+.h2 { font-size: 20px; font-weight: 800; letter-spacing: -0.3px; }
+.title { font-weight: 800; letter-spacing: -0.5px; }
+.card, .list-card, .banner, .mini-stat, .type-tile, .choice, .row-card {
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: blur(26px) saturate(1.6);
+  backdrop-filter: blur(26px) saturate(1.6);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-hi), var(--glass-shadow);
+}
+.card, .list-card { border-radius: 26px; }
+.banner, .mini-stat, .type-tile, .choice, .row-card { border-radius: 20px; }
+/* Cam icinde cam yok: ic ice kartlar ve alt sayfadaki listeler sade kalir */
+.glass .card, .glass .list-card, .glass .row-card, .card .card, .card .list-card, .card .row-card, .list-card .row-card, .sheet .card, .sheet .list-card, .sheet .choice, .sheet .type-tile {
+  -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none;
+}
+.btn-primary { background: var(--grad); color: #fff; font-weight: 800; box-shadow: 0 8px 22px rgba(255, 102, 128, 0.3); }
+.btn-primary:disabled { box-shadow: none; }
+.avatar, .pill { background: var(--glass-fill); border: 1px solid var(--glass-border); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
+.pill { color: var(--text); font-weight: 700; }
+.segmented { background: var(--glass-fill); border: 1px solid var(--glass-border); border-radius: 22px; }
+.segmented button[aria-pressed="true"] { background: var(--tab-on-bg); color: var(--tab-on-fg); box-shadow: none; }
+.section-label { font-weight: 700; }
+@media (prefers-reduced-transparency: reduce) {
+  .card, .list-card, .banner, .mini-stat, .type-tile, .choice, .row-card, .avatar, .pill, .segmented { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}

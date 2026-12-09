@@ -28,6 +28,7 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 - Alışkanlıklarda tik yerine ilerleme halkası var: dokununca bir adım ilerliyor, tamamlanana dokununca sıfırlanıyor ("Geri al" ile), sayılı alışkanlığın halkasına basılı tutunca miktar yazılabiliyor.
 - Pano düzenlemesi: bir kutuya basılı tutunca kutular sallanıyor; tutulan kutu parmağı izliyor, başka kutunun üstüne gelince yer değiştiriyor ve diğerleri kayarak yer açıyor. Kutular genişletilip daraltılabiliyor, kaldırılıp eklenebiliyor, "Varsayılan düzene dön" var. Düzen hem cihazda hem hesapta saklanıyor.
 - Uygulamanın yazı tipi Onest oldu, renkler biraz yumuşadı; alt menü cam kapsül. Sakinleş sekmesi kalktı, araçlarına Profil'den ve Bugün kutularından ulaşılıyor.
+- Uygulamanın bütün ekranları (Gelişim, Arkadaşlar, Profil, Sakinleş, giriş ve diğerleri) Bugün ekranıyla aynı cam görünüme geçti: renkli ışıklı zemin, buzlu cam kartlar, gradyanlı ana düğmeler.
 - Yarım kalan: Su, Ruh hali, Adım, Uyku ve Ekran süresi kutuları sunucuda veri olmadığı için eklenmedi (TODO.md'de Backend'e görev olarak yazıldı).
 
 ## 2026-12-08 Salı — Yiğit
