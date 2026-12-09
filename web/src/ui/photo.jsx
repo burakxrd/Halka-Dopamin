@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import { useEffect, useRef, useState } from 'react';
 import { Sf } from './sf.jsx';
 
@@ -43,7 +44,8 @@ export async function shrinkImage(file, { maxSide = 1080, maxLength = 480_000 } 
 // Fotografa dokununca buyuk hali. rect: paylasim fotografi (kirpilmadan, tam hali)
 export function PhotoViewer({ src, name, label = 'profil fotoğrafı', rect = false, onClose }) {
   useEscape(onClose);
-  return (
+  // Portal: kart icinde acilsa da en ustte (bkz. Sheet)
+  return createPortal(
     <div className="photo-layer" role="dialog" aria-label={`${name} ${label}`}>
       <button className="photo-scrim" aria-label="Kapat" onClick={onClose} />
       <div className={`photo-view ${rect ? 'rect' : ''}`}>
@@ -53,7 +55,8 @@ export function PhotoViewer({ src, name, label = 'profil fotoğrafı', rect = fa
       <button className="photo-close" aria-label="Kapat" onClick={onClose}>
         <span aria-hidden="true">×</span>
       </button>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

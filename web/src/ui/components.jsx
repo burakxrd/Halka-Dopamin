@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { AppleLogo, CheckIcon, ChevronLeftIcon, EyeIcon, EyeSlashIcon, LockIcon } from './icons.jsx';
 import { GlowBackground } from './glass.jsx';
@@ -149,8 +150,10 @@ export const Skeleton = ({ height = 72, count = 1 }) =>
   Array.from({ length: count }, (_, i) => <div key={i} className="skeleton" style={{ height }} aria-hidden="true" />);
 
 // Alttan acilan pencere (iOS sheet)
+// Sayfanin en ust katmaninda cizilir (portal): cam kartlar kendi katmanini olusturdugu icin
+// kartin icinde acilan pencere alt menunun ya da baska kartlarin altinda kalmasin.
 export function Sheet({ title, action = 'Bitti', onClose, children }) {
-  return (
+  return createPortal(
     <div className="sheet-layer">
       <button className="sheet-scrim" aria-label="Kapat" onClick={onClose} />
       <div className="sheet" role="dialog" aria-label={title}>
@@ -163,7 +166,8 @@ export function Sheet({ title, action = 'Bitti', onClose, children }) {
         </div>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
