@@ -626,11 +626,15 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 @media (prefers-reduced-motion: reduce) { .reminder-layer, .reminder-pop, .reminder-bell { animation: none; } }
 
 /* ================= Cam dil (ui/glass.jsx) ================= */
-:root { --glass-sheet: rgba(255, 255, 255, 0.82); }
-:root[data-theme="dark"] { --glass-sheet: rgba(22, 26, 44, 0.82); }
+:root { --glass-sheet: rgba(255, 255, 255, 0.94); } /* pencere: arkasi secilmesin, yazi net okunsun */
+:root[data-theme="dark"] { --glass-sheet: rgba(22, 26, 44, 0.95); }
+/* Uzun pencere ekrandan tasmasin: ustte bosluk birakir, icerik kendi icinde kayar */
+.sheet { max-height: calc(100dvh - max(24px, env(safe-area-inset-top) + 12px)); overflow-y: auto; overscroll-behavior: contain; }
+.sheet > * { flex-shrink: 0; } /* icerik sikismasin, pencere kaysin */
 .glass-screen { background: transparent; }
-.glass-screen > .scroll { position: relative; z-index: 1; padding-left: 18px; padding-right: 18px; }
-.glow-bg { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; background: var(--bg); }
+/* Icerige z-index verilmez: alt pencereler (z 20) sayfa katmaninda hapsolup alt menunun (z 8) altinda kalmasin */
+.glass-screen > .scroll { padding-left: 18px; padding-right: 18px; }
+.glow-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: var(--bg); } /* icerigin arkasinda */
 .glow-bg i { position: absolute; width: 320px; height: 320px; border-radius: 50%; filter: blur(60px); opacity: var(--glow-alpha); }
 .glow-bg .g1 { background: var(--glow-1); top: -110px; left: -120px; }
 .glow-bg .g2 { background: var(--glow-2); top: 22%; right: -150px; }
