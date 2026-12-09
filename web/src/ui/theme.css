@@ -763,7 +763,7 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .block-corner::after { content: ""; position: absolute; inset: -8px; } /* 44 px dokunma alani */
 .block-corner.remove { left: -9px; background: var(--red); }
 .block-corner.remove span { width: 12px; height: 2.5px; border-radius: 2px; background: #fff; }
-.block-corner.resize { right: -9px; background: var(--glass-sheet); color: var(--text); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.block-corner.resize { top: auto; bottom: -9px; right: -9px; background: var(--glass-sheet); color: var(--text); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
 .today-grid.editing .today-block:not(.dragging) .block-body { animation: wiggle 0.26s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -70ms); }
 @keyframes wiggle { from { transform: rotate(-0.6deg); } to { transform: rotate(0.6deg); } }
 @media (prefers-reduced-motion: reduce) { .today-grid.editing .today-block .block-body { animation: none; } }
@@ -798,3 +798,25 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 @media (prefers-reduced-transparency: reduce) {
   .card, .list-card, .banner, .mini-stat, .type-tile, .choice, .row-card, .avatar, .pill, .segmented { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
+
+/* ---- Bugun kutularinin genis / dar halleri ---- */
+.blk-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.blk-col.tight { gap: 2px; }
+.blk-split { flex-direction: row; align-items: stretch; justify-content: space-between; gap: 16px; }
+.blk-split > .blk-col { justify-content: space-between; }
+.blk-split .small-pill { align-self: center; margin-top: 0; }
+.streak-cols { display: flex; align-items: flex-end; gap: 8px; flex: none; }
+.streak-cols > span { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.streak-cols i { width: 14px; height: 64px; border-radius: 7px; background: var(--track); }
+.streak-cols i.on { background: color-mix(in srgb, var(--grad-b) 45%, transparent); }
+.streak-cols i.now { background: var(--grad-b); }
+.streak-cols small { font-size: 11px; font-weight: 600; color: var(--sub); }
+.blk-friends-wide { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto 1fr; column-gap: 16px; align-items: center; }
+.blk-friends-wide .blk-head { grid-column: 1 / -1; }
+.blk-friends-wide .blk-strong { margin-top: 0; }
+.blk-next.compact .next-title { font-size: 20px; letter-spacing: -0.4px; gap: 10px; }
+.blk-next.compact .ic-box { width: 34px; height: 34px; border-radius: 11px; }
+.blk-next.compact .grad-btn { align-self: stretch; justify-content: center; padding: 0 12px; }
+.heat.narrow { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.heat.narrow i { border-radius: 4px; }
+.blk-quote.narrow .quote { font-size: 15.5px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }

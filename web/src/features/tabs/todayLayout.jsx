@@ -6,7 +6,8 @@ import { Sf } from '../../ui/sf.jsx';
 
 // Bugun ekranina eklenebilen bloklar. Kimlikler sunucudaki TODAY_WIDGETS (domain/Prefs.js) ile ayni olmali.
 // mod: bagli oldugu modul kapaliysa blok gosterilmez ve eklenemez
-// size: 'small' 1 sutun (yaninda kucuk blok yoksa satiri doldurur), 'wide' 2 sutun, 'tall' 2 sutun ve icerik kadar
+// size: varsayilan boyut. 'small' 1 sutun, 'wide' 2 sutun, 'tall' 2 sutun ve icerik kadar (yalnizca liste).
+// fixed: boyutu degismez (dar alanda kullanilamayan kutular)
 export const WIDGETS = {
   ring: { title: 'Günün halkası', desc: 'Bugün ne kadarını tamamladığın', icon: 'target', color: '#ff6680', size: 'small' },
   streak: { title: 'Seri', desc: 'Kaç gündür halkanı dolduruyorsun', icon: 'flame', color: '#ffa057', size: 'small' },
@@ -14,13 +15,13 @@ export const WIDGETS = {
   habits: { title: 'Alışkanlıklar', desc: 'Her gün işaretlediğin alışkanlıkların', icon: 'checkmark', color: '#22c38e', size: 'tall' },
   craving: { title: 'Dürtü', desc: 'Aklın telefona kayınca 90 saniyelik nefes', icon: 'water.waves', color: '#ff6680', mod: 'modCraving', size: 'small' },
   friends: { title: 'Çember', desc: 'Arkadaşların ve dürtmeler', icon: 'person.2', color: '#2fa8ff', mod: 'modFriends', size: 'small' },
-  breath: { title: 'Nefes', desc: 'Dokun, 8 saniye nefes al ver', icon: 'leaf', color: '#22c38e', size: 'small' },
+  breath: { title: 'Nefes', desc: 'Dokun, 8 saniye nefes al ver', icon: 'leaf', color: '#22c38e', size: 'wide' },
   heatmap: { title: 'Son 4 hafta', desc: 'Halkanı doldurduğun günler', icon: 'calendar', color: '#7c6cff', size: 'wide' },
   quote: { title: 'Günün sözü', desc: 'Her gün yeni bir cümle', icon: 'sparkles', color: '#c47be0', size: 'wide' },
   focus: { title: 'Odak seansı', desc: 'Süre tut ve çalış', icon: 'timer', color: '#7c6cff', mod: 'modFocus', size: 'small' },
   program: { title: '21 günlük program', desc: 'Telefonu azaltmak için günün görevi', icon: 'iphone.slash', color: '#ffa057', mod: 'modPrograms', size: 'small' },
-  evening: { title: 'Günü değerlendir', desc: 'Gün nasıl geçti, yarına bir söz', icon: 'moon', color: '#7c6cff', mod: 'modEvening', size: 'wide' },
-  reminder: { title: 'Hatırlat', desc: 'Bir dahaki açılışta önüne çıkacak not', icon: 'bell', color: '#ffa057', size: 'wide' },
+  evening: { title: 'Günü değerlendir', desc: 'Gün nasıl geçti, yarına bir söz', icon: 'moon', color: '#7c6cff', mod: 'modEvening', size: 'wide', fixed: true },
+  reminder: { title: 'Hatırlat', desc: 'Bir dahaki açılışta önüne çıkacak not', icon: 'bell', color: '#ffa057', size: 'wide', fixed: true },
 };
 
 // Hic duzenlenmemis hesaplarin Bugun'u (Odak varsayilanda kapali)
@@ -68,27 +69,15 @@ export const move = (list, from, to) => {
   return next;
 };
 
-// Kutunun boyutu: kullanicinin sectigi, yoksa varsayilan. Aliskanliklar listesi hep uzun.
-export const sizeOf = (sizes, id) => (WIDGETS[id]?.size === 'tall' ? 'tall' : (sizes?.[id] ?? WIDGETS[id]?.size ?? 'wide'));
+// Boyutu degistirilebilir mi? (uzun liste ve sabit kutular hayir)
+export const resizable = (id) => WIDGETS[id] && WIDGETS[id].size !== 'tall' && !WIDGETS[id].fixed;
 
-// Her blok tam genislikte mi? Kucuk blok, yaninda kucuk blok yoksa satiri tek basina doldurur.
-export const layoutSpans = (items, sizes) => {
-  const wide = [];
-  let col = 0;
-  items.forEach((id, i) => {
-    const small = sizeOf(sizes, id) === 'small';
-    if (!small) {
-      wide.push(true);
-      col = 0;
-    } else if (col === 0 && (i + 1 >= items.length || sizeOf(sizes, items[i + 1]) !== 'small')) {
-      wide.push(true);
-    } else {
-      wide.push(false);
-      col = col === 0 ? 1 : 0;
-    }
-  });
-  return wide;
-};
+// Kutunun boyutu: kullanicinin sectigi, yoksa varsayilan. Degistirilemeyen kutu hep varsayilaninda.
+export const sizeOf = (sizes, id) => (resizable(id) ? (sizes?.[id] ?? WIDGETS[id].size) : (WIDGETS[id]?.size ?? 'wide'));
+
+// Her blok tam genislikte mi? Kucuk blok her zaman yarim genislikte kalir (yaninda kutu yoksa yer bos kalir):
+// boyut dugmesi gorunenle tutarli olur ve surukleme sirasinda kutular genisleyip daralarak ziplamaz.
+export const layoutSpans = (items, sizes) => items.map((id) => sizeOf(sizes, id) !== 'small');
 
 const LONG_PRESS_MS = 400; // duzenleme modunu acan basili tutma
 const EDIT_HOLD_MS = 150; // duzenleme modunda dokunmatikte tasimayi baslatan kisa basis (daha kisa kaydirmaysa kaydirma)
@@ -96,6 +85,9 @@ const PRESS_SLOP = 10; // bu kadar kayarsa basili tutma sayilmaz (sayfa kaydiril
 const TAP_SLOP = 6; // bundan az oynayan surukleme dokunus sayilir (kutu menusu acilir)
 const EDGE = 90; // ekran kenarina bu kadar yaklasinca sayfa kendiliginden kayar
 const SWAP_LOCK_MS = 120; // yer degistirdikten hemen sonra yeni degisim yok (titremesin)
+// Bu ogelerde basili tutmak duzenleme modunu acmaz: kendi islevleri var (aliskanlik halkasi uzun basinca miktar,
+// butonlar, yazi alanlari, satir menusu)
+const NO_DRAG = 'input, textarea, select, [contenteditable="true"], .ghabit, .grad-btn, .small-pill, .dashed-btn, .row-menu, .reminder-card button';
 const SPRING = 'transform 0.42s cubic-bezier(0.34, 1.45, 0.64, 1)';
 
 // Bugun panosu: iki sutunlu izgara. Bir kutuya basili tutunca duzenleme modu acilir; kutu parmagi izler,
@@ -110,7 +102,7 @@ export function TodayGrid({ items, sizes, editing, renderBlock, onStartEdit, onC
   const pendingRef = useRef(null); // duzenleme modu cizilince baslayacak surukleme
   const prevRef = useRef(null); // FLIP: sira degismeden onceki yerler
   const latest = useRef(null);
-  latest.current = { items, onChange, onMenu };
+  latest.current = { items, sizes, onChange, onMenu };
   const list = order ?? items;
   const wide = layoutSpans(list, sizes);
 
@@ -140,15 +132,37 @@ export function TodayGrid({ items, sizes, editing, renderBlock, onStartEdit, onC
       const r = slot(id);
       return d.px >= r.left && d.px <= r.left + r.width && d.py >= r.top && d.py <= r.top + r.height;
     });
+    const inside = (r, x, y) => x >= r.left && x <= r.left + r.width && y >= r.top && y <= r.top + r.height;
+    let target = over;
+    let to = over ? d.order.indexOf(over) : -1;
     if (!over) {
-      d.lastTarget = null;
-      return;
+      // Bos yarim hucre: yaninda kutu olmayan kucuk kutunun bos tarafi. Kucuk kutu oraya yerlesir.
+      const small = sizeOf(latest.current.sizes, d.id) === 'small';
+      const lone = small
+        ? d.order.find((id) => {
+            if (id === d.id || sizeOf(latest.current.sizes, id) !== 'small') return false;
+            const r = slot(id);
+            if (d.py < r.top || d.py > r.top + r.height || inside(r, d.px, d.py)) return false;
+            // bos tarafta baska kutu (surukleneni de sayarak) olmamali
+            return !d.order.some((o) => o !== id && inside(slot(o), d.px, d.py));
+          })
+        : null;
+      if (!lone) {
+        d.lastTarget = null;
+        return;
+      }
+      const r = slot(lone);
+      const from = d.order.indexOf(d.id);
+      const at = d.order.indexOf(lone) + (d.px > r.left + r.width ? 1 : 0);
+      to = at > from ? at - 1 : at; // surukleneni listeden cikarinca indeks kayar
+      target = `hole:${lone}`;
     }
-    if (over === d.lastTarget) return; // ayni kutu: parmak cikana kadar tekrar degistirme
-    const next = move(d.order, d.order.indexOf(d.id), d.order.indexOf(over));
+    if (target === d.lastTarget) return; // ayni hedef: parmak cikana kadar tekrar degistirme
+    const next = move(d.order, d.order.indexOf(d.id), to);
+    if (next.every((x, k) => x === d.order[k])) return;
     prevRef.current = snapshot();
     d.order = next;
-    d.lastTarget = over;
+    d.lastTarget = target;
     d.lockUntil = now + SWAP_LOCK_MS;
     setOrder(next);
   };
@@ -270,7 +284,7 @@ export function TodayGrid({ items, sizes, editing, renderBlock, onStartEdit, onC
       pressRef.current = { x, y, timer: setTimeout(() => ((pressRef.current = null), beginDrag(id, x, y, pointerId, true)), EDIT_HOLD_MS) };
       return;
     }
-    if (e.target.closest('input, textarea, select, [contenteditable="true"]')) return;
+    if (e.target.closest(NO_DRAG)) return; // kendi dokunusu/uzun basisi olan kontroller
     cancelPress();
     pressRef.current = {
       x,
@@ -348,7 +362,7 @@ export function TodayGrid({ items, sizes, editing, renderBlock, onStartEdit, onC
                 >
                   <span aria-hidden="true" />
                 </button>
-                {size !== 'tall' && (
+                {resizable(id) && (
                   <button
                     className="block-corner resize"
                     aria-label={`${WIDGETS[id].title} ${size === 'small' ? 'genişlet' : 'daralt'}`}

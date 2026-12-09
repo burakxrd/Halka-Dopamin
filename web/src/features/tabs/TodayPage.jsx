@@ -10,7 +10,7 @@ import { Sf } from '../../ui/sf.jsx';
 import { ICONS, dayTitle, isCounter, isShield, isSuccess, stepOf, todaySubtitle, unitOf } from '../habits/habitMeta.js';
 import { PROGRAM_DAYS, programState } from '../calm/programData.js';
 import PageHeader from './PageHeader.jsx';
-import { AddSheet, DEFAULT_LAYOUT, EditControls, TodayGrid, WIDGETS, move, sizeOf, widgetOn } from './todayLayout.jsx';
+import { AddSheet, DEFAULT_LAYOUT, EditControls, TodayGrid, WIDGETS, move, resizable, sizeOf, widgetOn } from './todayLayout.jsx';
 import {
   BreathBlock,
   CravingBlock,
@@ -117,7 +117,7 @@ function HabitRow({ h, menuOpen, onMenu, onTap, onLong, onFull, onMini, onReset,
 
 // ---- Haftalik odak testi (yalnizca pazar) ----
 // Duzenleme modunda kutuya dokununca: surukle-birakin erisilebilir karsiligi
-function BlockMenuSheet({ id, index, count, size, onMove, onResize, onRemove, onClose }) {
+function BlockMenuSheet({ id, index, count, size, canResize, onMove, onResize, onRemove, onClose }) {
   return (
     <Sheet title={WIDGETS[id].title} action="Bitti" onClose={onClose}>
       <div className="list-card" style={{ background: 'var(--field)' }}>
@@ -127,7 +127,7 @@ function BlockMenuSheet({ id, index, count, size, onMove, onResize, onRemove, on
         <button className="list-row" disabled={index === count - 1} onClick={() => onMove(1)}>
           Aşağı Taşı
         </button>
-        {size !== 'tall' && (
+        {canResize && (
           <button className="list-row" onClick={onResize}>
             {size === 'small' ? 'Genişlet' : 'Daralt'}
           </button>
@@ -532,6 +532,7 @@ export default function TodayPage() {
   const next = groups.flatMap((g) => g.list).find((h) => !isSuccess(h.log));
   const saveLayout = (next) => updatePrefs({ todayLayout: [...next, ...hidden] });
   const resize = (id) => {
+    if (!resizable(id)) return;
     updatePrefs({ todaySizes: { ...sizes, [id]: sizeOf(sizes, id) === 'small' ? 'wide' : 'small' } });
     play('tap');
   };
@@ -565,13 +566,13 @@ export default function TodayPage() {
   // Bloklar: tam genislikte mi cizildigini alanlar fonksiyon
   const blocks = {
     ring: (wide) => <RingBlock habits={habits} wide={wide} />,
-    streak: <StreakBlock streak={data.streak} />,
-    next: <NextBlock habit={next} onTap={() => next && onTap(next)} />,
-    craving: <CravingBlock />,
-    friends: <FriendsBlock pokes={news.pokes} />,
+    streak: (wide) => <StreakBlock streak={data.streak} wide={wide} />,
+    next: (wide) => <NextBlock habit={next} wide={wide} onTap={() => next && onTap(next)} />,
+    craving: (wide) => <CravingBlock wide={wide} />,
+    friends: (wide) => <FriendsBlock pokes={news.pokes} wide={wide} />,
     breath: (wide) => <BreathBlock wide={wide} />,
-    heatmap: <HeatmapBlock />,
-    quote: <QuoteBlock day={data.today} />,
+    heatmap: (wide) => <HeatmapBlock wide={wide} />,
+    quote: (wide) => <QuoteBlock day={data.today} wide={wide} />,
     reminder: <ReminderBlock toast={toast} />,
     focus: shortcut('focus', '/sakinles/odak', 'Süre tut ve çalış'),
     program: shortcut(
@@ -764,7 +765,7 @@ export default function TodayPage() {
           )}
         </div>
       </div>
-      {!editing && <p className="today-tip">İpucu: bir kutuya basılı tut, istediğin yere sürükle.</p>}
+      {!editing && !custom && !sizes && <p className="today-tip">İpucu: bir kutuya basılı tut, istediğin yere sürükle.</p>}
 
       {!isToday && (
         <div className="banner">
@@ -859,6 +860,7 @@ export default function TodayPage() {
           index={editItems.indexOf(blockMenu)}
           count={editItems.length}
           size={sizeOf(sizes, blockMenu)}
+          canResize={resizable(blockMenu)}
           onMove={(by) => moveWidget(blockMenu, by)}
           onResize={() => resize(blockMenu)}
           onRemove={() => removeWidget(blockMenu)}
