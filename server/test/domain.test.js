@@ -158,6 +158,9 @@ test('Prefs: Bugun duzeni (todayLayout)', () => {
   rejects(() => Prefs.validatePatch({ todayLayout: ['ring', 'ring'] }));
   rejects(() => Prefs.validatePatch({ todayLayout: { ring: 1 } }));
   rejects(() => Prefs.validatePatch({ todayLayout: 'ring' }));
+  // Cam Bugun panosunun yeni kutulari
+  const yeni = ['streak', 'next', 'breath', 'heatmap', 'quote'];
+  assert.deepEqual(Prefs.validatePatch({ todayLayout: yeni }), { todayLayout: yeni });
 });
 
 test('Habit.validate: dokunus basina artis (step)', () => {

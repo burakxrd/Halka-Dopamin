@@ -6,17 +6,25 @@ import { Sf } from '../../ui/sf.jsx';
 
 // Bugun ekranina eklenebilen bloklar. Kimlikler sunucudaki TODAY_WIDGETS (domain/Prefs.js) ile ayni olmali.
 // mod: bagli oldugu modul kapaliysa blok gosterilmez ve eklenemez
-// half: izgarada yarim genislik (yaninda yarim blok yoksa tam genislige yayilir)
+// size: 'small' 1 sutun (yaninda kucuk blok yoksa satiri doldurur), 'wide' 2 sutun, 'tall' 2 sutun ve icerik kadar
 export const WIDGETS = {
-  ring: { title: 'Günün halkası', desc: 'Bugün ne kadarını tamamladığın ve serin', icon: 'target', color: '#ff5f8f', half: true },
-  habits: { title: 'Alışkanlıklar', desc: 'Her gün işaretlediğin alışkanlıkların', icon: 'checkmark', color: '#30d158' },
-  craving: { title: 'Canım çekiyor', desc: 'Aklın telefona kayınca 90 saniyelik nefes', icon: 'water.waves', color: '#ff375f', mod: 'modCraving', half: true },
-  evening: { title: 'Günü değerlendir', desc: 'Gün nasıl geçti, yarına bir söz', icon: 'moon', color: '#5e5ce6', mod: 'modEvening' },
-  focus: { title: 'Odak seansı', desc: 'Süre tut ve çalış', icon: 'sunrise', color: '#20b8a0', mod: 'modFocus', half: true },
-  program: { title: '21 günlük program', desc: 'Telefonu azaltmak için günün görevi', icon: 'iphone.slash', color: '#ff9f0a', mod: 'modPrograms', half: true },
-  reminder: { title: 'Hatırlat', desc: 'Bir dahaki açılışta önüne çıkacak not', icon: 'bell', color: '#ff9f0a' },
-  friends: { title: 'Arkadaş haberleri', desc: 'Dürtmeler ve sırası gelen oyunlar', icon: 'person', color: '#0a84ff', mod: 'modFriends', half: true },
+  ring: { title: 'Günün halkası', desc: 'Bugün ne kadarını tamamladığın', icon: 'target', color: '#ff6680', size: 'small' },
+  streak: { title: 'Seri', desc: 'Kaç gündür halkanı dolduruyorsun', icon: 'flame', color: '#ffa057', size: 'small' },
+  next: { title: 'Sıradaki', desc: 'Henüz yapmadığın ilk alışkanlık', icon: 'chevron.right', color: '#c47be0', size: 'wide' },
+  habits: { title: 'Alışkanlıklar', desc: 'Her gün işaretlediğin alışkanlıkların', icon: 'checkmark', color: '#22c38e', size: 'tall' },
+  craving: { title: 'Dürtü', desc: 'Aklın telefona kayınca 90 saniyelik nefes', icon: 'water.waves', color: '#ff6680', mod: 'modCraving', size: 'small' },
+  friends: { title: 'Çember', desc: 'Arkadaşların ve dürtmeler', icon: 'person.2', color: '#2fa8ff', mod: 'modFriends', size: 'small' },
+  breath: { title: 'Nefes', desc: 'Dokun, 8 saniye nefes al ver', icon: 'leaf', color: '#22c38e', size: 'small' },
+  heatmap: { title: 'Son 4 hafta', desc: 'Halkanı doldurduğun günler', icon: 'calendar', color: '#7c6cff', size: 'wide' },
+  quote: { title: 'Günün sözü', desc: 'Her gün yeni bir cümle', icon: 'sparkles', color: '#c47be0', size: 'wide' },
+  focus: { title: 'Odak seansı', desc: 'Süre tut ve çalış', icon: 'timer', color: '#7c6cff', mod: 'modFocus', size: 'small' },
+  program: { title: '21 günlük program', desc: 'Telefonu azaltmak için günün görevi', icon: 'iphone.slash', color: '#ffa057', mod: 'modPrograms', size: 'small' },
+  evening: { title: 'Günü değerlendir', desc: 'Gün nasıl geçti, yarına bir söz', icon: 'moon', color: '#7c6cff', mod: 'modEvening', size: 'wide' },
+  reminder: { title: 'Hatırlat', desc: 'Bir dahaki açılışta önüne çıkacak not', icon: 'bell', color: '#ffa057', size: 'wide' },
 };
+
+// Hic duzenlenmemis hesaplarin Bugun'u (Odak varsayilanda kapali)
+export const DEFAULT_LAYOUT = ['ring', 'streak', 'next', 'habits', 'craving', 'friends', 'breath', 'heatmap', 'quote'];
 
 export const widgetOn = (prefs, id) => Boolean(WIDGETS[id]) && (!WIDGETS[id].mod || prefs[WIDGETS[id].mod] !== false);
 
@@ -65,11 +73,11 @@ export const layoutSpans = (items) => {
   const wide = [];
   let col = 0;
   items.forEach((id, i) => {
-    const half = WIDGETS[id]?.half;
+    const half = WIDGETS[id]?.size === 'small';
     if (!half) {
       wide.push(true);
       col = 0;
-    } else if (col === 0 && !WIDGETS[items[i + 1]]?.half) {
+    } else if (col === 0 && WIDGETS[items[i + 1]]?.size !== 'small') {
       wide.push(true);
     } else {
       wide.push(false);

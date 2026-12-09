@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AppleLogo, CheckIcon, ChevronLeftIcon, EyeIcon, EyeSlashIcon, LockIcon } from './icons.jsx';
+import { GlowBackground } from './glass.jsx';
 
 export const PASSWORD_MIN = 8;
 
@@ -42,11 +43,13 @@ export const Splash = () => (
   </div>
 );
 
-export function Screen({ children, className = '' }) {
+// glass: cam dil ekranlari (arkada renkli isiklar; ust solma yok)
+export function Screen({ children, className = '', glass = false }) {
   return (
-    <div className="screen">
+    <div className={`screen ${glass ? 'glass-screen' : ''}`}>
+      {glass && <GlowBackground />}
       <div className={`scroll ${className}`}>{children}</div>
-      <div className="top-fade" aria-hidden="true" />
+      {!glass && <div className="top-fade" aria-hidden="true" />}
     </div>
   );
 }

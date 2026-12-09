@@ -10,121 +10,77 @@ import { Sf } from '../../ui/sf.jsx';
 import { ICONS, dayTitle, isCounter, isShield, isSuccess, stepOf, todaySubtitle, unitOf } from '../habits/habitMeta.js';
 import { PROGRAM_DAYS, programState } from '../calm/programData.js';
 import PageHeader from './PageHeader.jsx';
-import { AddSheet, EditControls, TodayGrid, WIDGETS, widgetOn } from './todayLayout.jsx';
+import { AddSheet, DEFAULT_LAYOUT, EditControls, TodayGrid, WIDGETS, widgetOn } from './todayLayout.jsx';
+import {
+  BreathBlock,
+  CravingBlock,
+  FriendsBlock,
+  HeatmapBlock,
+  NextBlock,
+  QuoteBlock,
+  RingBlock,
+  ShortcutBlock,
+  StreakBlock,
+  progressOf,
+} from './todayBlocks.jsx';
+import { GlassCard, ProgressRing } from '../../ui/glass.jsx';
 import { ReminderBlock } from '../reminder/Reminder.jsx';
 
-const R = 80;
-const CIRC = 2 * Math.PI * R; // 502.7
 const STREAK_SEEN = 'halka.streakSeen';
+const LONG_PRESS_MS = 450;
 
-// ---- Gunun halkasi ----
-// Pano icin kucuk boy: viewBox ayni, yalnizca cizim boyutu kuculur
-const RING_SIZE = 116;
-function DayRing({ done, total }) {
-  const frac = total ? done / total : 0;
-  const pct = Math.round(frac * 100);
-  const a = frac * 2 * Math.PI;
-  return (
-    <Link to="/gelisim" className={`ring small ${pct === 100 ? 'glow' : ''}`} aria-label={`Halka yüzde ${pct}: ${total} alışkanlıktan ${done} tamam. Gelişimi aç.`}>
-      <svg width={RING_SIZE} height={RING_SIZE} viewBox="0 0 196 196" aria-hidden="true">
-        <defs>
-          <linearGradient id="hg" x1="1" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#b46ef0" />
-            <stop offset=".45" stopColor="#ff5f8f" />
-            <stop offset="1" stopColor="#8b7cf6" />
-          </linearGradient>
-        </defs>
-        <circle cx="98" cy="98" r={R} fill="none" stroke="var(--track)" strokeWidth="20" />
-        <circle
-          cx="98"
-          cy="98"
-          r={R}
-          fill="none"
-          stroke="url(#hg)"
-          strokeWidth="20"
-          strokeLinecap="round"
-          transform="rotate(-90 98 98)"
-          strokeDasharray={CIRC}
-          strokeDashoffset={CIRC * (1 - frac)}
-          style={{ transition: 'stroke-dashoffset .7s cubic-bezier(.3,.7,.3,1)' }}
-        />
-        <circle cx="98" cy="98" r="62" fill="var(--focus-inner)" stroke="var(--edge)" />
-        <circle className="ring-knob" cx={98 + R * Math.sin(a)} cy={98 - R * Math.cos(a)} r="9" fill="#fff" stroke="rgba(0,0,0,.12)" />
-      </svg>
-      <span className="ring-label">
-        <b>%{pct}</b>
-        <span className="small">
-          {done} / {total} tamam
-        </span>
-        {total > 0 && <span className="status-dot">{done === total ? 'Gün tamam' : `${total - done} kaldı`}</span>}
-      </span>
-    </Link>
-  );
-}
-
-// Sayacli aliskanliklarin "+" dugmesindeki kucuk ilerleme halkasi
-function CounterRing({ frac }) {
-  const c = 2 * Math.PI * 14.5;
-  return (
-    <span style={{ position: 'relative', width: 34, height: 34, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <svg width="34" height="34" viewBox="0 0 34 34" style={{ position: 'absolute', inset: 0 }} aria-hidden="true">
-        <circle cx="17" cy="17" r="14.5" fill="none" stroke="var(--track)" strokeWidth="3" />
-        <circle
-          cx="17"
-          cy="17"
-          r="14.5"
-          fill="none"
-          stroke="var(--c)"
-          strokeWidth="3"
-          strokeLinecap="round"
-          transform="rotate(-90 17 17)"
-          strokeDasharray={c}
-          strokeDashoffset={c * (1 - frac)}
-          style={{ transition: 'stroke-dashoffset .4s' }}
-        />
-      </svg>
-      <Sf name="plus" size={16} stroke={2.4} />
-    </span>
-  );
-}
-
-// ---- Aliskanlik satiri ----
-function HabitRow({ h, menuOpen, onMenu, onTap, onFull, onMini, onReset, onArchive, chainTo }) {
+// ---- Aliskanlik satiri: ikon kutusu + ad + alt yazi + ilerleme halkasi ----
+// Halkaya dokun: adim kadar ilerle (tamamsa sifirla, "Geri al" ile). Uzun bas: deger gir (sayili) / secenekler.
+function HabitRow({ h, menuOpen, onMenu, onTap, onLong, onFull, onMini, onReset, onArchive, chainTo }) {
   const done = isSuccess(h.log);
   const counter = isCounter(h);
-  const frac = done ? 1 : counter ? Math.min(1, (h.log?.value ?? 0) / h.target) : 0;
-  // Sayili aliskanlik hedefe ulasinca da "+" ile saymaya devam eder
-  const tapLabel = counter
-    ? `+${stepOf(h)} ${unitOf(h)}`
-    : done
-      ? `${h.name} geri al`
+  const value = progressOf(h);
+  const press = useRef({ timer: null, fired: false });
+  const tapLabel = done
+    ? `${h.name} tamamlandı, sıfırla`
+    : counter
+      ? `${h.name}, ${h.log?.value ?? 0} / ${h.target}, ilerlet`
       : isShield(h)
-        ? 'Bugün başardım'
+        ? `${h.name}: bugün başardım`
         : `${h.name} tamamla`;
+  const down = () => {
+    press.current.fired = false;
+    clearTimeout(press.current.timer);
+    press.current.timer = setTimeout(() => {
+      press.current.fired = true;
+      navigator.vibrate?.(15);
+      onLong();
+    }, LONG_PRESS_MS);
+  };
+  const up = () => clearTimeout(press.current.timer);
+  const click = () => {
+    if (press.current.fired) return; // uzun basis zaten islendi
+    onTap();
+  };
 
   return (
     <>
-      <div className={`habit-row ${done ? 'done' : ''}`} style={{ '--c': h.color, zIndex: menuOpen ? 20 : 'auto' }}>
-        <span className="fill" style={{ width: `${frac * 100}%` }} />
-        <span className="ic">
+      <div className={`ghabit ${done ? 'done' : ''}`} style={{ zIndex: menuOpen ? 20 : 'auto' }}>
+        <span className="ic-box" style={{ '--c': h.color }}>
           <Sf name={ICONS[h.icon]} size={20} />
         </span>
         <button className="txt" onClick={onMenu} aria-label={`${h.name} seçenekleri`}>
           <b>{h.name}</b>
-          <span>{todaySubtitle(h, h.log)}</span>
+          <span>{done ? 'tamamlandı' : todaySubtitle(h, h.log)}</span>
         </button>
-        <button className="tap" onClick={onTap} aria-label={tapLabel}>
-          {counter ? (
-            <CounterRing frac={frac} />
-          ) : done ? (
-            <span className="tick">
-              <Sf name="checkmark" size={18} stroke={2.6} />
-            </span>
-          ) : isShield(h) ? (
-            <span className="shield">Başardım</span>
-          ) : (
-            <span className="empty-circle" />
-          )}
+        <button
+          className="tap"
+          onClick={click}
+          onPointerDown={down}
+          onPointerUp={up}
+          onPointerLeave={up}
+          onPointerCancel={up}
+          onContextMenu={(e) => e.preventDefault()}
+          aria-label={tapLabel}
+        >
+          <ProgressRing value={value} size={40} stroke={5}>
+            {done ? <Sf name="checkmark" size={16} stroke={3} className="ring-tick" /> : counter ? <span className="ring-num">{pctLabel(value)}</span> : null}
+          </ProgressRing>
         </button>
         {menuOpen && (
           <>
@@ -159,6 +115,35 @@ function HabitRow({ h, menuOpen, onMenu, onTap, onFull, onMini, onReset, onArchi
 }
 
 // ---- Haftalik odak testi (yalnizca pazar) ----
+// Halka ortasindaki yuzde (yer darsa yalnizca sayi)
+const pctLabel = (v) => `${Math.round(v * 100)}`;
+
+// Sayili aliskanliga deger girme (halkaya uzun basinca)
+function ValueSheet({ h, onSave, onClose }) {
+  const [text, setText] = useState(String(h.log?.value ?? 0));
+  const n = Number(text.replace(',', '.'));
+  const valid = text.trim() !== '' && Number.isFinite(n) && n >= 0 && n <= 100_000;
+  return (
+    <Sheet title={h.name} action="Vazgeç" onClose={onClose}>
+      <div className="sub">
+        Bugün ne kadar yaptın? Hedef: {h.target} {unitOf(h)}
+      </div>
+      <input
+        className="input-plain"
+        inputMode="decimal"
+        aria-label={`${h.name} miktarı`}
+        autoFocus
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        onKeyDown={(e) => e.key === 'Enter' && valid && onSave(n)}
+      />
+      <button className="grad-btn" style={{ justifyContent: 'center' }} disabled={!valid} onClick={() => onSave(n)}>
+        Kaydet
+      </button>
+    </Sheet>
+  );
+}
+
 const isSunday = (day) => new Date(day + 'T12:00:00Z').getUTCDay() === 0;
 
 function FocusTestCard() {
@@ -329,6 +314,7 @@ export default function TodayPage() {
     };
   }, [pastDay, load]);
   const [menu, setMenu] = useState(null);
+  const [valueFor, setValueFor] = useState(null); // deger girilen sayili aliskanlik
   const [closed, setClosed] = useState({});
   const [sheet, setSheet] = useState(null); // 'close' | 'week' | 'category' | 'add'
   const [editing, setEditing] = useState(false); // Bugun'u duzenle: bloklari sirala, kaldir
@@ -393,6 +379,7 @@ export default function TodayPage() {
     // Zaten tamamlanmis sayaca eklemek tamamlanma sesini tekrar caldirmaz
     const completes = isSuccess(next) && !isSuccess(prev);
     const ringFull = completes && data.habits.every((x) => x.id === h.id || isSuccess(x.log));
+    if (completes) navigator.vibrate?.(20); // aliskanlik tamamlandi: kisa titresim
     play(ringFull ? 'ringFull' : completes ? 'done' : isSuccess(prev) || (next.value ?? 0) < (prev?.value ?? 0) ? 'undo' : 'tap');
     try {
       const saved = await sendLog(h.id, { day: data.day, ...next });
@@ -417,15 +404,15 @@ export default function TodayPage() {
   const onTap = (h) => {
     const value = h.log?.value ?? 0;
     // Sayili aliskanlik: her dokunus ekler; hedef dolunca "tamamlandi" olur ama sayim surer
+    // Tamamlanmis aliskanliga dokunmak sifirlar ("Geri al" ile geri alinir)
+    if (isSuccess(h.log)) return saveLog(h, { value: 0, status: null }, `${h.name} sıfırlandı`);
     if (isCounter(h)) {
       const n = +(value + stepOf(h)).toFixed(1);
-      const wasDone = isSuccess(h.log);
       const full = n >= h.target;
       const status = full ? 'done' : h.log?.status === 'mini' ? 'mini' : null;
-      const msg = full && !wasDone ? `${h.name} tamamlandı · ${n} / ${h.target}` : `+${stepOf(h)} ${unitOf(h)} · ${n} / ${h.target}`;
+      const msg = full ? `${h.name} tamamlandı · ${n} / ${h.target}` : `+${stepOf(h)} ${unitOf(h)} · ${n} / ${h.target}`;
       return saveLog(h, { value: n, status }, msg);
     }
-    if (isSuccess(h.log)) return saveLog(h, { value: 0, status: null }, `${h.name} geri alındı`);
     if (isShield(h)) return saveLog(h, { value, status: 'done' }, 'Bugün başardın');
     saveLog(h, { value, status: 'done' }, `${h.name} tamamlandı`);
   };
@@ -495,14 +482,14 @@ export default function TodayPage() {
     })
     .filter((g) => g.list.length); // bos kategoriler aliskanlik formunda secilir
 
-  // Kullanici duzeni: null ise hic duzenlenmemis (eski hesaplar) ve klasik gorunum korunur
+  // Kullanici duzeni: null ise hic duzenlenmemis, varsayilan pano gosterilir
   const custom = Array.isArray(p.todayLayout);
-  const classic = ['ring', ...(prefs.showEvening ? ['evening'] : []), 'reminder', 'habits'];
-  const layout = (custom ? p.todayLayout : classic).filter((id) => widgetOn(p, id));
+  const layout = (custom ? p.todayLayout : DEFAULT_LAYOUT).filter((id) => widgetOn(p, id));
   // Modulu kapali bloklar duzende saklanir; modul acilinca yerlerine donerler
   const hidden = custom ? p.todayLayout.filter((id) => !widgetOn(p, id)) : [];
-  // Duzenleme listesi: klasik gorunumdeki Canim cekiyor dugmesi de bir blok olur
-  const editItems = custom ? layout : [...layout, ...(prefs.showCraving ? ['craving'] : [])];
+  const editItems = layout;
+  // Siradaki: listede yapilmamis ilk aliskanlik
+  const next = groups.flatMap((g) => g.list).find((h) => !isSuccess(h.log));
   const saveLayout = (next) => updatePrefs({ todayLayout: [...next, ...hidden] });
   const addWidget = (id) => {
     setSheet(null);
@@ -517,49 +504,20 @@ export default function TodayPage() {
       <Sf name="chevron.right" size={16} stroke={2.2} />
     </span>
   );
-  // Kisayol blogu: yarim genislikte kutucuk, tek basina kalinca satir
-  const shortcut = (id, to, text) => (wide) =>
-    wide ? (
-      <Link to={to} className="row-card">
-        <span className="badge" style={{ background: WIDGETS[id].color }}>
-          <Sf name={WIDGETS[id].icon} size={20} />
-        </span>
-        <span style={{ flex: 1, minWidth: 0 }}>
-          <span style={{ display: 'block', fontSize: 19, fontWeight: 600 }}>{WIDGETS[id].title}</span>
-          <span className="sub" style={{ display: 'block' }}>
-            {text}
-          </span>
-        </span>
-        {chevron}
-      </Link>
-    ) : (
-      <Link to={to} className="card tile today-tile">
-        <span className="badge" style={{ background: WIDGETS[id].color }}>
-          <Sf name={WIDGETS[id].icon} size={20} />
-        </span>
-        <span style={{ minWidth: 0 }}>
-          <span className="tile-title">{WIDGETS[id].title}</span>
-          <span className="sub clamp-2">{text}</span>
-        </span>
-      </Link>
-    );
+  // Kisayol blogu: kucukken kutucuk, tek basina kalinca satir
+  const shortcut = (id, to, text) => (wide) => <ShortcutBlock title={WIDGETS[id].title} text={text} to={to} icon={WIDGETS[id].icon} color={WIDGETS[id].color} wide={wide} />;
 
   // Bloklar: tam genislikte mi cizildigini alanlar fonksiyon
   const blocks = {
-    ring: (wide) => (
-      <div className={`card ring-card ${wide ? 'wide' : ''}`}>
-        <DayRing done={done} total={habits.length} />
-        <div className="ring-links">
-          <Link to="/gelisim" style={{ color: 'var(--acc)' }}>
-            <Sf name="flame" size={18} stroke={2.2} />
-            {data.streak} gün seri
-          </Link>
-        </div>
-      </div>
-    ),
-
+    ring: (wide) => <RingBlock habits={habits} wide={wide} />,
+    streak: <StreakBlock streak={data.streak} />,
+    next: <NextBlock habit={next} onTap={() => next && onTap(next)} />,
+    craving: <CravingBlock />,
+    friends: <FriendsBlock pokes={news.pokes} />,
+    breath: (wide) => <BreathBlock wide={wide} />,
+    heatmap: <HeatmapBlock />,
+    quote: <QuoteBlock day={data.today} />,
     reminder: <ReminderBlock toast={toast} />,
-    craving: shortcut('craving', '/canim-cekiyor', 'Aklın telefona kaydıysa · 90 saniye nefes'),
     focus: shortcut('focus', '/sakinles/odak', 'Süre tut ve çalış'),
     program: shortcut(
       'program',
@@ -572,14 +530,9 @@ export default function TodayPage() {
             ? 'Bugünkü görevi yaptın'
             : `Gün ${program.index + 1}: ${PROGRAM_DAYS[program.index][0]}`,
     ),
-    friends: shortcut(
-      'friends',
-      '/arkadaslar',
-      news.pokes.length ? `${news.pokes.join(', ')} seni dürttü` : news.turns ? `${news.turns} oyunda sıra sende` : 'Yeni bir şey yok',
-    ),
 
     evening: (
-      <>
+      <GlassCard className="blk-stack">
         {data.promise && (
           <button
             className={`row-card promise-card ${data.promise.done ? 'done' : ''}`}
@@ -634,29 +587,26 @@ export default function TodayPage() {
             {chevron}
           </button>
         )}
-      </>
+      </GlassCard>
     ),
 
     habits: (
-      <>
-        <div style={{ display: 'flex', alignItems: 'center', marginTop: 14 }}>
-          <h2 className="h2" style={{ margin: 0, flex: 1 }}>
-            Alışkanlıklar
-          </h2>
-          <Link to="/kutuphane" className="link" style={{ fontSize: 18, fontWeight: 500, display: 'flex', alignItems: 'center', gap: 4, minHeight: 36 }}>
-            <Sf name="plus" size={18} stroke={2.2} />
-            Ekle
-          </Link>
-          <Link to="/aliskanliklar" className="link" style={{ fontSize: 18, fontWeight: 500, marginLeft: 16, minHeight: 36, display: 'flex', alignItems: 'center' }}>
+      <GlassCard className="blk-habits">
+        <div className="habits-head">
+          <h2>Alışkanlıklar</h2>
+          <Link to="/aliskanliklar" className="habits-link">
             Tümü
+          </Link>
+          <Link to="/kutuphane" className="habits-link grad-text">
+            + Ekle
           </Link>
         </div>
 
         {!habits.length && (
-          <div className="card empty" style={{ gap: 8 }}>
+          <div className="empty" style={{ gap: 8, display: 'flex', flexDirection: 'column' }}>
             <div style={{ fontSize: 20, fontWeight: 700 }}>{isToday ? 'Henüz alışkanlık eklemedin' : 'Bu gün için alışkanlık yok'}</div>
             <div className="sub">Örneğin su içmek, kitap okumak ya da yürümek. Eklediğin alışkanlıkları her gün burada işaretlersin.</div>
-            <Link to="/aliskanlik/yeni" className="btn btn-primary" style={{ marginTop: 8 }}>
+            <Link to="/aliskanlik/yeni" className="grad-btn" style={{ marginTop: 8, justifyContent: 'center' }}>
               İlk Alışkanlığını Ekle
             </Link>
             <Link to="/baslangic?bolum=hedef" className="nav-btn" style={{ alignSelf: 'center', display: 'flex', alignItems: 'center' }}>
@@ -675,12 +625,12 @@ export default function TodayPage() {
           </div>
         )}
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div style={{ display: 'flex', flexDirection: 'column' }}>
           {groups.map((g) => {
             const key = g.id ?? 'other';
             const open = !closed[key];
             return (
-              <div key={key} style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 6 }}>
+              <div key={key} style={{ display: 'flex', flexDirection: 'column' }}>
                 {g.name && (
                   <button className="group-head" aria-expanded={open} onClick={() => setClosed((c) => ({ ...c, [key]: open }))}>
                     <span className="name">
@@ -694,7 +644,7 @@ export default function TodayPage() {
                   </button>
                 )}
                 {open && (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  <div className="ghabit-list">
                     {g.visible.map((h, i) => (
                       <HabitRow
                         key={h.id}
@@ -702,6 +652,7 @@ export default function TodayPage() {
                         menuOpen={menu === h.id}
                         onMenu={() => setMenu(menu === h.id ? null : h.id)}
                         onTap={() => onTap(h)}
+                        onLong={() => (isCounter(h) ? setValueFor(h.id) : setMenu(h.id))}
                         onFull={() => saveLog(h, { value: isCounter(h) ? Math.max(h.target, h.log?.value ?? 0) : h.log?.value ?? 0, status: 'done' }, `${h.name} tamamlandı`)}
                         onReset={() => saveLog(h, { value: 0, status: null }, `${h.name} sıfırlandı`)}
                         onMini={() => saveLog(h, { value: h.log?.value ?? 0, status: 'mini' }, `${h.name}: kolay hali yapıldı`)}
@@ -715,43 +666,50 @@ export default function TodayPage() {
             );
           })}
           {prefs.categories && (
-            <button className="dashed-btn" style={{ marginTop: 6 }} onClick={() => setSheet('category')}>
+            <button className="dashed-btn" style={{ marginTop: 10 }} onClick={() => setSheet('category')}>
               + Yeni Kategori
             </button>
           )}
         </div>
-      </>
+      </GlassCard>
     ),
   };
 
   return (
-    <Screen className="with-tabs">
-      <button
-        className="text-btn"
-        style={{ fontSize: 15, minHeight: 28, alignSelf: 'flex-start', padding: 0, marginBottom: -10 }}
-        onClick={() => setSheet('week')}
-      >
-        {dayTitle(data.day)}
-        <Sf name="chevron.down" size={14} stroke={2.6} />
-      </button>
-      <PageHeader
-        title={isToday ? 'Bugün' : 'Geçmiş gün'}
-        actions={
-          editing ? (
-            <button className="pill" style={{ fontWeight: 600 }} onClick={() => setEditing(false)}>
-              Bitti
-            </button>
+    <Screen className="with-tabs today-glass" glass>
+      <div className="today-head">
+        <div style={{ minWidth: 0 }}>
+          <button className="today-date" onClick={() => setSheet('week')}>
+            {dayTitle(data.day)}
+            <Sf name="chevron.down" size={13} stroke={2.6} />
+          </button>
+          <h1 className="today-title">{editing ? 'Düzenle' : isToday ? 'Bugün' : 'Geçmiş gün'}</h1>
+        </div>
+        <div className="today-actions">
+          {editing ? (
+            <>
+              {canAdd && (
+                <button className="glass-pill icon-pill" aria-label="Kutu ekle" onClick={() => setSheet('add')}>
+                  <Sf name="plus" size={20} stroke={2.4} />
+                </button>
+              )}
+              <button className="grad-btn" onClick={() => setEditing(false)}>
+                Bitti
+              </button>
+            </>
           ) : (
-            !custom &&
-            prefs.showCraving && (
-              <Link to="/canim-cekiyor" className="pill">
-                <Sf name="water.waves" size={18} stroke={2} />
-                Canım Çekiyor
+            <>
+              <button className="glass-pill" onClick={() => setEditing(true)}>
+                Düzenle
+              </button>
+              <Link to="/profil" className="glass-pill icon-pill today-avatar" aria-label="Profil">
+                {user.avatar ? <img src={user.avatar} alt="" /> : user.name.charAt(0).toLocaleUpperCase('tr-TR')}
               </Link>
-            )
-          )
-        }
-      />
+            </>
+          )}
+        </div>
+      </div>
+      {!editing && <p className="today-tip">İpucu: bir kutuya basılı tut, istediğin yere sürükle.</p>}
 
       {!isToday && (
         <div className="banner">
@@ -760,15 +718,6 @@ export default function TodayPage() {
             Bugün’e Dön
           </button>
         </div>
-      )}
-
-      {!custom && isToday && news.pokes.length > 0 && (
-        <Link to="/arkadaslar" className="banner">
-          <span>
-            <b>{news.pokes.join(', ')}</b> seni dürttü.
-          </span>
-          <Sf name="chevron.right" size={16} stroke={2.2} style={{ color: 'var(--sub2)' }} />
-        </Link>
       )}
 
       {/* Haftalik odak testi duzenden bagimsiz: her pazar kendiliginden cikar */}
@@ -792,21 +741,7 @@ export default function TodayPage() {
               onShowCompleted={(v) => updatePrefs({ showCompleted: v })}
               onDone={() => setEditing(false)}
             />
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 4 }}>
-              {custom && canAdd && (
-                <button className="dashed-btn" onClick={() => setSheet('add')}>
-                  + Ekle
-                </button>
-              )}
-              <button className="nav-btn" style={{ fontSize: 16, fontWeight: 600, alignSelf: 'center' }} onClick={() => setEditing(true)}>
-                Bugün’ü Düzenle
-              </button>
-              <span className="small" style={{ alignSelf: 'center' }}>
-                Ya da bir bloğa basılı tut.
-              </span>
-            </div>
-          )}
+          ) : null}
         </>
       ) : (
         <button className="today-add" onClick={() => setSheet('add')}>
@@ -816,6 +751,18 @@ export default function TodayPage() {
       )}
 
       {toastView}
+      {valueFor && habits.some((h) => h.id === valueFor) && (
+        <ValueSheet
+          h={habits.find((h) => h.id === valueFor)}
+          onClose={() => setValueFor(null)}
+          onSave={(n) => {
+            const h = habits.find((x) => x.id === valueFor);
+            setValueFor(null);
+            const status = n >= h.target ? 'done' : h.log?.status === 'mini' ? 'mini' : null;
+            saveLog(h, { value: n, status }, `${h.name} · ${n} / ${h.target}`);
+          }}
+        />
+      )}
       {sheet === 'close' && (
         <CloseDaySheet
           day={data.day}

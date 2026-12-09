@@ -47,7 +47,11 @@ export const PREF_DEFAULTS = {
 };
 
 // Bugun ekranina eklenebilen bloklar
-export const TODAY_WIDGETS = ['ring', 'habits', 'craving', 'evening', 'focus', 'program', 'friends', 'reminder'];
+// Kimlikler web/src/features/tabs/todayLayout.jsx'teki WIDGETS ile ayni olmali
+export const TODAY_WIDGETS = [
+  'ring', 'habits', 'craving', 'evening', 'focus', 'program', 'friends', 'reminder',
+  'streak', 'next', 'breath', 'heatmap', 'quote',
+];
 export const REMINDER_MAX = 140;
 
 // Sayi ve metin alanlari icin ek kurallar
