@@ -34,6 +34,8 @@ Numaralar 2026-12-07 kod taramasından (4 ajan, sayfa sayfa). Küçük numara da
 - [ ] **Caner:** **#23** Oyun geçmişi sorguları sınırsız ve her yenilemede çalışıyor (`finishedBetween`, `finishedIn`, `soloResults`). Galibiyetleri SQL'de say.
 - [ ] **Muhammet:** Şemaya `CHECK` kısıtları (kind, measure, frequency, status, outcome, kriz türü, odak dakikası, test puanı) ve eksik indeksler (`games.circle_id`, `circle_invites.circle_id`, `habits.category_id`) ekle.
 - [ ] **Caner:** Arkadaş grubu, kriz ve odak use case'lerine test yaz: üye sınırı, davet süresi, dürtme sınırı, ayrılınca temizlik, seans doğrulama.
+- [ ] **Muhammet:** Bugün panosu için verisi olmayan kutular: Su (günlük ml + hedef), Ruh hali (günde bir, 5 seçenek), Adım ve Uyku (telefondan izinle; web'de yok), Ekran süresi özeti. Her biri için tablo/uç nokta ve günlük sınır; kutular `web/src/features/tabs/todayBlocks.jsx`'e eklenecek (Yiğit'ten, 2026-12-09).
+- [ ] **Caner:** `/circle` cevabına bugün sana destek olan arkadaşların adı eklensin (Bugün'deki Çember kutusu "Ece yanında 💛" yazabilsin; şimdilik yalnızca sayı var).
 
 ## DevSecOps (Burak)
 

@@ -158,6 +158,21 @@ test('Prefs: Bugun duzeni (todayLayout)', () => {
   rejects(() => Prefs.validatePatch({ todayLayout: ['ring', 'ring'] }));
   rejects(() => Prefs.validatePatch({ todayLayout: { ring: 1 } }));
   rejects(() => Prefs.validatePatch({ todayLayout: 'ring' }));
+  // Cam Bugun panosunun yeni kutulari
+  const yeni = ['streak', 'next', 'breath', 'heatmap', 'quote'];
+  assert.deepEqual(Prefs.validatePatch({ todayLayout: yeni }), { todayLayout: yeni });
+});
+
+test('Prefs: Bugun kutu boyutlari (todaySizes)', () => {
+  assert.equal(PREF_DEFAULTS.todaySizes, null); // null: her kutu kendi varsayilan boyutunda
+  assert.deepEqual(Prefs.validatePatch({ todaySizes: { ring: 'wide', next: 'small' } }), { todaySizes: { ring: 'wide', next: 'small' } });
+  assert.deepEqual(Prefs.validatePatch({ todaySizes: {} }), { todaySizes: {} });
+  assert.deepEqual(Prefs.validatePatch({ todaySizes: null }), { todaySizes: null });
+  rejects(() => Prefs.validatePatch({ todaySizes: { bilinmeyen: 'wide' } }));
+  rejects(() => Prefs.validatePatch({ todaySizes: { ring: 'huge' } }));
+  rejects(() => Prefs.validatePatch({ todaySizes: { habits: 'small' } })); // liste her zaman uzun
+  rejects(() => Prefs.validatePatch({ todaySizes: ['ring'] }));
+  rejects(() => Prefs.validatePatch({ todaySizes: 'wide' }));
 });
 
 test('Habit.validate: dokunus basina artis (step)', () => {

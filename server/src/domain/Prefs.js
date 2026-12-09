@@ -8,6 +8,8 @@ export const PREF_DEFAULTS = {
   showCompleted: true,
   // Bugun ekraninin kullanici duzeni: blok kimlikleri sirasiyla. null = hic duzenlenmemis (klasik gorunum)
   todayLayout: null,
+  // Kutu boyutlari: { kimlik: 'small' | 'wide' }. null = her kutu varsayilan boyutunda. Aliskanliklar listesi hep uzun.
+  todaySizes: null,
   // Hatirlat: tek not; bir sonraki acilista ekranin ortasinda bir kez cikar
   reminder: '', // not (bos: hatirlatma yok)
   reminderAt: '', // yazildigi an (ISO); ayni acilista gosterilmez
@@ -47,7 +49,11 @@ export const PREF_DEFAULTS = {
 };
 
 // Bugun ekranina eklenebilen bloklar
-export const TODAY_WIDGETS = ['ring', 'habits', 'craving', 'evening', 'focus', 'program', 'friends', 'reminder'];
+// Kimlikler web/src/features/tabs/todayLayout.jsx'teki WIDGETS ile ayni olmali
+export const TODAY_WIDGETS = [
+  'ring', 'habits', 'craving', 'evening', 'focus', 'program', 'friends', 'reminder',
+  'streak', 'next', 'breath', 'heatmap', 'quote',
+];
 export const REMINDER_MAX = 140;
 
 // Sayi ve metin alanlari icin ek kurallar
@@ -57,6 +63,10 @@ const RULES = {
   pauseWait: (v) => [3, 5, 10].includes(v),
   todayLayout: (v) =>
     v === null || (Array.isArray(v) && v.every((id) => TODAY_WIDGETS.includes(id)) && new Set(v).size === v.length),
+  todaySizes: (v) =>
+    v === null ||
+    (!Array.isArray(v) &&
+      Object.entries(v).every(([id, size]) => id !== 'habits' && TODAY_WIDGETS.includes(id) && (size === 'small' || size === 'wide'))),
   reminder: (v) => v.length <= REMINDER_MAX,
   reminderAt: (v) => v === '' || (/^\d{4}-\d{2}-\d{2}T/.test(v) && !Number.isNaN(Date.parse(v))),
   reminderAfter: (v) => v === '' || /^\d{4}-\d{2}-\d{2}$/.test(v),
