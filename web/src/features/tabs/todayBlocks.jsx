@@ -28,12 +28,7 @@ export function RingBlock({ habits, wide }) {
   const value = habits.length ? habits.reduce((t, h) => t + progressOf(h), 0) / habits.length : 0;
   const left = habits.filter((h) => !isSuccess(h.log)).length;
   return (
-    <GlassCard
-      as={Link}
-      to="/gelisim"
-      className={`blk blk-ring ${wide ? 'wide' : ''}`}
-      aria-label={`Günün halkası yüzde ${pct(value)}, ${left} alışkanlık kaldı. Gelişimi aç.`}
-    >
+    <GlassCard className={`blk blk-ring ${wide ? 'wide' : ''}`} aria-label={`Günün halkası yüzde ${pct(value)}, ${left} alışkanlık kaldı.`}>
       <ProgressRing value={value} size={84} stroke={11}>
         <span className="ring-pct">%{pct(value)}</span>
       </ProgressRing>
@@ -64,7 +59,7 @@ export function StreakBlock({ streak, wide }) {
   const longest = Math.max(chain?.longest ?? 0, streak);
   const cls = (d, i) => (filled(d) ? (i === days.length - 1 ? 'on now' : 'on') : '');
   return (
-    <GlassCard as={Link} to="/gelisim" className={`blk ${wide ? 'blk-split' : ''}`} aria-label={`Seri ${streak} gün. En uzun ${longest} gün.`}>
+    <GlassCard as={Link} to="/bahce" className={`blk ${wide ? 'blk-split' : ''}`} aria-label={`Seri ${streak} gün. En uzun ${longest} gün. Yılın günlerini aç.`}>
       <span className="blk-col">
         <Label>Seri</Label>
         <span className="blk-big">
