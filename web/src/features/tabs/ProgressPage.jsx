@@ -202,6 +202,46 @@ function InfoSheet({ onClose }) {
   );
 }
 
+// Yil boyunca 366 soza kadar cikabilir: her grup once PROMISE_PAGE kadar gosterir
+const PROMISE_PAGE = 10;
+
+function PromiseGroup({ title, items, done }) {
+  const [shown, setShown] = useState(PROMISE_PAGE);
+  if (!items.length) return null;
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <b>
+        {title} ({items.length})
+      </b>
+      {items.slice(0, shown).map((x) => (
+        <div key={x.day} style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 15 }}>
+          <Sf name={done ? 'checkmark' : 'nosign'} size={14} stroke={2.4} style={{ color: done ? 'var(--green)' : 'var(--sub2)', flexShrink: 0 }} />
+          <span className="sub" style={{ width: 52, flexShrink: 0 }}>
+            {shortDate(x.day)}
+          </span>
+          <span style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>{x.text}</span>
+        </div>
+      ))}
+      {items.length > shown && (
+        <button className="nav-btn" style={{ alignSelf: 'flex-start', fontSize: 15 }} onClick={() => setShown((n) => n + PROMISE_PAGE * 3)}>
+          Daha fazla göster ({items.length - shown})
+        </button>
+      )}
+    </div>
+  );
+}
+
+function PromisesSheet({ promises, title, onClose }) {
+  // En yeni soz en ustte
+  const items = [...(promises.items ?? [])].reverse();
+  return (
+    <Sheet title={`${title} sözleri`} onClose={onClose}>
+      <PromiseGroup title="Tuttukların" items={items.filter((x) => x.done)} done />
+      <PromiseGroup title="Tutmadıkların" items={items.filter((x) => !x.done)} done={false} />
+    </Sheet>
+  );
+}
+
 function ShareSheet({ data, period, onClose, onShared }) {
   const text = `Halka · ${period.title}: alışkanlıklarımı ortalama ${pctText(data.average)} tamamladım.`;
   const share = async () => {
@@ -323,7 +363,14 @@ export default function ProgressPage() {
         {data?.promises?.total > 0 && (
           <div className="small" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
             <Sf name="target" size={14} stroke={2} />
-            {period === 'week' ? 'Bu hafta' : period === 'month' ? 'Bu ay' : 'Bu yıl'} kendine verdiğin {data.promises.total} sözden {data.promises.kept} tanesini tuttun.
+            <span style={{ flex: 1 }}>
+              {period === 'week' ? 'Bu hafta' : period === 'month' ? 'Bu ay' : 'Bu yıl'} kendine verdiğin {data.promises.total} sözden {data.promises.kept} tanesini tuttun.
+            </span>
+            {period !== 'week' && data.promises.items && (
+              <button className="nav-btn" style={{ fontSize: 14, fontWeight: 600, whiteSpace: 'nowrap' }} onClick={() => setSheet('promises')}>
+                Sözleri gör
+              </button>
+            )}
           </div>
         )}
         {hasMoods && (
@@ -490,6 +537,9 @@ export default function ProgressPage() {
       </button>
 
       {sheet === 'info' && <InfoSheet onClose={() => setSheet(null)} />}
+      {sheet === 'promises' && data?.promises && (
+        <PromisesSheet promises={data.promises} title={period === 'month' ? 'Bu ayın' : `${p.title} yılının`} onClose={() => setSheet(null)} />
+      )}
       {sheet === 'share' && <ShareSheet data={data} period={p} onClose={() => setSheet(null)} onShared={toast} />}
       {toastView}
     </Screen>

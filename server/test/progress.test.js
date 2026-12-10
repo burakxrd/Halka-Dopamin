@@ -17,3 +17,22 @@ test('bahce: yildan uzun seri yilbasinda kesilmez', async () => {
   assert.equal(c.streak, DAYS + 1);
   assert.ok(c.rings <= 366); // halkalar yine yalnizca bu yil
 });
+
+test('gelisim: donemdeki sozler gun, metin ve tutuldu bilgisiyle listelenir', async () => {
+  const habits = makeHabits();
+  const t = todayIn(TZ);
+  // Soz bir onceki gun yazilir, ertesi gune aittir
+  await habits.upsertDayNote('u', addDays(t, -3), { intention: 'Erken kalk', intentionDone: true });
+  await habits.upsertDayNote('u', addDays(t, -2), { intention: 'Telefonsuz aksam', intentionDone: false });
+  await habits.upsertDayNote('u', addDays(t, -1), { intention: 'Bugun yuru', intentionDone: false }); // bugun bitmedi, sayilmaz
+  const progress = makeProgressUseCases({ habits, cravings: { listSince: async () => [] }, focus: { minutesSince: async () => 0 }, timezone: TZ });
+  const r = await progress.progress('u', 'month');
+  const start = `${t.slice(0, 7)}-01`;
+  const expected = [
+    { day: addDays(t, -2), text: 'Erken kalk', done: true },
+    { day: addDays(t, -1), text: 'Telefonsuz aksam', done: false },
+  ].filter((x) => x.day >= start);
+  assert.deepEqual(r.promises.items, expected);
+  assert.equal(r.promises.total, expected.length);
+  assert.equal(r.promises.kept, expected.filter((x) => x.done).length);
+});
