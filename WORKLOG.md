@@ -24,6 +24,9 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 
 ## 2026-12-10 Perşembe — Yiğit
 
+- Biri seni dürttüğünde, uygulamayı açınca ya da uygulamaya geri dönünce hangi ekranda olursan ol üstten bir bildirim kayarak iniyor: "Caner seni dürttü". "Geri dürt" ile tek dokunuşta karşılık verebiliyorsun; birden çok kişi dürttüyse hepsine birden gidiyor. ✕, "Sonra" ya da yukarı kaydırma kapatıyor.
+- Telefona gelen dürtme bildiriminde (destekleyen telefonlarda) "Geri dürt" düğmesi var. Bildirime dokunarak gelince uygulama içinde aynı bildirim bir daha çıkmıyor.
+- Bugün'deki Çember kutusunda kimi dürttüğün görünüyor ("✓ Caner'i dürttün"). Arkadaşlar ekranının üstündeki "seni dürttü · Tamam" şeridi kalktı.
 - Arka plandaki renkli ışıklar artık seçilebiliyor: düzenle modunda palet düğmesinden ya da Profil > Görünüm'den 6 hazır palet (Aurora, Gün batımı, Orman, Okyanus, Lavanta, Ateş böceği) ya da dört ışığın tonunu, canlılığını ve parlaklığını kendin ayarladığın özel palet. Değişiklik anında görünüyor; seçim hem telefonda hem hesapta saklanıyor.
 - Bugün panosunda kutular genişletilip daraltılınca artık düzgün görünüyor: Seri, Dürtü ve Çember genişleyince yan yana düzene geçiyor; Sıradaki, Son 4 hafta ve Günün sözü daralınca sığacak şekilde küçülüyor. Günü değerlendir ve Hatırlat dar alanda kullanılamadığı için hep geniş kalıyor.
 - Küçük kutular kendiliğinden genişlemiyor; sürüklerken kutular zıplamıyor ve boş kalan yarım hücreye kutu sürüklenip bırakılabiliyor.

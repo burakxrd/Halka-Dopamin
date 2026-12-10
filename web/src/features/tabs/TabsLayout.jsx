@@ -1,9 +1,10 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import { circleApi } from '../../core/api.js';
 import { usePrefs } from '../../core/PrefsContext.jsx';
 import { usePoll } from '../../core/usePoll.js';
 import { GlassTabBar } from '../../ui/glass.jsx';
+import { NEWS_EVENT } from '../../core/events.js';
 import { ChartIcon, FriendsIcon, TargetIcon } from '../../ui/icons.jsx';
 
 // Sakinles sekmesi kalkti (2026-12-09): araclarina Bugun kutularindan ve Profil'den ulasilir
@@ -26,6 +27,11 @@ export default function TabsLayout() {
     circleApi.news().then(setNews).catch(() => {});
   }, [friends]);
   usePoll(refresh, 30_000);
+  // Dürtü bildirimi kapaninca ya da geri dürtülünce nokta hemen guncellensin
+  useEffect(() => {
+    window.addEventListener(NEWS_EVENT, refresh);
+    return () => window.removeEventListener(NEWS_EVENT, refresh);
+  }, [refresh]);
   const context = useMemo(() => ({ ...news, refresh }), [news, refresh]);
   const count = news.pokes.length + news.turns;
 

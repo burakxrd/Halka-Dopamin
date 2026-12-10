@@ -9,6 +9,7 @@ import ForgotPasswordPage from './features/auth/ForgotPasswordPage.jsx';
 import ResetPasswordPage from './features/auth/ResetPasswordPage.jsx';
 import TabsLayout from './features/tabs/TabsLayout.jsx';
 import { ReminderPopup } from './features/reminder/Reminder.jsx';
+import PokeBanner from './features/friends/PokeBanner.jsx';
 import TodayPage from './features/tabs/TodayPage.jsx';
 
 // Ilk acilista yalnizca giris ekranlari ve Bugun yuklenir; diger sayfalar (oyunlar, arkadaslar...)
@@ -68,6 +69,8 @@ function Private() {
       <>
         <Outlet />
         <ReminderPopup />
+        {/* Okunmamis dürtü: hangi ekranda olunursa olsun ustten iner */}
+        <PokeBanner />
       </>
     );
   if (location.pathname !== '/') sessionStorage.setItem(RETURN_TO, location.pathname + location.search);
