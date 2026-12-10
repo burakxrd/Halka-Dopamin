@@ -229,11 +229,11 @@ export const makeCircleRepository = (pool) => ({
   },
   async unseenPokes(userId) {
     const { rows } = await pool.query(
-      `select p.from_user, u.name, max(p.created_at) as at from circle_pokes p join users u on u.id = p.from_user
-        where p.to_user = $1 and p.seen_at is null group by 1, 2 order by at desc`,
+      `select p.from_user, u.name, md5(u.avatar) as avatar_key, max(p.created_at) as at from circle_pokes p join users u on u.id = p.from_user
+        where p.to_user = $1 and p.seen_at is null group by 1, 2, 3 order by at desc`,
       [userId],
     );
-    return rows.map((r) => ({ userId: r.from_user, name: r.name, at: r.at }));
+    return rows.map((r) => ({ userId: r.from_user, name: r.name, avatarKey: r.avatar_key, at: r.at }));
   },
   async recentlyPoked(userId) {
     const { rows } = await pool.query(

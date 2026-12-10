@@ -5,6 +5,8 @@ import { useQuery } from '../../core/useQuery.js';
 import { GlassCard, ProgressRing } from '../../ui/glass.jsx';
 import { Sf } from '../../ui/sf.jsx';
 import { ICONS, isCounter, isSuccess, unitOf } from '../habits/habitMeta.js';
+import { NEWS_EVENT } from '../../core/events.js';
+import { accusative } from '../friends/names.js';
 
 // Cam Bugun panosunun kutulari. Her kutu kendi verisini okur; TodayPage yalnizca yerlesimi kurar.
 
@@ -143,9 +145,15 @@ const AVATAR_COLORS = ['#ffa057', '#22c38e', '#7c6cff', '#2fa8ff', '#ff6680', '#
 
 // ---- Cember: arkadaslar, durtmeler, destek ----
 export function FriendsBlock({ pokes, wide }) {
-  const { data } = useQuery('circle', circleApi.get);
+  const { data, reload } = useQuery('circle', circleApi.get);
+  // Dürtü bildiriminde geri dürtülünce "✓ ... dürttün" hemen gorunsun
+  useEffect(() => {
+    window.addEventListener(NEWS_EVENT, reload);
+    return () => window.removeEventListener(NEWS_EVENT, reload);
+  }, [reload]);
   const c = data?.circle;
   const others = c?.members.filter((m) => !m.me) ?? [];
+  const poked = others.filter((m) => m.pokedByMe).map((m) => m.name);
   const text = pokes.length
     ? `${pokes.join(', ')} seni dürttü`
     : !c
@@ -169,6 +177,12 @@ export function FriendsBlock({ pokes, wide }) {
         )}
       </div>
       <span className="blk-strong">{text}</span>
+      {poked.length > 0 && (
+        <span className="poked-pill">
+          <Sf name="checkmark" size={13} stroke={3} />
+          {poked.length === 1 ? accusative(poked[0]) : `${poked.length} kişiyi`} dürttün
+        </span>
+      )}
     </GlassCard>
   );
 }

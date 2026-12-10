@@ -16,15 +16,27 @@ self.addEventListener('push', (e) => {
       badge: '/favicon-32.png',
       tag: d.tag,
       renotify: Boolean(d.tag),
-      data: { url: d.url || '/' },
+      // Dürtü: destekleyen tarayicilarda bildirimin uzerinde "Geri dürt" dugmesi
+      actions: Array.isArray(d.actions) ? d.actions.slice(0, 2) : [],
+      data: { url: d.url || '/', tag: d.tag, from: d.from },
     }),
   );
 });
 
 // Bildirime dokununca: acik pencere varsa ona gec, yoksa uygulamayi ac
+// Dürtü: "Geri dürt" eylemi uygulamayi ?geri-durt=<kimlik> ile acar, dürtme orada (oturumla) gonderilir;
+// bildirime dokunmak ?durtme=goruldu ile acar ve uygulama ici bildirim yeniden cikmaz.
+// (Service worker oturum anahtarini goremedigi icin geri dürtme uygulama acilmadan yapilamaz.)
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
-  const url = e.notification.data?.url || '/';
+  const d = e.notification.data || {};
+  let url = d.url || '/';
+  if (d.tag === 'poke') {
+    const u = new URL(url, self.location.origin);
+    if (e.action === 'poke-back' && d.from) u.searchParams.set('geri-durt', d.from);
+    else u.searchParams.set('durtme', 'goruldu');
+    url = u.pathname + u.search;
+  }
   e.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
       const win = list.find((c) => 'focus' in c);

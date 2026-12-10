@@ -340,16 +340,6 @@ export default function FriendsPage() {
               </button>
             </div>
           )}
-          {c.pokes.length > 0 && (
-            <div className="banner">
-              <span>
-                <b>{c.pokes.map((p) => p.name).join(', ')}</b> seni dürttü.
-              </span>
-              <button className="nav-btn" style={{ fontSize: 15, minHeight: 32 }} onClick={() => act(circleApi.seePokes)}>
-                Tamam
-              </button>
-            </div>
-          )}
           {c.supportReceived > 0 && (
             <div className="banner">
               <span>Bugün {c.supportReceived} arkadaşın sana destek oldu.</span>
