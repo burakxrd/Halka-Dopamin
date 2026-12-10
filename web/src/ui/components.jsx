@@ -152,10 +152,11 @@ export const Skeleton = ({ height = 72, count = 1 }) =>
 // Alttan acilan pencere (iOS sheet)
 // Sayfanin en ust katmaninda cizilir (portal): cam kartlar kendi katmanini olusturdugu icin
 // kartin icinde acilan pencere alt menunun ya da baska kartlarin altinda kalmasin.
-export function Sheet({ title, action = 'Bitti', onClose, children }) {
+// dim={false}: arka karartilmaz ve sayfa kullanilabilir kalir (degisiklik ustte canli gorulsun)
+export function Sheet({ title, action = 'Bitti', onClose, children, dim = true }) {
   return createPortal(
-    <div className="sheet-layer">
-      <button className="sheet-scrim" aria-label="Kapat" onClick={onClose} />
+    <div className={`sheet-layer ${dim ? '' : 'no-dim'}`}>
+      {dim && <button className="sheet-scrim" aria-label="Kapat" onClick={onClose} />}
       <div className="sheet" role="dialog" aria-label={title}>
         <div className="grabber" />
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>

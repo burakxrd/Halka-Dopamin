@@ -25,6 +25,7 @@ import {
 } from './todayBlocks.jsx';
 import { GlassCard, ProgressRing } from '../../ui/glass.jsx';
 import { ReminderBlock } from '../reminder/Reminder.jsx';
+import PaletteSheet from '../appearance/PaletteSheet.jsx';
 
 const STREAK_SEEN = 'halka.streakSeen';
 const LONG_PRESS_MS = 450;
@@ -749,7 +750,16 @@ export default function TodayPage() {
                   <Sf name="plus" size={20} stroke={2.4} />
                 </button>
               )}
-              <button className="grad-btn" onClick={() => setEditing(false)}>
+              <button className="glass-pill icon-pill palette-btn" aria-label="Arka plan paleti" aria-pressed={sheet === 'palette'} onClick={() => setSheet(sheet === 'palette' ? null : 'palette')}>
+                <Sf name="paintpalette" size={20} stroke={2} />
+              </button>
+              <button
+                className="grad-btn"
+                onClick={() => {
+                  setEditing(false);
+                  if (sheet === 'palette') setSheet(null); // palet acikken Bitti onu da kapatir
+                }}
+              >
                 Bitti
               </button>
             </>
@@ -867,6 +877,7 @@ export default function TodayPage() {
           onClose={() => setBlockMenu(null)}
         />
       )}
+      {sheet === 'palette' && <PaletteSheet onClose={() => setSheet(null)} />}
       {sheet === 'reset' && (
         <Sheet title="Varsayılan düzene dönülsün mü?" action="Vazgeç" onClose={() => setSheet(null)}>
           <div className="sub">Kutuların sırası, boyutları ve eklediğin ya da kaldırdığın kutular sıfırlanır. Alışkanlıkların ve kayıtların silinmez.</div>

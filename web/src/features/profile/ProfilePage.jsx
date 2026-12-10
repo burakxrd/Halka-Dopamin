@@ -9,6 +9,7 @@ import { play } from '../../core/sound.js';
 import { Sf } from '../../ui/sf.jsx';
 import { PhotoCropper, PhotoViewer } from '../../ui/photo.jsx';
 import { CALM_MODULES, MODULES } from './ModulesPage.jsx';
+import PaletteSheet, { paletteLabel } from '../appearance/PaletteSheet.jsx';
 
 const THEMES = [
   { id: 'system', label: 'Sistemle aynı' },
@@ -281,6 +282,7 @@ export default function ProfilePage() {
         {calmOn && <Row icon="water.waves" label="Sakinleş araçları" to="/sakinles" />}
         <Row icon="square.grid.2x2" label="Uygulamanı düzenle" value={`${modulesOn} bölüm`} to="/moduller" />
         <Row icon="sun.max" label="Görünüm" value={THEMES.find((t) => t.id === theme).label} onClick={() => setSheet('theme')} />
+        <Row icon="paintpalette" label="Arka plan paleti" value={paletteLabel(prefs)} onClick={() => setSheet('palette')} />
         <div className="list-row">
           <span className="row-icon" style={{ background: 'var(--glass2)', color: 'var(--text)' }}>
             <Sf name={prefs.sounds === false ? 'speaker.slash' : 'speaker.wave.2'} size={16} stroke={2} />
@@ -311,6 +313,7 @@ export default function ProfilePage() {
         Halka · sürüm 1.0
       </div>
 
+      {sheet === 'palette' && <PaletteSheet onClose={() => setSheet(null)} />}
       {sheet === 'theme' && (
         <Sheet title="Görünüm" onClose={() => setSheet(null)}>
           <div className="list-card" style={{ background: 'var(--field)' }}>

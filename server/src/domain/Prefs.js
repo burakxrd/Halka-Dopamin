@@ -10,6 +10,10 @@ export const PREF_DEFAULTS = {
   todayLayout: null,
   // Kutu boyutlari: { kimlik: 'small' | 'wide' }. null = her kutu varsayilan boyutunda. Aliskanliklar listesi hep uzun.
   todaySizes: null,
+  // Arka plan isiklarinin paleti: hazir palet adi ya da 'custom' (glowCustom kullanilir)
+  glowPalette: 'aurora',
+  // Ozel palet: dort isigin tonu (0-359), canlilik (15-100), parlaklik (0-100: temanin izin verdigi araliktaki konum)
+  glowCustom: null,
   // Hatirlat: tek not; bir sonraki acilista ekranin ortasinda bir kez cikar
   reminder: '', // not (bos: hatirlatma yok)
   reminderAt: '', // yazildigi an (ISO); ayni acilista gosterilmez
@@ -54,6 +58,8 @@ export const TODAY_WIDGETS = [
   'ring', 'habits', 'craving', 'evening', 'focus', 'program', 'friends', 'reminder',
   'streak', 'next', 'breath', 'heatmap', 'quote',
 ];
+export const GLOW_PALETTES = ['aurora', 'sunset', 'forest', 'ocean', 'lavender', 'firefly', 'custom'];
+const isInt = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
 export const REMINDER_MAX = 140;
 
 // Sayi ve metin alanlari icin ek kurallar
@@ -67,6 +73,16 @@ const RULES = {
     v === null ||
     (!Array.isArray(v) &&
       Object.entries(v).every(([id, size]) => id !== 'habits' && TODAY_WIDGETS.includes(id) && (size === 'small' || size === 'wide'))),
+  glowPalette: (v) => GLOW_PALETTES.includes(v),
+  glowCustom: (v) =>
+    v === null ||
+    (!Array.isArray(v) &&
+      Object.keys(v).length === 3 &&
+      Array.isArray(v.hues) &&
+      v.hues.length === 4 &&
+      v.hues.every((h) => isInt(h, 0, 359)) &&
+      isInt(v.sat, 15, 100) &&
+      isInt(v.light, 0, 100)),
   reminder: (v) => v.length <= REMINDER_MAX,
   reminderAt: (v) => v === '' || (/^\d{4}-\d{2}-\d{2}T/.test(v) && !Number.isNaN(Date.parse(v))),
   reminderAfter: (v) => v === '' || /^\d{4}-\d{2}-\d{2}$/.test(v),
