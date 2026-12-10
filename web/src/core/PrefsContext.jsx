@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState } from 'react';
 import { prefsApi } from './api.js';
 import { useAuth } from './AuthContext.jsx';
 import { setSoundEnabled } from './sound.js';
+import { applyGlow } from './glow.js';
 
 // Kullanici tercihleri (Bugun'u duzenle, moduller, bildirimler). Tum ekranlar buradan okur.
 const PrefsContext = createContext(null);
@@ -15,6 +16,10 @@ export function PrefsProvider({ children }) {
     prefsApi.get().then(setPrefs).catch(() => setPrefs({}));
   }, [user]);
   useEffect(() => setSoundEnabled(prefs?.sounds !== false), [prefs]);
+  // Arka plan paleti: hesaptaki secim gelince (ve her degisince) uygulanir, cihaza da yazilir
+  useEffect(() => {
+    if (prefs && 'glowPalette' in prefs) applyGlow(prefs);
+  }, [prefs]);
 
   // Iyimser guncelleme; sunucu reddederse sunucudaki hale doner
   const update = async (patch) => {

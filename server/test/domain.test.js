@@ -163,6 +163,28 @@ test('Prefs: Bugun duzeni (todayLayout)', () => {
   assert.deepEqual(Prefs.validatePatch({ todayLayout: yeni }), { todayLayout: yeni });
 });
 
+test('Prefs: arka plan paleti (glowPalette, glowCustom)', () => {
+  assert.equal(PREF_DEFAULTS.glowPalette, 'aurora');
+  assert.equal(PREF_DEFAULTS.glowCustom, null);
+  for (const id of ['aurora', 'sunset', 'forest', 'ocean', 'lavender', 'firefly', 'custom']) {
+    assert.deepEqual(Prefs.validatePatch({ glowPalette: id }), { glowPalette: id });
+  }
+  rejects(() => Prefs.validatePatch({ glowPalette: 'neon' }));
+  const ok = { hues: [0, 90, 180, 359], sat: 15, light: 0 };
+  assert.deepEqual(Prefs.validatePatch({ glowCustom: ok }), { glowCustom: ok });
+  assert.deepEqual(Prefs.validatePatch({ glowCustom: { hues: [1, 2, 3, 4], sat: 100, light: 100 } }).glowCustom.sat, 100);
+  assert.deepEqual(Prefs.validatePatch({ glowCustom: null }), { glowCustom: null });
+  rejects(() => Prefs.validatePatch({ glowCustom: { ...ok, hues: [0, 1, 2] } })); // 4 isik
+  rejects(() => Prefs.validatePatch({ glowCustom: { ...ok, hues: [0, 1, 2, 360] } })); // ton 0-359
+  rejects(() => Prefs.validatePatch({ glowCustom: { ...ok, hues: [0, 1, 2, 1.5] } }));
+  rejects(() => Prefs.validatePatch({ glowCustom: { ...ok, sat: 14 } })); // canlilik 15-100
+  rejects(() => Prefs.validatePatch({ glowCustom: { ...ok, sat: 101 } }));
+  rejects(() => Prefs.validatePatch({ glowCustom: { ...ok, light: -1 } })); // parlaklik 0-100 (tema araligi icinde konum)
+  rejects(() => Prefs.validatePatch({ glowCustom: { ...ok, light: 101 } }));
+  rejects(() => Prefs.validatePatch({ glowCustom: { ...ok, extra: 1 } }));
+  rejects(() => Prefs.validatePatch({ glowCustom: [1, 2, 3, 4] }));
+});
+
 test('Prefs: Bugun kutu boyutlari (todaySizes)', () => {
   assert.equal(PREF_DEFAULTS.todaySizes, null); // null: her kutu kendi varsayilan boyutunda
   assert.deepEqual(Prefs.validatePatch({ todaySizes: { ring: 'wide', next: 'small' } }), { todaySizes: { ring: 'wide', next: 'small' } });

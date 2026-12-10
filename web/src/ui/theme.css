@@ -44,11 +44,12 @@
   --glass-hi: inset 0 1px 0 rgba(255, 255, 255, 0.95);
   --glass-shadow: 0 8px 28px rgba(40, 50, 90, 0.08);
   --glass-solid: #ffffff; /* "seffafligi azalt" acikken */
-  --glow-1: #8eebdd;
-  --glow-2: #aeb6ff;
-  --glow-3: #9fd4ff;
-  --glow-4: #c9b5ff;
-  --glow-alpha: 0.7;
+  /* palet (core/glow.js) <html>'e --glow-l-N ve --glow-d-N yazar; yoksa Aurora */
+  --glow-1: var(--glow-l-1, #8eebdd);
+  --glow-2: var(--glow-l-2, #aeb6ff);
+  --glow-3: var(--glow-l-3, #9fd4ff);
+  --glow-4: var(--glow-l-4, #c9b5ff);
+  --glow-alpha: 0.75;
   --tab-on-bg: #15131f;
   --tab-on-fg: #ffffff;
   color-scheme: light;
@@ -86,11 +87,11 @@
   --glass-hi: inset 0 1px 0 rgba(255, 255, 255, 0.14);
   --glass-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
   --glass-solid: #161a28;
-  --glow-1: #14c8b4;
-  --glow-2: #4b4bff;
-  --glow-3: #1e90ff;
-  --glow-4: #7a3cff;
-  --glow-alpha: 0.5;
+  --glow-1: var(--glow-d-1, #14c8b4);
+  --glow-2: var(--glow-d-2, #4b4bff);
+  --glow-3: var(--glow-d-3, #1e90ff);
+  --glow-4: var(--glow-d-4, #7a3cff);
+  --glow-alpha: 0.55;
   --tab-on-bg: #f5f4fa;
   --tab-on-fg: #15131f;
   color-scheme: dark;
@@ -639,11 +640,11 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 /* Icerige z-index verilmez: alt pencereler (z 20) sayfa katmaninda hapsolup alt menunun (z 8) altinda kalmasin */
 .glass-screen > .scroll { padding-left: 18px; padding-right: 18px; }
 .glow-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: var(--bg); } /* icerigin arkasinda */
-.glow-bg i { position: absolute; width: 320px; height: 320px; border-radius: 50%; filter: blur(60px); opacity: var(--glow-alpha); }
-.glow-bg .g1 { background: var(--glow-1); top: -110px; left: -120px; }
-.glow-bg .g2 { background: var(--glow-2); top: 22%; right: -150px; }
-.glow-bg .g3 { background: var(--glow-3); bottom: 4%; left: -150px; }
-.glow-bg .g4 { background: var(--glow-4); bottom: -120px; right: -110px; }
+.glow-bg i { position: absolute; width: 320px; height: 320px; border-radius: 50%; filter: blur(62px); opacity: var(--glow-alpha); transition: background-color 1s ease; } /* palet degisince 1 sn yumusak gecis */
+.glow-bg .g1 { background-color: var(--glow-1); top: -110px; left: -120px; }
+.glow-bg .g2 { background-color: var(--glow-2); width: 300px; height: 300px; top: 22%; right: -140px; }
+.glow-bg .g3 { background-color: var(--glow-3); width: 330px; height: 330px; bottom: 4%; left: -155px; }
+.glow-bg .g4 { background-color: var(--glow-4); width: 290px; height: 290px; bottom: -115px; right: -105px; }
 .glass {
   position: relative;
   background: var(--glass-fill);
@@ -849,3 +850,26 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 @media (prefers-reduced-transparency: reduce) {
   .game-tiles button, .note-card, .stat, .btn-plain, .btn-glass, .add-bar, .menu, .row-menu, .reminder-pop { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
+
+/* ---- Arka plan paleti (features/appearance/PaletteSheet.jsx) ---- */
+.sheet-layer.no-dim { pointer-events: none; animation: none; }
+.sheet-layer.no-dim .sheet { pointer-events: auto; }
+.palette-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.palette-item { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 4px; border: 1px solid transparent; border-radius: 20px; background: transparent; color: var(--text); font-size: 14px; font-weight: 700; }
+.palette-item.on { border-color: var(--text); background: var(--field); }
+.palette-dot { width: 64px; height: 64px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35); }
+.palette-item.on .palette-dot { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--text); }
+.palette-custom { display: flex; flex-direction: column; gap: 16px; }
+.swatches { display: flex; justify-content: space-between; gap: 8px; padding: 4px 2px; }
+.swatch { width: 62px; height: 62px; border-radius: 50%; border: 3px solid transparent; padding: 0; transition: transform 0.2s var(--ease); }
+.swatch.on { border-color: #fff; box-shadow: 0 0 0 3px var(--text); transform: scale(1.04); }
+.slider-row { display: flex; flex-direction: column; gap: 8px; }
+.slider-head { display: flex; justify-content: space-between; font-size: 15px; font-weight: 600; }
+.slider-head b { font-variant-numeric: tabular-nums; }
+.pslider { -webkit-appearance: none; appearance: none; width: 100%; height: 28px; background: transparent; margin: 0; }
+.pslider::-webkit-slider-runnable-track { height: 12px; border-radius: 6px; background: var(--ptrack); }
+.pslider::-moz-range-track { height: 12px; border-radius: 6px; background: var(--ptrack); }
+.pslider::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -8px; border-radius: 50%; background: #fff; border: 0; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); }
+.pslider::-moz-range-thumb { width: 28px; height: 28px; border-radius: 50%; background: #fff; border: 0; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); }
+.palette-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.palette-actions .btn { height: 46px; font-size: 15px; color: var(--text); }
