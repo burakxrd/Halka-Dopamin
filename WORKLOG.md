@@ -22,6 +22,10 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 
 ---
 
+## 2026-12-11 Cuma — Burak
+
+- Bir geliştiricinin bilgisayarında çalışan sunucu, canlı siteyle aynı veritabanı bağlantı kotasını paylaşıyordu; kota dolunca yeni bağlantılar reddediliyordu. Artık bilgisayarda çalışan sunucu en fazla 2 bağlantı açıyor ve boşta kalanı bırakıyor, canlı site 10 bağlantısını koruyor.
+
 ## 2026-12-10 Perşembe — Yiğit
 
 - Biri seni dürttüğünde, uygulamayı açınca ya da uygulamaya geri dönünce hangi ekranda olursan ol üstten bir bildirim kayarak iniyor: "Caner seni dürttü". "Geri dürt" ile tek dokunuşta karşılık verebiliyorsun; birden çok kişi dürttüyse hepsine birden gidiyor. ✕, "Sonra" ya da yukarı kaydırma kapatıyor.
