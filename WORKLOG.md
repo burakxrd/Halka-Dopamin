@@ -22,6 +22,13 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 
 ---
 
+## 2026-12-11 Cuma - Muhammet
+
+- Bugün'deki Seri kısmı düzenlendi. Artık sadece gelişim ekranına atmıyor, gelişim ekranındaki yılın altındaki takvime atıyor ki kullanan kişi seriyi tamamen görebilsin.
+- Gelişim ekranında tutulan sözler önceden gösterilmiyordu. Artık 'sözleri gör'e basınca o yıl veya ay içindeki tutulan veya tutulmayan sözler gözükecek.
+- Gelişim ekranında haftalık gelişimde odak testi pazar gününden pazartesi gününe kadar duruyordu. Sadece odak testi için pazar gününden diğer pazar gününe kadar gözükecek.
+- Gelişim ekranındaki istatistikler excel dosyası ile bilgisayara indirilebilecek. Yarım kalan:
+
 ## 2026-12-10 Perşembe — Yiğit
 
 - Biri seni dürttüğünde, uygulamayı açınca ya da uygulamaya geri dönünce hangi ekranda olursan ol üstten bir bildirim kayarak iniyor: "Caner seni dürttü". "Geri dürt" ile tek dokunuşta karşılık verebiliyorsun; birden çok kişi dürttüyse hepsine birden gidiyor. ✕, "Sonra" ya da yukarı kaydırma kapatıyor.
