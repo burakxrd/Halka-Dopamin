@@ -8,7 +8,7 @@ import { Alert, BackLink, Field, PasswordField, PasswordRule, Screen, Sheet, Swi
 import { play } from '../../core/sound.js';
 import { Sf } from '../../ui/sf.jsx';
 import { PhotoCropper, PhotoViewer } from '../../ui/photo.jsx';
-import { CALM_MODULES, MODULES } from './ModulesPage.jsx';
+import { CALM_MODULES } from './ModulesPage.jsx';
 import PaletteSheet, { paletteLabel } from '../appearance/PaletteSheet.jsx';
 
 const THEMES = [
@@ -233,7 +233,6 @@ export default function ProfilePage() {
     }
   };
 
-  const modulesOn = MODULES.filter(([k]) => prefs[k] !== false).length;
   const calmOn = CALM_MODULES.some((k) => prefs[k] !== false);
   const notifOn = ['notifMorning', 'notifStreak', 'notifEvening', 'notifCircle'].filter((k) => prefs[k]).length;
 
@@ -280,7 +279,6 @@ export default function ProfilePage() {
         <Row icon="list.bullet" label="Alışkanlıklar" value={s?.habitCount} to="/aliskanliklar" />
         {/* Sakinles sekmesi kalkti; araclara buradan da ulasilir */}
         {calmOn && <Row icon="water.waves" label="Sakinleş araçları" to="/sakinles" />}
-        <Row icon="square.grid.2x2" label="Uygulamanı düzenle" value={`${modulesOn} bölüm`} to="/moduller" />
         <Row icon="sun.max" label="Görünüm" value={THEMES.find((t) => t.id === theme).label} onClick={() => setSheet('theme')} />
         <Row icon="paintpalette" label="Arka plan paleti" value={paletteLabel(prefs)} onClick={() => setSheet('palette')} />
         <div className="list-row">

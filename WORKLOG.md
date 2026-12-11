@@ -22,6 +22,10 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 
 ---
 
+## 2026-12-11 Cuma — Burak
+
+- Bir geliştiricinin bilgisayarında çalışan sunucu, canlı siteyle aynı veritabanı bağlantı kotasını paylaşıyordu; kota dolunca yeni bağlantılar reddediliyordu. Artık bilgisayarda çalışan sunucu en fazla 2 bağlantı açıyor ve boşta kalanı bırakıyor, canlı site 10 bağlantısını koruyor.
+
 ## 2026-12-10 Perşembe — Burak
 
 - Halka telefonda gerçek bir uygulama gibi yüklenebiliyor: Android'de Chrome menüsünde "Uygulamayı yükle" çıkıyor, ana ekrandaki simgeden adres çubuğu olmadan açılıyor. Site giriş korumasının (Cloudflare Access) arkasındayken tarayıcı uygulama bilgilerini okuyamıyordu; artık oturum çereziyle istiyor.

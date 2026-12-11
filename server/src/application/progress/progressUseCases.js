@@ -103,9 +103,10 @@ export const makeProgressUseCases = ({ habits, cravings, focus, focusTests, time
     const promiseOf = new Map();
     for (const n of notes) {
       const d = addDays(n.day, 1);
-      if (n.intention && d >= start && (d < t || (d === t && n.intentionDone))) promiseOf.set(d, { text: n.intention, done: n.intentionDone });
+      if (n.intention && d >= start && (d < t || (d === t && n.intentionDone))) promiseOf.set(d, { day: d, text: n.intention, done: n.intentionDone });
     }
-    const promises = [...promiseOf.values()];
+    // Gune gore sirali; yil icin en fazla 366 kayit (veri zaten yuklu, ek sorgu yok)
+    const promises = [...promiseOf.values()].sort((a, b) => (a.day < b.day ? -1 : 1));
     const all = [...active, ...archived];
     const status = new Map(logs.map((l) => [`${l.habitId}|${l.day}`, l.status]));
     const success = new Map();
@@ -207,7 +208,7 @@ export const makeProgressUseCases = ({ habits, cravings, focus, focusTests, time
       change: average != null && previous != null ? average - previous : null,
       best: best ? best.name : null,
       bars,
-      promises: { total: promises.length, kept: promises.filter((x) => x.done).length },
+      promises: { total: promises.length, kept: promises.filter((x) => x.done).length, items: promises },
       // Haftalik odak testi (PVT-B): donem icindeki testler (eskiden yeniye) ve donemden onceki son test (karsilastirma icin)
       focusTests: tests.filter((x) => x.day >= start).reverse().map(focusRow),
       focusPrev: focusRow(tests.find((x) => x.day < start)),
