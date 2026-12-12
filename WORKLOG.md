@@ -25,6 +25,7 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 ## 2026-12-12 Cumartesi — Yiğit
 
 - Arkadaşların profil fotoğrafları artık Bugün ekranındaki Çember kutusunda ve ortak proje ekranında da (herkesin görevi ve paylaşımlar) görünüyor. Fotoğrafı olmayanlarda eskisi gibi baş harf çıkıyor.
+- Ortak projede biri paylaşım yapınca gruptaki diğer kişilerin telefonuna bildirim gidiyor: "Yiğit projeye ekleme yaptı". Bildirime dokununca proje açılıyor. Profil > Bildirimler'deki "Arkadaşlar" anahtarı bunu da kapatıyor.
 
 ## 2026-12-11 Cuma — Burak
 

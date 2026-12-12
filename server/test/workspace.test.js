@@ -81,7 +81,7 @@ function makeActivities() {
   };
 }
 
-function workspace() {
+function workspace({ push, prefs } = {}) {
   const groups = { a: 'c1', b: 'c1', c: 'c1', x: 'c2' };
   const people = [
     { userId: 'a', name: 'Ayşe Yılmaz' },
@@ -93,7 +93,7 @@ function workspace() {
     members: async (circleId) => (circleId === 'c1' ? people : [{ userId: 'x', name: 'Xe' }]),
   };
   const activities = makeActivities();
-  return { activities, people, uc: makeActivityUseCases({ circles, activities, timezone: TZ }) };
+  return { activities, people, uc: makeActivityUseCases({ circles, activities, push, prefs, timezone: TZ }) };
 }
 
 const DESC = 'Hafta sonuna kadar şehirdeki geri dönüşüm noktalarını araştırıp bir harita hazırlayacağız.';
@@ -160,6 +160,56 @@ test('ortak proje: profil fotografinin ozeti gorevlerde, sahibinin kimligi payla
   d = await uc.get('a', id);
   assert.equal(d.reports.length, 1);
   assert.equal(d.tasks.some((t) => t.id === d.reports[0].userId), false);
+});
+
+// Bildirimler beklenmeden gonderilir; testte hepsi bitsin diye bir tur beklenir
+const flush = () => new Promise((r) => setImmediate(r));
+
+test('ortak proje: paylasim, paylasan disindaki uyelere bildirilir', async () => {
+  const sent = [];
+  const { uc } = workspace({ push: { send: async (to, payload) => sent.push({ to, payload }) } });
+  const { id } = await uc.create('b', { title: 'Geri dönüşüm haritası', description: DESC });
+  await uc.report('a', id, { note: 'Taslak hazır' });
+  await flush();
+  assert.deepEqual(sent.map((s) => s.to), ['b', 'c']); // kendisine ve baska gruba gitmez
+  assert.deepEqual(sent[0].payload, {
+    title: 'Ayşe projeye ekleme yaptı',
+    body: 'Geri dönüşüm haritası: Taslak hazır',
+    url: `/arkadaslar/aktivite/${id}`,
+    tag: `project-${id}`,
+  });
+});
+
+test('ortak proje: arkadas bildirimini kapatana gitmez; reddedilen paylasim bildirilmez', async () => {
+  const sent = [];
+  const prefs = { get: async (userId) => (userId === 'b' ? { notifCircle: false } : {}) };
+  const { uc } = workspace({ prefs, push: { send: async (to) => sent.push(to) } });
+  const { id } = await uc.create('a', { title: 'Geri dönüşüm haritası', description: DESC });
+  await assert.rejects(uc.report('a', id, { note: ' ' }), bad);
+  await flush();
+  assert.deepEqual(sent, []);
+
+  for (let i = 0; i < REPORT_MAX_PER_DAY; i++) await uc.report('a', id, { note: `Adım ${i}` });
+  await assert.rejects(uc.report('a', id, { note: 'Bir fazla' }), code('TOO_MANY'));
+  await flush();
+  assert.deepEqual(sent, Array(REPORT_MAX_PER_DAY).fill('c'));
+});
+
+test('ortak proje: bildirim hatasi paylasimi ve diger uyelerin bildirimini bozmaz', async (t) => {
+  t.mock.method(console, 'error', () => {});
+  const sent = [];
+  const push = {
+    send: async (to) => {
+      if (to === 'b') throw new Error('gonderilemedi');
+      sent.push(to);
+    },
+  };
+  const { uc, activities } = workspace({ push });
+  const { id } = await uc.create('a', { title: 'Geri dönüşüm haritası', description: DESC });
+  await uc.report('a', id, { note: 'Taslak hazır' });
+  await flush();
+  assert.equal(activities.allReports.length, 1);
+  assert.deepEqual(sent, ['c']);
 });
 
 test('ortak proje: baska grup goremez, yalnizca acan yonetir, kendi paylasimini siler', async () => {

@@ -1,12 +1,13 @@
 import { Activity, ACTIVITY_MAX_ACTIVE, REPORT_MAX_PER_DAY } from '../../domain/Activity.js';
 import { TooManyRequestsError, ValidationError } from '../../domain/errors.js';
+import { PREF_DEFAULTS, Prefs } from '../../domain/Prefs.js';
 import { todayIn } from '../../domain/dates.js';
 
 const firstName = (name) => String(name).trim().split(/\s+/)[0];
 
 // Grubun ortak projeleri: proje, uyelerin kendi gorevleri ve paylasimlari.
 // Her islem once "bu kisi bu grupta mi, proje bu grubun mu" diye bakar.
-export const makeActivityUseCases = ({ circles, activities, timezone }) => {
+export const makeActivityUseCases = ({ circles, activities, prefs, push, timezone }) => {
   const today = () => todayIn(timezone);
 
   const requireMembership = async (userId) => {
@@ -34,6 +35,29 @@ export const makeActivityUseCases = ({ circles, activities, timezone }) => {
     if (a.status !== 'active') throw ValidationError('Bu proje bitti. Önce yeniden aç.');
   };
   const limitError = () => TooManyRequestsError(`Grupta aynı anda en fazla ${ACTIVITY_MAX_ACTIVE} proje açık olabilir. Yenisi için birini bitir.`);
+
+  // Paylasimi grubun diger uyelerinin telefonuna bildir. Beklenmez: gonderim hatasi paylasimi bozmaz.
+  // Uyeler sirayla gezilir (en fazla 5 kisi): arka plan isi veritabani havuzunu doldurmasin.
+  const notifyReport = async (a, userId, note) => {
+    if (!push) return;
+    const members = await circles.members(a.circleId);
+    const author = firstName(members.find((p) => p.userId === userId)?.name ?? 'Bir arkadaşın');
+    for (const { userId: to } of members) {
+      if (to === userId) continue;
+      try {
+        const p = prefs ? Prefs.withDefaults(await prefs.get(to)) : PREF_DEFAULTS;
+        if (!p.notifCircle) continue;
+        await push.send(to, {
+          title: `${author} projeye ekleme yaptı`,
+          body: `${a.title}: ${note}`,
+          url: `/arkadaslar/aktivite/${a.id}`,
+          tag: `project-${a.id}`, // ayni projenin yeni bildirimi eskisinin yerine gecer
+        });
+      } catch (err) {
+        console.error('Proje bildirimi:', err.message); // biri gitmezse digerlerine devam
+      }
+    }
+  };
 
   const summarize = (a, { stats, tasks }, members, userId) => ({
     id: a.id,
@@ -148,8 +172,10 @@ export const makeActivityUseCases = ({ circles, activities, timezone }) => {
     async report(userId, id, input) {
       const { a } = await load(userId, id);
       requireActive(a);
-      const rid = await activities.addReport(a.id, userId, { ...Activity.validateReport(input), day: today() }, REPORT_MAX_PER_DAY);
+      const data = Activity.validateReport(input);
+      const rid = await activities.addReport(a.id, userId, { ...data, day: today() }, REPORT_MAX_PER_DAY);
       if (!rid) throw TooManyRequestsError(`Bir projede günde en fazla ${REPORT_MAX_PER_DAY} paylaşım yapabilirsin.`);
+      notifyReport(a, userId, data.note).catch((err) => console.error('Proje bildirimi:', err.message));
       return { id: rid };
     },
 
