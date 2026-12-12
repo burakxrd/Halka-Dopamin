@@ -8,7 +8,7 @@ const TYPES = [
   ['notifMorning', 'Sabah hatırlatması', 'Her gün 08:00', 'Günaydın', 'Bugünkü alışkanlıklarına göz at.'],
   ['notifStreak', 'Seri hatırlatması', '20:00 · o gün hiçbir alışkanlık yapmadıysan', 'Serin bitmek üzere', 'Serini sürdürmek için bugün bir alışkanlık yap.'],
   ['notifEvening', 'Günü değerlendir', 'Her gün 21:30', 'Bugün nasıl geçti?', 'Gününü değerlendirmek 1 dakika sürer.'],
-  ['notifCircle', 'Arkadaşlar', 'Biri seni dürttüğünde', 'Ayşe seni dürttü', 'Alışkanlıklarını yapma zamanı.'],
+  ['notifCircle', 'Arkadaşlar', 'Biri seni dürttüğünde ya da ortak projeye ekleme yaptığında', 'Ayşe seni dürttü', 'Alışkanlıklarını yapma zamanı.'],
 ];
 
 // Telefonun bildirim izni durumuna gore kisa aciklama
