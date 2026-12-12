@@ -7,6 +7,7 @@ import { Sf } from '../../ui/sf.jsx';
 import { ICONS, isCounter, isSuccess, unitOf } from '../habits/habitMeta.js';
 import { NEWS_EVENT } from '../../core/events.js';
 import { accusative } from '../friends/names.js';
+import { useAvatar } from '../friends/useAvatar.js';
 
 // Cam Bugun panosunun kutulari. Her kutu kendi verisini okur; TodayPage yalnizca yerlesimi kurar.
 
@@ -138,6 +139,12 @@ export function CravingBlock({ wide }) {
 
 const AVATAR_COLORS = ['#ffa057', '#22c38e', '#7c6cff', '#2fa8ff', '#ff6680', '#c47be0'];
 
+// Fotografi yoksa (ya da inene kadar) renkli daire icinde bas harf
+function CircleAvatar({ m, color }) {
+  const src = useAvatar(m.id, m.avatarKey);
+  return <span style={{ background: color }}>{src ? <img src={src} alt="" /> : m.name.charAt(0).toLocaleUpperCase('tr-TR')}</span>;
+}
+
 // ---- Cember: arkadaslar, durtmeler, destek ----
 export function FriendsBlock({ pokes, wide }) {
   const { data, reload } = useQuery('circle', circleApi.get);
@@ -161,9 +168,7 @@ export function FriendsBlock({ pokes, wide }) {
       <Label>Çember</Label>
       <div className="avatars-row" aria-hidden="true">
         {others.slice(0, 4).map((m, i) => (
-          <span key={m.id} style={{ background: AVATAR_COLORS[i % AVATAR_COLORS.length] }}>
-            {m.name.charAt(0).toLocaleUpperCase('tr-TR')}
-          </span>
+          <CircleAvatar key={m.id} m={m} color={AVATAR_COLORS[i % AVATAR_COLORS.length]} />
         ))}
         {!others.length && (
           <span className="empty">

@@ -7,9 +7,20 @@ import { Alert, BackLink, Screen, Sheet, Skeleton, Switch, useToast } from '../.
 import { Sf } from '../../ui/sf.jsx';
 import { PhotoViewer, shrinkImage } from '../../ui/photo.jsx';
 import { MEMBER_COLORS } from '../friends/FriendsPage.jsx';
+import { useAvatar } from '../friends/useAvatar.js';
 import { DESCRIPTION_MAX, DESCRIPTION_MIN, dayLabel, endsLabel, progressText } from './activityMeta.js';
 
 const initial = (name) => name.charAt(0).toLocaleUpperCase('tr-TR');
+
+// Kisinin fotografi; yoksa (ya da inene kadar) renkli daire icinde bas harf
+function MemberAvatar({ id, avatarKey, name, color }) {
+  const src = useAvatar(id, avatarKey);
+  return (
+    <span className="row-icon" style={{ background: color, borderRadius: '50%', fontWeight: 700, color: '#fff', overflow: 'hidden' }}>
+      {src ? <img className="friend-photo" src={src} alt="" /> : initial(name)}
+    </span>
+  );
+}
 
 // Bir ortak proje: tanim, herkesin gorevi, paylasimlar
 export default function ActivityPage() {
@@ -49,7 +60,9 @@ export default function ActivityPage() {
 
   const active = a?.status === 'active';
   const me = a?.tasks.find((t) => t.me);
-  const colorOf = (name) => MEMBER_COLORS[Math.max(0, a.tasks.findIndex((t) => t.name === name)) % MEMBER_COLORS.length];
+  const colorOf = (userId) => MEMBER_COLORS[Math.max(0, a.tasks.findIndex((t) => t.id === userId)) % MEMBER_COLORS.length];
+  // Gruptan ayrilan kisi gorev listesinde yoktur: fotografi istenmez, bas harfi gorunur
+  const avatarKeyOf = (userId) => a.tasks.find((t) => t.id === userId)?.avatarKey;
 
   return (
     <Screen>
@@ -96,9 +109,7 @@ export default function ActivityPage() {
           <div className="list-card">
             {a.tasks.map((t, i) => (
               <div key={t.id} className="list-row feed-row">
-                <span className="row-icon" style={{ background: MEMBER_COLORS[i % MEMBER_COLORS.length], borderRadius: '50%', fontWeight: 700, color: '#fff' }}>
-                  {initial(t.name)}
-                </span>
+                <MemberAvatar id={t.id} avatarKey={t.avatarKey} name={t.name} color={MEMBER_COLORS[i % MEMBER_COLORS.length]} />
                 <span style={{ flex: 1, minWidth: 0 }}>
                   <b style={{ display: 'block' }}>
                     {t.me ? 'Sen' : t.name}
@@ -127,9 +138,7 @@ export default function ActivityPage() {
             <div className="list-card">
               {a.reports.map((r) => (
                 <div key={r.id} className="list-row feed-row">
-                  <span className="row-icon" style={{ background: colorOf(r.name), borderRadius: '50%', fontWeight: 700, color: '#fff' }}>
-                    {initial(r.name)}
-                  </span>
+                  <MemberAvatar id={r.userId} avatarKey={avatarKeyOf(r.userId)} name={r.name} color={colorOf(r.userId)} />
                   <span style={{ flex: 1, minWidth: 0 }}>
                     <b style={{ display: 'block' }}>{r.me ? 'Sen' : r.name}</b>
                     {r.note && <span style={{ display: 'block', fontSize: 16, overflowWrap: 'anywhere', whiteSpace: 'pre-line' }}>{r.note}</span>}

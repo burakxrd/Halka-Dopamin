@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useNavigate, useOutletContext } from 'react-router-dom';
 import { circleApi, gameApi } from '../../core/api.js';
 import { usePrefs } from '../../core/PrefsContext.jsx';
@@ -13,6 +13,7 @@ import WordStartSheet from '../games/WordStart.jsx';
 import { ICONS } from '../habits/habitMeta.js';
 import PageHeader from '../tabs/PageHeader.jsx';
 import Workspace from '../workspace/Workspace.jsx';
+import { useAvatar } from './useAvatar.js';
 
 export const MEMBER_COLORS = ['#ff375f', '#5e5ce6', '#20b8a0', '#ff9f0a', '#30b0c7', '#bf5af2'];
 const STATUS_COLOR = { good: 'var(--green)', hard: '#F4A06B', quiet: 'var(--sub2)', paused: 'var(--sub2)' };
@@ -125,36 +126,6 @@ const fmtAmount = (v) => String(+(+v).toFixed(1)).replace('.', ',');
 
 // Bir kisinin "bugun yaptiklari" en fazla bu kadar gorunur, gerisi "+N daha" ile acilir
 const DONE_PREVIEW = 6;
-
-// Arkadas fotograflari listede gelmez (her yenilemede yuzlerce KB olurdu); ozetine gore bir kez
-// indirilip sayfa acik kaldikca bellekte tutulur. Fotograf degisince ozet de degisir, yenisi iner.
-const avatarCache = new Map(); // `${id}:${key}` -> Promise<string|null>
-
-function useAvatar(id, key) {
-  const k = key ? `${id}:${key}` : null;
-  const [src, setSrc] = useState(null);
-  useEffect(() => {
-    if (!k) return setSrc(null);
-    let alive = true;
-    if (!avatarCache.has(k)) {
-      avatarCache.set(
-        k,
-        circleApi.avatar(id).then(
-          (r) => r.avatar,
-          () => {
-            avatarCache.delete(k); // sonraki yenilemede yeniden denensin
-            return null; // inemezse bas harf gorunur; liste ve butonlar calismaya devam eder
-          },
-        ),
-      );
-    }
-    avatarCache.get(k).then((v) => alive && setSrc(v));
-    return () => {
-      alive = false;
-    };
-  }, [id, k]);
-  return src;
-}
 
 // Sunucudaki POKE_MESSAGE_MAX ile ayni. Emoji tek karakter sayilir (sunucu da boyle sayar).
 const POKE_MESSAGE_MAX = 60;

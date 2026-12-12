@@ -144,6 +144,24 @@ test('ortak proje: olustur, gorev yaz, paylas, ilerleme', async () => {
   assert.deepEqual(activities[0].progress, { tasks: 2, done: 1, percent: 50, updates: 2 });
 });
 
+test('ortak proje: profil fotografinin ozeti gorevlerde, sahibinin kimligi paylasimlarda gelir', async () => {
+  const { uc, people } = workspace();
+  people.find((p) => p.userId === 'b').avatarKey = 'k2';
+  const { id } = await uc.create('a', { title: 'Geri dönüşüm haritası', description: DESC });
+  await uc.report('b', id, { note: 'Beş noktanın adresini buldum' });
+
+  let d = await uc.get('a', id);
+  assert.equal(d.tasks.find((t) => t.id === 'b').avatarKey, 'k2');
+  assert.equal(d.tasks.find((t) => t.id === 'a').avatarKey, null); // fotografi yok
+  assert.equal(d.reports[0].userId, 'b');
+
+  // Gruptan ayrilanin paylasimi kalir ama gorev listesinde yoktur: fotografi istenmez
+  people.splice(people.findIndex((p) => p.userId === 'b'), 1);
+  d = await uc.get('a', id);
+  assert.equal(d.reports.length, 1);
+  assert.equal(d.tasks.some((t) => t.id === d.reports[0].userId), false);
+});
+
 test('ortak proje: baska grup goremez, yalnizca acan yonetir, kendi paylasimini siler', async () => {
   const { uc, activities } = workspace();
   const { id } = await uc.create('a', { title: 'Taşınma hazırlığı', description: 'Ayın sonunda taşınıyoruz; kutuları, nakliyeyi ve temizliği paylaşalım.' });
