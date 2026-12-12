@@ -26,7 +26,7 @@ export default function Workspace() {
       <div className="section-label">ORTAK PROJELER</div>
       {open.length === 0 && (
         <div className="card sub" style={{ fontSize: 15 }}>
-          Grupça bir konu üzerinde birlikte çalışın. Projeyi birkaç cümleyle anlatın, herkes kendi görevini üstlensin ve yaptığını paylaşsın.
+          Grupça bir konu üzerinde birlikte çalışın. Projeyi birkaç cümleyle anlatın, herkes bir rol alsın ve yaptığını paylaşsın.
         </div>
       )}
       {open.map((a) => (
@@ -123,7 +123,7 @@ function NewProjectSheet({ onClose, onCreated }) {
   return (
     <Sheet title="Yeni Ortak Proje" action="Vazgeç" onClose={onClose}>
       <div className="sub" style={{ fontSize: 15 }}>
-        Grupça üzerinde çalışacağınız bir konu seçin ve projeyi birkaç cümleyle anlatın. Sonra herkes kendi görevini üstlenir.
+        Grupça üzerinde çalışacağınız bir konu seçin ve projeyi birkaç cümleyle anlatın. Sonra herkes bir rol alır.
       </div>
       <input className="input-plain" aria-label="Projenin konusu" placeholder="Projenin konusu" maxLength={80} value={title} onChange={(e) => setTitle(e.target.value)} />
       <textarea

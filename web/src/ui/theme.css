@@ -548,6 +548,9 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .list-row.feed-row { align-items: flex-start; padding: 12px 16px; }
 /* Ortak proje: yapilacaklar listesi. Dokunma alani 44, gorunen daire 24 */
 .todo-row { align-items: center; padding: 6px 16px 6px 8px; }
+.todo-owner { color: var(--green); }
+.todo-actions { display: flex; gap: 16px; }
+.todo-actions .nav-btn { font-size: 14px; min-height: 36px; padding: 0; }
 .todo-check { width: 44px; height: 44px; flex: none; display: flex; align-items: center; justify-content: center; border: 0; padding: 0; background: none; }
 .todo-check i { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--sub2); }
 .todo-check:active i { border-color: var(--green); background: var(--green); }

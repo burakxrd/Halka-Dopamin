@@ -3,6 +3,7 @@
 export const DESCRIPTION_MIN = 20; // sunucudaki DESCRIPTION_MIN ile ayni
 export const DESCRIPTION_MAX = 600;
 export const TODO_MAX = 120; // sunucudaki TODO_MAX ile ayni
+export const ROLE_MAX = 80; // sunucudaki ROLE_MAX ile ayni
 
 // Proje fikirleri: konu + birkac cumlelik tanim ornegi
 export const IDEAS = [
@@ -35,7 +36,7 @@ export const endsLabel = (endsOn) => (!endsOn ? null : endsOn < localDay() ? 'S�
 // Kartta ve sayfada ilerleme cumlesi
 export function progressText(p) {
   const parts = [];
-  if (p.tasks) parts.push(`${p.done} / ${p.tasks} görev bitti`);
+  if (p.total) parts.push(`${p.done} / ${p.total} iş bitti`);
   parts.push(p.updates ? `${p.updates} paylaşım` : 'Henüz paylaşım yok');
   return parts.join(' · ');
 }

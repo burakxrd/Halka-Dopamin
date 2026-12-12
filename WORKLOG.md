@@ -42,6 +42,8 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 - Uygulama açılırken çıkan söz ekranında artık seçtiğin renk paleti görünüyor, düz renk değil.
 - Birbirini dürtmek artık sonsuza gitmiyor: biri seni geri dürtünce "Ece seni geri dürttü" yazıyor ve yeniden "Geri dürt" çıkmıyor. İstersen Arkadaşlar ekranından yine dürtebilirsin.
 - Ortak projede günde en fazla 10 paylaşım sınırı kalktı.
+- Ortak projede "Herkesin görevi" yerine artık "Roller" var. Kendi rolünü yazabilir ya da bir arkadaşına rol verebilirsin. Eski görev yazıları ve "Görevimi bitirdim" kalktı, herkes rolünü yeniden alacak.
+- Yapılacaklar listesindeki bir işi üstlenebilir ya da birine atayabilirsin; kimin yaptığı altında yazıyor. Rol ya da iş verilen kişinin telefonuna bildirim gidiyor. İlerleme çubuğu artık listedeki işlerin kaçının bittiğini gösteriyor.
 - Profil'deki "Sakinleş araçları" satırı kalktı. Dürtü, odak seansı ve 21 günlük program Bugün ekranına kutu olarak eklenebiliyor.
 
 ## 2026-12-11 Cuma — Burak
