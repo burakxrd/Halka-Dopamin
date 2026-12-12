@@ -37,7 +37,7 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 - Bugün ekranındaki Alışkanlıklar kutusunda "Ekle" ve "Tümü" yerine tek "Düzenle" düğmesi var. Yeni alışkanlık oradan ekleniyor.
 - Bugün ekranındaki "Günü değerlendir" artık akşam 20:00'den sonra çıkıyor.
 - Arkadaşlar ekranındaki "Oyunlar" bölümü artık kapatılıp açılabiliyor. Kapatan kişiye kimse yeni oyun açamıyor, süren oyunları rakibinden de gizleniyor, skor tablosunda görünmüyor. Oyunlar ve skor silinmiyor, açınca geri geliyor.
-- Yeni logo geldi: giriş ekranında, Bugün başlığının solunda ve açılışta. Aydınlık görünümde siyah, koyu görünümde beyaz. Uygulamanın ikonu da (ana ekran, sekme, Android, iPhone) yeni logo oldu.
+- Yeni logo geldi: giriş ekranında, Bugün başlığının solunda ve açılışta. Aydınlık görünümde siyah, koyu görünümde beyaz. Bugün başlığında uygulama ikonu gibi bir kutunun içinde duruyor. Uygulamanın ikonu da (ana ekran, sekme, Android, iPhone) yeni logo oldu.
 - Profil'deki "Sakinleş araçları" satırı kalktı. Dürtü, odak seansı ve 21 günlük program Bugün ekranına kutu olarak eklenebiliyor.
 
 ## 2026-12-11 Cuma — Burak

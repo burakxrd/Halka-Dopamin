@@ -761,7 +761,11 @@ export default function TodayPage() {
             <Sf name="chevron.down" size={13} stroke={2.6} />
           </button>
           <h1 className="today-title">
-            {!editing && isToday && <LogoMark size={34} label="" />}
+            {!editing && isToday && (
+              <span className="logo-tile">
+                <LogoMark label="" />
+              </span>
+            )}
             {editing ? 'Düzenle' : isToday ? 'Bugün' : 'Geçmiş gün'}
           </h1>
         </div>
