@@ -24,7 +24,7 @@ export const makeActivityUseCases = ({ circles, activities, prefs, push, timezon
     return { m, a };
   };
 
-  // Acan kisi yonetir; o gruptan ayrildiysa gruptaki herkes yonetebilir
+  // Acan kisi yonetir (bitirir, siler); o gruptan ayrildiysa gruptaki herkes yonetebilir
   const canManage = (a, userId, members) => a.createdBy === userId || !members.some((p) => p.userId === a.createdBy);
   const requireManager = async (userId, id) => {
     const { m, a } = await load(userId, id);
@@ -144,9 +144,9 @@ export const makeActivityUseCases = ({ circles, activities, prefs, push, timezon
       };
     },
 
-    // Konu, tanim, bitis tarihi ya da durum (bitir / yeniden ac)
+    // Konu, tanim ve bitis tarihini gruptaki herkes duzenler; durumu (bitir / yeniden ac) yalnizca yoneten degistirir
     async update(userId, id, { title, description, endsOn, status } = {}) {
-      const a = await requireManager(userId, id);
+      const a = status === undefined ? (await load(userId, id)).a : await requireManager(userId, id);
       const patch = {};
       if (title !== undefined || description !== undefined || endsOn !== undefined) {
         // Eski bitis tarihi gecmiste kalmis olabilir; yalnizca yeni verilen tarih denetlenir.

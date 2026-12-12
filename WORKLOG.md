@@ -29,6 +29,7 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 - Ortak projede artık "Yapılacaklar" listesi var: gruptaki herkes aklına gelen fikri yazabiliyor (en fazla 30 madde). Yapılan maddenin yanındaki daireye dokununca, istenirse not ve fotoğraf eklenip "Yapılanlar" bölümüne geçiyor. Eski "Paylaşımlar" bölümünün adı "Yapılanlar" oldu.
 - Ortak projede kendi paylaşımını artık düzenleyebiliyorsun: notu değiştirebilir, fotoğrafı değiştirebilir, ekleyebilir ya da kaldırabilirsin. Düzenlenen paylaşımın altında "mesaj düzenlendi" yazıyor.
 - Arkadaşlar ekranında "Dürt"e dokununca arkadaşın artık hemen dürtülüyor. Mesajla dürtmek için düğmeye basılı tutuyorsun, mesaj kutusu açılıyor.
+- Ortak projenin konusunu, tanımını ve bitiş tarihini artık gruptaki herkes düzenleyebiliyor. Projeyi bitirmek ve silmek yine yalnızca projeyi açan kişide.
 
 ## 2026-12-11 Cuma — Burak
 

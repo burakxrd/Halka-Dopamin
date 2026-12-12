@@ -68,7 +68,7 @@ export default function ActivityPage() {
     <Screen>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <BackLink to="/arkadaslar">Arkadaşlar</BackLink>
-        {a?.canManage && (
+        {a && (
           <button className="nav-btn" onClick={() => setSheet('manage')}>
             Düzenle
           </button>
@@ -89,7 +89,7 @@ export default function ActivityPage() {
               <p className="activity-desc full">{a.description}</p>
             ) : (
               <div className="sub" style={{ fontSize: 15 }}>
-                {a.canManage ? 'Bu projenin tanımı yok. “Düzenle”den birkaç cümleyle anlatabilirsin.' : 'Bu projenin tanımı henüz yazılmadı.'}
+                Bu projenin tanımı yok. “Düzenle”den birkaç cümleyle anlatabilirsin.
               </div>
             )}
             {a.progress.percent != null && (
@@ -459,7 +459,10 @@ function TaskSheet({ me, onSave, onClose }) {
   );
 }
 
+// Proje bilgilerini gruptaki herkes duzenler; bitirme ve silme yalnizca yonetende (canManage) gorunur
 function ManageSheet({ a, onSave, onDelete, onClose }) {
+  // Pencere acildigi andaki hali: yalnizca degisen alan gonderilir, baskasinin o sirada yazdigi ezilmesin
+  const [first] = useState(a);
   const [title, setTitle] = useState(a.title);
   const [description, setDescription] = useState(a.description ?? '');
   const [endsOn, setEndsOn] = useState(a.endsOn ?? '');
@@ -495,16 +498,31 @@ function ManageSheet({ a, onSave, onDelete, onClose }) {
       <button
         className="btn btn-primary"
         disabled={title.trim().length < 3 || !descOk}
-        onClick={() => onSave({ title, ...(description.trim() && { description }), ...(endsOn !== (a.endsOn ?? '') && { endsOn: endsOn || null }) }, 'Kaydedildi')}
+        onClick={() =>
+          onSave(
+            {
+              ...(title !== first.title && { title }),
+              ...(description.trim() && description !== first.description && { description }),
+              ...(endsOn !== (first.endsOn ?? '') && { endsOn: endsOn || null }),
+            },
+            'Kaydedildi',
+          )
+        }
       >
         Kaydet
       </button>
-      <button className="btn" style={{ background: 'var(--field)', color: 'var(--text)' }} onClick={() => onSave({ status: active ? 'done' : 'active' }, active ? 'Proje bitti' : 'Proje yeniden açıldı')}>
-        {active ? 'Projeyi Bitir' : 'Yeniden Aç'}
-      </button>
-      <button className="nav-btn" style={{ alignSelf: 'center', color: 'var(--red)' }} onClick={() => setConfirm(true)}>
-        Projeyi Sil
-      </button>
+      {a.canManage ? (
+        <>
+          <button className="btn" style={{ background: 'var(--field)', color: 'var(--text)' }} onClick={() => onSave({ status: active ? 'done' : 'active' }, active ? 'Proje bitti' : 'Proje yeniden açıldı')}>
+            {active ? 'Projeyi Bitir' : 'Yeniden Aç'}
+          </button>
+          <button className="nav-btn" style={{ alignSelf: 'center', color: 'var(--red)' }} onClick={() => setConfirm(true)}>
+            Projeyi Sil
+          </button>
+        </>
+      ) : (
+        <div className="small">Projeyi yalnızca açan kişi bitirebilir ya da silebilir.</div>
+      )}
     </Sheet>
   );
 }
