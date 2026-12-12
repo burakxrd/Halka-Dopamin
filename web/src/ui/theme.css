@@ -469,6 +469,8 @@ a:active, button:active:not(:disabled) { transform: scale(0.96); opacity: 0.85; 
 .friend-head { display: flex; align-items: center; gap: 14px; }
 .friend-actions { display: flex; gap: 8px; }
 .friend-actions .btn { height: 44px; font-size: 15px; background: var(--field); color: var(--acc); }
+/* Basili tutunca metin secimi ve telefon menusu cikmasin */
+.poke-btn { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
 .friend-actions .btn.sent { color: var(--green); opacity: 1; }
 .done-list { display: flex; flex-wrap: wrap; gap: 6px; }
 .done-list span { display: flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 14px; background: var(--field); font-size: 14px; }
