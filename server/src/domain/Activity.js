@@ -12,6 +12,8 @@ export const DESCRIPTION_MAX = 600;
 export const NOTE_MAX = 300;
 export const TASK_MAX = 80;
 export const REPORT_MAX_PER_DAY = 10; // kisi basina bir projede gunluk paylasim (fotograf tasiyabilir, veritabani dolmasin)
+export const TODO_MAX = 120; // yapilacaklar listesindeki bir madde
+export const TODO_MAX_OPEN = 30; // bir projede ayni anda en fazla acik madde
 export const PHOTO_MAX = 500_000; // paylasim fotografi (~370 KB resim; istemci 1080 px'e kucultur)
 
 const clean = (v) => (typeof v === 'string' ? v.trim().replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n') : '');
@@ -45,6 +47,15 @@ export const Activity = {
     if (n.length < 2) throw ValidationError('Ne yaptığını kısaca yaz.');
     if (n.length > NOTE_MAX) throw ValidationError(`Not en fazla ${NOTE_MAX} karakter olabilir.`);
     return { note: n, photo: validateImage(photo, PHOTO_MAX) };
+  },
+
+  // Yapilacaklar listesine yazilan fikir. Ayni metin birden cok kez eklenebilir (bilerek serbest).
+  validateTodo({ text } = {}) {
+    const t = clean(text).replace(/\s+/g, ' ');
+    const n = [...t].length; // emoji tek karakter: veritabanindaki char_length ile ayni sayim
+    if (n < 2) throw ValidationError('Yapılacak işi kısaca yaz.');
+    if (n > TODO_MAX) throw ValidationError(`Yapılacak iş en fazla ${TODO_MAX} karakter olabilir.`);
+    return t;
   },
 
   // Uyenin bu projedeki kendi gorevi. Bos gorev = gorevi kaldir.
