@@ -86,6 +86,9 @@ export const makeProgressUseCases = ({ habits, cravings, focus, focusTests, time
       });
     }
     prevEnd = addDays(start, -1);
+    // Odak testi pazar gunu yapilir: haftalik gorunumde son pazardan (bugun pazarsa bugunden) baslar,
+    // yoksa pazar yapilan test pazartesi haftasi degisince kaybolurdu. Ay ve yil donemin basindan.
+    const focusStart = period === 'week' ? addDays(t, -((weekday(t) + 1) % 7)) : start;
 
     const [active, archived, logs, cravingRows, notes, tests, baseline] = await Promise.all([
       habits.list(userId),
@@ -210,8 +213,8 @@ export const makeProgressUseCases = ({ habits, cravings, focus, focusTests, time
       bars,
       promises: { total: promises.length, kept: promises.filter((x) => x.done).length, items: promises },
       // Haftalik odak testi (PVT-B): donem icindeki testler (eskiden yeniye) ve donemden onceki son test (karsilastirma icin)
-      focusTests: tests.filter((x) => x.day >= start).reverse().map(focusRow),
-      focusPrev: focusRow(tests.find((x) => x.day < start)),
+      focusTests: tests.filter((x) => x.day >= focusStart).reverse().map(focusRow),
+      focusPrev: focusRow(tests.find((x) => x.day < focusStart)),
       // Hesap acilisindaki 1 dakikalik baslangic testi (gelisimin cikis noktasi)
       focusBaseline: focusRow(baseline),
       habits: habitRows,

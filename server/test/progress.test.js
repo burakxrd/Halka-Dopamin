@@ -36,3 +36,29 @@ test('gelisim: donemdeki sozler gun, metin ve tutuldu bilgisiyle listelenir', as
   assert.equal(r.promises.total, expected.length);
   assert.equal(r.promises.kept, expected.filter((x) => x.done).length);
 });
+
+// Odak testi pazar gunu yapilir; haftalik gorunum pazardan pazara gosterir (pazartesi kaybolmaz)
+test('gelisim: haftalik odak testi pazardan bir sonraki pazara kadar gorunur', async (t) => {
+  const run = async (now, expectedDay, prevDay) => {
+    t.mock.timers.enable({ apis: ['Date'], now: new Date(now) });
+    const tests = [
+      { day: '2026-12-06', score: 80, medianRt: 270, lapses: 1, falseStarts: 0 },
+      { day: '2026-11-29', score: 70, medianRt: 290, lapses: 2, falseStarts: 0 },
+    ]; // en yeni en basta
+    const progress = makeProgressUseCases({
+      habits: makeHabits(),
+      cravings: { listSince: async () => [] },
+      focus: { minutesSince: async () => 0 },
+      focusTests: { recent: async () => tests, getBaseline: async () => null },
+      timezone: TZ,
+    });
+    const r = await progress.progress('u', 'week');
+    t.mock.timers.reset();
+    assert.deepEqual(r.focusTests.map((x) => x.day), expectedDay ? [expectedDay] : []);
+    assert.equal(r.focusPrev?.day ?? null, prevDay);
+  };
+  await run('2026-12-06T12:00:00Z', '2026-12-06', '2026-11-29'); // pazar: o gunku test
+  await run('2026-12-07T12:00:00Z', '2026-12-06', '2026-11-29'); // pazartesi: dunku test hala gorunur
+  await run('2026-12-12T12:00:00Z', '2026-12-06', '2026-11-29'); // cumartesi
+  await run('2026-12-13T12:00:00Z', null, '2026-12-06'); // yeni pazar: test henuz yapilmadi
+});
