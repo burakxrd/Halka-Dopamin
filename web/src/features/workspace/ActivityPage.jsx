@@ -156,10 +156,16 @@ export default function ActivityPage() {
                     <b style={{ display: 'block' }}>{r.me ? 'Sen' : r.name}</b>
                     {r.note && <span style={{ display: 'block', fontSize: 16, overflowWrap: 'anywhere', whiteSpace: 'pre-line' }}>{r.note}</span>}
                     {r.hasPhoto && <ReportPhoto activityId={a.id} report={r} />}
-                    <span className="small">{dayLabel(r.day)}</span>
+                    <span className="small">
+                      {dayLabel(r.day)}
+                      {r.editedAt && ' · düzenlendi'}
+                    </span>
                   </span>
                   {r.me ? (
                     <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 2 }}>
+                      <button className="nav-btn" style={{ fontSize: 14, minHeight: 32 }} onClick={() => setSheet({ edit: r })}>
+                        Düzenle
+                      </button>
                       <button className="nav-btn" style={{ fontSize: 14, minHeight: 32, color: 'var(--sub)' }} onClick={() => setSheet({ remove: r.id })}>
                         Sil
                       </button>
@@ -196,6 +202,18 @@ export default function ActivityPage() {
           submitLabel="Yaptım"
           onClose={() => setSheet(null)}
           onSave={(d) => act(() => activityApi.report(a.id, { ...d, todoId: sheet.todo.id }), { msg: 'Yapılanlara geçti', sound: 'done' })}
+        />
+      )}
+      {sheet?.edit && (
+        <ReportSheet
+          title="Paylaşımı düzenle"
+          activityId={a.id}
+          report={sheet.edit}
+          initialNote={sheet.edit.note ?? ''}
+          submitLabel="Kaydet"
+          busyLabel="Kaydediliyor…"
+          onClose={() => setSheet(null)}
+          onSave={(d) => act(() => activityApi.editReport(a.id, sheet.edit.id, d), { msg: 'Paylaşımın güncellendi', sound: 'tap' })}
         />
       )}
       {sheet?.removeTodo && (
@@ -296,26 +314,34 @@ function TodoList({ todos, active, onAdd, onDone, onRemove }) {
   );
 }
 
-// Paylasimin fotografi: ilk gorundugunde yuklenir, sayfa yenilense de tekrar indirilmez
-const photoCache = new Map();
-function ReportPhoto({ activityId, report }) {
-  const [src, setSrc] = useState(() => photoCache.get(report.id) ?? null);
-  const [open, setOpen] = useState(false);
-  const [failed, setFailed] = useState(false);
+// Paylasimin fotografi: ilk gorundugunde yuklenir, sayfa yenilense de tekrar indirilmez.
+// Paylasim duzenlenince (editedAt degisir) yeniden iner. report null ise ya da fotografi yoksa istek atilmaz.
+const photoCache = new Map(); // `${id}:${editedAt}` -> fotograf
+function useReportPhoto(activityId, report) {
+  const id = report?.hasPhoto ? report.id : null;
+  const key = `${id}:${report?.editedAt ?? ''}`;
+  const [got, setGot] = useState(() => ({ key, src: photoCache.get(key) ?? null, failed: false }));
   useEffect(() => {
-    if (src) return;
+    if (!id) return;
+    if (photoCache.has(key)) return setGot({ key, src: photoCache.get(key), failed: false });
     let live = true;
     activityApi
-      .reportPhoto(activityId, report.id)
+      .reportPhoto(activityId, id)
       .then(({ photo }) => {
-        photoCache.set(report.id, photo);
-        if (live) setSrc(photo);
+        photoCache.set(key, photo);
+        if (live) setGot({ key, src: photo, failed: false });
       })
-      .catch(() => live && setFailed(true));
+      .catch(() => live && setGot({ key, src: null, failed: true }));
     return () => {
       live = false;
     };
-  }, [activityId, report.id, src]);
+  }, [activityId, id, key]);
+  return got.key === key ? got : { key, src: null, failed: false };
+}
+
+function ReportPhoto({ activityId, report }) {
+  const { src, failed } = useReportPhoto(activityId, report);
+  const [open, setOpen] = useState(false);
   if (failed) return null;
   const who = report.me ? 'Senin' : report.name;
   return (
@@ -328,9 +354,13 @@ function ReportPhoto({ activityId, report }) {
   );
 }
 
-function ReportSheet({ title = 'Ne yaptın?', initialNote = '', submitLabel = 'Paylaş', onSave, onClose }) {
+// Yeni paylasim ya da (report verilirse) var olanin duzenlenmesi
+function ReportSheet({ title = 'Ne yaptın?', initialNote = '', submitLabel = 'Paylaş', busyLabel = 'Paylaşılıyor…', activityId, report = null, onSave, onClose }) {
   const [note, setNote] = useState(initialNote);
-  const [photo, setPhoto] = useState(null);
+  const [photo, setPhoto] = useState(undefined); // undefined: dokunulmadi, null: kaldirildi
+  const current = useReportPhoto(activityId, report);
+  const keeping = photo === undefined && Boolean(report?.hasPhoto); // paylasimin eski fotografi duruyor
+  const shown = photo ?? (keeping ? current.src : null);
   const [busy, setBusy] = useState(false);
   const [photoError, setPhotoError] = useState('');
   const camera = useRef(null);
@@ -362,9 +392,17 @@ function ReportSheet({ title = 'Ne yaptın?', initialNote = '', submitLabel = 'P
         value={note}
         onChange={(e) => setNote(e.target.value)}
       />
-      {photo ? (
+      {shown || keeping ? (
         <div className="report-photo-preview">
-          <img src={photo} alt="Paylaşıma eklenecek fotoğraf" />
+          {shown ? (
+            <img src={shown} alt="Paylaşımın fotoğrafı" />
+          ) : current.failed ? (
+            <div className="small" style={{ padding: '18px 54px 18px 14px' }}>
+              Fotoğraf şu an gösterilemiyor. Kaydedersen olduğu gibi kalır.
+            </div>
+          ) : (
+            <span className="report-photo-wait" />
+          )}
           <button className="photo-remove" aria-label="Fotoğrafı kaldır" onClick={() => setPhoto(null)}>
             <span aria-hidden="true">×</span>
           </button>
@@ -393,7 +431,7 @@ function ReportSheet({ title = 'Ne yaptın?', initialNote = '', submitLabel = 'P
         Fotoğraf isteğe bağlı; yalnızca grubundakiler görür.
       </div>
       <button className="btn btn-primary" disabled={note.trim().length < 2 || busy} onClick={save}>
-        {busy ? 'Paylaşılıyor…' : submitLabel}
+        {busy ? busyLabel : submitLabel}
       </button>
     </Sheet>
   );

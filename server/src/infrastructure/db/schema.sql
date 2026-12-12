@@ -398,3 +398,6 @@ create table if not exists public.circle_activity_todos (
 create index if not exists circle_activity_todos_activity_idx on public.circle_activity_todos(activity_id, created_at);
 create index if not exists circle_activity_todos_user_idx on public.circle_activity_todos(user_id);
 alter table public.circle_activity_todos enable row level security;
+
+-- Paylasimin son duzenlenme ani (hic duzenlenmediyse bos)
+alter table public.circle_activity_reports add column if not exists edited_at timestamptz;

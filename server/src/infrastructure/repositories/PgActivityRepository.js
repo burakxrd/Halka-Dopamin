@@ -113,7 +113,7 @@ export const makeActivityRepository = (pool) => ({
   // Son 50 rapor, begeni sayisi ve bakan kisinin begenip begenmedigi
   async reports(activityId, viewerId) {
     const { rows } = await pool.query(
-      `select r.id, r.user_id, u.name, to_char(r.day, 'YYYY-MM-DD') as day, r.note, r.created_at, r.photo is not null as has_photo,
+      `select r.id, r.user_id, u.name, to_char(r.day, 'YYYY-MM-DD') as day, r.note, r.created_at, r.edited_at, r.photo is not null as has_photo,
               (select count(*)::int from circle_report_likes l where l.report_id = r.id) as likes,
               exists (select 1 from circle_report_likes l where l.report_id = r.id and l.user_id = $2) as liked
          from circle_activity_reports r join users u on u.id = r.user_id
@@ -128,6 +128,7 @@ export const makeActivityRepository = (pool) => ({
       note: r.note,
       hasPhoto: r.has_photo,
       createdAt: r.created_at,
+      editedAt: r.edited_at,
       likes: r.likes,
       likedByMe: r.liked,
     }));
@@ -204,6 +205,11 @@ export const makeActivityRepository = (pool) => ({
     if (!okId(id)) return null;
     const { rows } = await pool.query('select id, activity_id, user_id from circle_activity_reports where id = $1', [id]);
     return rows[0] ? { id: rows[0].id, activityId: rows[0].activity_id, userId: rows[0].user_id } : null;
+  },
+  // patch: { note } ya da { note, photo }; photo alani yoksa fotografa dokunulmaz
+  async updateReport(id, { note, photo }) {
+    if (photo === undefined) await pool.query('update circle_activity_reports set note = $2, edited_at = now() where id = $1', [id, note]);
+    else await pool.query('update circle_activity_reports set note = $2, photo = $3, edited_at = now() where id = $1', [id, note, photo]);
   },
   async removeReport(id) {
     await pool.query('delete from circle_activity_reports where id = $1', [id]);

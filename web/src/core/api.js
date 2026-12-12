@@ -92,6 +92,7 @@ export const activityApi = {
   addTodo: (id, text) => post(`${A(id)}/todos`, { text }),
   removeTodo: (id, tid) => request(`${A(id)}/todos/${encodeURIComponent(tid)}`, { method: 'DELETE' }),
   report: (id, data) => post(`${A(id)}/reports`, data),
+  editReport: (id, rid, data) => request(`${A(id)}/reports/${encodeURIComponent(rid)}`, { method: 'PATCH', body: data }),
   removeReport: (id, rid) => request(`${A(id)}/reports/${encodeURIComponent(rid)}`, { method: 'DELETE' }),
   like: (id, rid, on) => request(`${A(id)}/reports/${encodeURIComponent(rid)}/like`, { method: 'PUT', body: { on } }),
   reportPhoto: (id, rid) => request(`${A(id)}/reports/${encodeURIComponent(rid)}/photo`),
