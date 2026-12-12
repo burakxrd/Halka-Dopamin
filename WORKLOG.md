@@ -40,6 +40,8 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 - Yeni logo geldi: giriş ekranında, Bugün başlığının solunda ve açılışta. Aydınlık görünümde siyah, koyu görünümde beyaz. Bugün başlığında uygulama ikonu gibi bir kutunun içinde duruyor. Uygulamanın ikonu da (ana ekran, sekme, Android, iPhone) yeni logo oldu.
 - Bütün uygulamadaki kartlar, düğmeler, pencereler ve alt menü daha belirgin bir cam görünümü aldı: çerçeveleri net, sol üst köşelerinde hafif bir parlama var.
 - Uygulama açılırken çıkan söz ekranında artık seçtiğin renk paleti görünüyor, düz renk değil.
+- Birbirini dürtmek artık sonsuza gitmiyor: biri seni geri dürtünce "Ece seni geri dürttü" yazıyor ve yeniden "Geri dürt" çıkmıyor. İstersen Arkadaşlar ekranından yine dürtebilirsin.
+- Ortak projede günde en fazla 10 paylaşım sınırı kalktı.
 - Profil'deki "Sakinleş araçları" satırı kalktı. Dürtü, odak seansı ve 21 günlük program Bugün ekranına kutu olarak eklenebiliyor.
 
 ## 2026-12-11 Cuma — Burak

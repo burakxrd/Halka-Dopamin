@@ -15,7 +15,7 @@ export const USER_RATE_LIMITS = Object.freeze({
   // Mevcut sifreyi isteyen islemler (sifre degistirme, hesap silme): calinmis oturumla sifre tahmini olmasin
   // Ortak proje: ac/duzenle/sil, gorev, paylasim silme; grup kurma ve grup ayarlari
   circleWrite: { windowMs: HOUR, max: 60 },
-  reportCreate: { windowMs: HOUR, max: 30 }, // paylasim (fotograf tasiyabilir)
+  reportCreate: { windowMs: HOUR, max: 30 }, // paylasim (fotograf tasiyabilir); gunluk sinir yok, seri istegi bu durdurur
   reminderWrite: { windowMs: HOUR, max: 60 }, // hatirlatici ekle/duzenle/sil
   habitLog: { windowMs: MINUTE, max: 120 }, // isaretleme: sayacli aliskanlikta art arda dokunulur
   habitWrite: { windowMs: HOUR, max: 120 }, // aliskanlik/kategori/gun/seri/tercih yazma

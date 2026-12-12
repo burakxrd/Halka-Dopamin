@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { Activity } from '../src/domain/Activity.js';
 import { headToHead, scoreboard } from '../src/domain/games/score.js';
 import { makeActivityUseCases } from '../src/application/circle/activityUseCases.js';
-import { REPORT_MAX_PER_DAY, TODO_MAX, TODO_MAX_OPEN } from '../src/domain/Activity.js';
+import { TODO_MAX, TODO_MAX_OPEN } from '../src/domain/Activity.js';
 import { makeGameUseCases } from '../src/application/games/gameUseCases.js';
 import { makeHabitUseCases } from '../src/application/habits/habitUseCases.js';
 import { HABIT_LIMIT } from '../src/domain/Habit.js';
@@ -67,9 +67,7 @@ function makeActivities() {
       reports
         .filter((r) => r.activityId === id)
         .map((r) => ({ ...r, name: r.userId })),
-    addReport: async (id, userId, r, maxPerDay) => {
-      // Gercek repo sayimi kilit altinda yapar; burada ayni kural
-      if (reports.filter((x) => x.activityId === id && x.userId === userId && x.day === r.day).length >= maxPerDay) return null;
+    addReport: async (id, userId, r) => {
       if (r.todoId) {
         const i = todos.findIndex((t) => t.id === r.todoId && t.activityId === id);
         if (i < 0) return false;
@@ -196,14 +194,12 @@ test('yapilacaklar: herkes ekler; yapilan madde listeden cikip yapilanlara gecer
   assert.equal((await uc.get('a', id)).reports.length, 1);
 });
 
-test('yapilacaklar: gecersiz ya da gunluk siniri asan paylasimda madde listede kalir', async () => {
+test('yapilacaklar: gecersiz paylasimda madde listede kalir', async () => {
   const { uc } = workspace();
   const { id } = await uc.create('a', { title: 'Geri dönüşüm haritası', description: DESC });
   const { id: tid } = await uc.addTodo('a', id, { text: 'Afiş tasarla' });
   await assert.rejects(uc.report('a', id, { note: ' ', todoId: tid }), bad);
   await assert.rejects(uc.report('a', id, { note: 'Tamam', todoId: 5 }), bad);
-  for (let i = 0; i < REPORT_MAX_PER_DAY; i++) await uc.report('a', id, { note: `Adım ${i}` });
-  await assert.rejects(uc.report('a', id, { note: 'Afiş tasarla', todoId: tid }), code('TOO_MANY'));
   assert.equal((await uc.get('a', id)).todos.length, 1);
 });
 
@@ -263,10 +259,9 @@ test('ortak proje: arkadas bildirimini kapatana gitmez; reddedilen paylasim bild
   await flush();
   assert.deepEqual(sent, []);
 
-  for (let i = 0; i < REPORT_MAX_PER_DAY; i++) await uc.report('a', id, { note: `Adım ${i}` });
-  await assert.rejects(uc.report('a', id, { note: 'Bir fazla' }), code('TOO_MANY'));
+  await uc.report('a', id, { note: 'Adım' });
   await flush();
-  assert.deepEqual(sent, Array(REPORT_MAX_PER_DAY).fill('c'));
+  assert.deepEqual(sent, ['c']);
 });
 
 test('ortak proje: bildirim hatasi paylasimi ve diger uyelerin bildirimini bozmaz', async (t) => {
@@ -467,10 +462,9 @@ test('ortak proje: bilgilerini herkes duzenler; bitirme, yeniden acma ve silme a
   await assert.rejects(uc.update('b', id, { status: 'active' }), bad);
 });
 
-test('ortak proje: kisi basina projede gunde en fazla REPORT_MAX_PER_DAY paylasim', async () => {
+test('ortak proje: gunluk paylasim siniri yok', async () => {
   const { uc } = workspace();
   const { id } = await uc.create('a', { title: 'Geri dönüşüm haritası', description: DESC });
-  for (let i = 0; i < REPORT_MAX_PER_DAY; i++) await uc.report('b', id, { note: `not ${i}` });
-  await assert.rejects(uc.report('b', id, { note: 'bir tane daha' }), (e) => e.code === 'TOO_MANY');
-  await uc.report('a', id, { note: 'baskasi paylasabilir' }); // sinir kisi basina
+  for (let i = 0; i < 25; i++) await uc.report('b', id, { note: `not ${i}` });
+  assert.equal((await uc.get('a', id)).reports.length, 25);
 });

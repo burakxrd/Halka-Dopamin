@@ -31,19 +31,20 @@ export const makeCircleUseCases = ({ circles, habits, cravings, prefs, push, tim
   };
 
   // Durtulen kisinin telefonuna bildirim. Beklenmez: gonderim hatasi durtmeyi bozmaz.
-  const notifyPoke = (to, from, fromName, message) => {
+  // Geri durtmeye "Geri durt" onerilmez: yoksa iki kisi birbirini sonsuza kadar durter.
+  const notifyPoke = (to, from, fromName, message, reply) => {
     if (!push) return;
     (async () => {
       const p = prefs ? Prefs.withDefaults(await prefs.get(to)) : PREF_DEFAULTS;
       if (!p.notifCircle) return;
       // "Geri durt" eylemi destekleyen tarayicilarda bildirimin uzerinde cikar (sw.js). from: kime geri durtulecek
       await push.send(to, {
-        title: `${firstName(fromName)} seni dürttü`,
+        title: `${firstName(fromName)} seni ${reply ? 'geri ' : ''}dürttü`,
         body: message ?? POKE_DEFAULT_MESSAGE,
         url: '/arkadaslar',
         tag: 'poke',
         from,
-        actions: [{ action: 'poke-back', title: 'Geri dürt' }],
+        actions: reply ? [] : [{ action: 'poke-back', title: 'Geri dürt' }],
       });
     })().catch((err) => console.error('Durtme bildirimi:', err.message));
   };
@@ -143,7 +144,7 @@ export const makeCircleUseCases = ({ circles, habits, cravings, prefs, push, tim
       return {
         pokes: pokes.map((x) => firstName(x.name)),
         // Uygulama ici dürtü bildirimi: kim, fotograf ozeti (fotograf ayri uctan), ne zaman
-        pokers: pokes.map((x) => ({ id: x.userId, name: firstName(x.name), avatarKey: x.avatarKey ?? null, at: new Date(x.at).toISOString() })),
+        pokers: pokes.map((x) => ({ id: x.userId, name: firstName(x.name), avatarKey: x.avatarKey ?? null, at: new Date(x.at).toISOString(), reply: x.reply })),
         turns,
       };
     },
@@ -155,8 +156,9 @@ export const makeCircleUseCases = ({ circles, habits, cravings, prefs, push, tim
       if (to === userId) throw ValidationError('Kendini dürtemezsin.');
       const members = await circles.members(m.circleId);
       if (!members.some((p) => p.userId === to)) throw ValidationError('Bu kişi arkadaş grubunda değil.');
-      if (!(await circles.poke(m.circleId, userId, to))) throw ValidationError('Bu arkadaşını az önce dürttün. 30 dakikada bir dürtebilirsin.');
-      notifyPoke(to, userId, members.find((p) => p.userId === userId)?.name ?? 'Bir arkadaşın', text);
+      const sent = await circles.poke(m.circleId, userId, to);
+      if (!sent) throw ValidationError('Bu arkadaşını az önce dürttün. 30 dakikada bir dürtebilirsin.');
+      notifyPoke(to, userId, members.find((p) => p.userId === userId)?.name ?? 'Bir arkadaşın', text, sent.reply);
     },
     seePokes: (userId) => circles.seePokes(userId),
 
