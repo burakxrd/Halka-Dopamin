@@ -512,7 +512,7 @@ a:active, button:active:not(:disabled) { transform: scale(0.96); opacity: 0.85; 
 .solo-stats b { display: block; font-size: 22px; color: var(--text); font-variant-numeric: tabular-nums; }
 
 /* ---- Acilis sozu ---- */
-.quote-splash { width: 100%; min-height: 100dvh; border: 0; background: var(--bg); color: var(--text); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; padding: 32px 28px; text-align: center; }
+.quote-splash { width: 100%; min-height: 100dvh; border: 0; background: transparent; color: var(--text); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; padding: 32px 28px; text-align: center; }
 .quote-splash > * { animation: tin 0.9s var(--ease) both; }
 .quote-splash figure { margin: 0; display: flex; flex-direction: column; gap: 14px; max-width: 340px; animation-delay: 0.15s; }
 .quote-splash blockquote { margin: 0; font-size: 26px; font-weight: 600; line-height: 1.35; letter-spacing: -0.3px; }

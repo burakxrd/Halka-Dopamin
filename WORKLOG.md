@@ -39,6 +39,7 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 - Arkadaşlar ekranındaki "Oyunlar" bölümü artık kapatılıp açılabiliyor. Kapatan kişiye kimse yeni oyun açamıyor, süren oyunları rakibinden de gizleniyor, skor tablosunda görünmüyor. Oyunlar ve skor silinmiyor, açınca geri geliyor.
 - Yeni logo geldi: giriş ekranında, Bugün başlığının solunda ve açılışta. Aydınlık görünümde siyah, koyu görünümde beyaz. Bugün başlığında uygulama ikonu gibi bir kutunun içinde duruyor. Uygulamanın ikonu da (ana ekran, sekme, Android, iPhone) yeni logo oldu.
 - Bütün uygulamadaki kartlar, düğmeler, pencereler ve alt menü daha belirgin bir cam görünümü aldı: çerçeveleri net, sol üst köşelerinde hafif bir parlama var.
+- Uygulama açılırken çıkan söz ekranında artık seçtiğin renk paleti görünüyor, düz renk değil.
 - Profil'deki "Sakinleş araçları" satırı kalktı. Dürtü, odak seansı ve 21 günlük program Bugün ekranına kutu olarak eklenebiliyor.
 
 ## 2026-12-11 Cuma — Burak

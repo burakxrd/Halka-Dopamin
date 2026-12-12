@@ -23,10 +23,13 @@ export const LogoMark = ({ size = 74, label = 'halka' }) => (
 );
 
 export const Splash = () => (
-  <div className="splash" role="status" aria-label="Yükleniyor">
-    <LogoMark size={104} />
-    <div style={{ animationDelay: '.12s' }}>halka</div>
-  </div>
+  <>
+    <GlowBackground />
+    <div className="splash" role="status" aria-label="Yükleniyor">
+      <LogoMark size={104} />
+      <div style={{ animationDelay: '.12s' }}>halka</div>
+    </div>
+  </>
 );
 
 // Butun ekranlar cam dilde: arkada renkli isiklar (GlowBackground). glass={false} duz zemin ister.
