@@ -84,10 +84,19 @@ export const makeActivityUseCases = ({ circles, activities, timezone }) => {
         tasks: members.map((p) => {
           const t = tasks.find((x) => x.userId === p.userId);
           const s = stats.find((x) => x.userId === p.userId);
-          return { id: p.userId, name: names.get(p.userId), me: p.userId === userId, task: t?.task ?? null, done: t?.done ?? false, count: s?.count ?? 0 };
+          return {
+            id: p.userId,
+            name: names.get(p.userId),
+            avatarKey: p.avatarKey ?? null, // fotografin ozeti; kendisi /circle/avatars ucundan iner
+            me: p.userId === userId,
+            task: t?.task ?? null,
+            done: t?.done ?? false,
+            count: s?.count ?? 0,
+          };
         }),
         reports: reports.map((r) => ({
           id: r.id,
+          userId: r.userId,
           name: names.get(r.userId) ?? firstName(r.name),
           me: r.userId === userId,
           day: r.day,

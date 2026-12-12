@@ -720,6 +720,7 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .small-pill { min-height: 40px; align-self: flex-start; font-size: 14px; margin-top: auto; }
 .avatars-row { display: flex; }
 .avatars-row span { width: 34px; height: 34px; border-radius: 50%; color: #fff; font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center; border: 2px solid var(--glass-border); }
+.avatars-row img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
 .avatars-row span + span { margin-left: -9px; }
 .avatars-row .empty { background: var(--track); color: var(--sub); }
 .blk-breath { border: 1px solid var(--glass-border); cursor: pointer; align-items: flex-start; }
