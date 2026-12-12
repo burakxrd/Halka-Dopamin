@@ -186,7 +186,7 @@ export default function ActivityPage() {
                       {r.editedAt && ' · mesaj düzenlendi'}
                     </span>
                   </span>
-                  {r.me ? (
+                  {r.me && (
                     <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 2 }}>
                       <button className="nav-btn" style={{ fontSize: 14, minHeight: 32 }} onClick={() => setSheet({ edit: r })}>
                         Düzenle
@@ -194,23 +194,7 @@ export default function ActivityPage() {
                       <button className="nav-btn" style={{ fontSize: 14, minHeight: 32, color: 'var(--sub)' }} onClick={() => setSheet({ remove: r.id })}>
                         Sil
                       </button>
-                      {r.likes > 0 && (
-                        <span className="small" style={{ display: 'flex', alignItems: 'center', gap: 3, color: '#ff375f' }}>
-                          <Sf name="heart" size={14} stroke={2} style={{ fill: 'currentColor' }} />
-                          {r.likes}
-                        </span>
-                      )}
                     </span>
-                  ) : (
-                    <button
-                      className="like-btn"
-                      aria-pressed={r.likedByMe}
-                      aria-label={r.likedByMe ? 'Beğeniyi geri al' : 'Beğen'}
-                      onClick={() => act(() => activityApi.like(a.id, r.id, !r.likedByMe), { sound: r.likedByMe ? null : 'pop', close: false })}
-                    >
-                      <Sf name="heart" size={18} stroke={2} style={r.likedByMe ? { fill: 'currentColor' } : undefined} />
-                      {r.likes > 0 && r.likes}
-                    </button>
                   )}
                 </div>
               ))}

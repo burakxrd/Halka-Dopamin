@@ -553,8 +553,6 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .todo-add { display: flex; gap: 8px; padding: 12px 16px; }
 .todo-add .input-plain { flex: 1; min-width: 0; height: 46px; }
 .todo-add .btn { width: auto; height: 46px; padding: 0 18px; flex: none; }
-.like-btn { display: flex; align-items: center; justify-content: center; gap: 4px; min-width: 44px; min-height: 36px; border: 0; background: transparent; color: var(--sub); font-size: 14px; font-weight: 600; }
-.like-btn[aria-pressed="true"] { color: #ff375f; }
 
 /* Oyun skorlari */
 .score-row { display: grid; grid-template-columns: 22px 1fr 28px 28px 28px 44px; align-items: center; gap: 6px; min-height: 46px; padding: 0 16px; border-bottom: 1px solid var(--line); font-size: 16px; text-align: center; font-variant-numeric: tabular-nums; }
@@ -638,6 +636,11 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .reminder-card { display: flex; flex-direction: column; gap: 12px; }
 .reminder-note { font-size: 17px; font-weight: 500; line-height: 1.4; padding: 12px 14px; border-radius: 12px; background: rgba(255,159,10,.12); border-left: 4px solid #ff9f0a; overflow-wrap: anywhere; }
 .reminder-btn { flex: 1; height: 42px; background: var(--field); color: var(--acc); font-size: 15px; font-weight: 600; }
+.reminder-row { display: block; width: 100%; border-top: 0; border-right: 0; border-bottom: 0; color: var(--text); text-align: left; font-family: inherit; }
+.reminder-list { display: flex; flex-direction: column; gap: 8px; max-height: 272px; overflow-y: auto; border-radius: 12px; } /* ~3 hatirlatici; fazlasi icinde kayar */
+.reminder-row { flex-shrink: 0; }
+.reminder-card > .reminder-btn { flex: none; }
+.reminder-when { width: 100%; min-width: 0; -webkit-appearance: none; appearance: none; }
 .reminder-layer { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 24px; background: var(--scrim); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: hfade .25s ease both; }
 .reminder-pop { width: 100%; max-width: 360px; background: var(--card); border-radius: 26px; padding: 26px 22px 16px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; box-shadow: 0 24px 70px rgba(0,0,0,.35); animation: reminderin .45s var(--ease) both; }
 .reminder-bell { width: 64px; height: 64px; border-radius: 50%; background: #ff9f0a; color: #fff; display: flex; align-items: center; justify-content: center; margin-bottom: 4px; animation: ring 1s .3s ease-in-out 1; }
@@ -753,7 +756,6 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .habits-head { display: flex; align-items: center; gap: 14px; padding-bottom: 8px; }
 .habits-head h2 { flex: 1; font-size: 19px; font-weight: 800; margin: 0; }
 .habits-link { font-size: 15px; font-weight: 700; min-height: 36px; display: flex; align-items: center; color: var(--sub); }
-.habits-link.grad-text { color: transparent; }
 .ghabit-list { display: flex; flex-direction: column; }
 .ghabit { position: relative; display: flex; align-items: center; gap: 14px; min-height: 66px; padding: 8px 0; border-top: 1px solid var(--line); }
 .ghabit .txt { flex: 1; min-width: 0; background: none; border: 0; padding: 0; text-align: left; color: var(--text); cursor: pointer; }

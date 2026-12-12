@@ -99,7 +99,7 @@ export const makeActivityUseCases = ({ circles, activities, prefs, push, timezon
         circles.members(m.circleId),
         activities.stats([a.id]),
         activities.tasks(a.id),
-        activities.reports(a.id, userId),
+        activities.reports(a.id),
         activities.todos(a.id),
       ]);
       const names = new Map(members.map((p) => [p.userId, firstName(p.name)]));
@@ -136,8 +136,6 @@ export const makeActivityUseCases = ({ circles, activities, prefs, push, timezon
           day: r.day,
           note: r.note,
           hasPhoto: Boolean(r.hasPhoto ?? r.photo), // fotograf ayri yuklenir (sayfa hizli acilsin)
-          likes: r.likes,
-          likedByMe: r.likedByMe,
           createdAt: r.createdAt,
           editedAt: r.editedAt ? new Date(r.editedAt).toISOString() : null, // istemci fotografi buna gore yeniler
         })),
@@ -238,14 +236,6 @@ export const makeActivityUseCases = ({ circles, activities, prefs, push, timezon
       const r = await activities.getReport(reportId);
       if (!r || r.activityId !== a.id || r.userId !== userId) throw ValidationError('Paylaşım bulunamadı.');
       await activities.removeReport(r.id);
-    },
-
-    async like(userId, id, reportId, { on = true } = {}) {
-      const { a } = await load(userId, id);
-      const r = await activities.getReport(reportId);
-      if (!r || r.activityId !== a.id) throw ValidationError('Paylaşım bulunamadı.');
-      if (r.userId === userId) throw ValidationError('Kendi paylaşımını beğenemezsin.');
-      await activities.setLike(r.id, userId, Boolean(on));
     },
   };
 };

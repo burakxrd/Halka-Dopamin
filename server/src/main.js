@@ -33,6 +33,9 @@ import { makeGetCurrentUser } from './application/auth/getCurrentUser.js';
 import { makeRequestPasswordReset, makeResetPassword } from './application/auth/passwordReset.js';
 import { makePushRepository } from './infrastructure/repositories/PgPushRepository.js';
 import { makePushSender } from './infrastructure/push/webPushSender.js';
+import { makeReminderRepository } from './infrastructure/repositories/PgReminderRepository.js';
+import { makeReminderUseCases } from './application/reminders/reminderUseCases.js';
+import { makeReminderNotifier } from './application/reminders/reminderNotifier.js';
 import { createApp } from './presentation/http/app.js';
 
 const pushSubscriptions = makePushRepository(pool);
@@ -48,6 +51,7 @@ const deps = {
   circles: makeCircleRepository(pool),
   activities: makeActivityRepository(pool),
   games: makeGameRepository(pool),
+  reminders: makeReminderRepository(pool),
   push: makePushSender({ vapid: config.vapid, subscriptions: pushSubscriptions }),
   timezone: config.timezone,
   codeSecret: config.codeSecret,
@@ -79,6 +83,7 @@ const useCases = {
   circle: makeCircleUseCases(deps),
   activities: makeActivityUseCases(deps),
   games: makeGameUseCases(deps),
+  reminders: makeReminderUseCases(deps),
 };
 
 const app = createApp({
@@ -107,6 +112,23 @@ pool
     console.error(`Veritabanina baglanilamadi: ${err.message}`);
     console.error('.env icindeki DATABASE_URL ve DB_PASSWORD degerlerini kontrol et (Supabase > Connect > Session pooler).');
   });
+
+// Hatirlatici bildirimleri: 30 saniyede bir vakti gelenlere bakilir (kismi index, tek kisa sorgu).
+// Yalnizca canlida: gelistirici bilgisayari ayni veritabanina bagliyken bildirimi alip gondermeden tuketmesin.
+if (process.env.NODE_ENV === 'production' && deps.push.publicKey) {
+  const notify = makeReminderNotifier(deps);
+  let running = false;
+  setInterval(async () => {
+    if (running) return;
+    running = true;
+    try {
+      await notify();
+    } catch (err) {
+      console.error('Hatirlatici taramasi:', err.message); // sonraki turda yeniden denenir
+    }
+    running = false;
+  }, 30_000).unref();
+}
 
 // Duzgun kapanis: acik istekler bitsin, baglanti havuzu kapansin
 const shutdown = () => {

@@ -32,6 +32,10 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 - Ortak projenin konusunu, tanımını ve bitiş tarihini artık gruptaki herkes düzenleyebiliyor. Projeyi bitirmek ve silmek yine yalnızca projeyi açan kişide.
 - Ortak proje sayfasına sütun grafiği geldi: kimin kaç paylaşım yaptığı, altında profil fotoğrafıyla görünüyor.
 - Ortak projeler Bugün ekranına kart olarak eklenebiliyor: "Düzenle"ye, sonra artıya basıp istediğin projeyi seçiyorsun. Her proje ayrı bir kart; tek tek taşınıyor, genişletiliyor ve kaldırılıyor. Yeni açılan proje kendiliğinden gelmiyor, biten projenin kartı gizleniyor. "Nefes" ve "Günün sözü" kutuları kalktı.
+- "Hatırlat" kutusunda artık ne zaman hatırlatılacağını seçebiliyorsun ve birden fazla hatırlatıcı ekleyebiliyorsun (en fazla 20). Telefona 1 gün önce, 1 saat önce ve tam vaktinde bildirim geliyor; vakti gelen not uygulamada da ekranın ortasında çıkıyor, oradan ertelenebiliyor. Harf sayacı kalktı.
+- Ortak projedeki paylaşımlarda beğenme (kalp) kalktı.
+- Bugün ekranındaki Alışkanlıklar kutusunda "Ekle" ve "Tümü" yerine tek "Düzenle" düğmesi var. Yeni alışkanlık oradan ekleniyor.
+- Bugün ekranındaki "Günü değerlendir" artık akşam 20:00'den sonra çıkıyor.
 - Profil'deki "Sakinleş araçları" satırı kalktı. Dürtü, odak seansı ve 21 günlük program Bugün ekranına kutu olarak eklenebiliyor.
 
 ## 2026-12-11 Cuma — Burak

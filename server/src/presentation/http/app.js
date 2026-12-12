@@ -10,6 +10,7 @@ import { makeProgressRoutes } from './progressRoutes.js';
 import { makeProfileRoutes } from './profileRoutes.js';
 import { makeCircleRoutes } from './circleRoutes.js';
 import { makeGameRoutes } from './gameRoutes.js';
+import { makeReminderRoutes } from './reminderRoutes.js';
 import { makePushRoutes } from './pushRoutes.js';
 import { makeRequireAuth } from './requireAuth.js';
 import { makeRateLimit, makeUserRateLimit } from './rateLimit.js';
@@ -91,6 +92,7 @@ export const createApp = ({ useCases, appleConfig = {}, ping, staticDir, trustPr
     inviteTry: userLimit('inviteTry'),
     circleWrite: userLimit('circleWrite'),
     reportCreate: userLimit('reportCreate'),
+    reminderWrite: userLimit('reminderWrite'),
     habitLog: userLimit('habitLog'),
     habitWrite: userLimit('habitWrite'),
     cravingWrite: userLimit('cravingWrite'),
@@ -112,6 +114,7 @@ export const createApp = ({ useCases, appleConfig = {}, ping, staticDir, trustPr
   app.use('/api/games', requireAuth, makeGameRoutes({ games: useCases.games, limits }));
   app.use('/api/profile', requireAuth, makeProfileRoutes({ profile: useCases.profile, limit, limits }));
   if (push && pushSubscriptions) app.use('/api/push', requireAuth, makePushRoutes({ push, subscriptions: pushSubscriptions, limits }));
+  app.use('/api/reminders', requireAuth, makeReminderRoutes({ reminders: useCases.reminders, limits }));
   app.use('/api/progress', requireAuth, makeProgressRoutes({ progress: useCases.progress }));
   app.use('/api', requireAuth, makeHabitRoutes({ habits: useCases.habits, limits }));
   app.use('/api', (_req, res) => res.status(404).json({ error: 'Bulunamadı.' }));

@@ -307,6 +307,7 @@ create table if not exists public.circle_activity_reports (
 alter table public.circle_activity_reports add column if not exists photo text;
 create index if not exists circle_activity_reports_activity_idx on public.circle_activity_reports(activity_id, created_at desc);
 
+-- Artik kullanilmiyor: paylasimlarda begeni kaldirildi, eski kayitlar duruyor
 create table if not exists public.circle_report_likes (
   report_id uuid not null references public.circle_activity_reports(id) on delete cascade,
   user_id   uuid not null references public.users(id) on delete cascade,
@@ -401,3 +402,16 @@ alter table public.circle_activity_todos enable row level security;
 
 -- Paylasimin son duzenlenme ani (hic duzenlenmediyse bos)
 alter table public.circle_activity_reports add column if not exists edited_at timestamptz;
+
+-- Hatirlaticilar: not ve hatirlatilacagi an. next_notify_at: telefona gidecek siradaki bildirim (kalmadiysa bos)
+create table if not exists public.reminders (
+  id             uuid primary key default gen_random_uuid(),
+  user_id        uuid not null references public.users(id) on delete cascade,
+  text           text not null check (char_length(text) between 1 and 140), -- REMINDER_TEXT_MAX
+  remind_at      timestamptz not null,
+  next_notify_at timestamptz,
+  created_at     timestamptz not null default now(),
+  unique (user_id, remind_at, text) -- ayni hatirlatici iki kez eklenmesin
+);
+create index if not exists reminders_notify_idx on public.reminders(next_notify_at) where next_notify_at is not null;
+alter table public.reminders enable row level security;

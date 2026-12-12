@@ -37,7 +37,6 @@ export const makeCircleRoutes = ({ circle, activities, limit, limits }) => {
     res.set('Cache-Control', 'no-store');
     res.json(await act.photo(req.userId, req.params.id, req.params.rid));
   });
-  r.put('/activities/:id/reports/:rid/like', limits.circleWrite, async (req, res) => ok(res, await act.like(req.userId, req.params.id, req.params.rid, req.body)));
   r.patch('/me', limits.circleWrite, async (req, res) => ok(res, await circle.updateMe(req.userId, req.body)));
   r.delete('/me', limits.circleWrite, async (req, res) => ok(res, await circle.leave(req.userId)));
 
