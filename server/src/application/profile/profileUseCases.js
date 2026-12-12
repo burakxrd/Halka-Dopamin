@@ -7,7 +7,7 @@ import { todayIn } from '../../domain/dates.js';
 
 const EPOCH = '2000-01-01';
 
-export const makeProfileUseCases = ({ users, resets, emailCodes, mailer, habits, cravings, focus, circles, hasher, tokens, codeSecret, timezone }) => {
+export const makeProfileUseCases = ({ users, resets, emailCodes, mailer, habits, cravings, focus, circles, reminders, hasher, tokens, codeSecret, timezone }) => {
   // Token gecerli ama hesap silinmis olabilir
   const existing = async (userId) => {
     const user = await users.findById(userId);
@@ -113,7 +113,7 @@ export const makeProfileUseCases = ({ users, resets, emailCodes, mailer, habits,
   async exportData(userId) {
     const t = todayIn(timezone);
     const user = await existing(userId);
-    const [cats, active, archived, logs, notes, cravingList, focusList] = await Promise.all([
+    const [cats, active, archived, logs, notes, cravingList, focusList, reminderList] = await Promise.all([
       habits.listCategories(userId),
       habits.list(userId),
       habits.list(userId, { archived: true }),
@@ -121,6 +121,7 @@ export const makeProfileUseCases = ({ users, resets, emailCodes, mailer, habits,
       habits.dayNotes(userId, EPOCH, t),
       cravings.listAll(userId),
       focus.listAll(userId),
+      reminders.list(userId),
     ]);
     const strip = ({ createdDay, ...h }) => h;
     return {
@@ -132,6 +133,7 @@ export const makeProfileUseCases = ({ users, resets, emailCodes, mailer, habits,
       dayNotes: notes,
       cravings: cravingList,
       focusSessions: focusList,
+      reminders: reminderList.map(({ text, remindAt }) => ({ text, remindAt })),
     };
   },
 };

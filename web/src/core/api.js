@@ -88,10 +88,14 @@ export const activityApi = {
   get: (id) => request(A(id)),
   update: (id, patch) => request(A(id), { method: 'PATCH', body: patch }),
   remove: (id) => request(A(id), { method: 'DELETE' }),
-  setTask: (id, task) => request(`${A(id)}/task`, { method: 'PUT', body: task }),
+  setRole: (id, uid, role) => request(`${A(id)}/roles/${encodeURIComponent(uid)}`, { method: 'PUT', body: { role } }),
+  addTodo: (id, text) => post(`${A(id)}/todos`, { text }),
+  // from: ekranda gorunen sahip (bosta ise null); to: yeni sahip, null bosa cikarir
+  assignTodo: (id, tid, from, to) => request(`${A(id)}/todos/${encodeURIComponent(tid)}/assignee`, { method: 'PUT', body: { from, to } }),
+  removeTodo: (id, tid) => request(`${A(id)}/todos/${encodeURIComponent(tid)}`, { method: 'DELETE' }),
   report: (id, data) => post(`${A(id)}/reports`, data),
+  editReport: (id, rid, data) => request(`${A(id)}/reports/${encodeURIComponent(rid)}`, { method: 'PATCH', body: data }),
   removeReport: (id, rid) => request(`${A(id)}/reports/${encodeURIComponent(rid)}`, { method: 'DELETE' }),
-  like: (id, rid, on) => request(`${A(id)}/reports/${encodeURIComponent(rid)}/like`, { method: 'PUT', body: { on } }),
   reportPhoto: (id, rid) => request(`${A(id)}/reports/${encodeURIComponent(rid)}/photo`),
 };
 
@@ -130,6 +134,13 @@ export const progressApi = {
 export const prefsApi = {
   get: () => request('/prefs'),
   update: (patch) => request('/prefs', { method: 'PATCH', body: patch }),
+};
+
+export const remindersApi = {
+  list: () => request('/reminders'),
+  create: (body) => post('/reminders', body),
+  update: (id, body) => request(`/reminders/${id}`, { method: 'PATCH', body }),
+  remove: (id) => request(`/reminders/${id}`, { method: 'DELETE' }),
 };
 
 export const focusApi = {

@@ -24,8 +24,6 @@
   --hi: inset 0 1px 0 rgba(255, 255, 255, 0.9);
   --strong-bg: #111114;
   --strong-fg: #ffffff;
-  --logo-stroke: #1e2145;
-  --ring-shadow: 0 10px 40px rgba(255, 80, 90, 0.22);
   --bottom-fade: rgba(118, 118, 128, 0.12);
   --teal: #0e7490; /* sakinlik vurgusu: "Kendine notun", nefes ilerlemesi */
   --ring-hole: #ffffff; /* nefes halkasinin ici */
@@ -35,14 +33,19 @@
   --focus-inner: rgba(255, 255, 255, 0.5); /* odak halkasinin ici */
   --ease: cubic-bezier(0.32, 0.72, 0, 1);
   /* Cam dil */
-  --grad: linear-gradient(135deg, #c47be0, #ff6680, #ffa057); /* logo: halka, ana dugme, seri, + Ekle */
+  --grad: linear-gradient(135deg, #c47be0, #ff6680, #ffa057); /* halka, ana dugme, seri, + Ekle */
   --grad-a: #c47be0;
   --grad-b: #ff6680;
   --grad-c: #ffa057;
-  --glass-fill: rgba(255, 255, 255, 0.58);
-  --glass-border: rgba(255, 255, 255, 0.85);
-  --glass-hi: inset 0 1px 0 rgba(255, 255, 255, 0.95);
-  --glass-shadow: 0 8px 28px rgba(40, 50, 90, 0.08);
+  /* cam = zemin + sol ust kosede parlama + net cerceve. Parlama px ile sinirli: buyuk kartta da kosede kalir */
+  --glass-base: rgba(255, 255, 255, 0.42);
+  --glass-shine: linear-gradient(145deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0) 150px);
+  --glass-shine-sm: linear-gradient(145deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.1) 48px); /* dugme, hap, avatar */
+  --glass-fill: var(--glass-shine), var(--glass-base);
+  --glass-fill-sm: var(--glass-shine-sm), var(--glass-base);
+  --glass-border: rgba(255, 255, 255, 0.95);
+  --glass-hi: inset 0 0 0 0.5px rgba(255, 255, 255, 0.9), 0 0 0 0.5px rgba(40, 50, 90, 0.12);
+  --glass-shadow: 0 8px 24px rgba(40, 50, 90, 0.12);
   --glass-solid: #ffffff; /* "seffafligi azalt" acikken */
   /* palet (core/glow.js) <html>'e --glow-l-N ve --glow-d-N yazar; yoksa Aurora */
   --glow-1: var(--glow-l-1, #8eebdd);
@@ -73,8 +76,6 @@
   --hi: inset 0 1px 0 rgba(255, 255, 255, 0.16);
   --strong-bg: #ffffff;
   --strong-fg: #000000;
-  --logo-stroke: #f2f2f7;
-  --ring-shadow: 0 10px 40px rgba(255, 80, 90, 0.35);
   --bottom-fade: rgba(0, 0, 0, 0.85);
   --teal: #5ac8fa;
   --ring-hole: #000000;
@@ -82,9 +83,13 @@
   --scrim: rgba(0, 0, 0, 0.55);
   --seg-in-card: #1c1c1e;
   --focus-inner: rgba(255, 255, 255, 0.06);
-  --glass-fill: rgba(18, 22, 40, 0.38);
-  --glass-border: rgba(255, 255, 255, 0.16);
-  --glass-hi: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  --glass-base: rgba(18, 22, 40, 0.38);
+  --glass-shine: linear-gradient(145deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.02) 150px);
+  --glass-shine-sm: linear-gradient(145deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.04) 48px);
+  --glass-fill: var(--glass-shine), var(--glass-base);
+  --glass-fill-sm: var(--glass-shine-sm), var(--glass-base);
+  --glass-border: rgba(255, 255, 255, 0.24);
+  --glass-hi: inset 0 1px 0 rgba(255, 255, 255, 0.24);
   --glass-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
   --glass-solid: #161a28;
   --glow-1: var(--glow-d-1, #14c8b4);
@@ -167,10 +172,6 @@ a:active, button:active:not(:disabled) { transform: scale(0.96); opacity: 0.85; 
 .divider span { flex: 1; height: 1px; background: var(--line); }
 .back { align-self: flex-start; min-height: 44px; display: flex; align-items: center; gap: 2px; color: var(--acc); font-size: 17px; margin-left: -6px; }
 
-/* ---- Logo ---- */
-.logo-ring { position: relative; width: 96px; height: 96px; flex: none; }
-.logo-ring::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 210deg, #ff8f5e, #ff5f8f, #b46ef0, #ff8f5e); box-shadow: var(--ring-shadow); -webkit-mask: radial-gradient(circle, transparent 43px, #000 43.5px); mask: radial-gradient(circle, transparent 43px, #000 43.5px); }
-.logo-ring > svg { position: absolute; inset: 11px; }
 .wordmark { font-size: 36px; font-weight: 700; letter-spacing: -0.5px; margin-top: 6px; }
 .splash { min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; font-size: 30px; font-weight: 700; letter-spacing: -0.4px; }
 .splash > * { animation: lgin 0.7s var(--ease) both; }
@@ -249,7 +250,7 @@ a:active, button:active:not(:disabled) { transform: scale(0.96); opacity: 0.85; 
 /* ---- Alttan acilan pencere ---- */
 .sheet-layer { position: fixed; inset: 0; z-index: 20; display: flex; align-items: flex-end; justify-content: center; animation: hfade 0.3s ease both; }
 .sheet-scrim { position: absolute; inset: 0; border: 0; background: var(--scrim); }
-.sheet { position: relative; width: 100%; max-width: 430px; background: var(--glass-sheet, var(--card)); -webkit-backdrop-filter: blur(30px) saturate(1.6); backdrop-filter: blur(30px) saturate(1.6); border-radius: 28px 28px 0 0; border-top: 1px solid var(--edge); padding: 8px 16px calc(40px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 14px; box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.25); animation: sheetup 0.5s var(--ease) both; }
+.sheet { position: relative; width: 100%; max-width: 430px; background: var(--glass-shine), var(--glass-sheet); -webkit-backdrop-filter: blur(30px) saturate(1.6); backdrop-filter: blur(30px) saturate(1.6); border-radius: 28px 28px 0 0; border-top: 1px solid var(--edge); padding: 8px 16px calc(40px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 14px; box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.25); animation: sheetup 0.5s var(--ease) both; }
 .grabber { align-self: center; width: 38px; height: 5px; border-radius: 3px; background: var(--track); }
 
 /* ---- Odak ---- */
@@ -469,6 +470,8 @@ a:active, button:active:not(:disabled) { transform: scale(0.96); opacity: 0.85; 
 .friend-head { display: flex; align-items: center; gap: 14px; }
 .friend-actions { display: flex; gap: 8px; }
 .friend-actions .btn { height: 44px; font-size: 15px; background: var(--field); color: var(--acc); }
+/* Basili tutunca metin secimi ve telefon menusu cikmasin */
+.poke-btn { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
 .friend-actions .btn.sent { color: var(--green); opacity: 1; }
 .done-list { display: flex; flex-wrap: wrap; gap: 6px; }
 .done-list span { display: flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 14px; background: var(--field); font-size: 14px; }
@@ -509,7 +512,7 @@ a:active, button:active:not(:disabled) { transform: scale(0.96); opacity: 0.85; 
 .solo-stats b { display: block; font-size: 22px; color: var(--text); font-variant-numeric: tabular-nums; }
 
 /* ---- Acilis sozu ---- */
-.quote-splash { width: 100%; min-height: 100dvh; border: 0; background: var(--bg); color: var(--text); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; padding: 32px 28px; text-align: center; }
+.quote-splash { width: 100%; min-height: 100dvh; border: 0; background: transparent; color: var(--text); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; padding: 32px 28px; text-align: center; }
 .quote-splash > * { animation: tin 0.9s var(--ease) both; }
 .quote-splash figure { margin: 0; display: flex; flex-direction: column; gap: 14px; max-width: 340px; animation-delay: 0.15s; }
 .quote-splash blockquote { margin: 0; font-size: 26px; font-weight: 600; line-height: 1.35; letter-spacing: -0.3px; }
@@ -533,11 +536,27 @@ a:active, button:active:not(:disabled) { transform: scale(0.96); opacity: 0.85; 
 .activity-card { display: flex; flex-direction: column; gap: 10px; }
 button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit; text-align: left; }
 .activity-desc { margin: 0; color: var(--sub); font-size: 15px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+/* Proje sayfasi: kisi basina paylasim sutunlari (sayi ustte, fotograf altta) */
+.share-chart { display: flex; margin: 0; list-style: none; }
+.share-chart li { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; }
+.share-plot { width: 100%; height: 132px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; border-bottom: 1px solid var(--track); margin-bottom: 10px; }
+.share-plot b { font-size: 15px; line-height: 20px; }
+.share-plot i { width: 24px; height: calc(var(--h) * 106px); min-height: 4px; border-radius: 4px 4px 0 0; background: var(--acc); transition: height 0.4s var(--ease); }
+.share-name { max-width: 100%; padding: 0 4px; margin-top: 4px; font-size: 12px; color: var(--sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .activity-desc.full { color: var(--text); font-size: 16px; -webkit-line-clamp: unset; display: block; white-space: pre-line; overflow-wrap: anywhere; }
 .activity-head { display: flex; align-items: center; gap: 12px; width: 100%; padding: 0; border: 0; background: transparent; color: var(--text); font: inherit; text-align: left; }
 .list-row.feed-row { align-items: flex-start; padding: 12px 16px; }
-.like-btn { display: flex; align-items: center; justify-content: center; gap: 4px; min-width: 44px; min-height: 36px; border: 0; background: transparent; color: var(--sub); font-size: 14px; font-weight: 600; }
-.like-btn[aria-pressed="true"] { color: #ff375f; }
+/* Ortak proje: yapilacaklar listesi. Dokunma alani 44, gorunen daire 24 */
+.todo-row { align-items: center; padding: 6px 16px 6px 8px; }
+.todo-owner { color: var(--green); }
+.todo-actions { display: flex; gap: 16px; }
+.todo-actions .nav-btn { font-size: 14px; min-height: 36px; padding: 0; }
+.todo-check { width: 44px; height: 44px; flex: none; display: flex; align-items: center; justify-content: center; border: 0; padding: 0; background: none; }
+.todo-check i { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--sub2); }
+.todo-check:active i { border-color: var(--green); background: var(--green); }
+.todo-add { display: flex; gap: 8px; padding: 12px 16px; }
+.todo-add .input-plain { flex: 1; min-width: 0; height: 46px; }
+.todo-add .btn { width: auto; height: 46px; padding: 0 18px; flex: none; }
 
 /* Oyun skorlari */
 .score-row { display: grid; grid-template-columns: 22px 1fr 28px 28px 28px 44px; align-items: center; gap: 6px; min-height: 46px; padding: 0 16px; border-bottom: 1px solid var(--line); font-size: 16px; text-align: center; font-variant-numeric: tabular-nums; }
@@ -621,6 +640,11 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .reminder-card { display: flex; flex-direction: column; gap: 12px; }
 .reminder-note { font-size: 17px; font-weight: 500; line-height: 1.4; padding: 12px 14px; border-radius: 12px; background: rgba(255,159,10,.12); border-left: 4px solid #ff9f0a; overflow-wrap: anywhere; }
 .reminder-btn { flex: 1; height: 42px; background: var(--field); color: var(--acc); font-size: 15px; font-weight: 600; }
+.reminder-row { display: block; width: 100%; border-top: 0; border-right: 0; border-bottom: 0; color: var(--text); text-align: left; font-family: inherit; }
+.reminder-list { display: flex; flex-direction: column; gap: 8px; max-height: 272px; overflow-y: auto; border-radius: 12px; } /* ~3 hatirlatici; fazlasi icinde kayar */
+.reminder-row { flex-shrink: 0; }
+.reminder-card > .reminder-btn { flex: none; }
+.reminder-when { width: 100%; min-width: 0; -webkit-appearance: none; appearance: none; }
 .reminder-layer { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 24px; background: var(--scrim); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: hfade .25s ease both; }
 .reminder-pop { width: 100%; max-width: 360px; background: var(--card); border-radius: 26px; padding: 26px 22px 16px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; box-shadow: 0 24px 70px rgba(0,0,0,.35); animation: reminderin .45s var(--ease) both; }
 .reminder-bell { width: 64px; height: 64px; border-radius: 50%; background: #ff9f0a; color: #fff; display: flex; align-items: center; justify-content: center; margin-bottom: 4px; animation: ring 1s .3s ease-in-out 1; }
@@ -664,14 +688,14 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 }
 .grad-text { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .grad-btn { border: 0; min-height: 44px; padding: 0 26px; border-radius: 22px; background: var(--grad); color: #fff; font-size: 16px; font-weight: 800; box-shadow: 0 8px 22px rgba(255, 102, 128, 0.35); display: inline-flex; align-items: center; gap: 6px; }
-.glass-pill { min-height: 44px; padding: 0 20px; border-radius: 22px; border: 1px solid var(--glass-border); background: var(--glass-fill); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); color: var(--text); font-size: 16px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
+.glass-pill { min-height: 44px; padding: 0 20px; border-radius: 22px; border: 1px solid var(--glass-border); background: var(--glass-fill-sm); box-shadow: var(--glass-hi); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); color: var(--text); font-size: 16px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
 /* Ilerleme halkasi */
 .pring { position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none; }
-.pring svg { position: absolute; inset: 0; }
+.pring > svg { position: absolute; inset: 0; }
 .pring-arc { transition: stroke-dashoffset 0.4s ease, opacity 0.2s; }
-.pring-in { position: relative; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
+.pring-in { position: relative; display: flex; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
 /* Cam alt menu */
-.glass-tabbar { position: fixed; left: 50%; transform: translateX(-50%); width: min(350px, calc(100% - 80px)); bottom: calc(30px + env(safe-area-inset-bottom)); height: 64px; border-radius: 32px; display: flex; padding: 6px; gap: 4px; z-index: 8; }
+.glass-tabbar { --glass-fill: var(--glass-fill-sm); position: fixed; left: 50%; transform: translateX(-50%); width: min(350px, calc(100% - 80px)); bottom: calc(30px + env(safe-area-inset-bottom)); height: 64px; border-radius: 32px; display: flex; padding: 6px; gap: 4px; z-index: 8; }
 .glass-tabbar a { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 26px; color: var(--text); font-size: 14px; font-weight: 700; transition: background 0.25s, color 0.25s; }
 .glass-tabbar a svg { width: 18px; height: 18px; flex: none; }
 .glass-tabbar a span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -683,7 +707,13 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .today-glass { gap: 12px; }
 .today-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 18px; }
 .today-date { border: 0; background: none; padding: 0; min-height: 28px; color: var(--sub); font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; gap: 4px; }
-.today-title { font-size: 36px; font-weight: 800; letter-spacing: -1.2px; line-height: 1.05; margin: 0; }
+.today-title { display: flex; align-items: center; gap: 0.28em; font-size: 36px; font-weight: 800; letter-spacing: -1.2px; line-height: 1.05; margin: 0; }
+/* Uygulama ikonu gibi kutu: iki temada da cam; logo aydinlikta koyu, koyuda beyaz. Ince cizgi kutuyu arka plandan ayirir. Boyu yaziyla birlikte kuculur. */
+.logo-tile { flex: none; width: 1.08em; height: 1.08em; border-radius: 0.29em; display: grid; place-items: center; background: linear-gradient(145deg, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.18) 65%); -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6); color: #0e0e10; box-shadow: inset 0 0 0 1px var(--glass-border), 0 0 0 0.5px rgba(40, 50, 90, 0.12), 0 4px 12px rgba(40, 50, 90, 0.16); }
+.logo-tile svg { width: auto; height: 0.74em; }
+[data-theme="dark"] .logo-tile { background: linear-gradient(145deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.04) 60%), var(--glass-base); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 4px 12px rgba(0, 0, 0, 0.3); }
+@media (prefers-reduced-transparency: reduce) { .logo-tile, [data-theme="dark"] .logo-tile { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+@media (max-width: 350px) { .today-title { font-size: 28px; } }
 .today-actions { display: flex; align-items: center; gap: 8px; flex: none; }
 .icon-pill { width: 44px; padding: 0; justify-content: center; }
 .today-avatar { overflow: hidden; font-weight: 800; }
@@ -720,25 +750,22 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .small-pill { min-height: 40px; align-self: flex-start; font-size: 14px; margin-top: auto; }
 .avatars-row { display: flex; }
 .avatars-row span { width: 34px; height: 34px; border-radius: 50%; color: #fff; font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center; border: 2px solid var(--glass-border); }
+.avatars-row img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
 .avatars-row span + span { margin-left: -9px; }
 .avatars-row .empty { background: var(--track); color: var(--sub); }
-.blk-breath { border: 1px solid var(--glass-border); cursor: pointer; align-items: flex-start; }
-.breath-dot { align-self: center; width: 44px; height: 44px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, color-mix(in srgb, var(--grad-a) 70%, white), var(--grad-b)); opacity: 0.85; transform: scale(0.7); }
-.breath-dot.go { animation: breathe 8s ease-in-out 1 both; }
-@keyframes breathe { 0% { transform: scale(0.7); } 50% { transform: scale(1.35); } 100% { transform: scale(0.7); } }
 .heat { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 5px; margin-top: auto; }
 .heat i { aspect-ratio: 1; border-radius: 5px; background: var(--track); }
 .heat i.full { background: var(--grad-b); }
 .heat i.mini { background: color-mix(in srgb, var(--grad-b) 45%, transparent); }
 .heat i.today { box-shadow: inset 0 0 0 1.5px var(--grad-b); background: transparent; }
-.blk-quote .quote { margin: auto 0 0; font-size: 19px; font-weight: 700; line-height: 1.35; letter-spacing: -0.3px; }
 .blk-row { min-height: 0; flex-direction: row; align-items: center; gap: 14px; }
+.project-name { font-size: 17px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.project-foot { margin-top: auto; display: flex; flex-direction: column; gap: 4px; }
 /* Aliskanliklar listesi */
 .blk-habits { padding-top: 14px; padding-bottom: 6px; display: flex; flex-direction: column; }
 .habits-head { display: flex; align-items: center; gap: 14px; padding-bottom: 8px; }
 .habits-head h2 { flex: 1; font-size: 19px; font-weight: 800; margin: 0; }
 .habits-link { font-size: 15px; font-weight: 700; min-height: 36px; display: flex; align-items: center; color: var(--sub); }
-.habits-link.grad-text { color: transparent; }
 .ghabit-list { display: flex; flex-direction: column; }
 .ghabit { position: relative; display: flex; align-items: center; gap: 14px; min-height: 66px; padding: 8px 0; border-top: 1px solid var(--line); }
 .ghabit .txt { flex: 1; min-width: 0; background: none; border: 0; padding: 0; text-align: left; color: var(--text); cursor: pointer; }
@@ -752,14 +779,8 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .ghabit .row-menu { right: 0; }
 .blk-habits .group-head { margin-top: 6px; }
 .blk-habits .empty { padding: 8px 0 12px; }
-@media (prefers-reduced-motion: reduce) { .breath-dot.go { animation: none; } }
 .ghabit-list .chain-link { margin: -5px 0 -5px 18px; }
 .today-block:focus-within { z-index: 4; } /* acik satir menusu sonraki kutularin altinda kalmasin */
-/* Nefes tek basina satiri doldurunca: daire solda, yazi sagda */
-.blk-breath.wide { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto 1fr; column-gap: 20px; align-items: center; }
-.blk-breath.wide .blk-head { grid-column: 1 / -1; }
-.blk-breath.wide .breath-dot { width: 64px; height: 64px; margin: 4px 14px; }
-.blk-breath.wide .blk-strong { margin-top: 0; }
 
 /* ---- Pano duzenleme: surukle-birak (3. adim) ---- */
 .today-grid { position: relative; }
@@ -795,13 +816,13 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .banner, .mini-stat, .type-tile, .choice, .row-card { border-radius: 20px; }
 /* Cam icinde cam yok: ic ice kartlar ve alt sayfadaki listeler sade kalir */
 .glass .card, .glass .list-card, .glass .row-card, .card .card, .card .list-card, .card .row-card, .list-card .row-card, .sheet .card, .sheet .list-card, .sheet .choice, .sheet .type-tile {
-  -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none;
+  --glass-fill: var(--glass-base); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none;
 }
 .btn-primary { background: var(--grad); color: #fff; font-weight: 800; box-shadow: 0 8px 22px rgba(255, 102, 128, 0.3); }
 .btn-primary:disabled { box-shadow: none; }
-.avatar, .pill { background: var(--glass-fill); border: 1px solid var(--glass-border); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
+.avatar, .pill { background: var(--glass-fill-sm); border: 1px solid var(--glass-border); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
 .pill { color: var(--text); font-weight: 700; }
-.segmented { background: var(--glass-fill); border: 1px solid var(--glass-border); border-radius: 22px; }
+.segmented { background: var(--glass-fill-sm); border: 1px solid var(--glass-border); border-radius: 22px; }
 .segmented button[aria-pressed="true"] { background: var(--tab-on-bg); color: var(--tab-on-fg); box-shadow: none; }
 .section-label { font-weight: 700; }
 @media (prefers-reduced-transparency: reduce) {
@@ -828,7 +849,6 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .blk-next.compact .grad-btn { align-self: stretch; justify-content: center; padding: 0 12px; }
 .heat.narrow { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .heat.narrow i { border-radius: 4px; }
-.blk-quote.narrow .quote { font-size: 15.5px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
 
 /* Cam dil: kendi stilini tasiyan kalan yuzeyler (oyun kutucuklari, not/istatistik kartlari, ikincil butonlar) */
 .game-tiles button, .note-card, .stat, .btn-plain, .btn-glass, .add-bar {
@@ -839,9 +859,10 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
   box-shadow: var(--glass-hi), var(--glass-shadow);
 }
 .game-tiles button, .note-card, .stat { border-radius: 20px; }
+.btn-plain, .btn-glass, .add-bar { background: var(--glass-fill-sm); }
 /* Acilir menuler ve hatirlatma penceresi: cam ama yazi net okunsun diye neredeyse opak */
 .menu, .row-menu, .reminder-pop {
-  background: var(--glass-sheet);
+  background: var(--glass-shine), var(--glass-sheet);
   -webkit-backdrop-filter: blur(30px) saturate(1.6);
   backdrop-filter: blur(30px) saturate(1.6);
   border: 1px solid var(--glass-border);
@@ -878,7 +899,7 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .poke-layer { position: fixed; left: 0; right: 0; top: calc(env(safe-area-inset-top) + 8px); z-index: 45; display: flex; justify-content: center; padding: 0 12px; pointer-events: none; }
 .poke-card {
   pointer-events: auto; width: 100%; max-width: 406px; border-radius: 24px; padding: 14px 14px 8px;
-  background: var(--poke-fill); -webkit-backdrop-filter: blur(28px) saturate(1.7); backdrop-filter: blur(28px) saturate(1.7);
+  background: var(--glass-shine), var(--poke-fill); -webkit-backdrop-filter: blur(28px) saturate(1.7); backdrop-filter: blur(28px) saturate(1.7);
   border: 1px solid var(--glass-border); box-shadow: var(--glass-hi), 0 18px 48px rgba(10, 10, 40, 0.28);
   display: flex; flex-direction: column; gap: 12px; touch-action: none;
   animation: poke-in 0.55s cubic-bezier(0.34, 1.4, 0.64, 1) both; transition: transform 0.3s var(--ease), opacity 0.3s;
@@ -900,6 +921,7 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .poke-x { width: 32px; height: 32px; border-radius: 50%; border: 0; background: var(--field); color: var(--text); font-size: 20px; line-height: 1; display: flex; align-items: center; justify-content: center; flex: none; align-self: flex-start; position: relative; }
 .poke-x::after { content: ""; position: absolute; inset: -6px; } /* 44 px dokunma alani */
 .poke-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.poke-actions > :only-child { grid-column: 1 / -1; } /* geri durtmede yalniz "Tamam" */
 .poke-actions .grad-btn { justify-content: center; min-height: 44px; font-size: 15px; box-shadow: 0 6px 16px rgba(255, 102, 128, 0.3); }
 .poke-later { min-height: 44px; border: 0; border-radius: 22px; background: var(--field); color: var(--text); font-size: 15px; font-weight: 700; }
 .poke-error { font-size: 13px; color: var(--red); }

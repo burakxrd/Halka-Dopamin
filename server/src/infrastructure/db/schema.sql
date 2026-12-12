@@ -208,6 +208,8 @@ create table if not exists public.circle_pokes (
   seen_at    timestamptz
 );
 create index if not exists circle_pokes_to_idx on public.circle_pokes(to_user, created_at desc);
+-- Geri durtme mi: geri durtmeye yeniden "Geri durt" onerilmez, karsilikli durtme sonsuza gitmez
+alter table public.circle_pokes add column if not exists is_reply boolean not null default false;
 
 create table if not exists public.games (
   id         uuid primary key default gen_random_uuid(),
@@ -307,6 +309,7 @@ create table if not exists public.circle_activity_reports (
 alter table public.circle_activity_reports add column if not exists photo text;
 create index if not exists circle_activity_reports_activity_idx on public.circle_activity_reports(activity_id, created_at desc);
 
+-- Artik kullanilmiyor: paylasimlarda begeni kaldirildi, eski kayitlar duruyor
 create table if not exists public.circle_report_likes (
   report_id uuid not null references public.circle_activity_reports(id) on delete cascade,
   user_id   uuid not null references public.users(id) on delete cascade,
@@ -385,3 +388,48 @@ create unique index if not exists habits_user_active_name_uidx on public.habits
 
 -- Ayni odak seansi iki kez sayilmasin (iki sekme ya da tekrar deneme ayni baslangic zamaniyla gelir)
 create unique index if not exists focus_sessions_user_started_uidx on public.focus_sessions(user_id, started_at);
+
+-- Ortak projenin yapilacaklar listesi: akla gelen fikirler. Yapilan madde buradan cikar, paylasim (rapor) olur.
+-- Ekleyen hesabini kapatirsa madde grupta kalir.
+create table if not exists public.circle_activity_todos (
+  id          uuid primary key default gen_random_uuid(),
+  activity_id uuid not null references public.circle_activities(id) on delete cascade,
+  user_id     uuid references public.users(id) on delete set null,
+  text        text not null check (char_length(text) between 2 and 120), -- TODO_MAX
+  created_at  timestamptz not null default now()
+);
+create index if not exists circle_activity_todos_activity_idx on public.circle_activity_todos(activity_id, created_at);
+create index if not exists circle_activity_todos_user_idx on public.circle_activity_todos(user_id);
+alter table public.circle_activity_todos enable row level security;
+
+-- Paylasimin son duzenlenme ani (hic duzenlenmediyse bos)
+alter table public.circle_activity_reports add column if not exists edited_at timestamptz;
+
+-- Hatirlaticilar: not ve hatirlatilacagi an. next_notify_at: telefona gidecek siradaki bildirim (kalmadiysa bos)
+create table if not exists public.reminders (
+  id             uuid primary key default gen_random_uuid(),
+  user_id        uuid not null references public.users(id) on delete cascade,
+  text           text not null check (char_length(text) between 1 and 140), -- REMINDER_TEXT_MAX
+  remind_at      timestamptz not null,
+  next_notify_at timestamptz,
+  created_at     timestamptz not null default now(),
+  unique (user_id, remind_at, text) -- ayni hatirlatici iki kez eklenmesin
+);
+create index if not exists reminders_notify_idx on public.reminders(next_notify_at) where next_notify_at is not null;
+alter table public.reminders enable row level security;
+
+-- Ortak projede uyelerin rolu. Eski circle_activity_tasks (kisisel gorevler) artik okunmaz, yeni kayit yazilmaz.
+create table if not exists public.circle_activity_roles (
+  activity_id uuid not null references public.circle_activities(id) on delete cascade,
+  user_id     uuid not null references public.users(id) on delete cascade,
+  role        text not null check (char_length(role) between 1 and 80), -- ROLE_MAX
+  updated_at  timestamptz not null default now(),
+  primary key (activity_id, user_id)
+);
+create index if not exists circle_activity_roles_user_idx on public.circle_activity_roles(user_id);
+alter table public.circle_activity_roles enable row level security;
+
+-- Yapilacagi ustlenen kisi (bos: bosta) ve listeden yapilan isin paylasimi (ilerleme bundan hesaplanir)
+alter table public.circle_activity_todos add column if not exists assignee_id uuid references public.users(id) on delete set null;
+create index if not exists circle_activity_todos_assignee_idx on public.circle_activity_todos(assignee_id);
+alter table public.circle_activity_reports add column if not exists from_todo boolean not null default false;

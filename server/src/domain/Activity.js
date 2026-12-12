@@ -3,15 +3,16 @@ import { ValidationError } from './errors.js';
 import { validateImage } from './image.js';
 
 // Grubun ortak projeleri: grup bir konu uzerinde birlikte calisir. Proje acilirken konu ve
-// birkac cumlelik tanim yazilir; herkes kendi gorevini ustlenir ve yaptigini kisa notla paylasir.
+// birkac cumlelik tanim yazilir; herkesin bir rolu olur, yapilacaklar ustlenilir ya da atanir, yapilan is kisa notla paylasilir.
 // (Veritabaninda "circle_activities"; eski hedefli/gunluk aktiviteler de artik proje olarak gorunur.)
 export const ACTIVITY_MAX_ACTIVE = 3; // grupta ayni anda en fazla acik proje
 export const TITLE_MAX = 80;
 export const DESCRIPTION_MIN = 20; // "birkac cumle": tek kelimelik tanim olmasin
 export const DESCRIPTION_MAX = 600;
 export const NOTE_MAX = 300;
-export const TASK_MAX = 80;
-export const REPORT_MAX_PER_DAY = 10; // kisi basina bir projede gunluk paylasim (fotograf tasiyabilir, veritabani dolmasin)
+export const ROLE_MAX = 80;
+export const TODO_MAX = 120; // yapilacaklar listesindeki bir madde
+export const TODO_MAX_OPEN = 30; // bir projede ayni anda en fazla acik madde
 export const PHOTO_MAX = 500_000; // paylasim fotografi (~370 KB resim; istemci 1080 px'e kucultur)
 
 const clean = (v) => (typeof v === 'string' ? v.trim().replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n') : '');
@@ -47,17 +48,26 @@ export const Activity = {
     return { note: n, photo: validateImage(photo, PHOTO_MAX) };
   },
 
-  // Uyenin bu projedeki kendi gorevi. Bos gorev = gorevi kaldir.
-  validateTask({ task, done } = {}) {
-    const t = clean(task).replace(/\s+/g, ' ');
-    if (t.length > TASK_MAX) throw ValidationError(`Görev en fazla ${TASK_MAX} karakter olabilir.`);
-    if (done != null && typeof done !== 'boolean') throw ValidationError('Geçersiz değer.');
-    return { task: t || null, done: Boolean(done) };
+  // Yapilacaklar listesine yazilan fikir. Ayni metin birden cok kez eklenebilir (bilerek serbest).
+  validateTodo({ text } = {}) {
+    const t = clean(text).replace(/\s+/g, ' ');
+    const n = [...t].length; // emoji tek karakter: veritabanindaki char_length ile ayni sayim
+    if (n < 2) throw ValidationError('Yapılacak işi kısaca yaz.');
+    if (n > TODO_MAX) throw ValidationError(`Yapılacak iş en fazla ${TODO_MAX} karakter olabilir.`);
+    return t;
   },
 
-  // Ilerleme: biten gorev / yazilan gorev. tasks: {total, done}, updates: paylasim sayisi
-  progress(tasks, updates) {
-    const { total = 0, done = 0 } = tasks ?? {};
-    return { tasks: total, done, percent: total ? Math.round((done / total) * 100) : null, updates };
+  // Uyenin bu projedeki rolu. Bos rol = rolu kaldir (null).
+  validateRole({ role } = {}) {
+    const t = clean(role).replace(/\s+/g, ' ');
+    if ([...t].length > ROLE_MAX) throw ValidationError(`Rol en fazla ${ROLE_MAX} karakter olabilir.`);
+    return t || null;
+  },
+
+  // Ilerleme: yapilacaklar listesinden biten / hepsi. todos: {open, done}, updates: paylasim sayisi
+  progress(todos, updates) {
+    const { open = 0, done = 0 } = todos ?? {};
+    const total = open + done;
+    return { total, done, percent: total ? Math.round((done / total) * 100) : null, updates };
   },
 };

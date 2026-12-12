@@ -26,15 +26,20 @@ export const makeCircleRoutes = ({ circle, activities, limit, limits }) => {
   r.get('/activities/:id', async (req, res) => res.json(await act.get(req.userId, req.params.id)));
   r.patch('/activities/:id', limits.circleWrite, async (req, res) => ok(res, await act.update(req.userId, req.params.id, req.body)));
   r.delete('/activities/:id', limits.circleWrite, async (req, res) => ok(res, await act.remove(req.userId, req.params.id)));
-  r.put('/activities/:id/task', limits.circleWrite, async (req, res) => ok(res, await act.setTask(req.userId, req.params.id, req.body)));
+  r.put('/activities/:id/roles/:uid', limits.projectRole, async (req, res) => ok(res, await act.setRole(req.userId, req.params.id, req.params.uid, req.body)));
+  r.post('/activities/:id/todos', limits.circleWrite, async (req, res) => res.status(201).json(await act.addTodo(req.userId, req.params.id, req.body)));
+  r.put('/activities/:id/todos/:tid/assignee', limits.projectAssign, async (req, res) =>
+    ok(res, await act.assignTodo(req.userId, req.params.id, req.params.tid, req.body)),
+  );
+  r.delete('/activities/:id/todos/:tid', limits.circleWrite, async (req, res) => ok(res, await act.removeTodo(req.userId, req.params.id, req.params.tid)));
   r.post('/activities/:id/reports', limits.reportCreate, async (req, res) => res.status(201).json(await act.report(req.userId, req.params.id, req.body)));
+  r.patch('/activities/:id/reports/:rid', limits.reportCreate, async (req, res) => ok(res, await act.editReport(req.userId, req.params.id, req.params.rid, req.body)));
   r.delete('/activities/:id/reports/:rid', limits.circleWrite, async (req, res) => ok(res, await act.removeReport(req.userId, req.params.id, req.params.rid)));
   r.get('/activities/:id/reports/:rid/photo', async (req, res) => {
     // Tarayici onbellegi oturuma bakmaz: ayni cihazda hesap degisirse fotograf baskasina gitmesin (istemci bellekte tutar)
     res.set('Cache-Control', 'no-store');
     res.json(await act.photo(req.userId, req.params.id, req.params.rid));
   });
-  r.put('/activities/:id/reports/:rid/like', limits.circleWrite, async (req, res) => ok(res, await act.like(req.userId, req.params.id, req.params.rid, req.body)));
   r.patch('/me', limits.circleWrite, async (req, res) => ok(res, await circle.updateMe(req.userId, req.body)));
   r.delete('/me', limits.circleWrite, async (req, res) => ok(res, await circle.leave(req.userId)));
 

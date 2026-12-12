@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useOutletContext } from 'react-router-dom';
 import { circleApi, gameApi } from '../../core/api.js';
-import { usePrefs } from '../../core/PrefsContext.jsx';
+import { useModule, usePrefs } from '../../core/PrefsContext.jsx';
 import { enablePush, pushPermission } from '../../core/push.js';
 import { usePoll } from '../../core/usePoll.js';
 import { play as playSound } from '../../core/sound.js';
@@ -9,10 +9,11 @@ import { Alert, Screen, Sheet, Skeleton, Switch, useToast } from '../../ui/compo
 import { Sf } from '../../ui/sf.jsx';
 import { PhotoViewer } from '../../ui/photo.jsx';
 import { GAMES } from '../games/gameMeta.js';
-import WordStartSheet from '../games/WordStart.jsx';
+import WordStartSheet, { PlayLabel } from '../games/WordStart.jsx';
 import { ICONS } from '../habits/habitMeta.js';
 import PageHeader from '../tabs/PageHeader.jsx';
 import Workspace from '../workspace/Workspace.jsx';
+import { useAvatar } from './useAvatar.js';
 
 export const MEMBER_COLORS = ['#ff375f', '#5e5ce6', '#20b8a0', '#ff9f0a', '#30b0c7', '#bf5af2'];
 const STATUS_COLOR = { good: 'var(--green)', hard: '#F4A06B', quiet: 'var(--sub2)', paused: 'var(--sub2)' };
@@ -126,41 +127,11 @@ const fmtAmount = (v) => String(+(+v).toFixed(1)).replace('.', ',');
 // Bir kisinin "bugun yaptiklari" en fazla bu kadar gorunur, gerisi "+N daha" ile acilir
 const DONE_PREVIEW = 6;
 
-// Arkadas fotograflari listede gelmez (her yenilemede yuzlerce KB olurdu); ozetine gore bir kez
-// indirilip sayfa acik kaldikca bellekte tutulur. Fotograf degisince ozet de degisir, yenisi iner.
-const avatarCache = new Map(); // `${id}:${key}` -> Promise<string|null>
-
-function useAvatar(id, key) {
-  const k = key ? `${id}:${key}` : null;
-  const [src, setSrc] = useState(null);
-  useEffect(() => {
-    if (!k) return setSrc(null);
-    let alive = true;
-    if (!avatarCache.has(k)) {
-      avatarCache.set(
-        k,
-        circleApi.avatar(id).then(
-          (r) => r.avatar,
-          () => {
-            avatarCache.delete(k); // sonraki yenilemede yeniden denensin
-            return null; // inemezse bas harf gorunur; liste ve butonlar calismaya devam eder
-          },
-        ),
-      );
-    }
-    avatarCache.get(k).then((v) => alive && setSrc(v));
-    return () => {
-      alive = false;
-    };
-  }, [id, k]);
-  return src;
-}
-
 // Sunucudaki POKE_MESSAGE_MAX ile ayni. Emoji tek karakter sayilir (sunucu da boyle sayar).
 const POKE_MESSAGE_MAX = 60;
 const cutChars = (s, n) => [...s].slice(0, n).join('');
 
-// Durt'e basinca acilir: istege bagli mesaj bildirimde gorunur, bos ise varsayilan metin gider
+// Durt'e basili tutunca acilir: istege bagli mesaj bildirimde gorunur, bos ise varsayilan metin gider
 function PokeSheet({ friend, onSend, onClose }) {
   const [text, setText] = useState('');
   const send = () => onSend(text.trim());
@@ -188,7 +159,57 @@ function PokeSheet({ friend, onSend, onClose }) {
   );
 }
 
-function Friend({ m, color, onPoke, onSupport }) {
+const LONG_PRESS_MS = 450; // Bugun ekranindaki halkayla ayni
+
+// Dokun: hemen durt (varsayilan metin gider). Basili tut ya da sag tikla: mesaj penceresi acilir.
+function PokeButton({ m, onPoke, onMessage }) {
+  const press = useRef({ timer: null, fired: false });
+  const [busy, setBusy] = useState(false); // cift dokunus ikinci istek gondermesin
+  useEffect(() => {
+    const p = press.current;
+    return () => clearTimeout(p.timer);
+  }, []);
+  const up = () => clearTimeout(press.current.timer);
+  const openMessage = () => {
+    up();
+    if (press.current.fired) return;
+    press.current.fired = true;
+    navigator.vibrate?.(15);
+    onMessage();
+  };
+  const down = (e) => {
+    up();
+    press.current.fired = false;
+    if (e.button === 0) press.current.timer = setTimeout(openMessage, LONG_PRESS_MS);
+  };
+  const click = async (e) => {
+    // Basili tutma islendi, parmak kalkinca gelen tiklama durtmesin. Klavye tiklamasinda detail 0'dir.
+    if (press.current.fired && e.detail !== 0) return;
+    setBusy(true);
+    await onPoke();
+    setBusy(false);
+  };
+  return (
+    <button
+      className={`btn poke-btn ${m.pokedByMe ? 'sent' : ''}`}
+      disabled={m.pokedByMe || busy}
+      onClick={click}
+      onPointerDown={down}
+      onPointerUp={up}
+      onPointerLeave={up}
+      onPointerCancel={up}
+      onContextMenu={(e) => {
+        e.preventDefault();
+        openMessage();
+      }}
+    >
+      <Sf name={m.pokedByMe ? 'checkmark' : 'hand.point'} size={17} />
+      {m.pokedByMe ? 'Dürttün' : 'Dürt'}
+    </button>
+  );
+}
+
+function Friend({ m, color, onPoke, onMessage, onSupport }) {
   const avatar = useAvatar(m.id, m.avatarKey);
   const [viewing, setViewing] = useState(false); // fotografin buyuk hali
   const [allDone, setAllDone] = useState(false);
@@ -240,10 +261,7 @@ function Friend({ m, color, onPoke, onSupport }) {
       )}
       {!m.me && (
         <div className="friend-actions">
-          <button className={`btn ${m.pokedByMe ? 'sent' : ''}`} disabled={m.pokedByMe} onClick={onPoke}>
-            <Sf name={m.pokedByMe ? 'checkmark' : 'hand.point'} size={17} />
-            {m.pokedByMe ? 'Dürttün' : 'Dürt'}
-          </button>
+          <PokeButton m={m} onPoke={onPoke} onMessage={onMessage} />
           <button className={`btn ${m.supportedByMe ? 'sent' : ''}`} aria-pressed={m.supportedByMe} onClick={onSupport}>
             <Sf name={m.supportedByMe ? 'checkmark' : 'heart'} size={17} />
             {m.supportedByMe ? 'Destek Oldun' : 'Destek Ol'}
@@ -264,7 +282,8 @@ export default function FriendsPage() {
   const [sheet, setSheet] = useState(null); // 'invite' | 'privacy' | 'leave' | oyun turu
   const [invite, setInvite] = useState(null);
   const [toast, toastView] = useToast();
-  const { prefs } = usePrefs();
+  const { prefs, update: updatePrefs } = usePrefs();
+  const gamesOn = useModule('modGames');
   const [perm, setPerm] = useState(pushPermission);
 
   const load = useCallback(async () => {
@@ -354,11 +373,13 @@ export default function FriendsPage() {
                 key={m.id}
                 m={m}
                 color={MEMBER_COLORS[i % MEMBER_COLORS.length]}
-                onPoke={() => setPoking(m)}
+                onPoke={() => poke(m)}
+                onMessage={() => setPoking(m)}
                 onSupport={() => act(() => circleApi.support(m.id, !m.supportedByMe), null, m.supportedByMe ? null : 'pop')}
               />
             ))}
           </div>
+          {friends.some((m) => !m.pokedByMe) && <div className="small">İpucu: mesajla dürtmek için Dürt’e basılı tut.</div>}
           {c.spots > 0 && (
             <button className="dashed-btn" onClick={openInvite}>
               + Arkadaşını Davet Et
@@ -367,71 +388,82 @@ export default function FriendsPage() {
 
           <Workspace />
 
-          <div className="section-label">OYUNLAR</div>
-          <div className="game-tiles">
-            {Object.entries(GAMES).map(([type, g]) => (
-              <button key={type} onClick={() => (type !== 'word' && friends.length === 1 ? play(type, friends[0].id) : setSheet(type))}>
-                <span className="badge game-icon" style={{ background: g.color }} aria-hidden="true">
-                  {g.icon}
-                </span>
-                {g.name}
-              </button>
-            ))}
+          <div className="section-label" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span>OYUNLAR</span>
+            <Switch checked={gamesOn} onChange={(v) => updatePrefs({ modGames: v })} label="Oyunlar" />
           </div>
-          {games.length > 0 && (
-            <div className="list-card">
-              {games.map((g) => (
-                <button key={g.id} className="list-row" style={{ minHeight: 60 }} onClick={() => navigate(`/oyun/${g.id}`)}>
-                  <span style={{ flex: 1 }}>
-                    <span style={{ display: 'block' }}>{GAMES[g.type].name}</span>
-                    <span className="small">Rakibin: {g.friend.name}</span>
-                  </span>
-                  <span style={{ fontSize: 15, fontWeight: 600, color: g.myTurn ? 'var(--acc)' : 'var(--sub)' }}>
-                    {g.active ? (g.myTurn ? 'Sıra sende' : 'Sıra rakibinde') : { won: 'Kazandın', lost: 'Kaybettin', draw: 'Berabere' }[g.result]}
-                  </span>
-                  <Sf name="chevron.right" size={14} stroke={2.2} style={{ color: 'var(--sub2)' }} />
-                </button>
-              ))}
-            </div>
-          )}
-
-          {scores.some((r) => r.played > 0) && (
+          {gamesOn ? (
             <>
-              <div className="section-label">SKOR TABLOSU</div>
-              <div className="list-card score-table" role="table" aria-label="Skor tablosu">
-                <div className="score-row head" role="row">
-                  <span role="columnheader">#</span>
-                  <span role="columnheader" style={{ textAlign: 'left' }}>
-                    Oyuncu
-                  </span>
-                  <span role="columnheader" title="Galibiyet">
-                    G
-                  </span>
-                  <span role="columnheader" title="Beraberlik">
-                    B
-                  </span>
-                  <span role="columnheader" title="Mağlubiyet">
-                    M
-                  </span>
-                  <span role="columnheader">Puan</span>
-                </div>
-                {scores.map((r, i) => (
-                  <div key={r.id} className={`score-row ${r.me ? 'me' : ''}`} role="row">
-                    <span role="cell">{i + 1}</span>
-                    <span role="cell" style={{ textAlign: 'left' }}>
-                      {r.me ? 'Sen' : r.name}
+              <div className="game-tiles">
+                {Object.entries(GAMES).map(([type, g]) => (
+                  <button key={type} onClick={() => (type !== 'word' && friends.length === 1 && friends[0].gamesOn ? play(type, friends[0].id) : setSheet(type))}>
+                    <span className="badge game-icon" style={{ background: g.color }} aria-hidden="true">
+                      {g.icon}
                     </span>
-                    <span role="cell">{r.won}</span>
-                    <span role="cell">{r.drawn}</span>
-                    <span role="cell">{r.lost}</span>
-                    <b role="cell">{r.points}</b>
-                  </div>
+                    {g.name}
+                  </button>
                 ))}
               </div>
-              <div className="small" style={{ textAlign: 'center' }}>
-                Galibiyet 3, beraberlik 1 puan.
-              </div>
+              {games.length > 0 && (
+                <div className="list-card">
+                  {games.map((g) => (
+                    <button key={g.id} className="list-row" style={{ minHeight: 60 }} onClick={() => navigate(`/oyun/${g.id}`)}>
+                      <span style={{ flex: 1 }}>
+                        <span style={{ display: 'block' }}>{GAMES[g.type].name}</span>
+                        <span className="small">Rakibin: {g.friend.name}</span>
+                      </span>
+                      <span style={{ fontSize: 15, fontWeight: 600, color: g.myTurn ? 'var(--acc)' : 'var(--sub)' }}>
+                        {g.active ? (g.myTurn ? 'Sıra sende' : 'Sıra rakibinde') : { won: 'Kazandın', lost: 'Kaybettin', draw: 'Berabere' }[g.result]}
+                      </span>
+                      <Sf name="chevron.right" size={14} stroke={2.2} style={{ color: 'var(--sub2)' }} />
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {scores.some((r) => r.played > 0) && (
+                <>
+                  <div className="section-label">SKOR TABLOSU</div>
+                  <div className="list-card score-table" role="table" aria-label="Skor tablosu">
+                    <div className="score-row head" role="row">
+                      <span role="columnheader">#</span>
+                      <span role="columnheader" style={{ textAlign: 'left' }}>
+                        Oyuncu
+                      </span>
+                      <span role="columnheader" title="Galibiyet">
+                        G
+                      </span>
+                      <span role="columnheader" title="Beraberlik">
+                        B
+                      </span>
+                      <span role="columnheader" title="Mağlubiyet">
+                        M
+                      </span>
+                      <span role="columnheader">Puan</span>
+                    </div>
+                    {scores.map((r, i) => (
+                      <div key={r.id} className={`score-row ${r.me ? 'me' : ''}`} role="row">
+                        <span role="cell">{i + 1}</span>
+                        <span role="cell" style={{ textAlign: 'left' }}>
+                          {r.me ? 'Sen' : r.name}
+                        </span>
+                        <span role="cell">{r.won}</span>
+                        <span role="cell">{r.drawn}</span>
+                        <span role="cell">{r.lost}</span>
+                        <b role="cell">{r.points}</b>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="small" style={{ textAlign: 'center' }}>
+                    Galibiyet 3, beraberlik 1 puan.
+                  </div>
+                </>
+              )}
             </>
+          ) : (
+            <div className="card sub" style={{ fontSize: 15 }}>
+              Oyunlar kapalı. Arkadaşların sana yeni oyun açamaz, süren oyunlarınız onlardan da gizlenir. Hiçbir oyun ve skor silinmez, açınca geri gelir.
+            </div>
           )}
 
           <button className="nav-btn" style={{ alignSelf: 'center', color: 'var(--red)' }} onClick={() => setSheet('leave')}>
@@ -463,9 +495,9 @@ export default function FriendsPage() {
           {friends.length ? (
             <div className="list-card" style={{ background: 'var(--field)' }}>
               {friends.map((m) => (
-                <button key={m.id} className="list-row" onClick={() => play(sheet, m.id)}>
+                <button key={m.id} className="list-row" disabled={!m.gamesOn} onClick={() => play(sheet, m.id)}>
                   <span style={{ flex: 1 }}>{m.name}</span>
-                  <span style={{ color: 'var(--acc)', fontWeight: 600 }}>Oyna</span>
+                  <PlayLabel on={m.gamesOn} />
                 </button>
               ))}
             </div>

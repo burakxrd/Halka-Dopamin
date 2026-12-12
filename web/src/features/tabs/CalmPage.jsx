@@ -90,7 +90,7 @@ export default function CalmPage() {
       )}
 
       <h2 className="h2">Zihnini dinlendir</h2>
-      <button className="row-card" style={{ padding: '14px 16px', width: '100%', border: 0, font: 'inherit', textAlign: 'left', color: 'var(--text)' }} onClick={openWord}>
+      <button className="row-card" style={{ padding: '14px 16px', width: '100%', font: 'inherit', textAlign: 'left', color: 'var(--text)' }} onClick={openWord}>
         <span className="badge game-icon" style={{ background: GAMES.word.color, width: 48, height: 48, flex: 'none' }} aria-hidden="true">
           {GAMES.word.icon}
         </span>

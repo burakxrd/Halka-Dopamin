@@ -94,7 +94,7 @@ const pokeSetup = async () => {
   const { circles } = await setup();
   const sent = [];
   let pokes = 0;
-  circles.poke = async () => (pokes++, true);
+  circles.poke = async () => (pokes++, { reply: false });
   const push = { send: async (to, payload) => sent.push({ to, payload }) };
   const circle = makeCircleUseCases({ circles, habits: makeHabits(), cravings: {}, push, timezone: TZ });
   const flush = () => new Promise((r) => setImmediate(r)); // bildirim beklenmeden gonderiliyor
@@ -140,23 +140,23 @@ test('haberler: okunmamis durtmeler gonderen kimligi ve fotograf ozetiyle gelir'
   const { circles } = await setup();
   const at = new Date('2026-12-10T09:00:00Z');
   circles.unseenPokes = async () => [
-    { userId: FRIEND, name: 'Caner Yilmaz', avatarKey: 'k2', at },
-    { userId: LAZY, name: 'Ece', avatarKey: null, at },
+    { userId: FRIEND, name: 'Caner Yilmaz', avatarKey: 'k2', at, reply: false },
+    { userId: LAZY, name: 'Ece', avatarKey: null, at, reply: true },
   ];
   circles.gamesWaiting = async () => 1;
   const circle = makeCircleUseCases({ circles, habits: makeHabits(), cravings: {}, timezone: TZ });
   const n = await circle.news(ME);
   assert.deepEqual(n.pokes, ['Caner', 'Ece']); // eski alan ayni kalir (sekme noktasi, Bugun)
   assert.deepEqual(n.pokers, [
-    { id: FRIEND, name: 'Caner', avatarKey: 'k2', at: at.toISOString() },
-    { id: LAZY, name: 'Ece', avatarKey: null, at: at.toISOString() },
+    { id: FRIEND, name: 'Caner', avatarKey: 'k2', at: at.toISOString(), reply: false },
+    { id: LAZY, name: 'Ece', avatarKey: null, at: at.toISOString(), reply: true },
   ]);
   assert.equal(n.turns, 1);
 });
 
 test('durtme bildirimi: Geri durt eylemi ve gonderen bilgisi tasir', async () => {
   const { circles } = await setup();
-  circles.poke = async () => true;
+  circles.poke = async () => ({ reply: false });
   const sent = [];
   const push = { send: async (to, payload) => sent.push(payload) };
   const circle = makeCircleUseCases({ circles, habits: makeHabits(), cravings: {}, push, timezone: TZ });
@@ -165,4 +165,23 @@ test('durtme bildirimi: Geri durt eylemi ve gonderen bilgisi tasir', async () =>
   assert.equal(sent[0].tag, 'poke');
   assert.equal(sent[0].from, ME);
   assert.deepEqual(sent[0].actions, [{ action: 'poke-back', title: 'Geri dürt' }]);
+});
+
+test('geri durtme bildirimi: yeniden Geri durt onermez, karsilikli durtme burada biter', async () => {
+  const { circles } = await setup();
+  circles.poke = async () => ({ reply: true });
+  const sent = [];
+  const push = { send: async (to, payload) => sent.push(payload) };
+  const circle = makeCircleUseCases({ circles, habits: makeHabits(), cravings: {}, push, timezone: TZ });
+  await circle.poke(ME, { to: FRIEND });
+  await new Promise((r) => setImmediate(r));
+  assert.match(sent[0].title, /seni geri dürttü$/);
+  assert.deepEqual(sent[0].actions, []);
+});
+
+test('durtme: 30 dakika dolmadan tekrar durtulemez', async () => {
+  const { circles } = await setup();
+  circles.poke = async () => null;
+  const circle = makeCircleUseCases({ circles, habits: makeHabits(), cravings: {}, timezone: TZ });
+  await assert.rejects(circle.poke(ME, { to: FRIEND }), /az önce dürttün/);
 });

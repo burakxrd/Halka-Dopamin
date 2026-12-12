@@ -10,6 +10,7 @@ import { makeProgressRoutes } from './progressRoutes.js';
 import { makeProfileRoutes } from './profileRoutes.js';
 import { makeCircleRoutes } from './circleRoutes.js';
 import { makeGameRoutes } from './gameRoutes.js';
+import { makeReminderRoutes } from './reminderRoutes.js';
 import { makePushRoutes } from './pushRoutes.js';
 import { makeRequireAuth } from './requireAuth.js';
 import { makeRateLimit, makeUserRateLimit } from './rateLimit.js';
@@ -39,8 +40,8 @@ export const createApp = ({ useCases, appleConfig = {}, ping, staticDir, trustPr
   });
   // Profil fotografi istemcide kucultulur; yalnizca bu adres icin daha buyuk govde kabul edilir
   app.use('/api/profile/avatar', express.json({ limit: '256kb' }));
-  // Ortak proje paylasimi fotografla gelebilir
-  app.use(/^\/api\/circle\/activities\/[^/]+\/reports$/, express.json({ limit: '640kb' }));
+  // Ortak proje paylasimi (yeni ya da duzenleme) fotografla gelebilir
+  app.use(/^\/api\/circle\/activities\/[^/]+\/reports(\/[^/]+)?$/, express.json({ limit: '640kb' }));
   app.use(express.json({ limit: '20kb' }));
   app.use((req, _res, next) => {
     req.body ??= {}; // govdesiz istek 500 degil, dogrulama hatasi versin
@@ -86,11 +87,15 @@ export const createApp = ({ useCases, appleConfig = {}, ping, staticDir, trustPr
   const limits = {
     poke: userLimit('poke', toFriend),
     support: userLimit('support', toFriend),
+    // Kendine rol ya da is almak bildirim gondermez: yalnizca genel sinira girer
+    projectRole: userLimit('projectAssign', (req) => (req.params.uid === req.userId ? undefined : req.params.uid)),
+    projectAssign: userLimit('projectAssign', (req) => (req.body.to === req.userId ? undefined : req.body.to)),
     export: userLimit('export'),
     invite: userLimit('invite'),
     inviteTry: userLimit('inviteTry'),
     circleWrite: userLimit('circleWrite'),
     reportCreate: userLimit('reportCreate'),
+    reminderWrite: userLimit('reminderWrite'),
     habitLog: userLimit('habitLog'),
     habitWrite: userLimit('habitWrite'),
     cravingWrite: userLimit('cravingWrite'),
@@ -112,6 +117,7 @@ export const createApp = ({ useCases, appleConfig = {}, ping, staticDir, trustPr
   app.use('/api/games', requireAuth, makeGameRoutes({ games: useCases.games, limits }));
   app.use('/api/profile', requireAuth, makeProfileRoutes({ profile: useCases.profile, limit, limits }));
   if (push && pushSubscriptions) app.use('/api/push', requireAuth, makePushRoutes({ push, subscriptions: pushSubscriptions, limits }));
+  app.use('/api/reminders', requireAuth, makeReminderRoutes({ reminders: useCases.reminders, limits }));
   app.use('/api/progress', requireAuth, makeProgressRoutes({ progress: useCases.progress }));
   app.use('/api', requireAuth, makeHabitRoutes({ habits: useCases.habits, limits }));
   app.use('/api', (_req, res) => res.status(404).json({ error: 'Bulunamadı.' }));

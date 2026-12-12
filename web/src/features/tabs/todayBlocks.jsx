@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { circleApi, cravingApi, progressApi } from '../../core/api.js';
 import { useQuery } from '../../core/useQuery.js';
@@ -7,6 +7,8 @@ import { Sf } from '../../ui/sf.jsx';
 import { ICONS, isCounter, isSuccess, unitOf } from '../habits/habitMeta.js';
 import { NEWS_EVENT } from '../../core/events.js';
 import { accusative } from '../friends/names.js';
+import { useAvatar } from '../friends/useAvatar.js';
+import { endsLabel, progressText } from '../workspace/activityMeta.js';
 
 // Cam Bugun panosunun kutulari. Her kutu kendi verisini okur; TodayPage yalnizca yerlesimi kurar.
 
@@ -138,6 +140,12 @@ export function CravingBlock({ wide }) {
 
 const AVATAR_COLORS = ['#ffa057', '#22c38e', '#7c6cff', '#2fa8ff', '#ff6680', '#c47be0'];
 
+// Fotografi yoksa (ya da inene kadar) renkli daire icinde bas harf
+function CircleAvatar({ m, color }) {
+  const src = useAvatar(m.id, m.avatarKey);
+  return <span style={{ background: color }}>{src ? <img src={src} alt="" /> : m.name.charAt(0).toLocaleUpperCase('tr-TR')}</span>;
+}
+
 // ---- Cember: arkadaslar, durtmeler, destek ----
 export function FriendsBlock({ pokes, wide }) {
   const { data, reload } = useQuery('circle', circleApi.get);
@@ -161,9 +169,7 @@ export function FriendsBlock({ pokes, wide }) {
       <Label>Çember</Label>
       <div className="avatars-row" aria-hidden="true">
         {others.slice(0, 4).map((m, i) => (
-          <span key={m.id} style={{ background: AVATAR_COLORS[i % AVATAR_COLORS.length] }}>
-            {m.name.charAt(0).toLocaleUpperCase('tr-TR')}
-          </span>
+          <CircleAvatar key={m.id} m={m} color={AVATAR_COLORS[i % AVATAR_COLORS.length]} />
         ))}
         {!others.length && (
           <span className="empty">
@@ -182,24 +188,30 @@ export function FriendsBlock({ pokes, wide }) {
   );
 }
 
-// ---- Nefes: dokununca 8 saniyede buyuyup kuculen daire ----
-const BREATH_MS = 8000;
-export function BreathBlock({ wide }) {
-  const [phase, setPhase] = useState(null); // null | 'in' | 'out'
-  const timers = useRef([]);
-  useEffect(() => () => timers.current.forEach(clearTimeout), []);
-  const start = () => {
-    if (phase) return;
-    setPhase('in');
-    timers.current = [setTimeout(() => setPhase('out'), BREATH_MS / 2), setTimeout(() => setPhase(null), BREATH_MS)];
-  };
+// ---- Ortak proje: kullanicinin ekledigi tek proje; a yoksa liste henuz inmemistir ----
+export function ProjectBlock({ a }) {
+  if (!a) {
+    return (
+      <GlassCard className="blk">
+        <Label>Ortak proje</Label>
+        <span className="blk-sub">Yükleniyor…</span>
+      </GlassCard>
+    );
+  }
+  const ends = endsLabel(a.endsOn);
   return (
-    <GlassCard as="button" className={`blk blk-breath ${wide ? 'wide' : ''}`} onClick={start} aria-label="Nefes egzersizi: 4 saniye al, 4 saniye ver">
-      <Label>Nefes</Label>
-      <span className={`breath-dot ${phase ? 'go' : ''}`} aria-hidden="true" />
-      <span className="blk-strong" aria-live="polite">
-        {phase === 'in' ? 'Nefes al' : phase === 'out' ? 'Nefes ver' : 'Dokun, nefes al'}
-      </span>
+    <GlassCard as={Link} to={`/arkadaslar/aktivite/${a.id}`} className="blk">
+      <Label>Ortak proje</Label>
+      <b className="project-name clamp-2">{a.title}</b>
+      <div className="project-foot">
+        {a.progress.percent != null && (
+          <div className="progress" aria-hidden="true">
+            <div style={{ width: `${a.progress.percent}%` }} />
+          </div>
+        )}
+        <span className="blk-sub">{progressText(a.progress)}</span>
+        {ends && <span className="blk-sub">{ends}</span>}
+      </div>
     </GlassCard>
   );
 }
@@ -225,33 +237,6 @@ export function HeatmapBlock({ wide = true }) {
           <i key={i} className={d?.status === 'full' ? 'full' : d?.status === 'mini' ? 'mini' : d?.status === 'today' ? 'today' : ''} />
         ))}
       </div>
-    </GlassCard>
-  );
-}
-
-// Kendi cumlelerimiz (alinti degil); gun sirasina gore donar
-const QUOTES = [
-  'Küçük adımlar birikir. Bugün bir tane at.',
-  'Mükemmel gün yok; yapılmış gün var.',
-  'Telefonu bırakınca zaman geri gelir.',
-  'Dün kaçırdıysan bugün yeniden başla.',
-  'Bir dakikalık kolay hali de sayılır.',
-  'Alışkanlık, aynı küçük şeyi tekrar seçmektir.',
-  'Sıkılmak, beynin dinlenmesidir. İzin ver.',
-  'Bugün kendine verdiğin sözü tut.',
-  'Az ama her gün, çok ama bir kez’den iyidir.',
-  'Dürtü dalga gibidir: yükselir ve geçer.',
-  'Odaklandığın şey büyür.',
-  'Kendine nazik ol; yarın yine buradayız.',
-  'Başlamak için hazır hissetmeyi bekleme.',
-  'Bir nefes al. Sonra devam et.',
-];
-export function QuoteBlock({ day, wide = true }) {
-  const n = Math.floor(Date.parse(`${day}T12:00:00Z`) / 86_400_000);
-  return (
-    <GlassCard className={`blk blk-quote ${wide ? '' : 'narrow'}`}>
-      <Label>Günün sözü</Label>
-      <p className="quote">“{QUOTES[((n % QUOTES.length) + QUOTES.length) % QUOTES.length]}”</p>
     </GlassCard>
   );
 }

@@ -7,7 +7,7 @@ import { GlassTabBar } from '../../ui/glass.jsx';
 import { NEWS_EVENT } from '../../core/events.js';
 import { ChartIcon, FriendsIcon, TargetIcon } from '../../ui/icons.jsx';
 
-// Sakinles sekmesi kalkti (2026-12-09): araclarina Bugun kutularindan ve Profil'den ulasilir
+// Sakinles sekmesi kalkti (2026-12-09): araclarina Bugun kutularindan ulasilir
 const TABS = [
   { to: '/', label: 'Bugün', Icon: TargetIcon, end: true },
   { to: '/arkadaslar', label: 'Arkadaşlar', Icon: FriendsIcon },
@@ -33,7 +33,7 @@ export default function TabsLayout() {
     return () => window.removeEventListener(NEWS_EVENT, refresh);
   }, [refresh]);
   const context = useMemo(() => ({ ...news, refresh }), [news, refresh]);
-  const count = news.pokes.length + news.turns;
+  const count = news.pokes.length + (prefs.modGames !== false ? news.turns : 0); // oyunlar kapaliysa sira bekleyen oyun nokta yakmaz
 
   return (
     <>

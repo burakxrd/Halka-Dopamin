@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../core/AuthContext.jsx';
 import { useAction } from '../../core/useAction.js';
-import { Alert, AppleButton, Field, LogoRing, PasswordField, Screen } from '../../ui/components.jsx';
+import { Alert, AppleButton, Field, LogoMark, PasswordField, Screen } from '../../ui/components.jsx';
 import { EnvelopeIcon } from '../../ui/icons.jsx';
 
 export default function LoginPage() {
@@ -14,7 +14,7 @@ export default function LoginPage() {
 
   return (
     <Screen className="center-stack">
-      <LogoRing />
+      <LogoMark size={92} />
       <div className="wordmark">halka</div>
       <div className="sub" style={{ fontSize: 16 }}>İyi alışkanlıklar kazan, telefonda daha az vakit geçir.</div>
 

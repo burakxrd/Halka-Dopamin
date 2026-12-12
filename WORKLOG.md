@@ -22,12 +22,44 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 
 ---
 
+## 2026-12-12 Cumartesi — Yiğit
+
+- Arkadaşların profil fotoğrafları artık Bugün ekranındaki Çember kutusunda ve ortak proje ekranında da (herkesin görevi ve paylaşımlar) görünüyor. Fotoğrafı olmayanlarda eskisi gibi baş harf çıkıyor.
+- Ortak projede biri paylaşım yapınca gruptaki diğer kişilerin telefonuna bildirim gidiyor: "Yiğit projeye ekleme yaptı". Bildirime dokununca proje açılıyor. Profil > Bildirimler'deki "Arkadaşlar" anahtarı bunu da kapatıyor.
+- Ortak projede artık "Yapılacaklar" listesi var: gruptaki herkes aklına gelen fikri yazabiliyor (en fazla 30 madde). Yapılan maddenin yanındaki daireye dokununca, istenirse not ve fotoğraf eklenip "Yapılanlar" bölümüne geçiyor. Eski "Paylaşımlar" bölümünün adı "Yapılanlar" oldu.
+- Ortak projede kendi paylaşımını artık düzenleyebiliyorsun: notu değiştirebilir, fotoğrafı değiştirebilir, ekleyebilir ya da kaldırabilirsin. Düzenlenen paylaşımın altında "mesaj düzenlendi" yazıyor.
+- Arkadaşlar ekranında "Dürt"e dokununca arkadaşın artık hemen dürtülüyor. Mesajla dürtmek için düğmeye basılı tutuyorsun, mesaj kutusu açılıyor.
+- Ortak projenin konusunu, tanımını ve bitiş tarihini artık gruptaki herkes düzenleyebiliyor. Projeyi bitirmek ve silmek yine yalnızca projeyi açan kişide.
+- Ortak proje sayfasına sütun grafiği geldi: kimin kaç paylaşım yaptığı, altında profil fotoğrafıyla görünüyor.
+- Ortak projeler Bugün ekranına kart olarak eklenebiliyor: "Düzenle"ye, sonra artıya basıp istediğin projeyi seçiyorsun. Her proje ayrı bir kart; tek tek taşınıyor, genişletiliyor ve kaldırılıyor. Yeni açılan proje kendiliğinden gelmiyor, biten projenin kartı gizleniyor. "Nefes" ve "Günün sözü" kutuları kalktı.
+- "Hatırlat" kutusunda artık ne zaman hatırlatılacağını seçebiliyorsun ve birden fazla hatırlatıcı ekleyebiliyorsun (en fazla 20). Telefona 1 gün önce, 1 saat önce ve tam vaktinde bildirim geliyor; vakti gelen not uygulamada da ekranın ortasında çıkıyor, oradan ertelenebiliyor. Harf sayacı kalktı.
+- Ortak projedeki paylaşımlarda beğenme (kalp) kalktı.
+- Bugün ekranındaki Alışkanlıklar kutusunda "Ekle" ve "Tümü" yerine tek "Düzenle" düğmesi var. Yeni alışkanlık oradan ekleniyor.
+- Bugün ekranındaki "Günü değerlendir" artık akşam 20:00'den sonra çıkıyor.
+- Arkadaşlar ekranındaki "Oyunlar" bölümü artık kapatılıp açılabiliyor. Kapatan kişiye kimse yeni oyun açamıyor, süren oyunları rakibinden de gizleniyor, skor tablosunda görünmüyor. Oyunlar ve skor silinmiyor, açınca geri geliyor.
+- Yeni logo geldi: giriş ekranında, Bugün başlığının solunda ve açılışta. Aydınlık görünümde siyah, koyu görünümde beyaz. Bugün başlığında uygulama ikonu gibi bir kutunun içinde duruyor. Uygulamanın ikonu da (ana ekran, sekme, Android, iPhone) yeni logo oldu.
+- Bütün uygulamadaki kartlar, düğmeler, pencereler ve alt menü daha belirgin bir cam görünümü aldı: çerçeveleri net, sol üst köşelerinde hafif bir parlama var.
+- Uygulama açılırken çıkan söz ekranında artık seçtiğin renk paleti görünüyor, düz renk değil.
+- Birbirini dürtmek artık sonsuza gitmiyor: biri seni geri dürtünce "Ece seni geri dürttü" yazıyor ve yeniden "Geri dürt" çıkmıyor. İstersen Arkadaşlar ekranından yine dürtebilirsin.
+- Ortak projede günde en fazla 10 paylaşım sınırı kalktı.
+- Ortak projede "Herkesin görevi" yerine artık "Roller" var. Kendi rolünü yazabilir ya da bir arkadaşına rol verebilirsin. Eski görev yazıları ve "Görevimi bitirdim" kalktı, herkes rolünü yeniden alacak.
+- Yapılacaklar listesindeki bir işi üstlenebilir ya da birine atayabilirsin; kimin yaptığı altında yazıyor. Rol ya da iş verilen kişinin telefonuna bildirim gidiyor. İlerleme çubuğu artık listedeki işlerin kaçının bittiğini gösteriyor.
+- Profil'deki "Sakinleş araçları" satırı kalktı. Dürtü, odak seansı ve 21 günlük program Bugün ekranına kutu olarak eklenebiliyor.
+
 ## 2026-12-11 Cuma - Muhammet
 
 - Bugün'deki Seri kısmı düzenlendi. Artık sadece gelişim ekranına atmıyor, gelişim ekranındaki yılın altındaki takvime atıyor ki kullanan kişi seriyi tamamen görebilsin.
 - Gelişim ekranında tutulan sözler önceden gösterilmiyordu. Artık 'sözleri gör'e basınca o yıl veya ay içindeki tutulan veya tutulmayan sözler gözükecek.
 - Gelişim ekranında haftalık gelişimde odak testi pazar gününden pazartesi gününe kadar duruyordu. Sadece odak testi için pazar gününden diğer pazar gününe kadar gözükecek.
 - Gelişim ekranındaki istatistikler excel dosyası ile bilgisayara indirilebilecek. Yarım kalan:
+
+## 2026-12-11 Cuma — Burak
+
+- Bir geliştiricinin bilgisayarında çalışan sunucu, canlı siteyle aynı veritabanı bağlantı kotasını paylaşıyordu; kota dolunca yeni bağlantılar reddediliyordu. Artık bilgisayarda çalışan sunucu en fazla 2 bağlantı açıyor ve boşta kalanı bırakıyor, canlı site 10 bağlantısını koruyor.
+
+## 2026-12-10 Perşembe — Burak
+
+- Halka telefonda gerçek bir uygulama gibi yüklenebiliyor: Android'de Chrome menüsünde "Uygulamayı yükle" çıkıyor, ana ekrandaki simgeden adres çubuğu olmadan açılıyor. Site giriş korumasının (Cloudflare Access) arkasındayken tarayıcı uygulama bilgilerini okuyamıyordu; artık oturum çereziyle istiyor.
 
 ## 2026-12-10 Perşembe — Yiğit
 

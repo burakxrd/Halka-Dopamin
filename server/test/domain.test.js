@@ -161,6 +161,17 @@ test('Prefs: Bugun duzeni (todayLayout)', () => {
   // Cam Bugun panosunun yeni kutulari
   const yeni = ['streak', 'next', 'breath', 'heatmap', 'quote'];
   assert.deepEqual(Prefs.validatePatch({ todayLayout: yeni }), { todayLayout: yeni });
+  // Ortak projeler tek tek eklenir: project:<proje kimligi>
+  const proje = 'project:1e7c27da-3756-437e-ad23-f255904b6272';
+  const duzen = { todayLayout: ['ring', proje], todaySizes: { [proje]: 'wide' } };
+  assert.deepEqual(Prefs.validatePatch(duzen), duzen);
+  rejects(() => Prefs.validatePatch({ todayLayout: [proje, proje] }));
+  rejects(() => Prefs.validatePatch({ todayLayout: ['project:1'] }));
+  rejects(() => Prefs.validatePatch({ todayLayout: [`${proje}x`] }));
+  rejects(() => Prefs.validatePatch({ todaySizes: { [proje]: 'tall' } }));
+  const cok = Array.from({ length: 61 }, (_, i) => `project:1e7c27da-3756-437e-ad23-${String(i).padStart(12, '0')}`);
+  rejects(() => Prefs.validatePatch({ todayLayout: cok })); // kayit sinirsiz buyumesin
+  rejects(() => Prefs.validatePatch({ todaySizes: Object.fromEntries(cok.map((id) => [id, 'small'])) }));
 });
 
 test('Prefs: arka plan paleti (glowPalette, glowCustom)', () => {

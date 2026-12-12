@@ -31,11 +31,16 @@
  * @property {Function} logs @property {Function} upsertLog @property {Function} successLogs
  * @property {Function} dayNotes @property {Function} upsertDayNote @property {Function} repairsInMonth
  *
- * @typedef {Object} ActivityRepository  Grubun ortak projeleri: projeler, gorevler, paylasimlar, begeniler
+ * @typedef {Object} ActivityRepository  Grubun ortak projeleri: projeler, roller, yapilacaklar, paylasimlar
  * @property {Function} list @property {Function} get @property {Function} create
- * @property {Function} update @property {Function} remove @property {Function} stats @property {Function} taskCounts @property {Function} tasks
- * @property {Function} setTask @property {Function} reports @property {Function} addReport
- * @property {Function} getReport @property {Function} removeReport @property {Function} setLike
+ * @property {Function} update @property {Function} remove @property {Function} stats @property {Function} todoCounts @property {Function} roles
+ * @property {Function} setRole @property {Function} reports @property {Function} addReport
+ * @property {Function} getReport @property {Function} updateReport @property {Function} removeReport
+ * @property {Function} todos @property {Function} addTodo @property {Function} getTodo @property {Function} assignTodo @property {Function} removeTodo
+ *
+ * @typedef {Object} ReminderRepository
+ * @property {Function} list @property {Function} create @property {Function} update @property {Function} remove
+ * @property {Function} claimDue  Bildirim vakti gelenleri alir ve bir sonraki asamaya gecirir
  *
  * @typedef {Object} GameRepository
  * @property {Function} listFor @property {Function} get @property {Function} findActive @property {Function} create

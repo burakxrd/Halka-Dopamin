@@ -6,6 +6,7 @@ import { LENGTHS, MAX_GUESSES, SOLO_GUESSES, WORDS, WORDS_BY_LENGTH, compare, wo
 import { soloStats } from '../src/domain/games/score.js';
 import { makeGameUseCases } from '../src/application/games/gameUseCases.js';
 import { DomainError } from '../src/domain/errors.js';
+import { makePrefs } from './fakes.js';
 
 test('satranc: gecersiz hamle reddedilir, mat oyunu bitirir', () => {
   let s = chess.create();
@@ -71,7 +72,7 @@ test('oyun kurallari: yalnizca gruptaki arkadas, sirasi gelen, oyunun oyuncusu',
     },
   };
   const circles = { membershipOf: async () => ({ circleId: 'c' }), members: async () => [{ userId: 'a' }, { userId: 'b' }] };
-  const uc = makeGameUseCases({ games, circles });
+  const uc = makeGameUseCases({ games, circles, prefs: makePrefs() });
   await assert.rejects(uc.create('a', { type: 'chess', friend: 'x' }), DomainError);
   await assert.rejects(uc.create('a', { type: 'toString', friend: 'b' }), DomainError);
   await uc.create('a', { type: 'chess', friend: 'b' });
@@ -80,6 +81,29 @@ test('oyun kurallari: yalnizca gruptaki arkadas, sirasi gelen, oyunun oyuncusu',
   assert.equal((await uc.move('a', 'g', { from: 'e2', to: 'e4' })).myTurn, false);
   assert.equal((await uc.resign('b', 'g')).result, 'lost');
   assert.equal((await uc.get('a', 'g')).result, 'won');
+});
+
+test('oyunlar kapaliysa yeni oyun acilamaz, suren oyuna girilmez; acinca kaldigi yerden surer', async () => {
+  let current = null;
+  let created = 0;
+  const games = { findActive: async () => current, create: async () => `g${++created}` };
+  const circles = { membershipOf: async () => ({ circleId: 'c' }), members: async () => [{ userId: 'a', name: 'Ali' }, { userId: 'b', name: 'Banu Ak' }] };
+  const prefs = makePrefs();
+  const uc = makeGameUseCases({ games, circles, prefs });
+  const start = (from, friend) => uc.create(from, { type: 'chess', friend });
+  const conflict = (e) => e.code === 'CONFLICT';
+
+  await prefs.merge('b', { modGames: false });
+  await assert.rejects(start('a', 'b'), (e) => conflict(e) && e.message.includes('Banu'));
+  await assert.rejects(start('a', 'b'), conflict); // tekrar denemek de acmaz
+  await assert.rejects(start('b', 'a'), conflict); // kapatan kisi de acamaz
+  assert.equal(created, 0);
+  current = 'suren';
+  await assert.rejects(start('a', 'b'), conflict);
+  await prefs.merge('b', { modGames: true });
+  assert.equal((await start('a', 'b')).id, 'suren');
+  current = null;
+  assert.equal((await start('a', 'b')).id, 'g1');
 });
 
 test('gizli kelime: 4-7 harf, en az 150 kelime, harfler ve uzunluklar dogru', () => {
@@ -123,7 +147,9 @@ test('tek basina gizli kelime: grup gerekmez, 6 hak, kisisel istatistik', async 
     listFor: async (u) => [...rows.values()].filter((g) => g.players.includes(u)),
   };
   const circles = { membershipOf: async () => null, members: async () => [] }; // grubu yok
-  const uc = makeGameUseCases({ games, circles });
+  const prefs = makePrefs();
+  await prefs.merge('a', { modGames: false }); // arkadas oyunlari kapali olsa da tek basina oynanir
+  const uc = makeGameUseCases({ games, circles, prefs });
 
   await assert.rejects(uc.create('a', { type: 'chess', solo: true }), DomainError); // satranc tek kisilik degil
   await assert.rejects(uc.create('a', { type: 'word', solo: true, length: 9 }), DomainError);

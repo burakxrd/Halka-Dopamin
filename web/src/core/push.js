@@ -5,6 +5,13 @@ export const pushSupported = () => 'serviceWorker' in navigator && 'PushManager'
 export const pushPermission = () => (pushSupported() ? Notification.permission : 'unsupported');
 export const isIos = () => /iPhone|iPad|iPod/.test(navigator.userAgent);
 
+// Telefonun bildirim izni durumuna gore kisa aciklama
+export const PUSH_HINT = {
+  unsupported: () =>
+    isIos() ? 'iPhone’da bildirim almak için önce Safari > Paylaş > Ana Ekrana Ekle ile uygulamayı kur, sonra oradan aç.' : 'Bu tarayıcı bildirimleri desteklemiyor.',
+  denied: () => 'Bildirim izni kapalı. Telefonun Ayarlar > Bildirimler bölümünden Halka’ya izin ver.',
+};
+
 export function registerServiceWorker() {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 }

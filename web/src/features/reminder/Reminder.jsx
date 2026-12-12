@@ -1,47 +1,47 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
+import { remindersApi } from '../../core/api.js';
+import { REMINDERS_EVENT } from '../../core/events.js';
 import { usePrefs } from '../../core/PrefsContext.jsx';
+import { enablePush, PUSH_HINT, pushPermission } from '../../core/push.js';
 import { play } from '../../core/sound.js';
+import { useAction } from '../../core/useAction.js';
+import { useQuery } from '../../core/useQuery.js';
+import { Sheet } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
+import { inputToIso, quickTimes, toInput, tomorrowSameTime, whenText } from './reminderTime.js';
 
-// Hatirlat: kullanici bir not yazar; uygulamayi bir dahaki acisinda not ekranin ortasinda bir kez cikar.
-// Not hesap tercihlerinde durur (reminder, reminderAt, reminderAfter), boylece her cihazda calisir.
+// Hatirlat: kullanici notu ve zamanini secer, birden fazla olabilir. Vakti yaklastikca sunucu telefona bildirim
+// gonderir; vakti gelince uygulama aciksa (ya da sonraki acilista) not ekranin ortasinda cikar.
 
-export const REMINDER_MAX = 140; // sunucudaki domain/Prefs.js ile ayni
-const REOPEN_MS = 60_000; // arka planda en az bu kadar kalip geri gelinirse "yeniden acilis" sayilir
+const REMINDER_MAX = 140; // sunucudaki domain/Reminder.js ile ayni
+const REMINDER_LIMIT = 20; // sunucudaki domain/Reminder.js ile ayni
 const NO_POPUP = ['/odak-testi', '/baslangic']; // olcum ve ilk acilis akisi bolunmesin
 
-const localDay = (d = new Date()) => d.toLocaleDateString('en-CA');
-const tomorrow = () => {
-  const d = new Date();
-  d.setDate(d.getDate() + 1);
-  return localDay(d);
-};
-const writtenAt = (iso) =>
-  iso ? new Date(iso).toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : '';
-const dayText = (day) => new Date(day + 'T12:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' });
+const notifyChanged = () => window.dispatchEvent(new Event(REMINDERS_EVENT));
 
-// Bugun ekranindaki blok: not yaz, degistir, sil
+// Bugun'deki kart ve acilan pencere ayni listeyi okur; biri degistirince digeri yenilenir
+function useReminders() {
+  const { data, error, reload } = useQuery('reminders', remindersApi.list);
+  useEffect(() => {
+    window.addEventListener(REMINDERS_EVENT, reload);
+    return () => window.removeEventListener(REMINDERS_EVENT, reload);
+  }, [reload]);
+  return { list: data?.reminders, error, reload };
+}
+
+const ErrorText = ({ children }) =>
+  children ? (
+    <div className="small" role="alert" style={{ color: 'var(--red)' }}>
+      {children}
+    </div>
+  ) : null;
+
+// Bugun ekranindaki kart: hatirlaticilar ve ekleme
 export function ReminderBlock({ toast }) {
-  const { prefs: p, update } = usePrefs();
-  const [editing, setEditing] = useState(false);
-  const [text, setText] = useState('');
-  const has = Boolean(p.reminder);
-
-  const save = async () => {
-    const clean = text.trim().replace(/\s+/g, ' ');
-    if (!clean) return;
-    await update({ reminder: clean, reminderAt: new Date().toISOString(), reminderAfter: '' });
-    setEditing(false);
-    setText('');
-    play('done');
-    toast?.('Uygulamayı bir dahaki açışında hatırlatacağım');
-  };
-  const remove = () => {
-    update({ reminder: '', reminderAt: '', reminderAfter: '' });
-    play('undo');
-    toast?.('Hatırlatma silindi');
-  };
+  const { list, error, reload } = useReminders();
+  const [open, setOpen] = useState(null); // 'yeni' ya da duzenlenen hatirlatici
+  const full = list?.length >= REMINDER_LIMIT;
 
   return (
     <div className="card reminder-card">
@@ -52,97 +52,168 @@ export function ReminderBlock({ toast }) {
         <span style={{ flex: 1, minWidth: 0 }}>
           <span style={{ display: 'block', fontSize: 19, fontWeight: 600 }}>Hatırlat</span>
           <span className="sub" style={{ display: 'block', fontSize: 14 }}>
-            {has && !editing
-              ? p.reminderAfter
-                ? `${dayText(p.reminderAfter)} açınca önüne çıkacak`
-                : 'Uygulamayı bir dahaki açışında önüne çıkacak'
-              : 'Bir dahaki açılışta neyi hatırlamak istiyorsun?'}
+            {full ? `En fazla ${REMINDER_LIMIT} hatırlatıcın olabilir` : 'Neyi, ne zaman hatırlamak istiyorsun?'}
           </span>
         </span>
       </div>
 
-      {has && !editing ? (
+      {!list && error && (
         <>
-          <div className="reminder-note">{p.reminder}</div>
-          <div style={{ display: 'flex', gap: 8 }}>
-            <button
-              className="btn reminder-btn"
-              onClick={() => {
-                setText(p.reminder);
-                setEditing(true);
-              }}
-            >
-              Değiştir
-            </button>
-            <button className="btn reminder-btn" style={{ color: 'var(--red)' }} onClick={remove}>
-              Sil
-            </button>
-          </div>
-        </>
-      ) : (
-        <>
-          <textarea
-            className="input-plain"
-            style={{ height: 76, padding: 12, resize: 'none', lineHeight: 1.35 }}
-            aria-label="Hatırlamak istediğin şey"
-            placeholder="Örn. Akşam annemi ara"
-            maxLength={REMINDER_MAX}
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-          />
-          <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-            <span className="small" style={{ flex: 1 }}>
-              {text.length}/{REMINDER_MAX}
-            </span>
-            {editing && (
-              <button className="nav-btn" onClick={() => setEditing(false)}>
-                Vazgeç
-              </button>
-            )}
-            <button className="btn btn-primary" style={{ height: 44, padding: '0 22px', fontSize: 16 }} disabled={!text.trim()} onClick={save}>
-              {editing ? 'Kaydet' : 'Hatırlat'}
-            </button>
-          </div>
+          <ErrorText>{error}</ErrorText>
+          <button className="btn reminder-btn" onClick={reload}>
+            Tekrar dene
+          </button>
         </>
       )}
+      {list?.length > 0 && (
+        <div className="reminder-list">
+          {list.map((r) => (
+            <button key={r.id} className="reminder-note reminder-row" onClick={() => setOpen(r)}>
+              <span style={{ display: 'block' }}>{r.text}</span>
+              <span className="small">{whenText(r.remindAt)}</span>
+            </button>
+          ))}
+        </div>
+      )}
+      {list && !full && (
+        <button className="btn reminder-btn" onClick={() => setOpen('yeni')}>
+          Hatırlatıcı Ekle
+        </button>
+      )}
+      {open && <ReminderSheet item={open === 'yeni' ? null : open} toast={toast} onClose={() => setOpen(null)} />}
     </div>
   );
 }
 
-// Acilis ani: sayfa yuklenince ve uygulama arka plandan (en az 1 dk sonra) geri gelince yenilenir
-function useOpenedAt() {
-  const [openedAt, setOpenedAt] = useState(() => Date.now());
-  useEffect(() => {
-    let hiddenAt = null;
-    const onVis = () => {
-      if (document.hidden) hiddenAt = Date.now();
-      else if (hiddenAt && Date.now() - hiddenAt >= REOPEN_MS) setOpenedAt(Date.now());
-    };
-    document.addEventListener('visibilitychange', onVis);
-    return () => document.removeEventListener('visibilitychange', onVis);
-  }, []);
-  return openedAt;
+// Ekle / duzenle / sil
+function ReminderSheet({ item, toast, onClose }) {
+  const [quick] = useState(() => quickTimes());
+  const [text, setText] = useState(item?.text ?? '');
+  const [when, setWhen] = useState(() => (item ? toInput(new Date(item.remindAt)) : quick[0].value));
+  const [confirm, setConfirm] = useState(false);
+  const [perm, setPerm] = useState(pushPermission);
+
+  const save = useAction(async () => {
+    const body = { text, remindAt: inputToIso(when) };
+    // Izin istegi dokunusla ayni anda olmali (iPhone baska turlu sormaz); kayit izni beklemez
+    if (perm === 'default') enablePush().then(setPerm).catch((e) => console.error('Bildirim izni:', e.message));
+    await (item ? remindersApi.update(item.id, body) : remindersApi.create(body));
+    notifyChanged();
+    play('done');
+    toast?.(`${whenText(body.remindAt)} hatırlatacağım`);
+    onClose();
+  });
+  const remove = useAction(async () => {
+    await remindersApi.remove(item.id);
+    notifyChanged();
+    play('undo');
+    toast?.('Hatırlatıcı silindi');
+    onClose();
+  });
+
+  if (confirm)
+    return (
+      <Sheet title="Hatırlatıcı silinsin mi?" action="Vazgeç" onClose={() => setConfirm(false)}>
+        <div className="sub">“{item.text}” silinecek ve bildirimi gelmeyecek. Bu geri alınamaz.</div>
+        <ErrorText>{remove.error}</ErrorText>
+        <button className="btn btn-primary" style={{ background: 'var(--red)' }} disabled={remove.busy} onClick={remove.run}>
+          Sil
+        </button>
+      </Sheet>
+    );
+
+  return (
+    <Sheet title={item ? 'Hatırlatıcıyı düzenle' : 'Yeni hatırlatıcı'} action="Vazgeç" onClose={onClose}>
+      <textarea
+        className="input-plain"
+        style={{ height: 76, padding: 12, resize: 'none', lineHeight: 1.35 }}
+        aria-label="Hatırlamak istediğin şey"
+        placeholder="Örn. Annemi ara"
+        maxLength={REMINDER_MAX}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+      />
+      <div className="chips">
+        {quick.map((q) => (
+          <button key={q.label} className="chip" aria-pressed={when === q.value} onClick={() => setWhen(q.value)}>
+            {q.label}
+          </button>
+        ))}
+      </div>
+      <input
+        type="datetime-local"
+        className="input-plain reminder-when"
+        aria-label="Hatırlatma tarihi ve saati"
+        min={toInput(new Date())}
+        value={when}
+        onChange={(e) => setWhen(e.target.value)}
+      />
+      <div className="small">
+        {PUSH_HINT[perm] ? PUSH_HINT[perm]() : 'Telefonuna 1 gün önce, 1 saat önce ve tam vaktinde bildirim gelir.'}
+      </div>
+      <ErrorText>{save.error}</ErrorText>
+      <button className="btn btn-primary" disabled={!text.trim() || !when || save.busy} onClick={save.run}>
+        {item ? 'Kaydet' : 'Hatırlat'}
+      </button>
+      {item && (
+        <button className="nav-btn" style={{ alignSelf: 'center', color: 'var(--red)' }} onClick={() => setConfirm(true)}>
+          Sil
+        </button>
+      )}
+    </Sheet>
+  );
 }
 
-// Acilista ekranin ortasinda cikan hatirlatma; Kapat ile biter
+// Simdiki an; siradaki hatirlaticinin vaktinde ve uygulama one gelince yenilenir (aralikli yoklama yok)
+function useNowUntil(next) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const tick = () => setNow(Date.now());
+    const onVis = () => !document.hidden && tick();
+    document.addEventListener('visibilitychange', onVis);
+    // setTimeout 24,8 gunden uzun bekleyemez; en fazla bir gun bekleyip yeniden kurulur
+    const timer = next && setTimeout(tick, Math.min(Math.max(next - Date.now(), 0) + 500, 86_400_000));
+    return () => {
+      document.removeEventListener('visibilitychange', onVis);
+      clearTimeout(timer);
+    };
+  }, [next, now]);
+  return now;
+}
+
+// Vakti gelen hatirlatma ekranin ortasinda cikar. Birden fazlaysa sirayla gosterilir.
 export function ReminderPopup() {
   const { prefs: p, loaded, update } = usePrefs();
   const { pathname } = useLocation();
-  const openedAt = useOpenedAt();
-  const due =
-    loaded &&
-    Boolean(p.reminder) &&
-    (!p.reminderAt || Date.parse(p.reminderAt) < openedAt) && // yazildigi acilista cikmaz
-    (!p.reminderAfter || p.reminderAfter <= localDay()) &&
-    !NO_POPUP.includes(pathname);
+  const { list = [], reload } = useReminders();
+  const first = list[0] ? Date.parse(list[0].remindAt) : null; // sunucu zamana gore sirali verir
+  const now = useNowUntil(first);
+
+  // Baska cihazda kapatilan ya da ertelenen burada eski haliyle cikmasin
+  const onVisible = useCallback(() => !document.hidden && reload(), [reload]);
+  useEffect(() => {
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, [onVisible]);
+
+  // Eski surumde yazilmis, zamani olmayan not: bir kez gosterilir
+  const old = loaded && p.reminder ? { text: p.reminder } : null;
+  const due = old ?? (first && first <= now ? list[0] : null);
+
+  const finish = useAction(async (remindAt) => {
+    if (remindAt) {
+      const body = { text: due.text, remindAt };
+      await (due.id ? remindersApi.update(due.id, body) : remindersApi.create(body));
+    } else if (due.id) await remindersApi.remove(due.id);
+    if (!due.id) await update({ reminder: '', reminderAt: '', reminderAfter: '' });
+    notifyChanged();
+  });
 
   // Ses/titresim yok: tarayicilar dokunus olmadan izin vermez. Kapat dugmesi odakta gelir; Enter ile kapanir.
-  if (!due) return null;
-  const close = () => update({ reminder: '', reminderAt: '', reminderAfter: '' });
-  const later = () => update({ reminderAfter: tomorrow() });
+  if (!due || NO_POPUP.includes(pathname)) return null;
 
   return (
-    <div className="reminder-layer">
+    <div className="reminder-layer" key={due.id ?? 'eski'}>
       <div className="reminder-pop" role="alertdialog" aria-modal="true" aria-labelledby="hatirlat-baslik" aria-describedby="hatirlat-not">
         <span className="reminder-bell" aria-hidden="true">
           <Sf name="bell" size={30} stroke={2.2} />
@@ -151,15 +222,21 @@ export function ReminderPopup() {
           HATIRLATMA
         </div>
         <div id="hatirlat-not" className="reminder-pop-text">
-          {p.reminder}
+          {due.text}
         </div>
-        {p.reminderAt && <div className="small">{writtenAt(p.reminderAt)} tarihinde yazdın</div>}
-        <button className="btn btn-primary reminder-close" autoFocus onClick={close}>
+        {due.remindAt && <div className="small">{whenText(due.remindAt)}</div>}
+        <ErrorText>{finish.error}</ErrorText>
+        <button className="btn btn-primary reminder-close" autoFocus disabled={finish.busy} onClick={() => finish.run()}>
           Kapat
         </button>
-        <button className="nav-btn" style={{ alignSelf: 'center' }} onClick={later}>
-          Yarın da hatırlat
-        </button>
+        <div style={{ display: 'flex', gap: 18, justifyContent: 'center' }}>
+          <button className="nav-btn" disabled={finish.busy} onClick={() => finish.run(new Date(Date.now() + 3_600_000).toISOString())}>
+            1 saat sonra
+          </button>
+          <button className="nav-btn" disabled={finish.busy} onClick={() => finish.run(tomorrowSameTime())}>
+            Yarın bu saatte
+          </button>
+        </div>
       </div>
     </div>
   );

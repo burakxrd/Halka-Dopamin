@@ -8,7 +8,8 @@ import { Sf } from '../../ui/sf.jsx';
 import { accusative, namesText, sinceText } from './names.js';
 
 // Uygulama ici dürtü bildirimi: uygulama acilinca ya da one gelince okunmamis dürtü varsa, hangi ekranda
-// olunursa olsun ustten kayarak iner. "Geri dürt" herkese geri dürter; ✕, "Sonra" ve yukari kaydirma kapatir.
+// olunursa olsun ustten kayarak iner. "Geri dürt" herkese geri dürter; geri dürtmeye (reply) yeniden
+// "Geri dürt" cikmaz, karsilikli dürtme orada biter; ✕, "Sonra" ve yukari kaydirma kapatir.
 // Kapaninca dürtüler okundu sayilir. Telefon bildirimine dokunarak gelindiyse (?durtme=goruldu) gosterilmez;
 // bildirimdeki "Geri dürt" eylemiyle gelindiyse (?geri-durt=<kimlik>) geri dürtme burada yapilir.
 
@@ -98,8 +99,8 @@ export default function PokeBanner() {
           // disaridan gelen bir baglantiyla (?geri-durt=...) kullanici adina baskasi dürtülemesin
           const n = await circleApi.news();
           const who = n.pokers?.find((p) => p.id === backParam);
-          if (!who) {
-            check(); // taninmayan kimlik: hicbir sey gonderme, normal bildirim akisina don
+          if (!who || who.reply) {
+            check(); // taninmayan kimlik ya da zaten geri dürtme: hicbir sey gonderme, normal bildirim akisina don
             return;
           }
           await pokeBack([who.id]);
@@ -128,14 +129,14 @@ export default function PokeBanner() {
 
   if (!state) return null;
   const { pokers, phase, error } = state;
-  const names = pokers.map((p) => p.name);
-  const who = namesText(names);
-  const title = `${who} seni dürttü`;
+  const targets = pokers.filter((p) => !p.reply); // geri dürtülebilecekler
+  const names = targets.map((p) => p.name);
+  const title = `${namesText(pokers.map((p) => p.name))} seni ${targets.length ? '' : 'geri '}dürttü`;
 
   const onBack = async () => {
     setState((s) => ({ ...s, phase: 'busy', error: '' }));
     try {
-      await pokeBack(pokers.map((p) => p.id));
+      await pokeBack(targets.map((p) => p.id));
       setState((s) => ({ ...s, phase: 'done' }));
       vibrate([10, 40, 10]);
       play('pop');
@@ -164,7 +165,7 @@ export default function PokeBanner() {
     if (moved < -SWIPE_CLOSE) close();
   };
 
-  const doneText = `${
+  const doneText = targets.length > 0 && `${
     names.length === 1 ? accusative(names[0]) : names.length === 2 ? `${names[0]} ve ${accusative(names[1])}` : `${names[0]} ve ${names.length - 1} kişiyi`
   } geri dürttün`;
 
@@ -174,7 +175,7 @@ export default function PokeBanner() {
         className={`poke-card ${phase === 'leaving' ? 'leaving' : ''}`}
         role="dialog"
         aria-modal="false"
-        aria-label={phase === 'done' ? doneText : `${title}. Geri dürt düğmesi.`}
+        aria-label={phase === 'done' ? doneText : targets.length ? `${title}. Geri dürt düğmesi.` : title}
         style={dy ? { transform: `translateY(${dy}px)`, transition: 'none' } : undefined}
         onPointerDown={onDown}
         onPointerMove={onMove}
@@ -212,13 +213,21 @@ export default function PokeBanner() {
             </div>
             {error && <div className="poke-error">{error}</div>}
             <div className="poke-actions">
-              <button className="grad-btn" disabled={phase === 'busy'} onClick={onBack}>
-                <Sf name="hand.wave" size={16} stroke={2.2} />
-                Geri dürt
-              </button>
-              <button className="poke-later" onClick={close}>
-                Sonra
-              </button>
+              {targets.length > 0 ? (
+                <>
+                  <button className="grad-btn" disabled={phase === 'busy'} onClick={onBack}>
+                    <Sf name="hand.wave" size={16} stroke={2.2} />
+                    Geri dürt
+                  </button>
+                  <button className="poke-later" onClick={close}>
+                    Sonra
+                  </button>
+                </>
+              ) : (
+                <button className="grad-btn" onClick={close}>
+                  Tamam
+                </button>
+              )}
             </div>
           </>
         )}

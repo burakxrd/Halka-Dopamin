@@ -12,8 +12,8 @@ self.addEventListener('push', (e) => {
   e.waitUntil(
     self.registration.showNotification(d.title || 'Halka', {
       body: d.body || '',
-      icon: '/icon-192.png',
-      badge: '/favicon-32.png',
+      icon: '/icon-192.png?v=2',
+      badge: '/badge-96.png',
       tag: d.tag,
       renotify: Boolean(d.tag),
       // Dürtü: destekleyen tarayicilarda bildirimin uzerinde "Geri dürt" dugmesi
