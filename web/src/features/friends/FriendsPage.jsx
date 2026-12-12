@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useOutletContext } from 'react-router-dom';
 import { circleApi, gameApi } from '../../core/api.js';
 import { usePrefs } from '../../core/PrefsContext.jsx';
@@ -131,7 +131,7 @@ const DONE_PREVIEW = 6;
 const POKE_MESSAGE_MAX = 60;
 const cutChars = (s, n) => [...s].slice(0, n).join('');
 
-// Durt'e basinca acilir: istege bagli mesaj bildirimde gorunur, bos ise varsayilan metin gider
+// Durt'e basili tutunca acilir: istege bagli mesaj bildirimde gorunur, bos ise varsayilan metin gider
 function PokeSheet({ friend, onSend, onClose }) {
   const [text, setText] = useState('');
   const send = () => onSend(text.trim());
@@ -159,7 +159,57 @@ function PokeSheet({ friend, onSend, onClose }) {
   );
 }
 
-function Friend({ m, color, onPoke, onSupport }) {
+const LONG_PRESS_MS = 450; // Bugun ekranindaki halkayla ayni
+
+// Dokun: hemen durt (varsayilan metin gider). Basili tut ya da sag tikla: mesaj penceresi acilir.
+function PokeButton({ m, onPoke, onMessage }) {
+  const press = useRef({ timer: null, fired: false });
+  const [busy, setBusy] = useState(false); // cift dokunus ikinci istek gondermesin
+  useEffect(() => {
+    const p = press.current;
+    return () => clearTimeout(p.timer);
+  }, []);
+  const up = () => clearTimeout(press.current.timer);
+  const openMessage = () => {
+    up();
+    if (press.current.fired) return;
+    press.current.fired = true;
+    navigator.vibrate?.(15);
+    onMessage();
+  };
+  const down = (e) => {
+    up();
+    press.current.fired = false;
+    if (e.button === 0) press.current.timer = setTimeout(openMessage, LONG_PRESS_MS);
+  };
+  const click = async (e) => {
+    // Basili tutma islendi, parmak kalkinca gelen tiklama durtmesin. Klavye tiklamasinda detail 0'dir.
+    if (press.current.fired && e.detail !== 0) return;
+    setBusy(true);
+    await onPoke();
+    setBusy(false);
+  };
+  return (
+    <button
+      className={`btn poke-btn ${m.pokedByMe ? 'sent' : ''}`}
+      disabled={m.pokedByMe || busy}
+      onClick={click}
+      onPointerDown={down}
+      onPointerUp={up}
+      onPointerLeave={up}
+      onPointerCancel={up}
+      onContextMenu={(e) => {
+        e.preventDefault();
+        openMessage();
+      }}
+    >
+      <Sf name={m.pokedByMe ? 'checkmark' : 'hand.point'} size={17} />
+      {m.pokedByMe ? 'Dürttün' : 'Dürt'}
+    </button>
+  );
+}
+
+function Friend({ m, color, onPoke, onMessage, onSupport }) {
   const avatar = useAvatar(m.id, m.avatarKey);
   const [viewing, setViewing] = useState(false); // fotografin buyuk hali
   const [allDone, setAllDone] = useState(false);
@@ -211,10 +261,7 @@ function Friend({ m, color, onPoke, onSupport }) {
       )}
       {!m.me && (
         <div className="friend-actions">
-          <button className={`btn ${m.pokedByMe ? 'sent' : ''}`} disabled={m.pokedByMe} onClick={onPoke}>
-            <Sf name={m.pokedByMe ? 'checkmark' : 'hand.point'} size={17} />
-            {m.pokedByMe ? 'Dürttün' : 'Dürt'}
-          </button>
+          <PokeButton m={m} onPoke={onPoke} onMessage={onMessage} />
           <button className={`btn ${m.supportedByMe ? 'sent' : ''}`} aria-pressed={m.supportedByMe} onClick={onSupport}>
             <Sf name={m.supportedByMe ? 'checkmark' : 'heart'} size={17} />
             {m.supportedByMe ? 'Destek Oldun' : 'Destek Ol'}
@@ -325,11 +372,13 @@ export default function FriendsPage() {
                 key={m.id}
                 m={m}
                 color={MEMBER_COLORS[i % MEMBER_COLORS.length]}
-                onPoke={() => setPoking(m)}
+                onPoke={() => poke(m)}
+                onMessage={() => setPoking(m)}
                 onSupport={() => act(() => circleApi.support(m.id, !m.supportedByMe), null, m.supportedByMe ? null : 'pop')}
               />
             ))}
           </div>
+          {friends.some((m) => !m.pokedByMe) && <div className="small">İpucu: mesajla dürtmek için Dürt’e basılı tut.</div>}
           {c.spots > 0 && (
             <button className="dashed-btn" onClick={openInvite}>
               + Arkadaşını Davet Et
