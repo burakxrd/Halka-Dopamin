@@ -158,7 +158,7 @@ export default function ActivityPage() {
                     {r.hasPhoto && <ReportPhoto activityId={a.id} report={r} />}
                     <span className="small">
                       {dayLabel(r.day)}
-                      {r.editedAt && ' · düzenlendi'}
+                      {r.editedAt && ' · mesaj düzenlendi'}
                     </span>
                   </span>
                   {r.me ? (
