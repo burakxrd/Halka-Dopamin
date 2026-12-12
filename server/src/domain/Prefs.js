@@ -56,9 +56,13 @@ export const PREF_DEFAULTS = {
 // Kimlikler web/src/features/tabs/todayLayout.jsx'teki WIDGETS ile ayni olmali (kaldirilanlar haric)
 export const TODAY_WIDGETS = [
   'ring', 'habits', 'craving', 'evening', 'focus', 'program', 'friends', 'reminder',
-  'streak', 'next', 'heatmap', 'projects',
-  'breath', 'quote', // kaldirildi; kayitli duzenlerde ve eski surumlerde durdugu icin kabul edilir
+  'streak', 'next', 'heatmap',
+  'breath', 'quote', 'projects', // kaldirildi; kayitli duzenlerde ve eski surumlerde durdugu icin kabul edilir
 ];
+// Ortak proje kartlari tek tek eklenir: project:<proje kimligi>. Projenin gorunurlugunu proje listesi belirler, burada yalnizca bicim denetlenir.
+const PROJECT_WIDGET = /^project:[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+const isWidget = (id) => TODAY_WIDGETS.includes(id) || PROJECT_WIDGET.test(id);
+const TODAY_MAX = 60; // duzende ve boyutlarda en fazla kayit
 export const GLOW_PALETTES = ['aurora', 'sunset', 'forest', 'ocean', 'lavender', 'firefly', 'custom'];
 const isInt = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
 export const REMINDER_MAX = 140;
@@ -69,11 +73,12 @@ const RULES = {
   programLastDay: (v) => v === '' || /^\d{4}-\d{2}-\d{2}$/.test(v),
   pauseWait: (v) => [3, 5, 10].includes(v),
   todayLayout: (v) =>
-    v === null || (Array.isArray(v) && v.every((id) => TODAY_WIDGETS.includes(id)) && new Set(v).size === v.length),
+    v === null || (Array.isArray(v) && v.length <= TODAY_MAX && v.every(isWidget) && new Set(v).size === v.length),
   todaySizes: (v) =>
     v === null ||
     (!Array.isArray(v) &&
-      Object.entries(v).every(([id, size]) => id !== 'habits' && TODAY_WIDGETS.includes(id) && (size === 'small' || size === 'wide'))),
+      Object.keys(v).length <= TODAY_MAX &&
+      Object.entries(v).every(([id, size]) => id !== 'habits' && isWidget(id) && (size === 'small' || size === 'wide'))),
   glowPalette: (v) => GLOW_PALETTES.includes(v),
   glowCustom: (v) =>
     v === null ||

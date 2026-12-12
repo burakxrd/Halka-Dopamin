@@ -12,7 +12,7 @@ export const MODULES = [
   ['modDetailed', 'Ayrıntılı gelişim', 'Grafikler ve öneriler'],
 ];
 // Bu modullerin hepsi kapaliysa Sakinles sekmesi gizlenir
-export const CALM_MODULES = ['modCraving', 'modPause', 'modFocus', 'modPrograms'];
+const CALM_MODULES = ['modCraving', 'modPause', 'modFocus', 'modPrograms'];
 
 export default function ModulesPage() {
   const { prefs, update } = usePrefs();
