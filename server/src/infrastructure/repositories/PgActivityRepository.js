@@ -81,33 +81,33 @@ export const makeActivityRepository = (pool) => ({
     );
     return rows.map((r) => ({ activityId: r.activity_id, userId: r.user_id, count: r.count }));
   },
-  // Proje basina yazilan ve biten gorev sayisi (yalnizca hala grupta olanlarin gorevleri)
-  async taskCounts(ids) {
+  // Proje basina acik yapilacak ve listeden yapilip paylasilan is sayisi
+  async todoCounts(ids) {
     const { rows } = await pool.query(
-      `select t.activity_id, count(*)::int as total, count(*) filter (where t.done)::int as done
-         from circle_activity_tasks t
-         join circle_activities a on a.id = t.activity_id
-         join circle_members m on m.circle_id = a.circle_id and m.user_id = t.user_id
-        where t.activity_id = any($1::uuid[]) group by t.activity_id`,
+      `select a.id,
+              (select count(*)::int from circle_activity_todos t where t.activity_id = a.id) as open,
+              (select count(*)::int from circle_activity_reports r where r.activity_id = a.id and r.from_todo) as done
+         from unnest($1::uuid[]) as a(id)`,
       [ids],
     );
-    return rows.map((r) => ({ activityId: r.activity_id, total: r.total, done: r.done }));
+    return rows.map((r) => ({ activityId: r.id, open: r.open, done: r.done }));
   },
 
-  async tasks(activityId) {
-    const { rows } = await pool.query('select user_id, task, done from circle_activity_tasks where activity_id = $1', [activityId]);
-    return rows.map((r) => ({ userId: r.user_id, task: r.task, done: r.done }));
+  async roles(activityId) {
+    const { rows } = await pool.query('select user_id, role from circle_activity_roles where activity_id = $1', [activityId]);
+    return rows.map((r) => ({ userId: r.user_id, role: r.role }));
   },
-  async setTask(activityId, userId, { task, done }) {
-    if (!task) {
-      await pool.query('delete from circle_activity_tasks where activity_id = $1 and user_id = $2', [activityId, userId]);
-      return;
-    }
-    await pool.query(
-      `insert into circle_activity_tasks (activity_id, user_id, task, done) values ($1, $2, $3, $4)
-       on conflict (activity_id, user_id) do update set task = excluded.task, done = excluded.done, updated_at = now()`,
-      [activityId, userId, task, done],
-    );
+  // role null ise kaldirir. Bir sey degistiyse true (ayni rol yeniden yazilirsa false)
+  async setRole(activityId, userId, role) {
+    const { rowCount } = role
+      ? await pool.query(
+          `insert into circle_activity_roles (activity_id, user_id, role) values ($1, $2, $3)
+           on conflict (activity_id, user_id) do update set role = excluded.role, updated_at = now()
+             where circle_activity_roles.role <> excluded.role`,
+          [activityId, userId, role],
+        )
+      : await pool.query('delete from circle_activity_roles where activity_id = $1 and user_id = $2', [activityId, userId]);
+    return rowCount > 0;
   },
 
   // Son 50 rapor
@@ -144,8 +144,8 @@ export const makeActivityRepository = (pool) => ({
         }
       }
       const { rows } = await client.query(
-        'insert into circle_activity_reports (activity_id, user_id, day, note, photo) values ($1, $2, $3, $4, $5) returning id',
-        [activityId, userId, day, note, photo],
+        'insert into circle_activity_reports (activity_id, user_id, day, note, photo, from_todo) values ($1, $2, $3, $4, $5, $6) returning id',
+        [activityId, userId, day, note, photo, Boolean(todoId)],
       );
       await client.query('commit');
       return rows[0].id;
@@ -160,10 +160,10 @@ export const makeActivityRepository = (pool) => ({
   // Acik yapilacaklar, eklenme sirasiyla (sayisi TODO_MAX_OPEN ile sinirli)
   async todos(activityId) {
     const { rows } = await pool.query(
-      'select id, user_id, text from circle_activity_todos where activity_id = $1 order by created_at, id limit 100',
+      'select id, user_id, text, assignee_id from circle_activity_todos where activity_id = $1 order by created_at, id limit 100',
       [activityId],
     );
-    return rows.map((r) => ({ id: r.id, userId: r.user_id, text: r.text }));
+    return rows.map((r) => ({ id: r.id, userId: r.user_id, text: r.text, assigneeId: r.assignee_id }));
   },
   // Projedeki acik madde sayisi maxOpen'in altindaysa ekler (proje basina kilit altinda); doluysa null
   async addTodo(activityId, userId, text, maxOpen) {
@@ -176,8 +176,17 @@ export const makeActivityRepository = (pool) => ({
   },
   async getTodo(id) {
     if (!okId(id)) return null;
-    const { rows } = await pool.query('select id, activity_id, user_id from circle_activity_todos where id = $1', [id]);
-    return rows[0] ? { id: rows[0].id, activityId: rows[0].activity_id, userId: rows[0].user_id } : null;
+    const { rows } = await pool.query('select id, activity_id, user_id, text, assignee_id from circle_activity_todos where id = $1', [id]);
+    const r = rows[0];
+    return r ? { id: r.id, activityId: r.activity_id, userId: r.user_id, text: r.text, assigneeId: r.assignee_id } : null;
+  },
+  // Sahibi hala from ise to yapar; bu arada degistiyse (ya da madde silindiyse) false
+  async assignTodo(id, from, to) {
+    const { rowCount } = await pool.query(
+      'update circle_activity_todos set assignee_id = $3::uuid where id = $1 and assignee_id is not distinct from $2::uuid',
+      [id, from, to],
+    );
+    return rowCount > 0;
   },
   async removeTodo(id) {
     await pool.query('delete from circle_activity_todos where id = $1', [id]);

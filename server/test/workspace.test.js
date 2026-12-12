@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { Activity } from '../src/domain/Activity.js';
 import { headToHead, scoreboard } from '../src/domain/games/score.js';
 import { makeActivityUseCases } from '../src/application/circle/activityUseCases.js';
-import { TODO_MAX, TODO_MAX_OPEN } from '../src/domain/Activity.js';
+import { ROLE_MAX, TODO_MAX, TODO_MAX_OPEN } from '../src/domain/Activity.js';
 import { makeGameUseCases } from '../src/application/games/gameUseCases.js';
 import { makeHabitUseCases } from '../src/application/habits/habitUseCases.js';
 import { HABIT_LIMIT } from '../src/domain/Habit.js';
@@ -18,7 +18,7 @@ const bad = code('VALIDATION');
 function makeActivities() {
   const acts = [];
   const reports = [];
-  const tasks = [];
+  const roles = [];
   const todos = [];
   let n = 0;
   return {
@@ -52,16 +52,19 @@ function makeActivities() {
       }
       return [...out.values()];
     },
-    taskCounts: async (ids) =>
-      ids.map((id) => {
-        const list = tasks.filter((t) => t.activityId === id);
-        return { activityId: id, total: list.length, done: list.filter((t) => t.done).length };
-      }),
-    tasks: async (id) => tasks.filter((t) => t.activityId === id),
-    setTask: async (id, userId, t) => {
-      const i = tasks.findIndex((x) => x.activityId === id && x.userId === userId);
-      if (i >= 0) tasks.splice(i, 1);
-      if (t.task) tasks.push({ activityId: id, userId, ...t });
+    todoCounts: async (ids) =>
+      ids.map((id) => ({
+        activityId: id,
+        open: todos.filter((t) => t.activityId === id).length,
+        done: reports.filter((r) => r.activityId === id && r.todoId).length,
+      })),
+    roles: async (id) => roles.filter((t) => t.activityId === id),
+    setRole: async (id, userId, role) => {
+      const i = roles.findIndex((x) => x.activityId === id && x.userId === userId);
+      if ((roles[i]?.role ?? null) === role) return false;
+      if (i >= 0) roles.splice(i, 1);
+      if (role) roles.push({ activityId: id, userId, role });
+      return true;
     },
     reports: async (id) =>
       reports
@@ -82,10 +85,16 @@ function makeActivities() {
     addTodo: async (id, userId, text, maxOpen) => {
       if (todos.filter((t) => t.activityId === id).length >= maxOpen) return null;
       const tid = `t${++n}`;
-      todos.push({ id: tid, activityId: id, userId, text });
+      todos.push({ id: tid, activityId: id, userId, text, assigneeId: null });
       return tid;
     },
     getTodo: async (tid) => todos.find((t) => t.id === tid) ?? null,
+    assignTodo: async (tid, from, to) => {
+      const t = todos.find((x) => x.id === tid);
+      if (!t || t.assigneeId !== from) return false;
+      t.assigneeId = to;
+      return true;
+    },
     removeTodo: async (tid) => todos.splice(todos.findIndex((t) => t.id === tid), 1),
     reportPhoto: async (rid) => reports.find((r) => r.id === rid)?.photo ?? null,
     updateReport: async (rid, patch) => Object.assign(reports.find((r) => r.id === rid), patch, { editedAt: new Date('2026-01-02T10:00:00Z') }),
@@ -128,33 +137,37 @@ test('ortak proje: proje kurallari', () => {
   assert.deepEqual(Activity.validateReport({ note: ' Haritanın ilk taslağını çizdim ' }), { note: 'Haritanın ilk taslağını çizdim', photo: null });
   assert.throws(() => Activity.validateReport({ note: ' ' }), DomainError);
   assert.throws(() => Activity.validateReport({ note: 'x'.repeat(301) }), DomainError);
-  assert.deepEqual(Activity.validateTask({ task: ' Haritayı ben çizeceğim ', done: true }), { task: 'Haritayı ben çizeceğim', done: true });
-  assert.deepEqual(Activity.progress({ total: 4, done: 1 }, 3), { tasks: 4, done: 1, percent: 25, updates: 3 });
+  assert.equal(Activity.validateRole({ role: '  Tasarım   ve afiş ' }), 'Tasarım ve afiş');
+  assert.equal(Activity.validateRole({ role: ' ' }), null); // bos: rolu kaldir
+  assert.equal(Activity.validateRole({ role: '🎨'.repeat(ROLE_MAX) }), '🎨'.repeat(ROLE_MAX)); // emoji tek karakter
+  assert.throws(() => Activity.validateRole({ role: 'x'.repeat(ROLE_MAX + 1) }), DomainError);
+  assert.deepEqual(Activity.progress({ open: 3, done: 1 }, 3), { total: 4, done: 1, percent: 25, updates: 3 });
   assert.equal(Activity.progress(undefined, 0).percent, null);
 });
 
-test('ortak proje: olustur, gorev yaz, paylas, ilerleme', async () => {
+test('ortak proje: olustur, rol al, paylas, ilerleme yapilacaklardan hesaplanir', async () => {
   const { uc } = workspace();
   await assert.rejects(uc.list('yok'), bad); // grupta degil
   const { id } = await uc.create('a', { title: 'Geri dönüşüm haritası', description: DESC });
 
-  await uc.setTask('b', id, { task: 'Noktaları ben araştıracağım' });
-  await uc.setTask('a', id, { task: 'Haritayı ben çizeceğim', done: true });
-  await uc.report('b', id, { note: 'Beş noktanın adresini buldum' });
-  await uc.report('a', id, { note: 'Taslak hazır' });
+  await uc.setRole('b', id, 'b', { role: 'Araştırma' });
+  const { id: tid } = await uc.addTodo('b', id, { text: 'Noktaları bul' });
+  await uc.addTodo('b', id, { text: 'Haritayı çiz' });
+  await uc.report('b', id, { note: 'Beş noktanın adresini buldum', todoId: tid });
+  await uc.report('a', id, { note: 'Taslak hazır' }); // listeden gelmeyen paylasim orani degistirmez
 
   const d = await uc.get('a', id);
   assert.equal(d.description, DESC);
-  assert.deepEqual(d.progress, { tasks: 2, done: 1, percent: 50, updates: 2 });
-  assert.equal(d.tasks.find((t) => t.id === 'b').task, 'Noktaları ben araştıracağım');
+  assert.deepEqual(d.progress, { total: 2, done: 1, percent: 50, updates: 2 });
+  assert.equal(d.tasks.find((t) => t.id === 'b').role, 'Araştırma');
   assert.equal(d.tasks.find((t) => t.id === 'a').name, 'Ayşe');
-  assert.equal(d.tasks.find((t) => t.id === 'c').task, null);
+  assert.equal(d.tasks.find((t) => t.id === 'c').role, null);
   assert.equal(d.reports.length, 2);
   assert.equal(d.canManage, true);
   assert.equal((await uc.get('b', id)).canManage, false);
 
   const { activities } = await uc.list('c');
-  assert.deepEqual(activities[0].progress, { tasks: 2, done: 1, percent: 50, updates: 2 });
+  assert.deepEqual(activities[0].progress, { total: 2, done: 1, percent: 50, updates: 2 });
 });
 
 test('ortak proje: profil fotografinin ozeti gorevlerde, sahibinin kimligi paylasimlarda gelir', async () => {
@@ -180,7 +193,7 @@ test('yapilacaklar: herkes ekler; yapilan madde listeden cikip yapilanlara gecer
   const { id } = await uc.create('a', { title: 'Geri dönüşüm haritası', description: DESC });
   const { id: tid } = await uc.addTodo('b', id, { text: '  Afiş   tasarla ' });
   const todo = (await uc.get('a', id)).todos[0];
-  assert.deepEqual(todo, { id: tid, text: 'Afiş tasarla', name: 'Burak', me: false, canRemove: true }); // a projeyi yonetir
+  assert.deepEqual(todo, { id: tid, text: 'Afiş tasarla', name: 'Burak', me: false, canRemove: true, assignee: null }); // a projeyi yonetir
   assert.equal((await uc.get('b', id)).todos[0].me, true);
   assert.equal((await uc.get('c', id)).todos[0].canRemove, false);
 
@@ -230,6 +243,85 @@ test('yapilacaklar: baska grup dokunamaz, yalnizca ekleyen ya da yoneten siler, 
   assert.deepEqual((await uc.get('a', id)).todos, []);
   await uc.update('a', id, { status: 'done' });
   await assert.rejects(uc.addTodo('a', id, { text: 'Geç kaldı' }), bad);
+});
+
+const withPush = (opts) => {
+  const sent = [];
+  return { ...workspace({ ...opts, push: { send: async (to, payload) => sent.push({ to, ...payload }) } }), sent };
+};
+
+test('roller: herkes baskasina rol verebilir; verilen kisiye bir kez bildirilir', async () => {
+  const { uc, sent } = withPush();
+  const { id } = await uc.create('a', { title: 'Geri dönüşüm haritası', description: DESC });
+  await uc.setRole('b', id, 'b', { role: 'Yazılım' }); // kendine: bildirim yok
+  await uc.setRole('b', id, 'c', { role: 'Tasarım' });
+  await uc.setRole('b', id, 'c', { role: 'Tasarım' }); // tekrar: degismedi, bildirim yok
+  await flush();
+  assert.deepEqual(sent, [
+    { to: 'c', title: 'Burak sana bir rol verdi', body: 'Geri dönüşüm haritası: Tasarım', url: `/arkadaslar/aktivite/${id}`, tag: `role-${id}` },
+  ]);
+  await uc.setRole('a', id, 'c', { role: '' }); // kaldirma sessizdir
+  await flush();
+  assert.equal(sent.length, 1);
+  assert.equal((await uc.get('a', id)).tasks.find((t) => t.id === 'c').role, null);
+
+  await assert.rejects(uc.setRole('a', id, 'x', { role: 'Tasarım' }), bad); // grupta degil
+  await assert.rejects(uc.setRole('x', id, 'a', { role: 'Tasarım' }), bad);
+  await uc.update('a', id, { status: 'done' });
+  await assert.rejects(uc.setRole('a', id, 'a', { role: 'Tasarım' }), bad);
+});
+
+test('yapilacaklar: ustlenme, atama, bosa cikarma ve bildirim', async () => {
+  const { uc, sent } = withPush();
+  const { id } = await uc.create('a', { title: 'Geri dönüşüm haritası', description: DESC });
+  const { id: tid } = await uc.addTodo('a', id, { text: 'Afiş tasarla' });
+  const assignee = async (who) => (await uc.get(who, id)).todos[0].assignee;
+
+  await uc.assignTodo('b', id, tid, { from: null, to: 'b' }); // ustlen
+  assert.deepEqual(await assignee('b'), { id: 'b', name: 'Burak', me: true });
+  await flush();
+  assert.deepEqual(sent, []);
+
+  await uc.assignTodo('c', id, tid, { from: 'b', to: 'a' }); // ekleyen ya da yoneten olmayan da atar
+  await uc.assignTodo('c', id, tid, { from: 'a', to: 'a' }); // ayni kisi: bildirim tekrarlanmaz
+  await flush();
+  assert.deepEqual(sent, [
+    { to: 'a', title: 'Can sana bir iş verdi', body: 'Geri dönüşüm haritası: Afiş tasarla', url: `/arkadaslar/aktivite/${id}`, tag: `todo-${tid}` },
+  ]);
+
+  await uc.assignTodo('a', id, tid, { from: 'a', to: null });
+  assert.equal(await assignee('a'), null);
+});
+
+test('yapilacaklar: ayni anda ustlenmede ilk gelen alir', async () => {
+  const { uc } = workspace();
+  const { id } = await uc.create('a', { title: 'Geri dönüşüm haritası', description: DESC });
+  const { id: tid } = await uc.addTodo('a', id, { text: 'Afiş tasarla' });
+  const r = await Promise.allSettled([uc.assignTodo('b', id, tid, { from: null, to: 'b' }), uc.assignTodo('c', id, tid, { from: null, to: 'c' })]);
+  assert.deepEqual(r.map((x) => x.status), ['fulfilled', 'rejected']);
+  assert.equal(r[1].reason.code, 'CONFLICT');
+  await assert.rejects(uc.assignTodo('c', id, tid, { from: null, to: 'c' }), code('CONFLICT')); // ekrani eski kalan
+  assert.equal((await uc.get('a', id)).todos[0].assignee.id, 'b');
+});
+
+test('yapilacaklar: atama yetkisi, ayrilan kisi ve kapali bildirim', async () => {
+  const { uc, people, sent } = withPush({ prefs: { get: async () => ({ notifCircle: false }) } });
+  const { id } = await uc.create('a', { title: 'Geri dönüşüm haritası', description: DESC });
+  const { id: other } = await uc.create('a', { title: 'Başka proje', description: DESC });
+  const { id: tid } = await uc.addTodo('a', id, { text: 'Afiş tasarla' });
+  await assert.rejects(uc.assignTodo('x', id, tid, { from: null, to: 'a' }), bad);
+  await assert.rejects(uc.assignTodo('a', id, tid, { from: null, to: 'x' }), bad);
+  await assert.rejects(uc.assignTodo('a', id, tid, {}), bad); // kime verildigi belli degil
+  await assert.rejects(uc.assignTodo('a', other, tid, { from: null, to: 'b' }), code('NOT_FOUND'));
+
+  await uc.assignTodo('a', id, tid, { from: null, to: 'b' });
+  await flush();
+  assert.deepEqual(sent, []); // arkadas bildirimi kapali
+  people.splice(people.findIndex((p) => p.userId === 'b'), 1); // gruptan ayrildi: is bosta gorunur ve alinabilir
+  assert.equal((await uc.get('a', id)).todos[0].assignee, null);
+  await uc.assignTodo('c', id, tid, { from: null, to: 'c' });
+  await uc.update('a', id, { status: 'done' });
+  await assert.rejects(uc.assignTodo('a', id, tid, { from: 'c', to: 'a' }), bad);
 });
 
 // Bildirimler beklenmeden gonderilir; testte hepsi bitsin diye bir tur beklenir

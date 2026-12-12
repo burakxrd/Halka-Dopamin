@@ -87,6 +87,9 @@ export const createApp = ({ useCases, appleConfig = {}, ping, staticDir, trustPr
   const limits = {
     poke: userLimit('poke', toFriend),
     support: userLimit('support', toFriend),
+    // Kendine rol ya da is almak bildirim gondermez: yalnizca genel sinira girer
+    projectRole: userLimit('projectAssign', (req) => (req.params.uid === req.userId ? undefined : req.params.uid)),
+    projectAssign: userLimit('projectAssign', (req) => (req.body.to === req.userId ? undefined : req.body.to)),
     export: userLimit('export'),
     invite: userLimit('invite'),
     inviteTry: userLimit('inviteTry'),

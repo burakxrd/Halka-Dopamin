@@ -417,3 +417,19 @@ create table if not exists public.reminders (
 );
 create index if not exists reminders_notify_idx on public.reminders(next_notify_at) where next_notify_at is not null;
 alter table public.reminders enable row level security;
+
+-- Ortak projede uyelerin rolu. Eski circle_activity_tasks (kisisel gorevler) artik okunmaz, yeni kayit yazilmaz.
+create table if not exists public.circle_activity_roles (
+  activity_id uuid not null references public.circle_activities(id) on delete cascade,
+  user_id     uuid not null references public.users(id) on delete cascade,
+  role        text not null check (char_length(role) between 1 and 80), -- ROLE_MAX
+  updated_at  timestamptz not null default now(),
+  primary key (activity_id, user_id)
+);
+create index if not exists circle_activity_roles_user_idx on public.circle_activity_roles(user_id);
+alter table public.circle_activity_roles enable row level security;
+
+-- Yapilacagi ustlenen kisi (bos: bosta) ve listeden yapilan isin paylasimi (ilerleme bundan hesaplanir)
+alter table public.circle_activity_todos add column if not exists assignee_id uuid references public.users(id) on delete set null;
+create index if not exists circle_activity_todos_assignee_idx on public.circle_activity_todos(assignee_id);
+alter table public.circle_activity_reports add column if not exists from_todo boolean not null default false;
