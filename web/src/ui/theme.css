@@ -24,8 +24,6 @@
   --hi: inset 0 1px 0 rgba(255, 255, 255, 0.9);
   --strong-bg: #111114;
   --strong-fg: #ffffff;
-  --logo-stroke: #1e2145;
-  --ring-shadow: 0 10px 40px rgba(255, 80, 90, 0.22);
   --bottom-fade: rgba(118, 118, 128, 0.12);
   --teal: #0e7490; /* sakinlik vurgusu: "Kendine notun", nefes ilerlemesi */
   --ring-hole: #ffffff; /* nefes halkasinin ici */
@@ -35,7 +33,7 @@
   --focus-inner: rgba(255, 255, 255, 0.5); /* odak halkasinin ici */
   --ease: cubic-bezier(0.32, 0.72, 0, 1);
   /* Cam dil */
-  --grad: linear-gradient(135deg, #c47be0, #ff6680, #ffa057); /* logo: halka, ana dugme, seri, + Ekle */
+  --grad: linear-gradient(135deg, #c47be0, #ff6680, #ffa057); /* halka, ana dugme, seri, + Ekle */
   --grad-a: #c47be0;
   --grad-b: #ff6680;
   --grad-c: #ffa057;
@@ -73,8 +71,6 @@
   --hi: inset 0 1px 0 rgba(255, 255, 255, 0.16);
   --strong-bg: #ffffff;
   --strong-fg: #000000;
-  --logo-stroke: #f2f2f7;
-  --ring-shadow: 0 10px 40px rgba(255, 80, 90, 0.35);
   --bottom-fade: rgba(0, 0, 0, 0.85);
   --teal: #5ac8fa;
   --ring-hole: #000000;
@@ -167,10 +163,6 @@ a:active, button:active:not(:disabled) { transform: scale(0.96); opacity: 0.85; 
 .divider span { flex: 1; height: 1px; background: var(--line); }
 .back { align-self: flex-start; min-height: 44px; display: flex; align-items: center; gap: 2px; color: var(--acc); font-size: 17px; margin-left: -6px; }
 
-/* ---- Logo ---- */
-.logo-ring { position: relative; width: 96px; height: 96px; flex: none; }
-.logo-ring::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 210deg, #ff8f5e, #ff5f8f, #b46ef0, #ff8f5e); box-shadow: var(--ring-shadow); -webkit-mask: radial-gradient(circle, transparent 43px, #000 43.5px); mask: radial-gradient(circle, transparent 43px, #000 43.5px); }
-.logo-ring > svg { position: absolute; inset: 11px; }
 .wordmark { font-size: 36px; font-weight: 700; letter-spacing: -0.5px; margin-top: 6px; }
 .splash { min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; font-size: 30px; font-weight: 700; letter-spacing: -0.4px; }
 .splash > * { animation: lgin 0.7s var(--ease) both; }
@@ -703,7 +695,9 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .today-glass { gap: 12px; }
 .today-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 18px; }
 .today-date { border: 0; background: none; padding: 0; min-height: 28px; color: var(--sub); font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; gap: 4px; }
-.today-title { font-size: 36px; font-weight: 800; letter-spacing: -1.2px; line-height: 1.05; margin: 0; }
+.today-title { display: flex; align-items: baseline; gap: 0.22em; font-size: 36px; font-weight: 800; letter-spacing: -1.2px; line-height: 1.05; margin: 0; }
+.today-title svg { width: auto; height: 0.7em; } /* buyuk harf boyu: ustu "B" ile, alti yazinin tabaniyla ayni */
+@media (max-width: 350px) { .today-title { font-size: 28px; } }
 .today-actions { display: flex; align-items: center; gap: 8px; flex: none; }
 .icon-pill { width: 44px; padding: 0; justify-content: center; }
 .today-avatar { overflow: hidden; font-weight: 800; }

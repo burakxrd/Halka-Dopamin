@@ -6,40 +6,25 @@ import { GlowBackground } from './glass.jsx';
 
 export const PASSWORD_MIN = 8;
 
-// halka logosu. `knockout`: acilis ekranindaki gibi kesisimde arka plan renginde bosluk birakir.
-export function LogoMark({ size = 74, knockout = false }) {
-  const id = useId();
-  return (
-    <svg width={size} height={size} viewBox="0 0 64 64" fill="none" role="img" aria-label="halka">
-      <defs>
-        <linearGradient id={id} x1="0" y1="10" x2="0" y2="36" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#C47BE0" />
-          <stop offset=".5" stopColor="#FF6680" />
-          <stop offset="1" stopColor="#FFA057" />
-        </linearGradient>
-      </defs>
-      <rect x="16" y="12.9" width="9.4" height="20.4" rx="4.7" stroke={`url(#${id})`} strokeWidth="6" />
-      {knockout && <path d="M26.1 44V29.5" style={{ stroke: 'var(--bg)' }} strokeWidth="9.5" strokeLinecap="round" />}
-      <path
-        d="M16 40V46.3a5.05 5.05 0 0 0 10.1 0V29.5M26.1 41C26.1 37 30.5 33.7 36.8 33.7C43.1 33.7 47.5 36.5 47.5 41V51.3"
-        style={{ stroke: 'var(--logo-stroke)' }}
-        strokeWidth="6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-export const LogoRing = () => (
-  <div className="logo-ring">
-    <LogoMark />
-  </div>
+// halka logosu: zincir halkalarindan "h". Tek renk, yazi rengini alir (aydinlikta siyah, koyuda beyaz), arkasi saydam.
+// size: yukseklik
+export const LogoMark = ({ size = 74, label = 'halka' }) => (
+  <svg
+    width={(size * 672) / 788}
+    height={size}
+    viewBox="176 118 672 788"
+    fill="currentColor"
+    style={{ flex: 'none' }}
+    {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}
+  >
+    <path d="M312 628A136 136 0 0 1 176 492V254A136 136 0 0 1 448 254V420.3A176 176 0 0 0 352 360.6V254A40 40 0 0 0 272 254V492A40 40 0 0 0 312 532Z" />
+    <path d="M312 396A136 136 0 0 1 447.6 522A248 248 0 0 1 848 718V858A48 48 0 0 1 752 858V718A152 152 0 0 0 448 718V770A136 136 0 0 1 176 770V603.7A176 176 0 0 0 272 663.4V770A40 40 0 0 0 352 770V532A40 40 0 0 0 312 492Z" />
+  </svg>
 );
 
 export const Splash = () => (
   <div className="splash" role="status" aria-label="Yükleniyor">
-    <LogoMark size={112} knockout />
+    <LogoMark size={104} />
     <div style={{ animationDelay: '.12s' }}>halka</div>
   </div>
 );

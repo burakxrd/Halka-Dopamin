@@ -20,7 +20,7 @@ export default function QuoteSplash({ ready, onDone }) {
 
   return (
     <button className="quote-splash" onClick={() => ready && onDone()} aria-label="Devam et">
-      <LogoMark size={64} knockout />
+      <LogoMark size={64} />
       <figure>
         <blockquote>“{quote.text}”</blockquote>
         {quote.author && <figcaption>{quote.author}</figcaption>}
