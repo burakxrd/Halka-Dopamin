@@ -28,6 +28,7 @@ import PaletteSheet from '../appearance/PaletteSheet.jsx';
 
 const STREAK_SEEN = 'halka.streakSeen';
 const LONG_PRESS_MS = 450;
+const EVENING_HOUR = 20; // "Gunu degerlendir" bu saatten sonra gorunur
 const LAYOUT_CACHE = 'halka.todayLayout'; // duzenin cihazdaki kopyasi (kullanici kimligiyle)
 
 // ---- Aliskanlik satiri: ikon kutusu + ad + alt yazi + ilerleme halkasi ----
@@ -543,6 +544,10 @@ export default function TodayPage() {
   const gone = (id) => !widgetOf(id) || (friendsOn && projectData && projectIdOf(id) && !projectOf(id));
   const hidden = custom ? ids.filter((id) => !shown(id) && !gone(id)) : [];
   const editItems = layout;
+  // Gunu degerlendir aksam cikar; bugun zaten kaydedildiyse kalir. Duzenlerken hep gorunur ki tasinabilsin.
+  // Dunku soz varsa kutu gunduz yalnizca onu gosterir. (Sayfa duzenli yenilendigi icin saat gelince kendiliginden cikar.)
+  const reviewOn = isToday && (editing || Boolean(data.dayNote) || new Date().getHours() >= EVENING_HOUR);
+  const visibleItems = layout.filter((id) => id !== 'evening' || reviewOn || data.promise);
   // Siradaki: listede yapilmamis ilk aliskanlik
   const next = groups.flatMap((g) => g.list).find((h) => !isSuccess(h.log));
   const saveLayout = (next) => updatePrefs({ todayLayout: [...next, ...hidden] });
@@ -634,7 +639,7 @@ export default function TodayPage() {
           </button>
         )}
 
-        {isToday && (
+        {reviewOn && (
           <button className="row-card" style={{ marginTop: 4 }} onClick={() => setSheet('close')}>
             <span className="badge" style={{ background: '#5e5ce6' }}>
               <Sf name="moon" size={20} />
@@ -670,10 +675,7 @@ export default function TodayPage() {
         <div className="habits-head">
           <h2>Alışkanlıklar</h2>
           <Link to="/aliskanliklar" className="habits-link">
-            Tümü
-          </Link>
-          <Link to="/kutuphane" className="habits-link grad-text">
-            + Ekle
+            Düzenle
           </Link>
         </div>
 
@@ -810,7 +812,7 @@ export default function TodayPage() {
       {editing || layout.length ? (
         <>
           <TodayGrid
-            items={editing ? editItems : layout}
+            items={editing ? editItems : visibleItems}
             editing={editing}
             titleOf={titleOf}
             renderBlock={(id, wide) => (projectIdOf(id) ? <ProjectBlock a={projectOf(id)} /> : typeof blocks[id] === 'function' ? blocks[id](wide) : blocks[id])}

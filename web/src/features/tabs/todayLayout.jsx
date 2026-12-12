@@ -18,8 +18,8 @@ export const WIDGETS = {
   heatmap: { title: 'Son 4 hafta', desc: 'Halkanı doldurduğun günler', icon: 'calendar', color: '#7c6cff', size: 'wide' },
   focus: { title: 'Odak seansı', desc: 'Süre tut ve çalış', icon: 'timer', color: '#7c6cff', mod: 'modFocus', size: 'small' },
   program: { title: '21 günlük program', desc: 'Telefonu azaltmak için günün görevi', icon: 'iphone.slash', color: '#ffa057', mod: 'modPrograms', size: 'small' },
-  evening: { title: 'Günü değerlendir', desc: 'Gün nasıl geçti, yarına bir söz', icon: 'moon', color: '#7c6cff', mod: 'modEvening', size: 'wide', fixed: true },
-  reminder: { title: 'Hatırlat', desc: 'Bir dahaki açılışta önüne çıkacak not', icon: 'bell', color: '#ffa057', size: 'wide', fixed: true },
+  evening: { title: 'Günü değerlendir', desc: 'Akşam 20:00’den sonra görünür', icon: 'moon', color: '#7c6cff', mod: 'modEvening', size: 'wide', fixed: true },
+  reminder: { title: 'Hatırlat', desc: 'Zamanı gelince telefonuna bildirim gönderen notlar', icon: 'bell', color: '#ffa057', size: 'wide', fixed: true },
 };
 
 // Hic duzenlenmemis hesaplarin Bugun'u (Odak varsayilanda kapali)
@@ -97,7 +97,7 @@ const EDGE = 90; // ekran kenarina bu kadar yaklasinca sayfa kendiliginden kayar
 const SWAP_LOCK_MS = 120; // yer degistirdikten hemen sonra yeni degisim yok (titremesin)
 // Bu ogelerde basili tutmak duzenleme modunu acmaz: kendi islevleri var (aliskanlik halkasi uzun basinca miktar,
 // butonlar, yazi alanlari, satir menusu)
-const NO_DRAG = 'input, textarea, select, [contenteditable="true"], .ghabit, .grad-btn, .small-pill, .dashed-btn, .row-menu, .reminder-card button';
+const NO_DRAG = 'input, textarea, select, [contenteditable="true"], .ghabit, .grad-btn, .small-pill, .dashed-btn, .row-menu, .reminder-card button, .sheet-layer';
 const SPRING = 'transform 0.42s cubic-bezier(0.34, 1.45, 0.64, 1)';
 
 // Bugun panosu: iki sutunlu izgara. Bir kutuya basili tutunca duzenleme modu acilir; kutu parmagi izler,

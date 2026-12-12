@@ -7,7 +7,7 @@ export const MODULES = [
   ['modFocus', 'Odak', 'Çalışırken süre tut'],
   ['modFriends', 'Arkadaşlar', 'Arkadaşlarını takip et, dürt ve oyun oyna'],
   ['modCategories', 'Kategoriler', 'Alışkanlıkları gruplara ayırır'],
-  ['modEvening', 'Günü değerlendir', 'Günün nasıl geçtiğini kaydet'],
+  ['modEvening', 'Günü değerlendir', 'Günün nasıl geçtiğini kaydet · 20:00’den sonra görünür'],
   ['modPrograms', '21 günlük program', 'Telefonu azaltmak için günlük görevler'],
   ['modDetailed', 'Ayrıntılı gelişim', 'Grafikler ve öneriler'],
 ];

@@ -94,7 +94,6 @@ export const activityApi = {
   report: (id, data) => post(`${A(id)}/reports`, data),
   editReport: (id, rid, data) => request(`${A(id)}/reports/${encodeURIComponent(rid)}`, { method: 'PATCH', body: data }),
   removeReport: (id, rid) => request(`${A(id)}/reports/${encodeURIComponent(rid)}`, { method: 'DELETE' }),
-  like: (id, rid, on) => request(`${A(id)}/reports/${encodeURIComponent(rid)}/like`, { method: 'PUT', body: { on } }),
   reportPhoto: (id, rid) => request(`${A(id)}/reports/${encodeURIComponent(rid)}/photo`),
 };
 
@@ -133,6 +132,13 @@ export const progressApi = {
 export const prefsApi = {
   get: () => request('/prefs'),
   update: (patch) => request('/prefs', { method: 'PATCH', body: patch }),
+};
+
+export const remindersApi = {
+  list: () => request('/reminders'),
+  create: (body) => post('/reminders', body),
+  update: (id, body) => request(`/reminders/${id}`, { method: 'PATCH', body }),
+  remove: (id) => request(`/reminders/${id}`, { method: 'DELETE' }),
 };
 
 export const focusApi = {

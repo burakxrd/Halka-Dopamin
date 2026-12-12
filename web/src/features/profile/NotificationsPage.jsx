@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { usePrefs } from '../../core/PrefsContext.jsx';
-import { enablePush, isIos, pushPermission } from '../../core/push.js';
+import { enablePush, PUSH_HINT, pushPermission } from '../../core/push.js';
 import { BackLink, Screen, Switch } from '../../ui/components.jsx';
 import { LogoMark } from '../../ui/components.jsx';
 
@@ -10,13 +10,6 @@ const TYPES = [
   ['notifEvening', 'Günü değerlendir', 'Her gün 21:30', 'Bugün nasıl geçti?', 'Gününü değerlendirmek 1 dakika sürer.'],
   ['notifCircle', 'Arkadaşlar', 'Biri seni dürttüğünde ya da ortak projeye ekleme yaptığında', 'Ayşe seni dürttü', 'Alışkanlıklarını yapma zamanı.'],
 ];
-
-// Telefonun bildirim izni durumuna gore kisa aciklama
-export const PUSH_HINT = {
-  unsupported: () =>
-    isIos() ? 'iPhone’da bildirim almak için önce Safari > Paylaş > Ana Ekrana Ekle ile uygulamayı kur, sonra oradan aç.' : 'Bu tarayıcı bildirimleri desteklemiyor.',
-  denied: () => 'Bildirim izni kapalı. Telefonun Ayarlar > Bildirimler bölümünden Halka’ya izin ver.',
-};
 
 // Bildirim tercihleri. Arkadaslar bildirimi telefona gonderilir; digerleri henuz kaydedilir.
 export default function NotificationsPage() {

@@ -19,7 +19,6 @@ function makeActivities() {
   const acts = [];
   const reports = [];
   const tasks = [];
-  const likes = new Set();
   const todos = [];
   let n = 0;
   return {
@@ -64,10 +63,10 @@ function makeActivities() {
       if (i >= 0) tasks.splice(i, 1);
       if (t.task) tasks.push({ activityId: id, userId, ...t });
     },
-    reports: async (id, viewer) =>
+    reports: async (id) =>
       reports
         .filter((r) => r.activityId === id)
-        .map((r) => ({ ...r, name: r.userId, likes: [...likes].filter((l) => l.startsWith(`${r.id}|`)).length, likedByMe: likes.has(`${r.id}|${viewer}`) })),
+        .map((r) => ({ ...r, name: r.userId })),
     addReport: async (id, userId, r, maxPerDay) => {
       // Gercek repo sayimi kilit altinda yapar; burada ayni kural
       if (reports.filter((x) => x.activityId === id && x.userId === userId && x.day === r.day).length >= maxPerDay) return null;
@@ -93,7 +92,6 @@ function makeActivities() {
     reportPhoto: async (rid) => reports.find((r) => r.id === rid)?.photo ?? null,
     updateReport: async (rid, patch) => Object.assign(reports.find((r) => r.id === rid), patch, { editedAt: new Date('2026-01-02T10:00:00Z') }),
     removeReport: async (rid) => reports.splice(reports.findIndex((r) => r.id === rid), 1),
-    setLike: async (rid, userId, on) => (on ? likes.add(`${rid}|${userId}`) : likes.delete(`${rid}|${userId}`)),
   };
 }
 
@@ -297,12 +295,6 @@ test('ortak proje: baska grup goremez, yalnizca acan yonetir, kendi paylasimini 
 
   const { id: rid } = await uc.report('b', id, { note: 'Kutuları topladım' });
   await assert.rejects(uc.removeReport('c', id, rid), bad); // baskasinin paylasimi
-  await assert.rejects(uc.like('b', id, rid), bad); // kendi paylasimi
-  await uc.like('c', id, rid);
-  assert.deepEqual(
-    (await uc.get('a', id)).reports.map((r) => [r.likes, r.likedByMe]),
-    [[1, false]],
-  );
   await uc.removeReport('b', id, rid);
   assert.equal(activities.allReports.length, 0);
 
