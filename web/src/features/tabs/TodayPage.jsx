@@ -10,14 +10,13 @@ import { Sf } from '../../ui/sf.jsx';
 import { ICONS, dayTitle, isCounter, isShield, isSuccess, stepOf, todaySubtitle, unitOf } from '../habits/habitMeta.js';
 import { PROGRAM_DAYS, programState } from '../calm/programData.js';
 import PageHeader from './PageHeader.jsx';
-import { AddSheet, DEFAULT_LAYOUT, EditControls, TodayGrid, WIDGETS, move, resizable, sizeOf, widgetOn } from './todayLayout.jsx';
+import { AddSheet, DEFAULT_LAYOUT, EditControls, TodayGrid, WIDGETS, move, resizable, sizeOf, upgradeLayout, widgetOn } from './todayLayout.jsx';
 import {
-  BreathBlock,
   CravingBlock,
   FriendsBlock,
   HeatmapBlock,
   NextBlock,
-  QuoteBlock,
+  ProjectsBlock,
   RingBlock,
   ShortcutBlock,
   StreakBlock,
@@ -525,9 +524,10 @@ export default function TodayPage() {
   const saved = prefsLoaded ? { layout: p.todayLayout ?? null, sizes: p.todaySizes ?? null } : (cachedLayout ?? { layout: null, sizes: null });
   const custom = Array.isArray(saved.layout);
   const sizes = saved.sizes;
-  const layout = (custom ? saved.layout : DEFAULT_LAYOUT).filter((id) => widgetOn(p, id));
+  const ids = custom ? upgradeLayout(saved.layout) : DEFAULT_LAYOUT;
+  const layout = ids.filter((id) => widgetOn(p, id));
   // Modulu kapali bloklar duzende saklanir; modul acilinca yerlerine donerler
-  const hidden = custom ? saved.layout.filter((id) => !widgetOn(p, id)) : [];
+  const hidden = custom ? ids.filter((id) => !widgetOn(p, id)) : [];
   const editItems = layout;
   // Siradaki: listede yapilmamis ilk aliskanlik
   const next = groups.flatMap((g) => g.list).find((h) => !isSuccess(h.log));
@@ -571,9 +571,8 @@ export default function TodayPage() {
     next: (wide) => <NextBlock habit={next} wide={wide} onTap={() => next && onTap(next)} />,
     craving: (wide) => <CravingBlock wide={wide} />,
     friends: (wide) => <FriendsBlock pokes={news.pokes} wide={wide} />,
-    breath: (wide) => <BreathBlock wide={wide} />,
+    projects: (wide) => <ProjectsBlock wide={wide} />,
     heatmap: (wide) => <HeatmapBlock wide={wide} />,
-    quote: (wide) => <QuoteBlock day={data.today} wide={wide} />,
     reminder: <ReminderBlock toast={toast} />,
     focus: shortcut('focus', '/sakinles/odak', 'Süre tut ve çalış'),
     program: shortcut(
