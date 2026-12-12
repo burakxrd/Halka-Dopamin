@@ -667,9 +667,9 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .glass-pill { min-height: 44px; padding: 0 20px; border-radius: 22px; border: 1px solid var(--glass-border); background: var(--glass-fill); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); color: var(--text); font-size: 16px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
 /* Ilerleme halkasi */
 .pring { position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none; }
-.pring svg { position: absolute; inset: 0; }
+.pring > svg { position: absolute; inset: 0; }
 .pring-arc { transition: stroke-dashoffset 0.4s ease, opacity 0.2s; }
-.pring-in { position: relative; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
+.pring-in { position: relative; display: flex; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
 /* Cam alt menu */
 .glass-tabbar { position: fixed; left: 50%; transform: translateX(-50%); width: min(350px, calc(100% - 80px)); bottom: calc(30px + env(safe-area-inset-bottom)); height: 64px; border-radius: 32px; display: flex; padding: 6px; gap: 4px; z-index: 8; }
 .glass-tabbar a { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 26px; color: var(--text); font-size: 14px; font-weight: 700; transition: background 0.25s, color 0.25s; }
