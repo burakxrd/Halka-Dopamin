@@ -46,6 +46,13 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 - Yapılacaklar listesindeki bir işi üstlenebilir ya da birine atayabilirsin; kimin yaptığı altında yazıyor. Rol ya da iş verilen kişinin telefonuna bildirim gidiyor. İlerleme çubuğu artık listedeki işlerin kaçının bittiğini gösteriyor.
 - Profil'deki "Sakinleş araçları" satırı kalktı. Dürtü, odak seansı ve 21 günlük program Bugün ekranına kutu olarak eklenebiliyor.
 
+## 2026-12-11 Cuma - Muhammet
+
+- Bugün'deki Seri kısmı düzenlendi. Artık sadece gelişim ekranına atmıyor, gelişim ekranındaki yılın altındaki takvime atıyor ki kullanan kişi seriyi tamamen görebilsin.
+- Gelişim ekranında tutulan sözler önceden gösterilmiyordu. Artık 'sözleri gör'e basınca o yıl veya ay içindeki tutulan veya tutulmayan sözler gözükecek.
+- Gelişim ekranında haftalık gelişimde odak testi pazar gününden pazartesi gününe kadar duruyordu. Sadece odak testi için pazar gününden diğer pazar gününe kadar gözükecek.
+- Gelişim ekranındaki istatistikler excel dosyası ile bilgisayara indirilebilecek. 
+
 ## 2026-12-11 Cuma — Burak
 
 - Bir geliştiricinin bilgisayarında çalışan sunucu, canlı siteyle aynı veritabanı bağlantı kotasını paylaşıyordu; kota dolunca yeni bağlantılar reddediliyordu. Artık bilgisayarda çalışan sunucu en fazla 2 bağlantı açıyor ve boşta kalanı bırakıyor, canlı site 10 bağlantısını koruyor.

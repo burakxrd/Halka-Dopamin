@@ -242,6 +242,25 @@ function PromisesSheet({ promises, title, onClose }) {
   );
 }
 
+// Basliktaki iki dugme telefonda karismasin: indirmeden once ne inecegini anlatir, Paylas'tan farkini soyler
+function ExportSheet({ busy, onExport, onClose }) {
+  return (
+    <Sheet title="Excel'e aktar" onClose={onClose}>
+      <div style={{ fontSize: 16, lineHeight: 1.45 }}>Haftalık, aylık ve yıllık istatistiklerin grafikli bir Excel dosyası olarak cihazına iner.</div>
+      <div className="sub" style={{ fontSize: 15, lineHeight: 1.45 }}>
+        Dosyada her dönem için ayrı bir sayfa var: tamamlama oranların, alışkanlıkların, odak testi puanların, canının çektiği zamanlar ve sözlerin.
+      </div>
+      <div className="small" style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
+        <Sf name="square.and.arrow.up" size={15} stroke={2} style={{ flexShrink: 0, marginTop: 1 }} />
+        <span>Yalnızca ortalama tamamlama oranını arkadaşlarına göndermek istersen yanındaki Paylaş düğmesini kullan.</span>
+      </div>
+      <button className="btn btn-primary" disabled={busy} onClick={onExport}>
+        {busy ? 'Hazırlanıyor…' : 'Excel dosyasını indir'}
+      </button>
+    </Sheet>
+  );
+}
+
 function ShareSheet({ data, period, onClose, onShared }) {
   const text = `Halka · ${period.title}: alışkanlıklarımı ortalama ${pctText(data.average)} tamamladım.`;
   const share = async () => {
@@ -284,7 +303,38 @@ export default function ProgressPage() {
   const [toast, toastView] = useToast();
   const detailed = useModule('modDetailed'); // kapaliysa yalnizca ana kart gorunur
 
+  const [exporting, setExporting] = useState(false);
+
   useEffect(() => setSelected(null), [period]);
+
+  // Hafta, ay ve yil istatistiklerini grafikli tek bir Excel dosyasi olarak indirir.
+  // Dosyayi yazan kod yalnizca dugmeye basilinca yuklenir.
+  const exportExcel = async () => {
+    setExporting(true);
+    try {
+      const [{ buildProgressXlsx }, week, month, year] = await Promise.all([
+        import('./progressExcel.js'),
+        progressApi.get('week'),
+        progressApi.get('month'),
+        progressApi.get('year'),
+      ]);
+      const bytes = buildProgressXlsx([
+        { name: 'Haftalık', title: 'Bu hafta', data: week },
+        { name: 'Aylık', title: 'Bu ay', data: month },
+        { name: 'Yıllık', title: PERIODS[2].title, data: year },
+      ]);
+      const url = URL.createObjectURL(new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+      const a = Object.assign(document.createElement('a'), { href: url, download: 'halka-gelisim.xlsx' });
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setSheet(null);
+      toast('Excel dosyası indirildi');
+    } catch (e) {
+      toast(e.message || 'Dışa aktarılamadı, tekrar dene');
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const p = PERIODS.find((x) => x.id === period);
   const bars = data?.bars ?? [];
@@ -301,9 +351,14 @@ export default function ProgressPage() {
       <PageHeader
         title="Gelişim"
         actions={
-          <button className="avatar" aria-label="Paylaş" onClick={() => data && setSheet('share')}>
-            <Sf name="square.and.arrow.up" size={19} stroke={2} />
-          </button>
+          <>
+            <button className="avatar" aria-label="Excel'e aktar" onClick={() => setSheet('export')}>
+              <Sf name="arrow.down.to.line" size={19} stroke={2} />
+            </button>
+            <button className="avatar" aria-label="Paylaş" onClick={() => data && setSheet('share')}>
+              <Sf name="square.and.arrow.up" size={19} stroke={2} />
+            </button>
+          </>
         }
       />
 
@@ -541,6 +596,7 @@ export default function ProgressPage() {
         <PromisesSheet promises={data.promises} title={period === 'month' ? 'Bu ayın' : `${p.title} yılının`} onClose={() => setSheet(null)} />
       )}
       {sheet === 'share' && <ShareSheet data={data} period={p} onClose={() => setSheet(null)} onShared={toast} />}
+      {sheet === 'export' && <ExportSheet busy={exporting} onExport={exportExcel} onClose={() => setSheet(null)} />}
       {toastView}
     </Screen>
   );
