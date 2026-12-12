@@ -696,10 +696,10 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .today-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 18px; }
 .today-date { border: 0; background: none; padding: 0; min-height: 28px; color: var(--sub); font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; gap: 4px; }
 .today-title { display: flex; align-items: center; gap: 0.28em; font-size: 36px; font-weight: 800; letter-spacing: -1.2px; line-height: 1.05; margin: 0; }
-/* Uygulama ikonu gibi kutu: aydinlikta koyu zemin, koyuda acik zemin. Boyu yaziyla birlikte kuculur. */
-.logo-tile { flex: none; width: 1.08em; height: 1.08em; border-radius: 0.29em; display: grid; place-items: center; background: linear-gradient(#262629, #0e0e10); color: #fff; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18); }
+/* Uygulama ikonu gibi kutu: aydinlikta acik zemin + koyu logo, koyuda koyu zemin + beyaz logo. Ince cizgi kutuyu arka plandan ayirir. Boyu yaziyla birlikte kuculur. */
+.logo-tile { flex: none; width: 1.08em; height: 1.08em; border-radius: 0.29em; display: grid; place-items: center; background: linear-gradient(#fff, #f1f1f5); color: #0e0e10; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08), 0 4px 12px rgba(0, 0, 0, 0.14); }
 .logo-tile svg { width: auto; height: 0.74em; }
-[data-theme="dark"] .logo-tile { background: linear-gradient(#fff, #e6e6ec); color: #0e0e10; }
+[data-theme="dark"] .logo-tile { background: linear-gradient(#262629, #0e0e10); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), 0 4px 12px rgba(0, 0, 0, 0.3); }
 @media (max-width: 350px) { .today-title { font-size: 28px; } }
 .today-actions { display: flex; align-items: center; gap: 8px; flex: none; }
 .icon-pill { width: 44px; padding: 0; justify-content: center; }
