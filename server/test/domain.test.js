@@ -161,6 +161,7 @@ test('Prefs: Bugun duzeni (todayLayout)', () => {
   // Cam Bugun panosunun yeni kutulari
   const yeni = ['streak', 'next', 'breath', 'heatmap', 'quote'];
   assert.deepEqual(Prefs.validatePatch({ todayLayout: yeni }), { todayLayout: yeni });
+  assert.deepEqual(Prefs.validatePatch({ todayLayout: ['projects'], todaySizes: { projects: 'small' } }), { todayLayout: ['projects'], todaySizes: { projects: 'small' } });
 });
 
 test('Prefs: arka plan paleti (glowPalette, glowCustom)', () => {

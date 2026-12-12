@@ -15,9 +15,8 @@ export const WIDGETS = {
   habits: { title: 'Alışkanlıklar', desc: 'Her gün işaretlediğin alışkanlıkların', icon: 'checkmark', color: '#22c38e', size: 'tall' },
   craving: { title: 'Dürtü', desc: 'Aklın telefona kayınca 90 saniyelik nefes', icon: 'water.waves', color: '#ff6680', mod: 'modCraving', size: 'small' },
   friends: { title: 'Çember', desc: 'Arkadaşların ve dürtmeler', icon: 'person.2', color: '#2fa8ff', mod: 'modFriends', size: 'small' },
-  breath: { title: 'Nefes', desc: 'Dokun, 8 saniye nefes al ver', icon: 'leaf', color: '#22c38e', size: 'wide' },
+  projects: { title: 'Ortak proje', desc: 'Arkadaşlarınla yürüttüğün projeler', icon: 'lightbulb', color: '#ffa057', mod: 'modFriends', size: 'wide' },
   heatmap: { title: 'Son 4 hafta', desc: 'Halkanı doldurduğun günler', icon: 'calendar', color: '#7c6cff', size: 'wide' },
-  quote: { title: 'Günün sözü', desc: 'Her gün yeni bir cümle', icon: 'sparkles', color: '#c47be0', size: 'wide' },
   focus: { title: 'Odak seansı', desc: 'Süre tut ve çalış', icon: 'timer', color: '#7c6cff', mod: 'modFocus', size: 'small' },
   program: { title: '21 günlük program', desc: 'Telefonu azaltmak için günün görevi', icon: 'iphone.slash', color: '#ffa057', mod: 'modPrograms', size: 'small' },
   evening: { title: 'Günü değerlendir', desc: 'Gün nasıl geçti, yarına bir söz', icon: 'moon', color: '#7c6cff', mod: 'modEvening', size: 'wide', fixed: true },
@@ -25,7 +24,12 @@ export const WIDGETS = {
 };
 
 // Hic duzenlenmemis hesaplarin Bugun'u (Odak varsayilanda kapali)
-export const DEFAULT_LAYOUT = ['ring', 'streak', 'next', 'habits', 'craving', 'friends', 'breath', 'heatmap', 'quote'];
+export const DEFAULT_LAYOUT = ['ring', 'streak', 'next', 'habits', 'craving', 'friends', 'projects', 'heatmap'];
+
+// Kaldirilan kutular (Nefes, Gunun sozu) kayitli duzenlerde duruyor olabilir: ilkinin yerine Ortak proje gelir,
+// digeri atlanir. Duzen bir sonraki kaydedilisinde eski kimlikler silinir; Ortak proje'yi kaldiran bir daha gormez.
+const RETIRED = ['breath', 'quote'];
+export const upgradeLayout = (ids) => [...new Set(ids.map((id) => (RETIRED.includes(id) ? 'projects' : id)))];
 
 export const widgetOn = (prefs, id) => Boolean(WIDGETS[id]) && (!WIDGETS[id].mod || prefs[WIDGETS[id].mod] !== false);
 

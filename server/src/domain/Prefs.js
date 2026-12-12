@@ -53,10 +53,11 @@ export const PREF_DEFAULTS = {
 };
 
 // Bugun ekranina eklenebilen bloklar
-// Kimlikler web/src/features/tabs/todayLayout.jsx'teki WIDGETS ile ayni olmali
+// Kimlikler web/src/features/tabs/todayLayout.jsx'teki WIDGETS ile ayni olmali (kaldirilanlar haric)
 export const TODAY_WIDGETS = [
   'ring', 'habits', 'craving', 'evening', 'focus', 'program', 'friends', 'reminder',
-  'streak', 'next', 'breath', 'heatmap', 'quote',
+  'streak', 'next', 'heatmap', 'projects',
+  'breath', 'quote', // kaldirildi; kayitli duzenlerde ve eski surumlerde durdugu icin kabul edilir
 ];
 export const GLOW_PALETTES = ['aurora', 'sunset', 'forest', 'ocean', 'lavender', 'firefly', 'custom'];
 const isInt = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;

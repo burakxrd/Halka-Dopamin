@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { circleApi, cravingApi, progressApi } from '../../core/api.js';
+import { activityApi, circleApi, cravingApi, progressApi } from '../../core/api.js';
 import { useQuery } from '../../core/useQuery.js';
 import { GlassCard, ProgressRing } from '../../ui/glass.jsx';
 import { Sf } from '../../ui/sf.jsx';
@@ -8,6 +8,7 @@ import { ICONS, isCounter, isSuccess, unitOf } from '../habits/habitMeta.js';
 import { NEWS_EVENT } from '../../core/events.js';
 import { accusative } from '../friends/names.js';
 import { useAvatar } from '../friends/useAvatar.js';
+import { endsLabel, progressText } from '../workspace/activityMeta.js';
 
 // Cam Bugun panosunun kutulari. Her kutu kendi verisini okur; TodayPage yalnizca yerlesimi kurar.
 
@@ -187,24 +188,41 @@ export function FriendsBlock({ pokes, wide }) {
   );
 }
 
-// ---- Nefes: dokununca 8 saniyede buyuyup kuculen daire ----
-const BREATH_MS = 8000;
-export function BreathBlock({ wide }) {
-  const [phase, setPhase] = useState(null); // null | 'in' | 'out'
-  const timers = useRef([]);
-  useEffect(() => () => timers.current.forEach(clearTimeout), []);
-  const start = () => {
-    if (phase) return;
-    setPhase('in');
-    timers.current = [setTimeout(() => setPhase('out'), BREATH_MS / 2), setTimeout(() => setPhase(null), BREATH_MS)];
-  };
+// ---- Ortak proje: grubun acik projeleri (en fazla 3), her satir kendi sayfasini acar ----
+export function ProjectsBlock({ wide }) {
+  const { data, error } = useQuery('activities', activityApi.list);
+  const { data: circle } = useQuery('circle', circleApi.get);
+  const open = data?.activities.filter((a) => a.status === 'active') ?? [];
+  if (!open.length) {
+    const noCircle = circle && !circle.circle;
+    const text = noCircle ? 'Önce arkadaşlarınla bir grup kur' : data ? 'Arkadaşlarınla bir proje başlat' : error || 'Yükleniyor…';
+    return (
+      <GlassCard as={Link} to="/arkadaslar" className="blk blk-projects">
+        <Label>Ortak proje</Label>
+        <span className="blk-strong">{text}</span>
+      </GlassCard>
+    );
+  }
   return (
-    <GlassCard as="button" className={`blk blk-breath ${wide ? 'wide' : ''}`} onClick={start} aria-label="Nefes egzersizi: 4 saniye al, 4 saniye ver">
-      <Label>Nefes</Label>
-      <span className={`breath-dot ${phase ? 'go' : ''}`} aria-hidden="true" />
-      <span className="blk-strong" aria-live="polite">
-        {phase === 'in' ? 'Nefes al' : phase === 'out' ? 'Nefes ver' : 'Dokun, nefes al'}
-      </span>
+    <GlassCard className="blk blk-projects">
+      <Label>{open.length > 1 ? 'Ortak projeler' : 'Ortak proje'}</Label>
+      {open.map((a) => {
+        const ends = endsLabel(a.endsOn);
+        return (
+          <Link key={a.id} to={`/arkadaslar/aktivite/${a.id}`} className="project-row">
+            <b className="clamp-2">{a.title}</b>
+            {a.progress.percent != null && (
+              <div className="progress" aria-hidden="true">
+                <div style={{ width: `${a.progress.percent}%` }} />
+              </div>
+            )}
+            <span className="blk-sub">
+              {progressText(a.progress)}
+              {wide && ends && ` · ${ends}`}
+            </span>
+          </Link>
+        );
+      })}
     </GlassCard>
   );
 }
@@ -230,33 +248,6 @@ export function HeatmapBlock({ wide = true }) {
           <i key={i} className={d?.status === 'full' ? 'full' : d?.status === 'mini' ? 'mini' : d?.status === 'today' ? 'today' : ''} />
         ))}
       </div>
-    </GlassCard>
-  );
-}
-
-// Kendi cumlelerimiz (alinti degil); gun sirasina gore donar
-const QUOTES = [
-  'Küçük adımlar birikir. Bugün bir tane at.',
-  'Mükemmel gün yok; yapılmış gün var.',
-  'Telefonu bırakınca zaman geri gelir.',
-  'Dün kaçırdıysan bugün yeniden başla.',
-  'Bir dakikalık kolay hali de sayılır.',
-  'Alışkanlık, aynı küçük şeyi tekrar seçmektir.',
-  'Sıkılmak, beynin dinlenmesidir. İzin ver.',
-  'Bugün kendine verdiğin sözü tut.',
-  'Az ama her gün, çok ama bir kez’den iyidir.',
-  'Dürtü dalga gibidir: yükselir ve geçer.',
-  'Odaklandığın şey büyür.',
-  'Kendine nazik ol; yarın yine buradayız.',
-  'Başlamak için hazır hissetmeyi bekleme.',
-  'Bir nefes al. Sonra devam et.',
-];
-export function QuoteBlock({ day, wide = true }) {
-  const n = Math.floor(Date.parse(`${day}T12:00:00Z`) / 86_400_000);
-  return (
-    <GlassCard className={`blk blk-quote ${wide ? '' : 'narrow'}`}>
-      <Label>Günün sözü</Label>
-      <p className="quote">“{QUOTES[((n % QUOTES.length) + QUOTES.length) % QUOTES.length]}”</p>
     </GlassCard>
   );
 }
