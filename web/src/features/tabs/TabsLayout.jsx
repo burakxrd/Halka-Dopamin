@@ -33,7 +33,7 @@ export default function TabsLayout() {
     return () => window.removeEventListener(NEWS_EVENT, refresh);
   }, [refresh]);
   const context = useMemo(() => ({ ...news, refresh }), [news, refresh]);
-  const count = news.pokes.length + news.turns;
+  const count = news.pokes.length + (prefs.modGames !== false ? news.turns : 0); // oyunlar kapaliysa sira bekleyen oyun nokta yakmaz
 
   return (
     <>

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useOutletContext } from 'react-router-dom';
 import { circleApi, gameApi } from '../../core/api.js';
-import { usePrefs } from '../../core/PrefsContext.jsx';
+import { useModule, usePrefs } from '../../core/PrefsContext.jsx';
 import { enablePush, pushPermission } from '../../core/push.js';
 import { usePoll } from '../../core/usePoll.js';
 import { play as playSound } from '../../core/sound.js';
@@ -9,7 +9,7 @@ import { Alert, Screen, Sheet, Skeleton, Switch, useToast } from '../../ui/compo
 import { Sf } from '../../ui/sf.jsx';
 import { PhotoViewer } from '../../ui/photo.jsx';
 import { GAMES } from '../games/gameMeta.js';
-import WordStartSheet from '../games/WordStart.jsx';
+import WordStartSheet, { PlayLabel } from '../games/WordStart.jsx';
 import { ICONS } from '../habits/habitMeta.js';
 import PageHeader from '../tabs/PageHeader.jsx';
 import Workspace from '../workspace/Workspace.jsx';
@@ -282,7 +282,8 @@ export default function FriendsPage() {
   const [sheet, setSheet] = useState(null); // 'invite' | 'privacy' | 'leave' | oyun turu
   const [invite, setInvite] = useState(null);
   const [toast, toastView] = useToast();
-  const { prefs } = usePrefs();
+  const { prefs, update: updatePrefs } = usePrefs();
+  const gamesOn = useModule('modGames');
   const [perm, setPerm] = useState(pushPermission);
 
   const load = useCallback(async () => {
@@ -387,71 +388,82 @@ export default function FriendsPage() {
 
           <Workspace />
 
-          <div className="section-label">OYUNLAR</div>
-          <div className="game-tiles">
-            {Object.entries(GAMES).map(([type, g]) => (
-              <button key={type} onClick={() => (type !== 'word' && friends.length === 1 ? play(type, friends[0].id) : setSheet(type))}>
-                <span className="badge game-icon" style={{ background: g.color }} aria-hidden="true">
-                  {g.icon}
-                </span>
-                {g.name}
-              </button>
-            ))}
+          <div className="section-label" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span>OYUNLAR</span>
+            <Switch checked={gamesOn} onChange={(v) => updatePrefs({ modGames: v })} label="Oyunlar" />
           </div>
-          {games.length > 0 && (
-            <div className="list-card">
-              {games.map((g) => (
-                <button key={g.id} className="list-row" style={{ minHeight: 60 }} onClick={() => navigate(`/oyun/${g.id}`)}>
-                  <span style={{ flex: 1 }}>
-                    <span style={{ display: 'block' }}>{GAMES[g.type].name}</span>
-                    <span className="small">Rakibin: {g.friend.name}</span>
-                  </span>
-                  <span style={{ fontSize: 15, fontWeight: 600, color: g.myTurn ? 'var(--acc)' : 'var(--sub)' }}>
-                    {g.active ? (g.myTurn ? 'Sıra sende' : 'Sıra rakibinde') : { won: 'Kazandın', lost: 'Kaybettin', draw: 'Berabere' }[g.result]}
-                  </span>
-                  <Sf name="chevron.right" size={14} stroke={2.2} style={{ color: 'var(--sub2)' }} />
-                </button>
-              ))}
-            </div>
-          )}
-
-          {scores.some((r) => r.played > 0) && (
+          {gamesOn ? (
             <>
-              <div className="section-label">SKOR TABLOSU</div>
-              <div className="list-card score-table" role="table" aria-label="Skor tablosu">
-                <div className="score-row head" role="row">
-                  <span role="columnheader">#</span>
-                  <span role="columnheader" style={{ textAlign: 'left' }}>
-                    Oyuncu
-                  </span>
-                  <span role="columnheader" title="Galibiyet">
-                    G
-                  </span>
-                  <span role="columnheader" title="Beraberlik">
-                    B
-                  </span>
-                  <span role="columnheader" title="Mağlubiyet">
-                    M
-                  </span>
-                  <span role="columnheader">Puan</span>
-                </div>
-                {scores.map((r, i) => (
-                  <div key={r.id} className={`score-row ${r.me ? 'me' : ''}`} role="row">
-                    <span role="cell">{i + 1}</span>
-                    <span role="cell" style={{ textAlign: 'left' }}>
-                      {r.me ? 'Sen' : r.name}
+              <div className="game-tiles">
+                {Object.entries(GAMES).map(([type, g]) => (
+                  <button key={type} onClick={() => (type !== 'word' && friends.length === 1 && friends[0].gamesOn ? play(type, friends[0].id) : setSheet(type))}>
+                    <span className="badge game-icon" style={{ background: g.color }} aria-hidden="true">
+                      {g.icon}
                     </span>
-                    <span role="cell">{r.won}</span>
-                    <span role="cell">{r.drawn}</span>
-                    <span role="cell">{r.lost}</span>
-                    <b role="cell">{r.points}</b>
-                  </div>
+                    {g.name}
+                  </button>
                 ))}
               </div>
-              <div className="small" style={{ textAlign: 'center' }}>
-                Galibiyet 3, beraberlik 1 puan.
-              </div>
+              {games.length > 0 && (
+                <div className="list-card">
+                  {games.map((g) => (
+                    <button key={g.id} className="list-row" style={{ minHeight: 60 }} onClick={() => navigate(`/oyun/${g.id}`)}>
+                      <span style={{ flex: 1 }}>
+                        <span style={{ display: 'block' }}>{GAMES[g.type].name}</span>
+                        <span className="small">Rakibin: {g.friend.name}</span>
+                      </span>
+                      <span style={{ fontSize: 15, fontWeight: 600, color: g.myTurn ? 'var(--acc)' : 'var(--sub)' }}>
+                        {g.active ? (g.myTurn ? 'Sıra sende' : 'Sıra rakibinde') : { won: 'Kazandın', lost: 'Kaybettin', draw: 'Berabere' }[g.result]}
+                      </span>
+                      <Sf name="chevron.right" size={14} stroke={2.2} style={{ color: 'var(--sub2)' }} />
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {scores.some((r) => r.played > 0) && (
+                <>
+                  <div className="section-label">SKOR TABLOSU</div>
+                  <div className="list-card score-table" role="table" aria-label="Skor tablosu">
+                    <div className="score-row head" role="row">
+                      <span role="columnheader">#</span>
+                      <span role="columnheader" style={{ textAlign: 'left' }}>
+                        Oyuncu
+                      </span>
+                      <span role="columnheader" title="Galibiyet">
+                        G
+                      </span>
+                      <span role="columnheader" title="Beraberlik">
+                        B
+                      </span>
+                      <span role="columnheader" title="Mağlubiyet">
+                        M
+                      </span>
+                      <span role="columnheader">Puan</span>
+                    </div>
+                    {scores.map((r, i) => (
+                      <div key={r.id} className={`score-row ${r.me ? 'me' : ''}`} role="row">
+                        <span role="cell">{i + 1}</span>
+                        <span role="cell" style={{ textAlign: 'left' }}>
+                          {r.me ? 'Sen' : r.name}
+                        </span>
+                        <span role="cell">{r.won}</span>
+                        <span role="cell">{r.drawn}</span>
+                        <span role="cell">{r.lost}</span>
+                        <b role="cell">{r.points}</b>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="small" style={{ textAlign: 'center' }}>
+                    Galibiyet 3, beraberlik 1 puan.
+                  </div>
+                </>
+              )}
             </>
+          ) : (
+            <div className="card sub" style={{ fontSize: 15 }}>
+              Oyunlar kapalı. Arkadaşların sana yeni oyun açamaz, süren oyunlarınız onlardan da gizlenir. Hiçbir oyun ve skor silinmez, açınca geri gelir.
+            </div>
           )}
 
           <button className="nav-btn" style={{ alignSelf: 'center', color: 'var(--red)' }} onClick={() => setSheet('leave')}>
@@ -483,9 +495,9 @@ export default function FriendsPage() {
           {friends.length ? (
             <div className="list-card" style={{ background: 'var(--field)' }}>
               {friends.map((m) => (
-                <button key={m.id} className="list-row" onClick={() => play(sheet, m.id)}>
+                <button key={m.id} className="list-row" disabled={!m.gamesOn} onClick={() => play(sheet, m.id)}>
                   <span style={{ flex: 1 }}>{m.name}</span>
-                  <span style={{ color: 'var(--acc)', fontWeight: 600 }}>Oyna</span>
+                  <PlayLabel on={m.gamesOn} />
                 </button>
               ))}
             </div>

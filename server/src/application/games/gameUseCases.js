@@ -1,5 +1,6 @@
 import { GAMES } from '../../domain/games/index.js';
 import { ConflictError, ValidationError } from '../../domain/errors.js';
+import { Prefs } from '../../domain/Prefs.js';
 import { headToHead, scoreboard, soloStats } from '../../domain/games/score.js';
 
 const firstName = (name) => String(name).trim().split(/\s+/)[0];
@@ -7,7 +8,7 @@ const firstName = (name) => String(name).trim().split(/\s+/)[0];
 const SOLO_TYPES = ['word']; // tek basina oynanabilen oyunlar
 const isSolo = (g) => g.players[1] === null;
 
-export const makeGameUseCases = ({ games, circles }) => {
+export const makeGameUseCases = ({ games, circles, prefs }) => {
   const load = async (userId, id) => {
     const g = await games.get(id);
     const seat = g ? g.players.indexOf(userId) : -1;
@@ -31,6 +32,7 @@ export const makeGameUseCases = ({ games, circles }) => {
       reason: g.reason,
     };
   };
+  const gamesOn = async (userId) => Prefs.withDefaults(await prefs.get(userId)).modGames;
   const stats = async (userId) => soloStats(await games.soloResults(userId, 'word'));
 
   // Oyun ekrani: tahta + iki kisilikte birbirine karsi skor, tek basina kisisel istatistik
@@ -77,18 +79,26 @@ export const makeGameUseCases = ({ games, circles }) => {
       }
       const m = await circles.membershipOf(userId);
       const members = m ? await circles.members(m.circleId) : [];
-      if (friend === userId || !members.some((p) => p.userId === friend)) throw ValidationError('Bu kişi arkadaş grubunda değil.');
+      const other = members.find((p) => p.userId === friend);
+      if (friend === userId || !other) throw ValidationError('Bu kişi arkadaş grubunda değil.');
+      // Oyunlari kapatan kisiyle yeni oyun acilmaz, suren oyuna da girilmez; oyun silinmez, acinca surer
+      const [mine, theirs] = await Promise.all([gamesOn(userId), gamesOn(friend)]);
+      if (!mine) throw ConflictError('Oyunların kapalı. Oynamak için önce aç.');
+      if (!theirs) throw ConflictError(`${firstName(other.name)} oyunları kapattı.`);
       const current = await games.findActive(type, userId, friend);
-      return { id: current ?? (await games.create({ circleId: m.circleId, type, players: [userId, friend], state: GAMES[type].create({ length }) })) };
+      if (current) return { id: current };
+      return { id: (await games.create({ circleId: m.circleId, type, players: [userId, friend], state: GAMES[type].create({ length }) })) };
     },
 
-    // Grup ici skor tablosu (yalnizca su an grupta olanlar)
+    // Grup ici skor tablosu (yalnizca su an grupta olanlar). Oyunlari kapatan satir olarak gorunmez;
+    // ona karsi oynanan oyunlar digerlerinin puaninda kalir.
     async scores(userId) {
       const m = await circles.membershipOf(userId);
       if (!m) return { table: [] };
       const [finished, members] = await Promise.all([games.finishedIn(m.circleId), circles.members(m.circleId)]);
       const named = members.map((p) => ({ userId: p.userId, name: firstName(p.name) }));
-      return { table: scoreboard(finished, named).map((r) => ({ ...r, me: r.id === userId })) };
+      const off = new Set(members.filter((p) => p.gamesOn === false).map((p) => p.userId));
+      return { table: scoreboard(finished, named).filter((r) => !off.has(r.id)).map((r) => ({ ...r, me: r.id === userId })) };
     },
 
     async get(userId, id) {

@@ -75,6 +75,7 @@ export const makeCircleUseCases = ({ circles, habits, cravings, prefs, push, tim
           name: firstName(p.name),
           avatarKey: p.avatarKey ?? null, // fotograf ayri uctan, degisince ozet de degisir
           me: p.userId === userId,
+          gamesOn: p.gamesOn !== false, // kapaliysa bu kisiye oyun acilamaz
           status: Circle.status({ paused: p.paused, notifyStruggle: p.notifyStruggle, hardMoment, days }),
           closedToday: todayScore.total > 0 && todayScore.done === todayScore.total,
           pokedByMe: poked.includes(p.userId),

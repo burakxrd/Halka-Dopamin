@@ -376,7 +376,7 @@ test('oyun skoru: puan tablosu ve karsilikli skor', async () => {
       { userId: 'b', name: 'Burak' },
     ],
   };
-  const uc = makeGameUseCases({ games, circles });
+  const uc = makeGameUseCases({ games, circles, prefs: makePrefs() });
   assert.deepEqual((await uc.get('b', 'g')).score, { me: 0, friend: 2, draws: 1 });
   const s = await uc.scores('a');
   assert.deepEqual(
@@ -387,6 +387,10 @@ test('oyun skoru: puan tablosu ve karsilikli skor', async () => {
     ],
   );
   assert.deepEqual(await uc.scores('yok'), { table: [] });
+
+  // Oyunlari kapatan tablodan gizlenir, digerinin puani degismez
+  circles.members = async () => [{ userId: 'a', name: 'Ayşe Yılmaz' }, { userId: 'b', name: 'Burak', gamesOn: false }];
+  assert.deepEqual((await uc.scores('a')).table.map((r) => [r.name, r.points]), [['Ayşe', 7]]);
 });
 
 test('ortak proje: paylasima istege bagli fotograf', async () => {

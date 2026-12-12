@@ -5,6 +5,10 @@ import { Sheet } from '../../ui/components.jsx';
 
 export const WORD_LENGTHS = [4, 5, 6, 7];
 
+// Arkadas satirinin sagi: oyunlari kapatana oyun acilamaz
+export const PlayLabel = ({ on }) =>
+  on ? <span style={{ color: 'var(--acc)', fontWeight: 600 }}>Oyna</span> : <span className="small">Oyunları kapalı</span>;
+
 // Gizli Kelime'yi baslatir: once harf sayisi secilir, sonra tek basina ya da bir arkadasla.
 // from: oyundan donulecek sayfa (Sakinles ya da Arkadaslar)
 export default function WordStartSheet({ friends = [], from, onClose }) {
@@ -48,9 +52,9 @@ export default function WordStartSheet({ friends = [], from, onClose }) {
           <div className="small">Ya da bir arkadaşınla sırayla tahmin edin:</div>
           <div className="list-card" style={{ background: 'var(--field)' }}>
             {friends.map((m) => (
-              <button key={m.id} className="list-row" disabled={busy} onClick={() => start(m.id)}>
+              <button key={m.id} className="list-row" disabled={busy || !m.gamesOn} onClick={() => start(m.id)}>
                 <span style={{ flex: 1 }}>{m.name}</span>
-                <span style={{ color: 'var(--acc)', fontWeight: 600 }}>Oyna</span>
+                <PlayLabel on={m.gamesOn} />
               </button>
             ))}
           </div>
