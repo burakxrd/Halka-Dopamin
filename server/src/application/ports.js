@@ -35,7 +35,7 @@
  * @property {Function} list @property {Function} get @property {Function} create
  * @property {Function} update @property {Function} remove @property {Function} stats @property {Function} taskCounts @property {Function} tasks
  * @property {Function} setTask @property {Function} reports @property {Function} addReport
- * @property {Function} getReport @property {Function} removeReport @property {Function} setLike
+ * @property {Function} getReport @property {Function} updateReport @property {Function} removeReport @property {Function} setLike
  * @property {Function} todos @property {Function} addTodo @property {Function} getTodo @property {Function} removeTodo
  *
  * @typedef {Object} GameRepository

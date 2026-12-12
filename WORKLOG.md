@@ -27,6 +27,7 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 - Arkadaşların profil fotoğrafları artık Bugün ekranındaki Çember kutusunda ve ortak proje ekranında da (herkesin görevi ve paylaşımlar) görünüyor. Fotoğrafı olmayanlarda eskisi gibi baş harf çıkıyor.
 - Ortak projede biri paylaşım yapınca gruptaki diğer kişilerin telefonuna bildirim gidiyor: "Yiğit projeye ekleme yaptı". Bildirime dokununca proje açılıyor. Profil > Bildirimler'deki "Arkadaşlar" anahtarı bunu da kapatıyor.
 - Ortak projede artık "Yapılacaklar" listesi var: gruptaki herkes aklına gelen fikri yazabiliyor (en fazla 30 madde). Yapılan maddenin yanındaki daireye dokununca, istenirse not ve fotoğraf eklenip "Yapılanlar" bölümüne geçiyor. Eski "Paylaşımlar" bölümünün adı "Yapılanlar" oldu.
+- Ortak projede kendi paylaşımını artık düzenleyebiliyorsun: notu değiştirebilir, fotoğrafı değiştirebilir, ekleyebilir ya da kaldırabilirsin. Düzenlenen paylaşımın altında "mesaj düzenlendi" yazıyor.
 
 ## 2026-12-11 Cuma — Burak
 

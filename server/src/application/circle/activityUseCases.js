@@ -139,6 +139,7 @@ export const makeActivityUseCases = ({ circles, activities, prefs, push, timezon
           likes: r.likes,
           likedByMe: r.likedByMe,
           createdAt: r.createdAt,
+          editedAt: r.editedAt ? new Date(r.editedAt).toISOString() : null, // istemci fotografi buna gore yeniler
         })),
       };
     },
@@ -220,6 +221,15 @@ export const makeActivityUseCases = ({ circles, activities, prefs, push, timezon
       const photo = await activities.reportPhoto(r.id);
       if (!photo) throw ValidationError('Bu paylaşımda fotoğraf yok.');
       return { photo };
+    },
+
+    // Yalnizca kendi paylasimini duzenler; kimseye bildirim gitmez. photo verilmezse fotograf kalir, null ise kalkar.
+    async editReport(userId, id, reportId, { note, photo } = {}) {
+      const { a } = await load(userId, id);
+      const data = Activity.validateReport({ note, photo });
+      const r = await activities.getReport(reportId);
+      if (!r || r.activityId !== a.id || r.userId !== userId) throw NotFoundError('Paylaşım bulunamadı.');
+      await activities.updateReport(r.id, photo === undefined ? { note: data.note } : data);
     },
 
     // Yalnizca kendi paylasimini silebilir

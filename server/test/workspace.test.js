@@ -91,6 +91,7 @@ function makeActivities() {
     getTodo: async (tid) => todos.find((t) => t.id === tid) ?? null,
     removeTodo: async (tid) => todos.splice(todos.findIndex((t) => t.id === tid), 1),
     reportPhoto: async (rid) => reports.find((r) => r.id === rid)?.photo ?? null,
+    updateReport: async (rid, patch) => Object.assign(reports.find((r) => r.id === rid), patch, { editedAt: new Date('2026-01-02T10:00:00Z') }),
     removeReport: async (rid) => reports.splice(reports.findIndex((r) => r.id === rid), 1),
     setLike: async (rid, userId, on) => (on ? likes.add(`${rid}|${userId}`) : likes.delete(`${rid}|${userId}`)),
   };
@@ -111,6 +112,7 @@ function workspace({ push, prefs } = {}) {
   return { activities, people, uc: makeActivityUseCases({ circles, activities, push, prefs, timezone: TZ }) };
 }
 
+const PHOTO = 'data:image/jpeg;base64,' + 'C'.repeat(2000);
 const DESC = 'Hafta sonuna kadar şehirdeki geri dönüşüm noktalarını araştırıp bir harita hazırlayacağız.';
 
 test('ortak proje: proje kurallari', () => {
@@ -396,7 +398,6 @@ test('oyun skoru: puan tablosu ve karsilikli skor', async () => {
 });
 
 test('ortak proje: paylasima istege bagli fotograf', async () => {
-  const PHOTO = 'data:image/jpeg;base64,' + 'C'.repeat(2000);
   assert.equal(Activity.validateReport({ note: 'Fotoğraflı paylaşım', photo: PHOTO }).photo, PHOTO);
   assert.throws(() => Activity.validateReport({ note: 'Fotoğraflı', photo: 'data:image/svg+xml;base64,AAAA' }), DomainError);
   assert.throws(() => Activity.validateReport({ note: 'Fotoğraflı', photo: 'data:image/jpeg;base64,' + 'C'.repeat(600_000) }), DomainError);
@@ -411,6 +412,44 @@ test('ortak proje: paylasima istege bagli fotograf', async () => {
   assert.equal((await uc.photo('c', id, rid)).photo, PHOTO);
   await assert.rejects(uc.photo('x', id, rid), bad); // grupta olmayan goremez
   await assert.rejects(uc.photo('c', id, 'yok'), bad);
+});
+
+test('ortak proje: paylasimi yalnizca sahibi duzenler; fotograf verilmezse oldugu gibi kalir', async () => {
+  const { uc } = workspace();
+  const { id } = await uc.create('a', { title: 'Geri dönüşüm haritası', description: DESC });
+  const { id: other } = await uc.create('a', { title: 'Başka proje', description: DESC });
+  const { id: rid } = await uc.report('b', id, { note: 'Fideleri dikdim', photo: PHOTO });
+  assert.equal((await uc.get('a', id)).reports[0].editedAt, null);
+
+  await uc.editReport('b', id, rid, { note: '  Fideleri diktim ' });
+  let r = (await uc.get('a', id)).reports[0];
+  assert.deepEqual([r.note, r.hasPhoto, r.editedAt], ['Fideleri diktim', true, '2026-01-02T10:00:00.000Z']);
+  assert.equal((await uc.photo('a', id, rid)).photo, PHOTO);
+
+  // Reddedilen duzenleme hicbir seyi degistirmez
+  await assert.rejects(uc.editReport('b', id, rid, { note: ' ' }), bad);
+  await assert.rejects(uc.editReport('b', id, rid, { note: 'Tamam', photo: 'https://ornek.com/a.jpg' }), bad);
+  await assert.rejects(uc.editReport('a', id, rid, { note: 'Başkası' }), code('NOT_FOUND')); // projeyi acan bile duzenleyemez
+  await assert.rejects(uc.editReport('b', other, rid, { note: 'Başka proje' }), code('NOT_FOUND'));
+  await assert.rejects(uc.editReport('x', id, rid, { note: 'Sızma' }), bad);
+  assert.equal((await uc.get('a', id)).reports[0].note, 'Fideleri diktim');
+
+  await uc.update('a', id, { status: 'done' }); // biten projede de yazim hatasi duzeltilebilir (silme gibi)
+  await uc.editReport('b', id, rid, { note: 'Fideleri diktim', photo: null });
+  r = (await uc.get('a', id)).reports[0];
+  assert.equal(r.hasPhoto, false);
+});
+
+test('ortak proje: duzenleme bildirim gondermez', async () => {
+  const sent = [];
+  const { uc } = workspace({ push: { send: async (to) => sent.push(to) } });
+  const { id } = await uc.create('a', { title: 'Geri dönüşüm haritası', description: DESC });
+  const { id: rid } = await uc.report('a', id, { note: 'Taslak' });
+  await flush();
+  sent.length = 0;
+  await uc.editReport('a', id, rid, { note: 'Taslak hazır' });
+  await flush();
+  assert.deepEqual(sent, []);
 });
 
 test('ortak proje: kisi basina projede gunde en fazla REPORT_MAX_PER_DAY paylasim', async () => {
