@@ -5,7 +5,7 @@ import { useQuery } from '../../core/useQuery.js';
 import { play } from '../../core/sound.js';
 import { usePrefs } from '../../core/PrefsContext.jsx';
 import { useAuth } from '../../core/AuthContext.jsx';
-import { Screen, Sheet, Skeleton, useToast } from '../../ui/components.jsx';
+import { LogoMark, Screen, Sheet, Skeleton, useToast } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
 import { ICONS, dayTitle, isCounter, isShield, isSuccess, stepOf, todaySubtitle, unitOf } from '../habits/habitMeta.js';
 import { PROGRAM_DAYS, programState } from '../calm/programData.js';
@@ -760,7 +760,10 @@ export default function TodayPage() {
             {dayTitle(data.day)}
             <Sf name="chevron.down" size={13} stroke={2.6} />
           </button>
-          <h1 className="today-title">{editing ? 'Düzenle' : isToday ? 'Bugün' : 'Geçmiş gün'}</h1>
+          <h1 className="today-title">
+            {!editing && isToday && <LogoMark size={34} label="" />}
+            {editing ? 'Düzenle' : isToday ? 'Bugün' : 'Geçmiş gün'}
+          </h1>
         </div>
         <div className="today-actions">
           {editing ? (
