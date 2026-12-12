@@ -15,7 +15,6 @@ export const WIDGETS = {
   habits: { title: 'Alışkanlıklar', desc: 'Her gün işaretlediğin alışkanlıkların', icon: 'checkmark', color: '#22c38e', size: 'tall' },
   craving: { title: 'Dürtü', desc: 'Aklın telefona kayınca 90 saniyelik nefes', icon: 'water.waves', color: '#ff6680', mod: 'modCraving', size: 'small' },
   friends: { title: 'Çember', desc: 'Arkadaşların ve dürtmeler', icon: 'person.2', color: '#2fa8ff', mod: 'modFriends', size: 'small' },
-  projects: { title: 'Ortak proje', desc: 'Arkadaşlarınla yürüttüğün projeler', icon: 'lightbulb', color: '#ffa057', mod: 'modFriends', size: 'wide' },
   heatmap: { title: 'Son 4 hafta', desc: 'Halkanı doldurduğun günler', icon: 'calendar', color: '#7c6cff', size: 'wide' },
   focus: { title: 'Odak seansı', desc: 'Süre tut ve çalış', icon: 'timer', color: '#7c6cff', mod: 'modFocus', size: 'small' },
   program: { title: '21 günlük program', desc: 'Telefonu azaltmak için günün görevi', icon: 'iphone.slash', color: '#ffa057', mod: 'modPrograms', size: 'small' },
@@ -24,35 +23,39 @@ export const WIDGETS = {
 };
 
 // Hic duzenlenmemis hesaplarin Bugun'u (Odak varsayilanda kapali)
-export const DEFAULT_LAYOUT = ['ring', 'streak', 'next', 'habits', 'craving', 'friends', 'projects', 'heatmap'];
+export const DEFAULT_LAYOUT = ['ring', 'streak', 'next', 'habits', 'craving', 'friends', 'heatmap'];
 
-// Kaldirilan kutular (Nefes, Gunun sozu) kayitli duzenlerde duruyor olabilir: ilkinin yerine Ortak proje gelir,
-// digeri atlanir. Duzen bir sonraki kaydedilisinde eski kimlikler silinir; Ortak proje'yi kaldiran bir daha gormez.
-const RETIRED = ['breath', 'quote'];
-export const upgradeLayout = (ids) => [...new Set(ids.map((id) => (RETIRED.includes(id) ? 'projects' : id)))];
+// Ortak projeler tek tek eklenir; her kartin kimligi project:<proje kimligi>. Yeni proje kendiliginden gelmez.
+const PROJECT = { title: 'Ortak proje', desc: 'Ortak proje', icon: 'lightbulb', color: '#ffa057', mod: 'modFriends', size: 'small' };
+export const projectWidget = (projectId) => `project:${projectId}`;
+export const projectIdOf = (id) => (id.startsWith('project:') ? id.slice(8) : null);
+export const widgetOf = (id) => WIDGETS[id] ?? (projectIdOf(id) ? PROJECT : undefined);
 
-export const widgetOn = (prefs, id) => Boolean(WIDGETS[id]) && (!WIDGETS[id].mod || prefs[WIDGETS[id].mod] !== false);
+// Kaldirilan kutular (Nefes, Gunun sozu) kayitli duzende dursa da widgetOf onlari tanimaz: gosterilmez
+export const widgetOn = (prefs, id) => {
+  const w = widgetOf(id);
+  return Boolean(w) && (!w.mod || prefs[w.mod] !== false);
+};
 
-const Badge = ({ id, size = 36 }) => (
-  <span className="badge" style={{ background: WIDGETS[id].color, width: size, height: size, borderRadius: size * 0.28, flex: 'none' }}>
-    <Sf name={WIDGETS[id].icon} size={size * 0.55} />
+const Badge = ({ icon, color, size = 36 }) => (
+  <span className="badge" style={{ background: color, width: size, height: size, borderRadius: size * 0.28, flex: 'none' }}>
+    <Sf name={icon} size={size * 0.55} />
   </span>
 );
 
-// Bloklarin listesinden secip ekleme
-export function AddSheet({ items, prefs, onAdd, onClose }) {
-  const left = Object.keys(WIDGETS).filter((id) => widgetOn(prefs, id) && !items.includes(id));
+// Bloklarin listesinden secip ekleme. options: [{ id, title, desc, icon, color }]
+export function AddSheet({ options, onAdd, onClose }) {
   return (
     <Sheet title="Ekle" action="Vazgeç" onClose={onClose}>
       <div className="sub">Bugün ekranında görmek istediğini seç. Sonra sürükleyerek yerini değiştirebilirsin.</div>
-      {left.length ? (
+      {options.length ? (
         <div className="list-card" style={{ background: 'var(--field)' }}>
-          {left.map((id) => (
-            <button key={id} className="list-row" style={{ gap: 12, padding: '10px 16px' }} onClick={() => onAdd(id)}>
-              <Badge id={id} />
+          {options.map((w) => (
+            <button key={w.id} className="list-row" style={{ gap: 12, padding: '10px 16px' }} onClick={() => onAdd(w.id)}>
+              <Badge icon={w.icon} color={w.color} />
               <span style={{ flex: 1, minWidth: 0, textAlign: 'left' }}>
-                <span style={{ display: 'block', fontWeight: 600 }}>{WIDGETS[id].title}</span>
-                <span className="small">{WIDGETS[id].desc}</span>
+                <span style={{ display: 'block', fontWeight: 600, overflowWrap: 'anywhere' }}>{w.title}</span>
+                <span className="small">{w.desc}</span>
               </span>
               <Sf name="plus" size={18} stroke={2.4} style={{ color: 'var(--acc)' }} />
             </button>
@@ -74,10 +77,13 @@ export const move = (list, from, to) => {
 };
 
 // Boyutu degistirilebilir mi? (uzun liste ve sabit kutular hayir)
-export const resizable = (id) => WIDGETS[id] && WIDGETS[id].size !== 'tall' && !WIDGETS[id].fixed;
+export const resizable = (id) => {
+  const w = widgetOf(id);
+  return Boolean(w) && w.size !== 'tall' && !w.fixed;
+};
 
 // Kutunun boyutu: kullanicinin sectigi, yoksa varsayilan. Degistirilemeyen kutu hep varsayilaninda.
-export const sizeOf = (sizes, id) => (resizable(id) ? (sizes?.[id] ?? WIDGETS[id].size) : (WIDGETS[id]?.size ?? 'wide'));
+export const sizeOf = (sizes, id) => (resizable(id) ? (sizes?.[id] ?? widgetOf(id).size) : (widgetOf(id)?.size ?? 'wide'));
 
 // Her blok tam genislikte mi? Kucuk blok her zaman yarim genislikte kalir (yaninda kutu yoksa yer bos kalir):
 // boyut dugmesi gorunenle tutarli olur ve surukleme sirasinda kutular genisleyip daralarak ziplamaz.
@@ -96,7 +102,7 @@ const SPRING = 'transform 0.42s cubic-bezier(0.34, 1.45, 0.64, 1)';
 
 // Bugun panosu: iki sutunlu izgara. Bir kutuya basili tutunca duzenleme modu acilir; kutu parmagi izler,
 // baska kutunun ustune gelince yer degistirir, digerleri yayli animasyonla kayar. Birakinca yerine oturur.
-export function TodayGrid({ items, sizes, editing, renderBlock, onStartEdit, onChange, onResize, onRemove, onMenu }) {
+export function TodayGrid({ items, sizes, editing, titleOf, renderBlock, onStartEdit, onChange, onResize, onRemove, onMenu }) {
   const gridRef = useRef(null);
   const els = useRef(new Map()); // kimlik -> kutu ogesi
   const [order, setOrder] = useState(null); // surukleme sirasindaki canli sira
@@ -354,13 +360,13 @@ export function TodayGrid({ items, sizes, editing, renderBlock, onStartEdit, onC
               <>
                 <button
                   className="block-shield"
-                  aria-label={`${WIDGETS[id].title}: seçenekler için dokun, taşımak için sürükle ya da ok tuşlarını kullan`}
+                  aria-label={`${titleOf(id)}: seçenekler için dokun, taşımak için sürükle ya da ok tuşlarını kullan`}
                   onKeyDown={(e) => onKey(e, i)}
                   onClick={(e) => e.detail === 0 && onMenu(id)} // klavyeyle Enter/Bosluk; dokunus yukarida
                 />
                 <button
                   className="block-corner remove"
-                  aria-label={`${WIDGETS[id].title} kaldır`}
+                  aria-label={`${titleOf(id)} kaldır`}
                   onPointerDown={(e) => e.stopPropagation()}
                   onClick={() => onRemove(id)}
                 >
@@ -369,7 +375,7 @@ export function TodayGrid({ items, sizes, editing, renderBlock, onStartEdit, onC
                 {resizable(id) && (
                   <button
                     className="block-corner resize"
-                    aria-label={`${WIDGETS[id].title} ${size === 'small' ? 'genişlet' : 'daralt'}`}
+                    aria-label={`${titleOf(id)} ${size === 'small' ? 'genişlet' : 'daralt'}`}
                     onPointerDown={(e) => e.stopPropagation()}
                     onClick={() => onResize(id)}
                   >

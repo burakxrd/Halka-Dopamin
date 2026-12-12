@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { activityApi, circleApi, cravingApi, progressApi } from '../../core/api.js';
+import { circleApi, cravingApi, progressApi } from '../../core/api.js';
 import { useQuery } from '../../core/useQuery.js';
 import { GlassCard, ProgressRing } from '../../ui/glass.jsx';
 import { Sf } from '../../ui/sf.jsx';
@@ -188,41 +188,30 @@ export function FriendsBlock({ pokes, wide }) {
   );
 }
 
-// ---- Ortak proje: grubun acik projeleri (en fazla 3), her satir kendi sayfasini acar ----
-export function ProjectsBlock({ wide }) {
-  const { data, error } = useQuery('activities', activityApi.list);
-  const { data: circle } = useQuery('circle', circleApi.get);
-  const open = data?.activities.filter((a) => a.status === 'active') ?? [];
-  if (!open.length) {
-    const noCircle = circle && !circle.circle;
-    const text = noCircle ? 'Önce arkadaşlarınla bir grup kur' : data ? 'Arkadaşlarınla bir proje başlat' : error || 'Yükleniyor…';
+// ---- Ortak proje: kullanicinin ekledigi tek proje; a yoksa liste henuz inmemistir ----
+export function ProjectBlock({ a }) {
+  if (!a) {
     return (
-      <GlassCard as={Link} to="/arkadaslar" className="blk blk-projects">
+      <GlassCard className="blk">
         <Label>Ortak proje</Label>
-        <span className="blk-strong">{text}</span>
+        <span className="blk-sub">Yükleniyor…</span>
       </GlassCard>
     );
   }
+  const ends = endsLabel(a.endsOn);
   return (
-    <GlassCard className="blk blk-projects">
-      <Label>{open.length > 1 ? 'Ortak projeler' : 'Ortak proje'}</Label>
-      {open.map((a) => {
-        const ends = endsLabel(a.endsOn);
-        return (
-          <Link key={a.id} to={`/arkadaslar/aktivite/${a.id}`} className="project-row">
-            <b className="clamp-2">{a.title}</b>
-            {a.progress.percent != null && (
-              <div className="progress" aria-hidden="true">
-                <div style={{ width: `${a.progress.percent}%` }} />
-              </div>
-            )}
-            <span className="blk-sub">
-              {progressText(a.progress)}
-              {wide && ends && ` · ${ends}`}
-            </span>
-          </Link>
-        );
-      })}
+    <GlassCard as={Link} to={`/arkadaslar/aktivite/${a.id}`} className="blk">
+      <Label>Ortak proje</Label>
+      <b className="project-name clamp-2">{a.title}</b>
+      <div className="project-foot">
+        {a.progress.percent != null && (
+          <div className="progress" aria-hidden="true">
+            <div style={{ width: `${a.progress.percent}%` }} />
+          </div>
+        )}
+        <span className="blk-sub">{progressText(a.progress)}</span>
+        {ends && <span className="blk-sub">{ends}</span>}
+      </div>
     </GlassCard>
   );
 }

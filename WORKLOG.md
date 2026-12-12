@@ -31,7 +31,8 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 - Arkadaşlar ekranında "Dürt"e dokununca arkadaşın artık hemen dürtülüyor. Mesajla dürtmek için düğmeye basılı tutuyorsun, mesaj kutusu açılıyor.
 - Ortak projenin konusunu, tanımını ve bitiş tarihini artık gruptaki herkes düzenleyebiliyor. Projeyi bitirmek ve silmek yine yalnızca projeyi açan kişide.
 - Ortak proje sayfasına sütun grafiği geldi: kimin kaç paylaşım yaptığı, altında profil fotoğrafıyla görünüyor.
-- Bugün ekranına "Ortak proje" kutusu geldi: grubun açık projeleri ve ilerlemesi görünüyor, dokununca proje açılıyor. "Nefes" ve "Günün sözü" kutuları kalktı. Düzeninde bunlardan biri olanlarda yeni kutu onun yerine geliyor; olmayanlar düzenleme modunda "Ekle"den ekleyebiliyor.
+- Ortak projeler Bugün ekranına kart olarak eklenebiliyor: "Düzenle"ye, sonra artıya basıp istediğin projeyi seçiyorsun. Her proje ayrı bir kart; tek tek taşınıyor, genişletiliyor ve kaldırılıyor. Yeni açılan proje kendiliğinden gelmiyor, biten projenin kartı gizleniyor. "Nefes" ve "Günün sözü" kutuları kalktı.
+- Profil'deki "Sakinleş araçları" satırı kalktı. Dürtü, odak seansı ve 21 günlük program Bugün ekranına kutu olarak eklenebiliyor.
 
 ## 2026-12-11 Cuma — Burak
 

@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
-import { dayApi, focusTestApi, habitApi } from '../../core/api.js';
+import { activityApi, dayApi, focusTestApi, habitApi } from '../../core/api.js';
 import { useQuery } from '../../core/useQuery.js';
 import { play } from '../../core/sound.js';
 import { usePrefs } from '../../core/PrefsContext.jsx';
@@ -10,13 +10,13 @@ import { Sf } from '../../ui/sf.jsx';
 import { ICONS, dayTitle, isCounter, isShield, isSuccess, stepOf, todaySubtitle, unitOf } from '../habits/habitMeta.js';
 import { PROGRAM_DAYS, programState } from '../calm/programData.js';
 import PageHeader from './PageHeader.jsx';
-import { AddSheet, DEFAULT_LAYOUT, EditControls, TodayGrid, WIDGETS, move, resizable, sizeOf, upgradeLayout, widgetOn } from './todayLayout.jsx';
+import { AddSheet, DEFAULT_LAYOUT, EditControls, TodayGrid, WIDGETS, move, resizable, projectIdOf, projectWidget, sizeOf, widgetOf, widgetOn } from './todayLayout.jsx';
 import {
   CravingBlock,
   FriendsBlock,
   HeatmapBlock,
   NextBlock,
-  ProjectsBlock,
+  ProjectBlock,
   RingBlock,
   ShortcutBlock,
   StreakBlock,
@@ -117,9 +117,9 @@ function HabitRow({ h, menuOpen, onMenu, onTap, onLong, onFull, onMini, onReset,
 
 // ---- Haftalik odak testi (yalnizca pazar) ----
 // Duzenleme modunda kutuya dokununca: surukle-birakin erisilebilir karsiligi
-function BlockMenuSheet({ id, index, count, size, canResize, onMove, onResize, onRemove, onClose }) {
+function BlockMenuSheet({ title, index, count, size, canResize, onMove, onResize, onRemove, onClose }) {
   return (
-    <Sheet title={WIDGETS[id].title} action="Bitti" onClose={onClose}>
+    <Sheet title={title} action="Bitti" onClose={onClose}>
       <div className="list-card" style={{ background: 'var(--field)' }}>
         <button className="list-row" disabled={index === 0} onClick={() => onMove(-1)}>
           Yukarı Taşı
@@ -364,6 +364,9 @@ export default function TodayPage() {
   useEffect(() => {
     if (prefsLoaded) localStorage.setItem(cacheKey, JSON.stringify({ layout: p.todayLayout ?? null, sizes: p.todaySizes ?? null }));
   }, [prefsLoaded, p.todayLayout, p.todaySizes, cacheKey]);
+  // Eklenebilecek ve eklenmis ortak projeler (Arkadaslar modulu kapaliysa istek gitmez)
+  const friendsOn = p.modFriends !== false;
+  const { data: projectData, error: projectError } = useQuery(friendsOn ? 'activities' : 'activities:off', () => (friendsOn ? activityApi.list() : Promise.resolve({ activities: [] })));
   const news = useOutletContext(); // arkadaslardan gelenler (TabsLayout)
   // "Bugun'u duzenle" ayari ve modul birlikte acik olmali
   const prefs = {
@@ -524,23 +527,36 @@ export default function TodayPage() {
   const saved = prefsLoaded ? { layout: p.todayLayout ?? null, sizes: p.todaySizes ?? null } : (cachedLayout ?? { layout: null, sizes: null });
   const custom = Array.isArray(saved.layout);
   const sizes = saved.sizes;
-  const ids = custom ? upgradeLayout(saved.layout) : DEFAULT_LAYOUT;
-  const layout = ids.filter((id) => widgetOn(p, id));
-  // Modulu kapali bloklar duzende saklanir; modul acilinca yerlerine donerler
-  const hidden = custom ? ids.filter((id) => !widgetOn(p, id)) : [];
+  const ids = custom ? saved.layout : DEFAULT_LAYOUT;
+  const projects = projectData?.activities ?? [];
+  const projectOf = (id) => projects.find((a) => a.id === projectIdOf(id));
+  const titleOf = (id) => projectOf(id)?.title ?? widgetOf(id).title;
+  // Proje karti: liste inene kadar yer tutar; proje bittiyse ya da liste alinamadiysa (or. gruptan ayrilinca) gizlenir
+  const shown = (id) => {
+    if (!widgetOn(p, id)) return false;
+    if (!projectIdOf(id)) return true;
+    return projectData ? projectOf(id)?.status === 'active' : !projectError;
+  };
+  const layout = ids.filter(shown);
+  // Gosterilmeyen kutular duzende saklanir: modul acilinca ya da proje yeniden acilinca donerler.
+  // Kaldirilmis kutular ve silinmis projeler bir sonraki kayitta duzenden duser.
+  const gone = (id) => !widgetOf(id) || (friendsOn && projectData && projectIdOf(id) && !projectOf(id));
+  const hidden = custom ? ids.filter((id) => !shown(id) && !gone(id)) : [];
   const editItems = layout;
   // Siradaki: listede yapilmamis ilk aliskanlik
   const next = groups.flatMap((g) => g.list).find((h) => !isSuccess(h.log));
   const saveLayout = (next) => updatePrefs({ todayLayout: [...next, ...hidden] });
   const resize = (id) => {
     if (!resizable(id)) return;
-    updatePrefs({ todaySizes: { ...sizes, [id]: sizeOf(sizes, id) === 'small' ? 'wide' : 'small' } });
+    // Duzende olmayan projelerin boyutu birikmesin
+    const kept = Object.entries(sizes ?? {}).filter(([x]) => !projectIdOf(x) || ids.includes(x));
+    updatePrefs({ todaySizes: { ...Object.fromEntries(kept), [id]: sizeOf(sizes, id) === 'small' ? 'wide' : 'small' } });
     play('tap');
   };
   const removeWidget = (id) => {
     setBlockMenu(null);
     saveLayout(editItems.filter((x) => x !== id));
-    toast(`${WIDGETS[id].title} kaldırıldı`, () => saveLayout(editItems));
+    toast(`${titleOf(id)} kaldırıldı`, () => saveLayout(editItems));
   };
   const moveWidget = (id, by) => {
     const i = editItems.indexOf(id);
@@ -552,9 +568,13 @@ export default function TodayPage() {
     setSheet(null);
     saveLayout([...editItems, id]);
     play('tap');
-    toast(`${WIDGETS[id].title} eklendi`);
+    toast(`${titleOf(id)} eklendi`);
   };
-  const canAdd = Object.keys(WIDGETS).some((id) => widgetOn(p, id) && !editItems.includes(id));
+  const addable = [
+    ...Object.keys(WIDGETS).map((id) => ({ id, ...WIDGETS[id] })),
+    ...projects.filter((a) => a.status === 'active').map((a) => ({ ...widgetOf(projectWidget(a.id)), id: projectWidget(a.id), title: a.title })),
+  ].filter((w) => widgetOn(p, w.id) && !editItems.includes(w.id));
+  const canAdd = addable.length > 0;
   const program = programState(p);
   const chevron = (
     <span style={{ color: 'var(--sub2)', display: 'flex' }}>
@@ -571,7 +591,6 @@ export default function TodayPage() {
     next: (wide) => <NextBlock habit={next} wide={wide} onTap={() => next && onTap(next)} />,
     craving: (wide) => <CravingBlock wide={wide} />,
     friends: (wide) => <FriendsBlock pokes={news.pokes} wide={wide} />,
-    projects: (wide) => <ProjectsBlock wide={wide} />,
     heatmap: (wide) => <HeatmapBlock wide={wide} />,
     reminder: <ReminderBlock toast={toast} />,
     focus: shortcut('focus', '/sakinles/odak', 'Süre tut ve çalış'),
@@ -793,7 +812,8 @@ export default function TodayPage() {
           <TodayGrid
             items={editing ? editItems : layout}
             editing={editing}
-            renderBlock={(id, wide) => (typeof blocks[id] === 'function' ? blocks[id](wide) : blocks[id])}
+            titleOf={titleOf}
+            renderBlock={(id, wide) => (projectIdOf(id) ? <ProjectBlock a={projectOf(id)} /> : typeof blocks[id] === 'function' ? blocks[id](wide) : blocks[id])}
             onStartEdit={() => setEditing(true)}
             sizes={sizes}
             onChange={saveLayout}
@@ -865,7 +885,7 @@ export default function TodayPage() {
       )}
       {blockMenu && editItems.includes(blockMenu) && (
         <BlockMenuSheet
-          id={blockMenu}
+          title={titleOf(blockMenu)}
           index={editItems.indexOf(blockMenu)}
           count={editItems.length}
           size={sizeOf(sizes, blockMenu)}
@@ -893,7 +913,7 @@ export default function TodayPage() {
           </button>
         </Sheet>
       )}
-      {sheet === 'add' && <AddSheet items={editItems} prefs={p} onAdd={addWidget} onClose={() => setSheet(null)} />}
+      {sheet === 'add' && <AddSheet options={addable} onAdd={addWidget} onClose={() => setSheet(null)} />}
     </Screen>
   );
 }
