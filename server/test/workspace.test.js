@@ -452,6 +452,25 @@ test('ortak proje: duzenleme bildirim gondermez', async () => {
   assert.deepEqual(sent, []);
 });
 
+test('ortak proje: bilgilerini herkes duzenler; bitirme, yeniden acma ve silme acan kiside kalir', async () => {
+  const { uc } = workspace();
+  const { id } = await uc.create('a', { title: 'Geri dönüşüm haritası', description: DESC });
+  const yeni = 'Bu kez yalnızca pil toplama noktalarını araştırıp haritaya ekliyoruz.';
+  await uc.update('b', id, { title: 'Pil haritası', description: yeni });
+  let d = await uc.get('a', id);
+  assert.deepEqual([d.title, d.description], ['Pil haritası', yeni]);
+
+  await assert.rejects(uc.update('b', id, { description: 'kısa' }), bad);
+  await assert.rejects(uc.update('x', id, { title: 'Sızma' }), bad); // baska grup
+  await assert.rejects(uc.update('b', id, { title: 'Araya sızan', status: 'done' }), bad); // durumla gelirse hicbiri yazilmaz
+  await assert.rejects(uc.remove('b', id), bad);
+  d = await uc.get('a', id);
+  assert.deepEqual([d.title, d.status], ['Pil haritası', 'active']);
+
+  await uc.update('a', id, { status: 'done' });
+  await assert.rejects(uc.update('b', id, { status: 'active' }), bad);
+});
+
 test('ortak proje: kisi basina projede gunde en fazla REPORT_MAX_PER_DAY paylasim', async () => {
   const { uc } = workspace();
   const { id } = await uc.create('a', { title: 'Geri dönüşüm haritası', description: DESC });
