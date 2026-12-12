@@ -220,24 +220,33 @@ export const makeCircleRepository = (pool) => ({
   },
 
   // ---- Durtme ----
-  // Ayni kisi 30 dakikada bir durtulebilir; daha erkense false
+  // Ayni kisi 30 dakikada bir durtulebilir; daha erkense null.
+  // reply: ikisi arasindaki son durtme karsi taraftan geldiyse, kendisi geri durtme degilse ve son bir gunde
+  // atildiysa (ya da hala okunmadiysa) bu bir geri durtmedir.
   async poke(circleId, from, to) {
-    const { rowCount } = await pool.query(
-      `insert into circle_pokes (circle_id, from_user, to_user)
-       select $1::uuid, $2::uuid, $3::uuid where not exists (
+    const { rows } = await pool.query(
+      `insert into circle_pokes (circle_id, from_user, to_user, is_reply)
+       select $1::uuid, $2::uuid, $3::uuid, coalesce((
+         select p.from_user = $3::uuid and not p.is_reply and (p.seen_at is null or p.created_at > now() - interval '1 day')
+           from circle_pokes p
+          where (p.from_user = $3::uuid and p.to_user = $2::uuid) or (p.from_user = $2::uuid and p.to_user = $3::uuid)
+          order by p.created_at desc limit 1), false)
+        where not exists (
          select 1 from circle_pokes where from_user = $2::uuid and to_user = $3::uuid and created_at > now() - interval '30 minutes')
-       returning id`,
+       returning is_reply`,
       [circleId, from, to],
     );
-    return rowCount > 0;
+    return rows.length ? { reply: rows[0].is_reply } : null;
   },
+  // reply: o kisinin son durtmesi geri durtme mi
   async unseenPokes(userId) {
     const { rows } = await pool.query(
-      `select p.from_user, u.name, md5(u.avatar) as avatar_key, max(p.created_at) as at from circle_pokes p join users u on u.id = p.from_user
+      `select p.from_user, u.name, md5(u.avatar) as avatar_key, max(p.created_at) as at,
+              (array_agg(p.is_reply order by p.created_at desc))[1] as reply from circle_pokes p join users u on u.id = p.from_user
         where p.to_user = $1 and p.seen_at is null group by 1, 2, 3 order by at desc`,
       [userId],
     );
-    return rows.map((r) => ({ userId: r.from_user, name: r.name, avatarKey: r.avatar_key, at: r.at }));
+    return rows.map((r) => ({ userId: r.from_user, name: r.name, avatarKey: r.avatar_key, at: r.at, reply: r.reply }));
   },
   async recentlyPoked(userId) {
     const { rows } = await pool.query(

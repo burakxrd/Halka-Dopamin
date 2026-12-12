@@ -11,7 +11,6 @@ export const DESCRIPTION_MIN = 20; // "birkac cumle": tek kelimelik tanim olmasi
 export const DESCRIPTION_MAX = 600;
 export const NOTE_MAX = 300;
 export const TASK_MAX = 80;
-export const REPORT_MAX_PER_DAY = 10; // kisi basina bir projede gunluk paylasim (fotograf tasiyabilir, veritabani dolmasin)
 export const TODO_MAX = 120; // yapilacaklar listesindeki bir madde
 export const TODO_MAX_OPEN = 30; // bir projede ayni anda en fazla acik madde
 export const PHOTO_MAX = 500_000; // paylasim fotografi (~370 KB resim; istemci 1080 px'e kucultur)

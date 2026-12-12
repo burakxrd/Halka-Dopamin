@@ -1,4 +1,4 @@
-import { Activity, ACTIVITY_MAX_ACTIVE, REPORT_MAX_PER_DAY, TODO_MAX_OPEN } from '../../domain/Activity.js';
+import { Activity, ACTIVITY_MAX_ACTIVE, TODO_MAX_OPEN } from '../../domain/Activity.js';
 import { NotFoundError, TooManyRequestsError, ValidationError } from '../../domain/errors.js';
 import { PREF_DEFAULTS, Prefs } from '../../domain/Prefs.js';
 import { todayIn } from '../../domain/dates.js';
@@ -204,9 +204,8 @@ export const makeActivityUseCases = ({ circles, activities, prefs, push, timezon
       const data = Activity.validateReport(input);
       const todoId = input.todoId ?? null;
       if (todoId !== null && typeof todoId !== 'string') throw ValidationError('Geçersiz değer.');
-      const rid = await activities.addReport(a.id, userId, { ...data, day: today(), todoId }, REPORT_MAX_PER_DAY);
-      if (rid === false) throw NotFoundError('Bu madde artık listede yok. Başka biri yapmış ya da silmiş olabilir.');
-      if (!rid) throw TooManyRequestsError(`Bir projede günde en fazla ${REPORT_MAX_PER_DAY} paylaşım yapabilirsin.`);
+      const rid = await activities.addReport(a.id, userId, { ...data, day: today(), todoId });
+      if (!rid) throw NotFoundError('Bu madde artık listede yok. Başka biri yapmış ya da silmiş olabilir.');
       notifyReport(a, userId, data.note).catch((err) => console.error('Proje bildirimi:', err.message));
       return { id: rid };
     },

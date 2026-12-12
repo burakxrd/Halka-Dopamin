@@ -129,23 +129,13 @@ export const makeActivityRepository = (pool) => ({
       editedAt: r.edited_at,
     }));
   },
-  // Kisi + proje + gun icin kilit alinir, sayilir, sinirin altindaysa eklenir (ayni anda gelen istekler siniri asamaz).
-  // Sinir doluysa null. todoId verilirse madde ayni islemde yapilacaklardan silinir; madde yoksa
+  // todoId verilirse madde ayni islemde yapilacaklardan silinir; madde yoksa
   // (ayni anda baskasi yapti ya da sildi) hicbir sey yazilmaz, false doner.
-  async addReport(activityId, userId, { day, note, photo = null, todoId = null }, maxPerDay) {
+  async addReport(activityId, userId, { day, note, photo = null, todoId = null }) {
     if (todoId && !okId(todoId)) return false;
     const client = await pool.connect();
     try {
       await client.query('begin');
-      await client.query('select pg_advisory_xact_lock(hashtext($1))', [`report|${activityId}|${userId}|${day}`]);
-      const { rows: [{ n }] } = await client.query(
-        'select count(*)::int as n from circle_activity_reports where activity_id = $1 and user_id = $2 and day = $3',
-        [activityId, userId, day],
-      );
-      if (n >= maxPerDay) {
-        await client.query('rollback');
-        return null;
-      }
       if (todoId) {
         const { rowCount } = await client.query('delete from circle_activity_todos where id = $1 and activity_id = $2', [todoId, activityId]);
         if (!rowCount) {

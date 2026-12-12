@@ -208,6 +208,8 @@ create table if not exists public.circle_pokes (
   seen_at    timestamptz
 );
 create index if not exists circle_pokes_to_idx on public.circle_pokes(to_user, created_at desc);
+-- Geri durtme mi: geri durtmeye yeniden "Geri durt" onerilmez, karsilikli durtme sonsuza gitmez
+alter table public.circle_pokes add column if not exists is_reply boolean not null default false;
 
 create table if not exists public.games (
   id         uuid primary key default gen_random_uuid(),
