@@ -385,3 +385,16 @@ create unique index if not exists habits_user_active_name_uidx on public.habits
 
 -- Ayni odak seansi iki kez sayilmasin (iki sekme ya da tekrar deneme ayni baslangic zamaniyla gelir)
 create unique index if not exists focus_sessions_user_started_uidx on public.focus_sessions(user_id, started_at);
+
+-- Ortak projenin yapilacaklar listesi: akla gelen fikirler. Yapilan madde buradan cikar, paylasim (rapor) olur.
+-- Ekleyen hesabini kapatirsa madde grupta kalir.
+create table if not exists public.circle_activity_todos (
+  id          uuid primary key default gen_random_uuid(),
+  activity_id uuid not null references public.circle_activities(id) on delete cascade,
+  user_id     uuid references public.users(id) on delete set null,
+  text        text not null check (char_length(text) between 2 and 120), -- TODO_MAX
+  created_at  timestamptz not null default now()
+);
+create index if not exists circle_activity_todos_activity_idx on public.circle_activity_todos(activity_id, created_at);
+create index if not exists circle_activity_todos_user_idx on public.circle_activity_todos(user_id);
+alter table public.circle_activity_todos enable row level security;

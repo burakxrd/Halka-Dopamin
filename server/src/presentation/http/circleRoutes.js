@@ -27,6 +27,8 @@ export const makeCircleRoutes = ({ circle, activities, limit, limits }) => {
   r.patch('/activities/:id', limits.circleWrite, async (req, res) => ok(res, await act.update(req.userId, req.params.id, req.body)));
   r.delete('/activities/:id', limits.circleWrite, async (req, res) => ok(res, await act.remove(req.userId, req.params.id)));
   r.put('/activities/:id/task', limits.circleWrite, async (req, res) => ok(res, await act.setTask(req.userId, req.params.id, req.body)));
+  r.post('/activities/:id/todos', limits.circleWrite, async (req, res) => res.status(201).json(await act.addTodo(req.userId, req.params.id, req.body)));
+  r.delete('/activities/:id/todos/:tid', limits.circleWrite, async (req, res) => ok(res, await act.removeTodo(req.userId, req.params.id, req.params.tid)));
   r.post('/activities/:id/reports', limits.reportCreate, async (req, res) => res.status(201).json(await act.report(req.userId, req.params.id, req.body)));
   r.delete('/activities/:id/reports/:rid', limits.circleWrite, async (req, res) => ok(res, await act.removeReport(req.userId, req.params.id, req.params.rid)));
   r.get('/activities/:id/reports/:rid/photo', async (req, res) => {

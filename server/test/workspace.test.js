@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { Activity } from '../src/domain/Activity.js';
 import { headToHead, scoreboard } from '../src/domain/games/score.js';
 import { makeActivityUseCases } from '../src/application/circle/activityUseCases.js';
-import { REPORT_MAX_PER_DAY } from '../src/domain/Activity.js';
+import { REPORT_MAX_PER_DAY, TODO_MAX, TODO_MAX_OPEN } from '../src/domain/Activity.js';
 import { makeGameUseCases } from '../src/application/games/gameUseCases.js';
 import { makeHabitUseCases } from '../src/application/habits/habitUseCases.js';
 import { HABIT_LIMIT } from '../src/domain/Habit.js';
@@ -20,6 +20,7 @@ function makeActivities() {
   const reports = [];
   const tasks = [];
   const likes = new Set();
+  const todos = [];
   let n = 0;
   return {
     acts,
@@ -70,11 +71,25 @@ function makeActivities() {
     addReport: async (id, userId, r, maxPerDay) => {
       // Gercek repo sayimi kilit altinda yapar; burada ayni kural
       if (reports.filter((x) => x.activityId === id && x.userId === userId && x.day === r.day).length >= maxPerDay) return null;
+      if (r.todoId) {
+        const i = todos.findIndex((t) => t.id === r.todoId && t.activityId === id);
+        if (i < 0) return false;
+        todos.splice(i, 1);
+      }
       const rid = `r${++n}`;
       reports.push({ id: rid, activityId: id, userId, ...r });
       return rid;
     },
     getReport: async (rid) => reports.find((r) => r.id === rid) ?? null,
+    todos: async (id) => todos.filter((t) => t.activityId === id),
+    addTodo: async (id, userId, text, maxOpen) => {
+      if (todos.filter((t) => t.activityId === id).length >= maxOpen) return null;
+      const tid = `t${++n}`;
+      todos.push({ id: tid, activityId: id, userId, text });
+      return tid;
+    },
+    getTodo: async (tid) => todos.find((t) => t.id === tid) ?? null,
+    removeTodo: async (tid) => todos.splice(todos.findIndex((t) => t.id === tid), 1),
     reportPhoto: async (rid) => reports.find((r) => r.id === rid)?.photo ?? null,
     removeReport: async (rid) => reports.splice(reports.findIndex((r) => r.id === rid), 1),
     setLike: async (rid, userId, on) => (on ? likes.add(`${rid}|${userId}`) : likes.delete(`${rid}|${userId}`)),
@@ -160,6 +175,65 @@ test('ortak proje: profil fotografinin ozeti gorevlerde, sahibinin kimligi payla
   d = await uc.get('a', id);
   assert.equal(d.reports.length, 1);
   assert.equal(d.tasks.some((t) => t.id === d.reports[0].userId), false);
+});
+
+test('yapilacaklar: herkes ekler; yapilan madde listeden cikip yapilanlara gecer', async () => {
+  const { uc } = workspace();
+  const { id } = await uc.create('a', { title: 'Geri dönüşüm haritası', description: DESC });
+  const { id: tid } = await uc.addTodo('b', id, { text: '  Afiş   tasarla ' });
+  const todo = (await uc.get('a', id)).todos[0];
+  assert.deepEqual(todo, { id: tid, text: 'Afiş tasarla', name: 'Burak', me: false, canRemove: true }); // a projeyi yonetir
+  assert.equal((await uc.get('b', id)).todos[0].me, true);
+  assert.equal((await uc.get('c', id)).todos[0].canRemove, false);
+
+  await uc.report('c', id, { note: 'Afiş tasarla', todoId: tid }); // ekleyen degil, baskasi da yapabilir
+  const d = await uc.get('a', id);
+  assert.deepEqual(d.todos, []);
+  assert.deepEqual(d.reports.map((r) => [r.name, r.note]), [['Can', 'Afiş tasarla']]);
+
+  // Ayni madde ikinci kez yapilamaz, ikinci paylasim olusmaz
+  await assert.rejects(uc.report('b', id, { note: 'Afiş tasarla', todoId: tid }), code('NOT_FOUND'));
+  assert.equal((await uc.get('a', id)).reports.length, 1);
+});
+
+test('yapilacaklar: gecersiz ya da gunluk siniri asan paylasimda madde listede kalir', async () => {
+  const { uc } = workspace();
+  const { id } = await uc.create('a', { title: 'Geri dönüşüm haritası', description: DESC });
+  const { id: tid } = await uc.addTodo('a', id, { text: 'Afiş tasarla' });
+  await assert.rejects(uc.report('a', id, { note: ' ', todoId: tid }), bad);
+  await assert.rejects(uc.report('a', id, { note: 'Tamam', todoId: 5 }), bad);
+  for (let i = 0; i < REPORT_MAX_PER_DAY; i++) await uc.report('a', id, { note: `Adım ${i}` });
+  await assert.rejects(uc.report('a', id, { note: 'Afiş tasarla', todoId: tid }), code('TOO_MANY'));
+  assert.equal((await uc.get('a', id)).todos.length, 1);
+});
+
+test('yapilacaklar: metin ve acik madde siniri', async () => {
+  const { uc } = workspace();
+  const { id } = await uc.create('a', { title: 'Geri dönüşüm haritası', description: DESC });
+  await assert.rejects(uc.addTodo('a', id, { text: ' a ' }), bad);
+  await assert.rejects(uc.addTodo('a', id, { text: '🎉' }), bad); // emoji tek karakter sayilir
+  await assert.rejects(uc.addTodo('a', id, { text: 'x'.repeat(TODO_MAX + 1) }), bad);
+  await uc.addTodo('a', id, { text: 'x'.repeat(TODO_MAX) });
+  for (let i = 1; i < TODO_MAX_OPEN; i++) await uc.addTodo('b', id, { text: 'Aynı fikir' }); // tekrar serbest
+  await assert.rejects(uc.addTodo('c', id, { text: 'Bir fazla' }), code('TOO_MANY'));
+});
+
+test('yapilacaklar: baska grup dokunamaz, yalnizca ekleyen ya da yoneten siler, biten projeye eklenmez', async () => {
+  const { uc } = workspace();
+  const { id } = await uc.create('a', { title: 'Geri dönüşüm haritası', description: DESC });
+  const { id: other } = await uc.create('a', { title: 'Başka proje', description: DESC });
+  const { id: t1 } = await uc.addTodo('b', id, { text: 'Afiş tasarla' });
+  const { id: t2 } = await uc.addTodo('b', id, { text: 'Yer bul' });
+  await assert.rejects(uc.addTodo('x', id, { text: 'Sızma' }), bad);
+  await assert.rejects(uc.removeTodo('x', id, t1), bad);
+  await assert.rejects(uc.removeTodo('c', id, t1), bad);
+  await assert.rejects(uc.removeTodo('b', other, t1), code('NOT_FOUND')); // madde bu projenin degil
+  await assert.rejects(uc.report('b', other, { note: 'Tamam', todoId: t1 }), code('NOT_FOUND'));
+  await uc.removeTodo('b', id, t1);
+  await uc.removeTodo('a', id, t2);
+  assert.deepEqual((await uc.get('a', id)).todos, []);
+  await uc.update('a', id, { status: 'done' });
+  await assert.rejects(uc.addTodo('a', id, { text: 'Geç kaldı' }), bad);
 });
 
 // Bildirimler beklenmeden gonderilir; testte hepsi bitsin diye bir tur beklenir

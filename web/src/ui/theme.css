@@ -536,6 +536,14 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .activity-desc.full { color: var(--text); font-size: 16px; -webkit-line-clamp: unset; display: block; white-space: pre-line; overflow-wrap: anywhere; }
 .activity-head { display: flex; align-items: center; gap: 12px; width: 100%; padding: 0; border: 0; background: transparent; color: var(--text); font: inherit; text-align: left; }
 .list-row.feed-row { align-items: flex-start; padding: 12px 16px; }
+/* Ortak proje: yapilacaklar listesi. Dokunma alani 44, gorunen daire 24 */
+.todo-row { align-items: center; padding: 6px 16px 6px 8px; }
+.todo-check { width: 44px; height: 44px; flex: none; display: flex; align-items: center; justify-content: center; border: 0; padding: 0; background: none; }
+.todo-check i { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--sub2); }
+.todo-check:active i { border-color: var(--green); background: var(--green); }
+.todo-add { display: flex; gap: 8px; padding: 12px 16px; }
+.todo-add .input-plain { flex: 1; min-width: 0; height: 46px; }
+.todo-add .btn { width: auto; height: 46px; padding: 0 18px; flex: none; }
 .like-btn { display: flex; align-items: center; justify-content: center; gap: 4px; min-width: 44px; min-height: 36px; border: 0; background: transparent; color: var(--sub); font-size: 14px; font-weight: 600; }
 .like-btn[aria-pressed="true"] { color: #ff375f; }
 

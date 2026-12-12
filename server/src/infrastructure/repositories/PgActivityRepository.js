@@ -133,8 +133,10 @@ export const makeActivityRepository = (pool) => ({
     }));
   },
   // Kisi + proje + gun icin kilit alinir, sayilir, sinirin altindaysa eklenir (ayni anda gelen istekler siniri asamaz).
-  // Sinir doluysa null.
-  async addReport(activityId, userId, { day, note, photo = null }, maxPerDay) {
+  // Sinir doluysa null. todoId verilirse madde ayni islemde yapilacaklardan silinir; madde yoksa
+  // (ayni anda baskasi yapti ya da sildi) hicbir sey yazilmaz, false doner.
+  async addReport(activityId, userId, { day, note, photo = null, todoId = null }, maxPerDay) {
+    if (todoId && !okId(todoId)) return false;
     const client = await pool.connect();
     try {
       await client.query('begin');
@@ -146,6 +148,13 @@ export const makeActivityRepository = (pool) => ({
       if (n >= maxPerDay) {
         await client.query('rollback');
         return null;
+      }
+      if (todoId) {
+        const { rowCount } = await client.query('delete from circle_activity_todos where id = $1 and activity_id = $2', [todoId, activityId]);
+        if (!rowCount) {
+          await client.query('rollback');
+          return false;
+        }
       }
       const { rows } = await client.query(
         'insert into circle_activity_reports (activity_id, user_id, day, note, photo) values ($1, $2, $3, $4, $5) returning id',
@@ -160,6 +169,33 @@ export const makeActivityRepository = (pool) => ({
       client.release();
     }
   },
+
+  // Acik yapilacaklar, eklenme sirasiyla (sayisi TODO_MAX_OPEN ile sinirli)
+  async todos(activityId) {
+    const { rows } = await pool.query(
+      'select id, user_id, text from circle_activity_todos where activity_id = $1 order by created_at, id limit 100',
+      [activityId],
+    );
+    return rows.map((r) => ({ id: r.id, userId: r.user_id, text: r.text }));
+  },
+  // Projedeki acik madde sayisi maxOpen'in altindaysa ekler (proje basina kilit altinda); doluysa null
+  async addTodo(activityId, userId, text, maxOpen) {
+    return withLock(pool, `todo|${activityId}`, async (client) => {
+      const { rows: [{ n }] } = await client.query('select count(*)::int as n from circle_activity_todos where activity_id = $1', [activityId]);
+      if (n >= maxOpen) return null;
+      const { rows } = await client.query('insert into circle_activity_todos (activity_id, user_id, text) values ($1, $2, $3) returning id', [activityId, userId, text]);
+      return rows[0].id;
+    });
+  },
+  async getTodo(id) {
+    if (!okId(id)) return null;
+    const { rows } = await pool.query('select id, activity_id, user_id from circle_activity_todos where id = $1', [id]);
+    return rows[0] ? { id: rows[0].id, activityId: rows[0].activity_id, userId: rows[0].user_id } : null;
+  },
+  async removeTodo(id) {
+    await pool.query('delete from circle_activity_todos where id = $1', [id]);
+  },
+
   async reportPhoto(id) {
     const { rows } = await pool.query('select photo from circle_activity_reports where id = $1', [id]);
     return rows[0]?.photo ?? null;

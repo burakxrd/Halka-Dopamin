@@ -2,6 +2,7 @@
 
 export const DESCRIPTION_MIN = 20; // sunucudaki DESCRIPTION_MIN ile ayni
 export const DESCRIPTION_MAX = 600;
+export const TODO_MAX = 120; // sunucudaki TODO_MAX ile ayni
 
 // Proje fikirleri: konu + birkac cumlelik tanim ornegi
 export const IDEAS = [

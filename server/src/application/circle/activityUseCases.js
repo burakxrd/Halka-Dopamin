@@ -1,5 +1,5 @@
-import { Activity, ACTIVITY_MAX_ACTIVE, REPORT_MAX_PER_DAY } from '../../domain/Activity.js';
-import { TooManyRequestsError, ValidationError } from '../../domain/errors.js';
+import { Activity, ACTIVITY_MAX_ACTIVE, REPORT_MAX_PER_DAY, TODO_MAX_OPEN } from '../../domain/Activity.js';
+import { NotFoundError, TooManyRequestsError, ValidationError } from '../../domain/errors.js';
 import { PREF_DEFAULTS, Prefs } from '../../domain/Prefs.js';
 import { todayIn } from '../../domain/dates.js';
 
@@ -95,13 +95,15 @@ export const makeActivityUseCases = ({ circles, activities, prefs, push, timezon
     // Proje sayfasi: tanim, herkesin gorevi, paylasimlar
     async get(userId, id) {
       const { m, a } = await load(userId, id);
-      const [members, stats, tasks, reports] = await Promise.all([
+      const [members, stats, tasks, reports, todos] = await Promise.all([
         circles.members(m.circleId),
         activities.stats([a.id]),
         activities.tasks(a.id),
         activities.reports(a.id, userId),
+        activities.todos(a.id),
       ]);
       const names = new Map(members.map((p) => [p.userId, firstName(p.name)]));
+      const manages = canManage(a, userId, members);
       const written = tasks.filter((t) => members.some((p) => p.userId === t.userId));
       return {
         ...summarize(a, { stats, tasks: { total: written.length, done: written.filter((t) => t.done).length } }, members, userId),
@@ -118,6 +120,14 @@ export const makeActivityUseCases = ({ circles, activities, prefs, push, timezon
             count: s?.count ?? 0,
           };
         }),
+        // Yapilacaklar: ekleyen gruptan ayrildiysa adi gelmez
+        todos: todos.map((t) => ({
+          id: t.id,
+          text: t.text,
+          name: names.get(t.userId) ?? null,
+          me: t.userId === userId,
+          canRemove: manages || t.userId === userId,
+        })),
         reports: reports.map((r) => ({
           id: r.id,
           userId: r.userId,
@@ -168,12 +178,35 @@ export const makeActivityUseCases = ({ circles, activities, prefs, push, timezon
       await activities.setTask(a.id, userId, Activity.validateTask(input));
     },
 
-    // Yaptigini paylasir
+    // Yapilacaklar listesine fikir ekler: gruptaki herkes ekleyebilir
+    async addTodo(userId, id, input) {
+      const { a } = await load(userId, id);
+      requireActive(a);
+      const tid = await activities.addTodo(a.id, userId, Activity.validateTodo(input), TODO_MAX_OPEN); // sayim kilit altinda
+      if (!tid) throw TooManyRequestsError(`Yapılacaklar listesinde en fazla ${TODO_MAX_OPEN} madde olabilir. Önce birini yap ya da sil.`);
+      return { id: tid };
+    },
+
+    // Maddeyi ekleyen ya da projeyi yoneten siler
+    async removeTodo(userId, id, todoId) {
+      const { m, a } = await load(userId, id);
+      const t = await activities.getTodo(todoId);
+      if (!t || t.activityId !== a.id) throw NotFoundError('Bu madde listede yok.');
+      if (t.userId !== userId && !canManage(a, userId, await circles.members(m.circleId))) {
+        throw ValidationError('Bunu yalnızca ekleyen ya da projeyi açan kişi silebilir.');
+      }
+      await activities.removeTodo(t.id);
+    },
+
+    // Yaptigini paylasir. todoId verilirse o madde ayni islemde yapilacaklardan cikar (yapilanlara gecer).
     async report(userId, id, input) {
       const { a } = await load(userId, id);
       requireActive(a);
       const data = Activity.validateReport(input);
-      const rid = await activities.addReport(a.id, userId, { ...data, day: today() }, REPORT_MAX_PER_DAY);
+      const todoId = input.todoId ?? null;
+      if (todoId !== null && typeof todoId !== 'string') throw ValidationError('Geçersiz değer.');
+      const rid = await activities.addReport(a.id, userId, { ...data, day: today(), todoId }, REPORT_MAX_PER_DAY);
+      if (rid === false) throw NotFoundError('Bu madde artık listede yok. Başka biri yapmış ya da silmiş olabilir.');
       if (!rid) throw TooManyRequestsError(`Bir projede günde en fazla ${REPORT_MAX_PER_DAY} paylaşım yapabilirsin.`);
       notifyReport(a, userId, data.note).catch((err) => console.error('Proje bildirimi:', err.message));
       return { id: rid };

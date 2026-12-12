@@ -8,7 +8,7 @@ import { Sf } from '../../ui/sf.jsx';
 import { PhotoViewer, shrinkImage } from '../../ui/photo.jsx';
 import { MEMBER_COLORS } from '../friends/FriendsPage.jsx';
 import { useAvatar } from '../friends/useAvatar.js';
-import { DESCRIPTION_MAX, DESCRIPTION_MIN, dayLabel, endsLabel, progressText } from './activityMeta.js';
+import { DESCRIPTION_MAX, DESCRIPTION_MIN, TODO_MAX, dayLabel, endsLabel, progressText } from './activityMeta.js';
 
 const initial = (name) => name.charAt(0).toLocaleUpperCase('tr-TR');
 
@@ -129,10 +129,23 @@ export default function ActivityPage() {
             ))}
           </div>
 
-          <div className="section-label">PAYLAŞIMLAR</div>
+          {(active || a.todos.length > 0) && (
+            <>
+              <div className="section-label">YAPILACAKLAR</div>
+              <TodoList
+                todos={a.todos}
+                active={active}
+                onAdd={(text) => act(() => activityApi.addTodo(a.id, text), { sound: 'tap', close: false })}
+                onDone={(t) => setSheet({ todo: t })}
+                onRemove={(t) => setSheet({ removeTodo: t })}
+              />
+            </>
+          )}
+
+          <div className="section-label">YAPILANLAR</div>
           {a.reports.length === 0 ? (
             <div className="card sub" style={{ fontSize: 15 }}>
-              Henüz kimse paylaşmadı. Projede ne yaptığını ilk sen yaz.
+              Henüz yapılan bir şey yok. Projede ne yaptığını ilk sen yaz.
             </div>
           ) : (
             <div className="list-card">
@@ -176,6 +189,23 @@ export default function ActivityPage() {
       )}
 
       {sheet === 'report' && a && <ReportSheet onClose={() => setSheet(null)} onSave={(d) => act(() => activityApi.report(a.id, d), { msg: 'Paylaşımın eklendi', sound: 'done' })} />}
+      {sheet?.todo && (
+        <ReportSheet
+          title="Yapılanlara geçsin mi?"
+          initialNote={sheet.todo.text}
+          submitLabel="Yaptım"
+          onClose={() => setSheet(null)}
+          onSave={(d) => act(() => activityApi.report(a.id, { ...d, todoId: sheet.todo.id }), { msg: 'Yapılanlara geçti', sound: 'done' })}
+        />
+      )}
+      {sheet?.removeTodo && (
+        <Sheet title="Yapılacak silinsin mi?" action="Vazgeç" onClose={() => setSheet(null)}>
+          <div className="sub">“{sheet.removeTodo.text}” listeden kalkar. Yapıldıysa silme, yanındaki daireye dokun.</div>
+          <button className="btn" style={{ background: 'var(--red)', color: '#fff' }} onClick={() => act(() => activityApi.removeTodo(a.id, sheet.removeTodo.id), { sound: 'undo' })}>
+            Yapılacağı Sil
+          </button>
+        </Sheet>
+      )}
       {sheet === 'task' && me && (
         <TaskSheet me={me} onClose={() => setSheet(null)} onSave={(d, done) => act(() => activityApi.setTask(a.id, d), { msg: 'Görevin kaydedildi', sound: done ? 'done' : 'tap' })} />
       )}
@@ -198,6 +228,71 @@ export default function ActivityPage() {
       )}
       {toastView}
     </Screen>
+  );
+}
+
+// Yapilacaklar en fazla bu kadar gorunur, gerisi "+N daha" ile acilir
+const TODO_PREVIEW = 8;
+
+// Akla gelen fikirler. Daireye dokununca paylasim penceresi acilir; kaydedilince madde yapilanlara gecer.
+function TodoList({ todos, active, onAdd, onDone, onRemove }) {
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [all, setAll] = useState(false);
+  const shown = all ? todos : todos.slice(0, TODO_PREVIEW);
+  const ready = text.trim().length >= 2 && !busy;
+  const add = async (e) => {
+    e.preventDefault();
+    if (!ready) return;
+    setBusy(true);
+    if (await onAdd(text)) {
+      setText('');
+      setAll(true); // yeni madde en alta eklenir, gorunsun
+    }
+    setBusy(false);
+  };
+  return (
+    <div className="list-card">
+      {shown.map((t) => (
+        <div key={t.id} className="list-row todo-row">
+          {active && (
+            <button className="todo-check" aria-label={`Yaptım: ${t.text}`} onClick={() => onDone(t)}>
+              <i />
+            </button>
+          )}
+          <span style={{ flex: 1, minWidth: 0, paddingLeft: active ? 0 : 8 }}>
+            <span style={{ display: 'block', fontSize: 16, overflowWrap: 'anywhere' }}>{t.text}</span>
+            {(t.me || t.name) && <span className="small">{t.me ? 'Sen ekledin' : `${t.name} ekledi`}</span>}
+          </span>
+          {t.canRemove && (
+            <button className="nav-btn" style={{ fontSize: 14, color: 'var(--sub)' }} aria-label={`Sil: ${t.text}`} onClick={() => onRemove(t)}>
+              Sil
+            </button>
+          )}
+        </div>
+      ))}
+      {todos.length > TODO_PREVIEW && (
+        <button className="nav-btn" style={{ fontSize: 15, padding: '0 16px' }} onClick={() => setAll((v) => !v)}>
+          {all ? 'Daha az göster' : `+${todos.length - TODO_PREVIEW} daha`}
+        </button>
+      )}
+      {active && (
+        <form className="todo-add" onSubmit={add}>
+          <input
+            className="input-plain"
+            aria-label="Yapılacak iş"
+            placeholder="Aklına gelen fikri yaz"
+            maxLength={TODO_MAX}
+            enterKeyHint="done"
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+          />
+          <button type="submit" className="btn btn-primary" disabled={!ready}>
+            Ekle
+          </button>
+        </form>
+      )}
+    </div>
   );
 }
 
@@ -233,8 +328,8 @@ function ReportPhoto({ activityId, report }) {
   );
 }
 
-function ReportSheet({ onSave, onClose }) {
-  const [note, setNote] = useState('');
+function ReportSheet({ title = 'Ne yaptın?', initialNote = '', submitLabel = 'Paylaş', onSave, onClose }) {
+  const [note, setNote] = useState(initialNote);
   const [photo, setPhoto] = useState(null);
   const [busy, setBusy] = useState(false);
   const [photoError, setPhotoError] = useState('');
@@ -256,7 +351,7 @@ function ReportSheet({ onSave, onClose }) {
     if (!(await onSave({ note, photo }))) setBusy(false);
   };
   return (
-    <Sheet title="Ne yaptın?" action="Vazgeç" onClose={onClose}>
+    <Sheet title={title} action="Vazgeç" onClose={onClose}>
       <textarea
         className="input-plain"
         style={{ height: 110, padding: 12, resize: 'none', lineHeight: 1.35 }}
@@ -298,7 +393,7 @@ function ReportSheet({ onSave, onClose }) {
         Fotoğraf isteğe bağlı; yalnızca grubundakiler görür.
       </div>
       <button className="btn btn-primary" disabled={note.trim().length < 2 || busy} onClick={save}>
-        {busy ? 'Paylaşılıyor…' : 'Paylaş'}
+        {busy ? 'Paylaşılıyor…' : submitLabel}
       </button>
     </Sheet>
   );
@@ -336,7 +431,7 @@ function ManageSheet({ a, onSave, onDelete, onClose }) {
   if (confirm) {
     return (
       <Sheet title="Proje silinsin mi?" action="Vazgeç" onClose={onClose}>
-        <div className="sub">Herkesin görevleri ve paylaşımları da silinir. Bu geri alınamaz.</div>
+        <div className="sub">Herkesin görevleri, yapılacaklar ve yapılanlar da silinir. Bu geri alınamaz.</div>
         <button className="btn" style={{ background: 'var(--red)', color: '#fff' }} onClick={onDelete}>
           Projeyi Sil
         </button>
