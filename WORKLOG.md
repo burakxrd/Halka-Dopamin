@@ -30,6 +30,7 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 - Ortak projede kendi paylaşımını artık düzenleyebiliyorsun: notu değiştirebilir, fotoğrafı değiştirebilir, ekleyebilir ya da kaldırabilirsin. Düzenlenen paylaşımın altında "mesaj düzenlendi" yazıyor.
 - Arkadaşlar ekranında "Dürt"e dokununca arkadaşın artık hemen dürtülüyor. Mesajla dürtmek için düğmeye basılı tutuyorsun, mesaj kutusu açılıyor.
 - Ortak projenin konusunu, tanımını ve bitiş tarihini artık gruptaki herkes düzenleyebiliyor. Projeyi bitirmek ve silmek yine yalnızca projeyi açan kişide.
+- Ortak proje sayfasına sütun grafiği geldi: kimin kaç paylaşım yaptığı, altında profil fotoğrafıyla görünüyor.
 
 ## 2026-12-11 Cuma — Burak
 

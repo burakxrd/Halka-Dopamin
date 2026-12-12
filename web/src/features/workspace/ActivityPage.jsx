@@ -22,7 +22,29 @@ function MemberAvatar({ id, avatarKey, name, color }) {
   );
 }
 
-// Bir ortak proje: tanim, herkesin gorevi, paylasimlar
+// Kim kac paylasim yapti: sutun boyu paylasim sayisi, altinda kisinin fotografi.
+// Sira gorev listesiyle ayni kalir; sutunlar tek renktir, kisiyi fotografi ve adi ayirt eder.
+function ShareChart({ members }) {
+  const max = Math.max(1, ...members.map((t) => t.count));
+  return (
+    <ul className="card share-chart">
+      {members.map((t, i) => (
+        <li key={t.id} aria-label={`${t.me ? 'Sen' : t.name}: ${t.count} paylaşım`}>
+          <div className="share-plot" aria-hidden="true">
+            <b>{t.count}</b>
+            {t.count > 0 && <i style={{ '--h': t.count / max }} />}
+          </div>
+          <MemberAvatar id={t.id} avatarKey={t.avatarKey} name={t.name} color={MEMBER_COLORS[i % MEMBER_COLORS.length]} />
+          <span className="share-name" aria-hidden="true">
+            {t.me ? 'Sen' : t.name}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+// Bir ortak proje: tanim, paylasim grafigi, herkesin gorevi, paylasimlar
 export default function ActivityPage() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -104,6 +126,9 @@ export default function ActivityPage() {
               </button>
             )}
           </div>
+
+          <div className="section-label">PAYLAŞIM SAYISI</div>
+          <ShareChart members={a.tasks} />
 
           <div className="section-label">HERKESİN GÖREVİ</div>
           <div className="list-card">
