@@ -36,6 +36,7 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 - Ortak projedeki paylaşımlarda beğenme (kalp) kalktı.
 - Bugün ekranındaki Alışkanlıklar kutusunda "Ekle" ve "Tümü" yerine tek "Düzenle" düğmesi var. Yeni alışkanlık oradan ekleniyor.
 - Bugün ekranındaki "Günü değerlendir" artık akşam 20:00'den sonra çıkıyor.
+- Arkadaşlar ekranındaki "Oyunlar" bölümü artık kapatılıp açılabiliyor. Kapatan kişiye kimse yeni oyun açamıyor, süren oyunları rakibinden de gizleniyor, skor tablosunda görünmüyor. Oyunlar ve skor silinmiyor, açınca geri geliyor.
 - Profil'deki "Sakinleş araçları" satırı kalktı. Dürtü, odak seansı ve 21 günlük program Bugün ekranına kutu olarak eklenebiliyor.
 
 ## 2026-12-11 Cuma — Burak

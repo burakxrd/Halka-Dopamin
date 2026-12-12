@@ -19,9 +19,13 @@ const toGame = (r) => ({
 
 /** @returns {import('../../application/ports.js').GameRepository} */
 export const makeGameRepository = (pool) => ({
+  // Rakip oyunlari kapattiysa suren oyun listede gorunmez; silinmez, acinca geri gelir
   async listFor(userId) {
     const { rows } = await pool.query(
       `${SELECT} where $1 in (g.player1, g.player2) and (g.status = 'active' or g.updated_at > now() - interval '3 days')
+          and (g.status <> 'active' or not exists (
+            select 1 from user_prefs p
+             where p.user_id = case when g.player1 = $1 then g.player2 else g.player1 end and p.data->>'modGames' = 'false'))
         order by g.status, g.updated_at desc limit 20`,
       [userId],
     );

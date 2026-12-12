@@ -41,21 +41,25 @@ export const makeCircleRepository = (pool) => ({
   // Fotografin kendisi degil ozeti gelir: fotograflar yuzlerce KB, bu sorgu her ekranda calisir
   async members(circleId) {
     const { rows } = await pool.query(
-      `select m.user_id, u.name, md5(u.avatar) as avatar_key, m.paused, m.notify_struggle from circle_members m join users u on u.id = m.user_id
+      `select m.user_id, u.name, md5(u.avatar) as avatar_key, m.paused, m.notify_struggle,
+              coalesce(p.data->>'modGames', 'true') <> 'false' as games_on
+         from circle_members m join users u on u.id = m.user_id left join user_prefs p on p.user_id = m.user_id
         where m.circle_id = $1 order by m.joined_at`,
       [circleId],
     );
-    return rows.map((r) => ({ userId: r.user_id, name: r.name, avatarKey: r.avatar_key, paused: r.paused, notifyStruggle: r.notify_struggle }));
+    return rows.map((r) => ({ userId: r.user_id, name: r.name, avatarKey: r.avatar_key, paused: r.paused, notifyStruggle: r.notify_struggle, gamesOn: r.games_on }));
   },
 
   // Kullanicinin uyeligi ve grubun uyeleri tek sorguda (Arkadaslar ekrani); grupta degilse null
   async membershipWithMembers(userId) {
     const { rows } = await pool.query(
       `select me.circle_id, me.paused as my_paused, me.notify_struggle as my_notify, me.share_habits as my_share,
-              m.user_id, u.name, md5(u.avatar) as avatar_key, m.paused, m.notify_struggle
+              m.user_id, u.name, md5(u.avatar) as avatar_key, m.paused, m.notify_struggle,
+              coalesce(p.data->>'modGames', 'true') <> 'false' as games_on
          from circle_members me
          join circle_members m on m.circle_id = me.circle_id
          join users u on u.id = m.user_id
+         left join user_prefs p on p.user_id = m.user_id
         where me.user_id = $1
         order by m.joined_at`,
       [userId],
@@ -64,7 +68,7 @@ export const makeCircleRepository = (pool) => ({
     const r = rows[0];
     return {
       membership: { circleId: r.circle_id, paused: r.my_paused, notifyStruggle: r.my_notify, shareHabits: r.my_share },
-      members: rows.map((x) => ({ userId: x.user_id, name: x.name, avatarKey: x.avatar_key, paused: x.paused, notifyStruggle: x.notify_struggle })),
+      members: rows.map((x) => ({ userId: x.user_id, name: x.name, avatarKey: x.avatar_key, paused: x.paused, notifyStruggle: x.notify_struggle, gamesOn: x.games_on })),
     };
   },
 
@@ -245,8 +249,15 @@ export const makeCircleRepository = (pool) => ({
   async seePokes(userId) {
     await pool.query('update circle_pokes set seen_at = now() where to_user = $1 and seen_at is null', [userId]);
   },
+  // Sirasi gelen oyun sayisi; rakip oyunlari kapattiysa sayilmaz (listede de gorunmez)
   async gamesWaiting(userId) {
-    const { rows } = await pool.query(`select count(*)::int as n from games where turn = $1 and status = 'active' and player2 is not null`, [userId]);
+    const { rows } = await pool.query(
+      `select count(*)::int as n from games g where g.turn = $1 and g.status = 'active' and g.player2 is not null
+          and not exists (
+            select 1 from user_prefs p
+             where p.user_id = case when g.player1 = $1 then g.player2 else g.player1 end and p.data->>'modGames' = 'false')`,
+      [userId],
+    );
     return rows[0].n;
   },
 

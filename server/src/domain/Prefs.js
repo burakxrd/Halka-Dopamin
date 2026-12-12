@@ -29,6 +29,7 @@ export const PREF_DEFAULTS = {
   modPause: true,
   modFocus: true,
   modFriends: true,
+  modGames: true, // arkadaslarla oyunlar; kapaliyken kimse bu kisiye yeni oyun acamaz
   modCategories: true,
   modEvening: true,
   modPrograms: true,
