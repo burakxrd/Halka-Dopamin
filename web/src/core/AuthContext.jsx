@@ -51,6 +51,9 @@ export function AuthProvider({ children }) {
     updateUser: setUser,
     logout: async () => {
       await detachPush().catch(() => {}); // token silinmeden once
+      // Sunucuda oturumu kapat: anahtarin kopyasi kalsa bile artik calismaz. Ag yoksa ya da hesap
+      // zaten silindiyse hata yok sayilir; cikis yine de bu cihazda tamamlanir.
+      await authApi.logout().catch(() => {});
       clearQueryCache();
       tokenStore.clear();
       setUser(null);

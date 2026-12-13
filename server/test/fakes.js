@@ -45,6 +45,10 @@ export function makeUsers() {
       u.passwordHash = h;
       return ++u.tokenVersion;
     },
+    async endSessions(id) {
+      const u = rows.get(id);
+      if (u) u.tokenVersion++;
+    },
     async updateName(id, name) {
       rows.get(id).name = name;
     },

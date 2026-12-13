@@ -22,6 +22,14 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 
 ---
 
+## 2026-12-13 Pazar — Burak
+
+- Arkadaş grubunda ara veren birinin o gün işlerini kapatıp kapatmadığı artık diğerlerine gitmiyor; "bugün halkasını kapattı" sayısına da girmiyor.
+- Çıkış yapınca oturum sunucuda da kapanıyor: anahtarın kopyası kalsa bile artık çalışmıyor. Bu, hesabın diğer cihazlardaki oturumlarını da kapatıyor.
+- Siteye tarayıcı güvenlik başlıkları eklendi (CSP ve HSTS): dışarıdan betik çalıştırılamıyor, site yalnızca HTTPS ile açılıyor.
+- Canlıda e-posta ayarı yoksa şifre sıfırlama bağlantıları ve onay kodları artık sunucu loglarına yazılmıyor.
+- Veritabanı bağlantısı, Supabase'in sertifikası eklenince sertifikayı doğruluyor. Yarım kalan: sertifika dosyası henüz eklenmedi (TODO #18).
+
 ## 2026-12-12 Cumartesi — Yiğit
 
 - Arkadaşların profil fotoğrafları artık Bugün ekranındaki Çember kutusunda ve ortak proje ekranında da (herkesin görevi ve paylaşımlar) görünüyor. Fotoğrafı olmayanlarda eskisi gibi baş harf çıkıyor.

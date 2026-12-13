@@ -71,6 +71,8 @@ export const makeCircleUseCases = ({ circles, habits, cravings, prefs, push, tim
         const days = scores.get(p.userId);
         const hardMoment = hardMoments.has(p.userId);
         const todayScore = days[0];
+        // Ara veren uyenin bugun islerini kapatip kapatmadigi kimseye gitmez (ara verme durumu gizler)
+        const closed = p.paused ? {} : { closedToday: todayScore.total > 0 && todayScore.done === todayScore.total };
         return {
           id: p.userId,
           name: firstName(p.name),
@@ -78,7 +80,7 @@ export const makeCircleUseCases = ({ circles, habits, cravings, prefs, push, tim
           me: p.userId === userId,
           gamesOn: p.gamesOn !== false, // kapaliysa bu kisiye oyun acilamaz
           status: Circle.status({ paused: p.paused, notifyStruggle: p.notifyStruggle, hardMoment, days }),
-          closedToday: todayScore.total > 0 && todayScore.done === todayScore.total,
+          ...closed,
           pokedByMe: poked.includes(p.userId),
           done: activity.filter((a) => a.userId === p.userId).map(({ userId: _u, ...a }) => a),
           supportedByMe: supports.some((s) => s.from === userId && s.to === p.userId),
@@ -88,7 +90,7 @@ export const makeCircleUseCases = ({ circles, habits, cravings, prefs, push, tim
       return {
         circle: {
           members: people,
-          closedCount: people.filter((p) => p.closedToday).length,
+          closedCount: people.filter((p) => p.closedToday).length, // ara verenlerde alan yok, sayilmaz
           supportReceived: supports.filter((s) => s.to === userId).length,
           paused: m.paused,
           notifyStruggle: m.notifyStruggle,

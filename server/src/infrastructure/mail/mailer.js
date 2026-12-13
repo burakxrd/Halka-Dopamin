@@ -2,18 +2,37 @@ import nodemailer from 'nodemailer';
 import { passwordResetEmail } from './passwordResetEmail.js';
 import { emailCodeEmail } from './emailCodeEmail.js';
 
+// SMTP ayarlanmamissa: gelistirmede baglanti ve kod konsola yazilir (kolaylik).
+// Uretimde yazilmaz: loglari okuyabilen herkes (barindirma paneli, log toplayici) sifre sifirlayabilir ya da
+// hesap silme kodunu gorebilirdi. Yalnizca e-postanin gonderilmedigi soylenir; alici ve icerik yazilmaz.
 /** @returns {import('../../application/ports.js').Mailer} */
-export const makeMailer = (smtp) => {
-  // SMTP ayarlanmamissa gelistirme kolayligi: baglantiyi konsola yaz.
+export const makeConsoleMailer = ({ production }) =>
+  production
+    ? {
+        async sendPasswordReset() {
+          // Cevap zaten her durumda "tamam" (hesap varligi sizmasin); kullanici e-posta gelmedigini gorur
+          console.warn('[mail] SMTP ayarli degil: sifre sifirlama e-postasi gonderilmedi.');
+        },
+        async sendCode(_to, _code, purpose) {
+          console.warn(`[mail] SMTP ayarli degil: onay kodu e-postasi (${purpose}) gonderilmedi.`);
+          // Kullanici hic gelmeyecek bir kodu beklemesin: istek hata doner
+          throw new Error('SMTP ayarli degil');
+        },
+      }
+    : {
+        async sendPasswordReset(to, link) {
+          console.log(`[mail] ${to} icin sifre sifirlama baglantisi: ${link}`);
+        },
+        async sendCode(to, code, purpose) {
+          console.log(`[mail] ${to} icin onay kodu (${purpose}): ${code}`);
+        },
+      };
+
+/** @returns {import('../../application/ports.js').Mailer} */
+export const makeMailer = (smtp, { production = process.env.NODE_ENV === 'production' } = {}) => {
   if (!smtp.host) {
-    return {
-      async sendPasswordReset(to, link) {
-        console.log(`[mail] ${to} icin sifre sifirlama baglantisi: ${link}`);
-      },
-      async sendCode(to, code, purpose) {
-        console.log(`[mail] ${to} icin onay kodu (${purpose}): ${code}`);
-      },
-    };
+    if (production) console.warn('[mail] SMTP ayarli degil: sifre sifirlama ve onay kodu e-postalari gonderilemez.');
+    return makeConsoleMailer({ production });
   }
 
   const transport = nodemailer.createTransport({
