@@ -1,10 +1,10 @@
 // Tema tercihi: 'system' | 'light' | 'dark'. Sayfadaki asil tema <html data-theme="light|dark"> ile belirlenir.
 // Ilk boyamadan once ayni mantik index.html icindeki kucuk script ile de uygulanir (parlama olmasin diye).
-// Hic secim yapilmadiysa uygulama aydinlik temayla acilir; kullanici Profil > Görünüm'den degistirir.
+// Hic secim yapilmadiysa uygulama telefonun temasina uyar (sistem); kullanici Profil > Görünüm'den degistirir.
 const KEY = 'halka.theme';
 const media = window.matchMedia('(prefers-color-scheme: dark)');
 
-export const DEFAULT_THEME = 'light';
+export const DEFAULT_THEME = 'system';
 export const getThemePref = () => localStorage.getItem(KEY) || DEFAULT_THEME;
 
 function apply(pref) {
