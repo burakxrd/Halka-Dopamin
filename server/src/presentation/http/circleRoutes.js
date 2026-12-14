@@ -1,4 +1,5 @@
-import { Router } from 'express';
+import express, { Router } from 'express';
+import { FILE_MAX_BYTES } from '../../domain/ReportFile.js';
 
 // Kucuk cember (oturum ister)
 export const makeCircleRoutes = ({ circle, activities, limit, limits }) => {
@@ -42,6 +43,25 @@ export const makeCircleRoutes = ({ circle, activities, limit, limits }) => {
     // Tarayici onbellegi oturuma bakmaz: ayni cihazda hesap degisirse fotograf baskasina gitmesin (istemci bellekte tutar)
     res.set('Cache-Control', 'no-store');
     res.json(await act.photo(req.userId, req.params.id, req.params.rid));
+  });
+  // Paylasima dosya: govde dosyanin kendisi (her tur ham okunur, tur icerikten bulunur), ad X-File-Name basliginda
+  const fileBody = express.raw({ type: () => true, limit: FILE_MAX_BYTES });
+  const fileName = (req) => {
+    try {
+      return decodeURIComponent(req.get('X-File-Name') ?? '');
+    } catch {
+      return '';
+    }
+  };
+  r.post('/activities/:id/reports/:rid/files', limits.fileUpload, fileBody, async (req, res) =>
+    res.status(201).json(await act.addFile(req.userId, req.params.id, req.params.rid, { name: fileName(req), bytes: req.body })),
+  );
+  r.delete('/activities/:id/reports/:rid/files/:fid', limits.circleWrite, async (req, res) =>
+    ok(res, await act.removeFile(req.userId, req.params.id, req.params.rid, req.params.fid)),
+  );
+  r.get('/activities/:id/reports/:rid/files/:fid', limits.fileOpen, async (req, res) => {
+    res.set('Cache-Control', 'no-store'); // imzali baglanti kisa omurlu; onbellege girmesin
+    res.json(await act.fileUrl(req.userId, req.params.id, req.params.rid, req.params.fid));
   });
   r.patch('/', limits.circleWrite, async (req, res) => ok(res, await circle.rename(req.userId, req.body)));
   r.patch('/me', limits.circleWrite, async (req, res) => ok(res, await circle.updateMe(req.userId, req.body)));

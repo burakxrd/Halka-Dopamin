@@ -9,7 +9,8 @@ import { makeHabitUseCases } from '../src/application/habits/habitUseCases.js';
 import { HABIT_LIMIT } from '../src/domain/Habit.js';
 import { DomainError } from '../src/domain/errors.js';
 import { todayIn } from '../src/domain/dates.js';
-import { TZ, makeClasses, makeHabits, makePrefs } from './fakes.js';
+import { TZ, makeClasses, makeHabits, makePrefs, makeReportFiles, makeStorage } from './fakes.js';
+import { FILE_QUOTA_PER_USER } from '../src/domain/ReportFile.js';
 import { CLASS_MAX_ACTIVE } from '../src/domain/Classroom.js';
 
 const code = (c) => (err) => err instanceof DomainError && err.code === c;
@@ -108,7 +109,7 @@ function makeActivities() {
   };
 }
 
-function workspace({ push, prefs } = {}) {
+function workspace({ push, prefs, ...extra } = {}) {
   const groups = { a: 'c1', b: 'c1', c: 'c1', x: 'c2' };
   const people = [
     { userId: 'a', name: 'Ayşe Yılmaz' },
@@ -126,7 +127,7 @@ function workspace({ push, prefs } = {}) {
     groupsOf: async (u) => Promise.all([].concat(groups[u] ?? []).map(async (id) => ({ id, members: await circles.members(id) }))),
   };
   const activities = makeActivities();
-  return { activities, people, groups, uc: makeActivityUseCases({ circles, activities, push, prefs, timezone: TZ }) };
+  return { activities, people, groups, uc: makeActivityUseCases({ circles, activities, push, prefs, timezone: TZ, ...extra }) };
 }
 
 const PHOTO = 'data:image/jpeg;base64,' + 'C'.repeat(2000);
@@ -600,7 +601,7 @@ test('ortak proje: gunluk paylasim siniri yok', async () => {
 
 // ---- Sinif: dersler ve odevler ----
 // t ogretmen; s1, s2 ogrenci. s1 ayni zamanda arkadas grubunda (c1). k2 baska bir sinif.
-function classroom({ push } = {}) {
+function classroom({ push, ...extra } = {}) {
   const classes = makeClasses({ t: 'Ayşe Öğretmen', s1: 'Can Demir', s2: 'Ece', z: 'Zeki' });
   classes.allClasses.push(
     { id: 'k1', name: '9-A', code: 'SNF-AAAAAA', type: 'class', ownerId: 't', shareReports: false },
@@ -618,7 +619,7 @@ function classroom({ push } = {}) {
     groupsOf: async (u) => (u === 's1' ? [{ id: 'c1', members: [{ userId: 's1', name: 'Can Demir' }] }] : []),
   };
   const activities = makeActivities();
-  return { activities, classes, uc: makeActivityUseCases({ circles, classes, activities, push, timezone: TZ }) };
+  return { activities, classes, uc: makeActivityUseCases({ circles, classes, activities, push, timezone: TZ, ...extra }) };
 }
 
 test('sinif dersi: yalnizca ogretmen acar; ogrenci kendi sinifinin derslerini gorur', async () => {
@@ -772,4 +773,81 @@ test('birden fazla arkadas grubu: proje secilen grupta acilir, listeler karismaz
   await assert.rejects(uc.get('b', two.id), DomainError);
   await assert.rejects(uc.list('b', { circleId: 'c2' }), (e) => e.code === 'NOT_FOUND');
   await assert.rejects(uc.create('b', { circleId: 'c2', title: 'İzinsiz', description }), (e) => e.code === 'NOT_FOUND');
+});
+
+// ---- Paylasim dosyalari ----
+const PDF = (extra = '') => Buffer.from(`%PDF-1.7 deneme${extra}`);
+const withFiles = (make, opts = {}) => {
+  const reportFiles = makeReportFiles();
+  const storage = makeStorage(opts);
+  return { reportFiles, storage, ...make({ reportFiles, storage }) };
+};
+
+test('dosya: kendi paylasimina eklenir, gruptaki herkes indirir, baskasi goremez', async () => {
+  const { uc, storage } = withFiles(workspace);
+  const { id } = await uc.create('a', { title: 'Geri dönüşüm haritası', description: DESC });
+  const { id: rid } = await uc.report('b', id, { note: 'Haritayı çizdim' });
+  const f = await uc.addFile('b', id, rid, { name: 'C:\\Users\\b\\harita.pdf', bytes: PDF() });
+  assert.equal(f.name, 'harita.pdf'); // yol atilir
+  assert.equal(f.mime, 'application/pdf');
+  assert.equal(storage.objects.size, 1);
+
+  const page = await uc.get('a', id);
+  assert.equal(page.filesEnabled, true);
+  assert.deepEqual(page.reports.find((r) => r.id === rid).files, [{ id: f.id, name: 'harita.pdf', size: f.size, mime: 'application/pdf' }]);
+  const { url } = await uc.fileUrl('a', id, rid, f.id);
+  assert.match(url, /download=harita\.pdf$/);
+
+  await assert.rejects(uc.fileUrl('x', id, rid, f.id), bad); // baska grubun uyesi
+  await assert.rejects(uc.addFile('a', id, rid, { name: 'x.pdf', bytes: PDF() }), code('NOT_FOUND')); // baskasinin paylasimi
+  await assert.rejects(uc.removeFile('a', id, rid, f.id), code('NOT_FOUND'));
+  await assert.rejects(uc.addFile('b', id, rid, { name: 'site.html', bytes: Buffer.from('<html><script>') }), bad);
+});
+
+test('dosya: paylasim basina en fazla 3 (N ve N+1), silince yer acilir', async () => {
+  const { uc, reportFiles } = withFiles(workspace);
+  const { id } = await uc.create('a', { title: 'Geri dönüşüm haritası', description: DESC });
+  const { id: rid } = await uc.report('b', id, { note: 'Haritayı çizdim' });
+  for (let i = 0; i < 3; i++) await uc.addFile('b', id, rid, { name: `${i}.pdf`, bytes: PDF() });
+  await assert.rejects(uc.addFile('b', id, rid, { name: '4.pdf', bytes: PDF() }), code('TOO_MANY'));
+  await uc.removeFile('b', id, rid, reportFiles.rows[0].id);
+  assert.equal(reportFiles.trashed.length, 1); // depolamadan silinmek uzere kuyrukta
+  await uc.addFile('b', id, rid, { name: '4.pdf', bytes: PDF() });
+});
+
+test('dosya: kisinin toplam alani (N ve N+1)', async () => {
+  const { uc, reportFiles } = withFiles(workspace);
+  const { id } = await uc.create('a', { title: 'Geri dönüşüm haritası', description: DESC });
+  const { id: rid } = await uc.report('b', id, { note: 'Haritayı çizdim' });
+  const size = PDF().length;
+  reportFiles.rows.push({ id: 'eski', reportId: 'baska', circleId: 'c1', userId: 'b', path: 'p', name: 'eski.pdf', mime: 'application/pdf', size: FILE_QUOTA_PER_USER - size });
+  await uc.addFile('b', id, rid, { name: 'tam.pdf', bytes: PDF() }); // tam sinira kadar
+  await assert.rejects(uc.addFile('b', id, rid, { name: 'fazla.pdf', bytes: PDF() }), code('TOO_MANY'));
+});
+
+test('dosya: depolama yuklemezse kayit geri alinir; depolama ayarli degilse eklenemez', async () => {
+  const { uc, storage, reportFiles } = withFiles(workspace);
+  const { id } = await uc.create('a', { title: 'Geri dönüşüm haritası', description: DESC });
+  const { id: rid } = await uc.report('b', id, { note: 'Haritayı çizdim' });
+  storage.fail = true;
+  await assert.rejects(uc.addFile('b', id, rid, { name: 'a.pdf', bytes: PDF() }), bad);
+  assert.equal(reportFiles.rows.length, 0);
+
+  const off = withFiles(workspace, { enabled: false });
+  const { id: id2 } = await off.uc.create('a', { title: 'Geri dönüşüm haritası', description: DESC });
+  const { id: rid2 } = await off.uc.report('b', id2, { note: 'Haritayı çizdim' });
+  await assert.rejects(off.uc.addFile('b', id2, rid2, { name: 'a.pdf', bytes: PDF() }), bad);
+  assert.equal((await off.uc.get('a', id2)).filesEnabled, false);
+});
+
+test('dosya: gizli sinifta ogrenci baska ogrencinin teslim dosyasini acamaz, ogretmen acar', async () => {
+  const { uc } = withFiles(classroom);
+  const { id } = await uc.create('t', { classId: 'k1', title: 'Kesirler', description: DESC });
+  const { id: tid } = await uc.addTodo('t', id, { text: 'Sayfa 12' });
+  const { id: rid } = await uc.report('s1', id, { note: 'Ödevim ekte', todoId: tid });
+  const f = await uc.addFile('s1', id, rid, { name: 'odev.pdf', bytes: PDF() });
+  await assert.rejects(uc.fileUrl('s2', id, rid, f.id), bad);
+  assert.equal((await uc.get('s2', id)).reports.length, 0);
+  assert.match((await uc.fileUrl('t', id, rid, f.id)).url, /odev\.pdf/);
+  await assert.rejects(uc.fileUrl('z', id, rid, f.id), bad); // baska sinifin ogretmeni
 });

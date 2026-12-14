@@ -4,13 +4,15 @@ import { CLASS_LOCKED } from './classUseCases.js';
 import { ConflictError, ForbiddenError, NotFoundError, TooManyRequestsError, ValidationError } from '../../domain/errors.js';
 import { PREF_DEFAULTS, Prefs } from '../../domain/Prefs.js';
 import { todayIn } from '../../domain/dates.js';
+import { ReportFile } from '../../domain/ReportFile.js';
 
 const firstName = (name) => String(name).trim().split(/\s+/)[0];
 
 // Grubun ortak projeleri: proje, uyelerin rolleri, yapilacaklar ve paylasimlar.
 // Ayni yapi gruplarda da calisir (sinif, ekip, kurs, topluluk): yapilacak = gorev/odev, paylasim = teslim.
 // Her islem once "bu kisi bu grupta/sinifta mi, proje oranin mi" diye bakar.
-export const makeActivityUseCases = ({ circles, classes = null, activities, prefs, push, timezone }) => {
+// Dosyalar: reportFiles (kayit) ve storage (Supabase Storage). storage kapaliysa dosya eklenemez, var olanlar listelenir.
+export const makeActivityUseCases = ({ circles, classes = null, activities, prefs, push, timezone, reportFiles = null, storage = null }) => {
   const today = () => todayIn(timezone);
 
   // circleId verilmezse (eski istemciler) kisinin en eski grubu
@@ -41,6 +43,31 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
       if (role) return { s: { circleId: a.circleId, isClass: true, role }, a };
     }
     throw ValidationError('Proje bulunamadı.');
+  };
+
+  // Paylasimi gorebilir mi: grup uyeleri gorur. Gizli grupta uye yalnizca kendininkini ve yoneticilerinkini.
+  // Fotograf ve dosyalar ayni kurala baglidir.
+  const visibleReport = async (userId, id, reportId) => {
+    const { s, a } = await load(userId, id);
+    const r = await activities.getReport(reportId);
+    if (!r || r.activityId !== a.id) throw ValidationError('Paylaşım bulunamadı.');
+    if (
+      isStudent(s) &&
+      r.userId !== userId &&
+      !(await classes.get(s.circleId))?.shareReports &&
+      (await classes.roleIn(s.circleId, r.userId)) !== 'teacher'
+    ) {
+      throw ValidationError('Paylaşım bulunamadı.');
+    }
+    return { s, a, r };
+  };
+
+  // Kisinin kendi paylasimi (duzenleme, dosya ekleme/silme)
+  const ownReport = async (userId, id, reportId) => {
+    const { s, a } = await load(userId, id);
+    const r = await activities.getReport(reportId);
+    if (!r || r.activityId !== a.id || r.userId !== userId) throw NotFoundError('Paylaşım bulunamadı.');
+    return { s, a, r };
   };
 
   const membersOf = (s) => (s.isClass ? classes.members(s.circleId) : circles.members(s.circleId));
@@ -182,12 +209,14 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
         activities.todos(a.id),
         s.isClass ? activities.submissions(a.id) : [],
       ]);
+      const files = reportFiles && reports.length ? await reportFiles.forReports(reports.map((r) => r.id)) : [];
       const names = new Map(members.map((p) => [p.userId, firstName(p.name)]));
       const manages = canManage(s, a, userId, members);
       const visible = hidden ? members.filter((p) => p.role === 'teacher' || p.userId === userId) : members;
       return {
         ...summarize(s, a, stats, members, userId),
         isClass: s.isClass,
+        filesEnabled: Boolean(storage?.enabled), // dosya eklenebilir mi (depolama ayarli mi)
         ...(!s.isClass && { circleId: a.circleId }),
         ...(s.isClass && {
           locked: !group?.open,
@@ -235,6 +264,7 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
           hasPhoto: Boolean(r.hasPhoto ?? r.photo), // fotograf ayri yuklenir (sayfa hizli acilsin)
           createdAt: r.createdAt,
           editedAt: r.editedAt ? new Date(r.editedAt).toISOString() : null, // istemci fotografi buna gore yeniler
+          files: files.filter((f) => f.reportId === r.id).map((f) => ({ id: f.id, name: f.name, size: f.size, mime: f.mime })),
           ...(s.isClass && { todoId: r.todoId ?? null }),
         })),
       };
@@ -355,17 +385,7 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
 
     // Paylasimin fotografi: yalnizca grup uyeleri gorur. Gizli grupta uye yalnizca kendininkini ve yoneticilerinkini.
     async photo(userId, id, reportId) {
-      const { s, a } = await load(userId, id);
-      const r = await activities.getReport(reportId);
-      if (!r || r.activityId !== a.id) throw ValidationError('Paylaşım bulunamadı.');
-      if (
-        isStudent(s) &&
-        r.userId !== userId &&
-        !(await classes.get(s.circleId))?.shareReports &&
-        (await classes.roleIn(s.circleId, r.userId)) !== 'teacher'
-      ) {
-        throw ValidationError('Paylaşım bulunamadı.');
-      }
+      const { r } = await visibleReport(userId, id, reportId);
       const photo = await activities.reportPhoto(r.id);
       if (!photo) throw ValidationError('Bu paylaşımda fotoğraf yok.');
       return { photo };
@@ -379,6 +399,46 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
       if (!r || r.activityId !== a.id || r.userId !== userId) throw NotFoundError('Paylaşım bulunamadı.');
       const data = Activity.validateReport({ note, photo }, { quoted: Boolean(r.todoText) });
       await activities.updateReport(r.id, photo === undefined ? { note: data.note } : data);
+    },
+
+    // Kendi paylasimina dosya ekler. bytes: Buffer (istek govdesi). Tur dosyanin iceriginden bulunur.
+    // Once kayit (sinirlar kilit altinda), sonra depolamaya yukleme; yukleme olmazsa kayit geri alinir.
+    async addFile(userId, id, reportId, { name, bytes } = {}) {
+      if (!reportFiles || !storage?.enabled) throw ValidationError('Dosya yükleme şu an kapalı.');
+      const { s, r } = await ownReport(userId, id, reportId);
+      await requireOpen(s);
+      const f = ReportFile.inspect(bytes, name);
+      const saved = await reportFiles.add({ reportId: r.id, circleId: s.circleId, userId, name: f.name, mime: f.mime, size: f.size });
+      if (saved.result === 'missing') throw NotFoundError('Paylaşım bulunamadı.');
+      if (saved.result === 'tooMany') throw TooManyRequestsError('Bir paylaşıma en fazla 3 dosya eklenebilir.');
+      if (saved.result === 'userQuota') throw TooManyRequestsError('Dosya alanın doldu (100 MB). Eski dosyalarından birkaçını sil.');
+      if (saved.result === 'circleQuota') throw TooManyRequestsError('Grubun dosya alanı doldu (500 MB). Grup yöneticisine haber ver.');
+      try {
+        await storage.put(saved.path, bytes, f.mime);
+      } catch (err) {
+        await reportFiles.remove(saved.id); // yari kalan kayit kalmasin (yol silme kuyruguna duser)
+        console.error('Dosya yukleme:', err.message);
+        throw ValidationError('Dosya yüklenemedi. Biraz sonra tekrar dene.');
+      }
+      return { id: saved.id, name: f.name, size: f.size, mime: f.mime };
+    },
+
+    // Kendi paylasimindan dosya siler; dosya depolamadan birkac dakika icinde silinir
+    async removeFile(userId, id, reportId, fileId) {
+      const { s, r } = await ownReport(userId, id, reportId);
+      await requireOpen(s);
+      const f = reportFiles ? await reportFiles.get(fileId) : null;
+      if (!f || f.reportId !== r.id) throw NotFoundError('Dosya bulunamadı.');
+      await reportFiles.remove(f.id);
+    },
+
+    // Indirme baglantisi: paylasimi gorebilen herkes alir; baglanti 2 dakika gecerli, dosya indirilerek acilir
+    async fileUrl(userId, id, reportId, fileId) {
+      const { r } = await visibleReport(userId, id, reportId);
+      const f = reportFiles ? await reportFiles.get(fileId) : null;
+      if (!f || f.reportId !== r.id) throw NotFoundError('Dosya bulunamadı.');
+      if (!storage?.enabled) throw ValidationError('Dosyalar şu an açılamıyor.');
+      return { url: await storage.signedUrl(f.path, f.name, 120), name: f.name };
     },
 
     // Yalnizca kendi paylasimini silebilir

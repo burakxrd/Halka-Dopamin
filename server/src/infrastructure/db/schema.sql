@@ -521,3 +521,45 @@ alter table public.users add column if not exists totp_failures smallint not nul
 alter table public.email_codes drop constraint if exists email_codes_purpose_check;
 alter table public.email_codes add constraint email_codes_purpose_check
   check (purpose in ('delete', 'set-password', 'login', 'totp-off'));
+
+-- Teslim ve paylasimlara eklenen dosyalar. Dosyanin kendisi Supabase Storage'da, herkese kapali alanda durur;
+-- burada yalnizca kaydi var. Sinirlar (paylasim basina 3, kisi 100 MB, grup 500 MB) kilit altinda sayilir.
+create table if not exists public.circle_report_files (
+  id         uuid primary key,
+  report_id  uuid not null references public.circle_activity_reports(id) on delete cascade,
+  circle_id  uuid not null references public.circles(id) on delete cascade,
+  user_id    uuid not null references public.users(id) on delete cascade,
+  path       text not null unique,
+  name       text not null check (char_length(name) between 1 and 120),
+  mime       text not null check (mime in (
+    'application/pdf', 'image/jpeg', 'image/png', 'image/webp',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+    'application/msword', 'application/vnd.ms-excel', 'application/vnd.ms-powerpoint')),
+  size       integer not null check (size > 0 and size <= 10485760),
+  created_at timestamptz not null default now()
+);
+create index if not exists circle_report_files_report_idx on public.circle_report_files(report_id);
+create index if not exists circle_report_files_circle_idx on public.circle_report_files(circle_id);
+create index if not exists circle_report_files_user_idx on public.circle_report_files(user_id);
+alter table public.circle_report_files enable row level security;
+
+-- Depolamadan silinecek dosyalar. Kayit nasil silinirse silinsin (paylasim, proje, grup, hesap: hepsi
+-- cascade ile buraya iner) tetikleyici yolunu kuyruga yazar; sunucu kuyrugu birkac dakikada bir bosaltir.
+create table if not exists public.storage_trash (
+  id         bigint generated always as identity primary key,
+  path       text not null,
+  created_at timestamptz not null default now()
+);
+alter table public.storage_trash enable row level security;
+
+create or replace function public.queue_report_file_removal() returns trigger
+  language plpgsql set search_path = public as $$
+begin
+  insert into public.storage_trash (path) values (old.path);
+  return old;
+end $$;
+drop trigger if exists circle_report_files_trash on public.circle_report_files;
+create trigger circle_report_files_trash after delete on public.circle_report_files
+  for each row execute function public.queue_report_file_removal();

@@ -1,4 +1,5 @@
 // Testler icin bellekte calisan port uygulamalari (veritabani gerekmez)
+import { FILE_MAX_PER_REPORT, FILE_QUOTA_PER_CIRCLE, FILE_QUOTA_PER_USER } from '../src/domain/ReportFile.js';
 import { randomUUID } from 'node:crypto';
 import { makeEmailCodeService } from '../src/application/auth/emailCodes.js';
 import { makeTwoFactor } from '../src/application/auth/twoFactor.js';
@@ -431,4 +432,55 @@ export async function signIn(d, email, password) {
   const { twoFactor } = await makeLogin(d)({ email, password });
   const sent = d.mailer.codes.filter((c) => c.purpose === 'login').at(-1);
   return d.twoFactor.verify({ ticket: twoFactor.ticket, method: 'email', code: sent.code });
+}
+
+// Paylasim dosyalarinin kaydi (PgReportFileRepository ile ayni sozlesme ve sinirlar)
+export function makeReportFiles() {
+  const rows = [];
+  const trashed = [];
+  let n = 0;
+  return {
+    rows,
+    trashed,
+    add: async ({ reportId, circleId, userId, name, mime, size }) => {
+      const sum = (pick) => rows.filter(pick).reduce((t, f) => t + f.size, 0);
+      if (rows.filter((f) => f.reportId === reportId).length >= FILE_MAX_PER_REPORT) return { result: 'tooMany' };
+      if (sum((f) => f.userId === userId) + size > FILE_QUOTA_PER_USER) return { result: 'userQuota' };
+      if (sum((f) => f.circleId === circleId) + size > FILE_QUOTA_PER_CIRCLE) return { result: 'circleQuota' };
+      const id = `f${++n}`;
+      const path = `${circleId}/${reportId}/${id}`;
+      rows.push({ id, reportId, circleId, userId, path, name, mime, size });
+      return { result: 'ok', id, path };
+    },
+    forReports: async (ids) => rows.filter((f) => ids.includes(f.reportId)),
+    get: async (id) => rows.find((f) => f.id === id) ?? null,
+    remove: async (id) => {
+      const i = rows.findIndex((f) => f.id === id);
+      if (i >= 0) trashed.push({ id: trashed.length + 1, path: rows.splice(i, 1)[0].path }); // tetikleyicinin yaptigi
+    },
+    trash: async (limit = 100) => trashed.slice(0, limit),
+    clearTrash: async (ids) => {
+      for (const id of ids) trashed.splice(trashed.findIndex((t) => t.id === id), 1);
+    },
+  };
+}
+
+// Depolama: yuklenenler bellekte; fail = true iken her istek hata verir
+export function makeStorage({ enabled = true } = {}) {
+  const objects = new Map();
+  const s = {
+    enabled,
+    fail: false,
+    objects,
+    put: async (path, bytes) => {
+      if (s.fail) throw new Error('depolama kapali');
+      objects.set(path, bytes);
+    },
+    signedUrl: async (path, name) => `https://depo.test/${path}?token=x&download=${encodeURIComponent(name)}`,
+    remove: async (paths) => {
+      if (s.fail) throw new Error('depolama kapali');
+      for (const p of paths) objects.delete(p);
+    },
+  };
+  return s;
 }

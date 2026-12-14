@@ -25,6 +25,13 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-14 Pazartesi
 
+**Burak — Teslimlere dosya ekleme**
+
+- Gruplarda teslim ve paylaşımlara dosya eklenebiliyor: PDF, Word, Excel, PowerPoint ya da resim; paylaşım başına en fazla 3 dosya, her biri 10 MB.
+- Dosyaları yalnızca teslimi görebilenler açabiliyor (gizli grupta öğrenci yalnızca kendi teslimini, öğretmen hepsini). Dosyalar herkese kapalı bir alanda duruyor, her açılışta birkaç dakikalık bir bağlantı veriliyor ve her zaman indirilerek açılıyor.
+- Dosya türü adına değil içeriğine bakılarak kontrol ediliyor; kişi başına 100 MB, grup başına 500 MB alan var. Teslim, grup ya da hesap silinince dosyalar da siliniyor.
+- Yarım kalan: Supabase'deki gizli anahtar sunucudaki `.env` dosyasına eklenene kadar dosya ekleme düğmesi görünmüyor.
+
 **Burak — Cloudflare Access'i kaldırmaya hazırlık**
 
 - Site herkese açıldığında gerekenler eklendi: sağlık kontrolünün veritabanı denemesi sınırlı, oturum anahtarında yalnızca tek imza türü kabul ediliyor, sahte Apple girişleri sunucuyu Apple'a istek yağdırmaya zorlayamıyor.

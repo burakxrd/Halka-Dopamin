@@ -11,9 +11,12 @@ const PG_STATUS = {
 };
 
 // Express 5 async hatalari otomatik buraya iletir.
-export const errorHandler = (err, _req, res, _next) => {
+export const errorHandler = (err, req, res, _next) => {
   if (err instanceof DomainError) {
     return res.status(STATUS[err.code] ?? 400).json({ error: err.message });
+  }
+  if (err.type === 'entity.too.large' && /\/files$/.test(req.path)) {
+    return res.status(413).json({ error: 'Dosya en fazla 10 MB olabilir.' });
   }
   if (err.type === 'entity.parse.failed' || err.type === 'entity.too.large') {
     return res.status(400).json({ error: 'Geçersiz istek.' });

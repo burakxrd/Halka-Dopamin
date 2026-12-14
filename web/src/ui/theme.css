@@ -638,8 +638,13 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .report-photo img { display: block; width: 100%; max-height: 260px; object-fit: cover; }
 .report-photo-wait { display: block; height: 160px; background: var(--field); animation: pulse 1.2s ease-in-out infinite alternate; }
 .report-photo-preview { position: relative; border-radius: 14px; overflow: hidden; }
+.report-files { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 4px; max-width: 360px; }
+.report-file { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border: 0; border-radius: 12px; background: var(--field); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.report-file:disabled { opacity: .6; cursor: progress; }
+.report-file-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
 .report-photo-preview img { display: block; width: 100%; max-height: 260px; object-fit: cover; }
 .photo-remove { position: absolute; top: 8px; right: 8px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(0,0,0,.6); color: #fff; font-size: 22px; line-height: 1; }
+.photo-pick.file-pick { flex: none; } /* tek basina duran dosya dugmesi: sutunda sikismasin */
 .photo-pick { flex: 1; height: 46px; display: flex; align-items: center; justify-content: center; gap: 6px; background: var(--field); color: var(--acc); font-size: 15px; font-weight: 600; }
 @keyframes pulse { from { opacity: .55; } to { opacity: 1; } }
 

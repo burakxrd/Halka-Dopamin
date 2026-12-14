@@ -101,6 +101,8 @@ export const createApp = ({ useCases, appleConfig = {}, ping, staticDir, trustPr
     licenseTry: userLimit('licenseTry'),
     circleWrite: userLimit('circleWrite'),
     reportCreate: userLimit('reportCreate'),
+    fileUpload: userLimit('fileUpload'),
+    fileOpen: userLimit('fileOpen'),
     reminderWrite: userLimit('reminderWrite'),
     habitLog: userLimit('habitLog'),
     habitWrite: userLimit('habitWrite'),
