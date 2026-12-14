@@ -22,6 +22,14 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 
 ---
 
+## 2026-12-14 Pazartesi — Yiğit (Sınıflar)
+
+- Arkadaşlar ekranının üstünde "Arkadaşlarım / Sınıflarım" seçimi var. Sınıflarım'da herkes sınıf kurabiliyor (kuran öğretmen olur) ya da öğretmenin verdiği kodla sınıfa katılabiliyor.
+- Öğretmen sınıf sayfasında katılma kodunu görüyor, paylaşıyor ya da yeniliyor; öğrencileri görüyor ve çıkarabiliyor. Sınıfı silmeden ve öğrenci çıkarmadan önce neyin kaybolacağını söyleyen onay çıkıyor.
+- Sınıfta ders açılıyor; derste öğretmen ödev veriyor (istersen teslim günüyle) ve her ödevde "12/28 teslim" gibi kimin teslim edip kimin etmediğini görüyor.
+- Öğrenci ödevi "Teslim Et" ile yazıyla ve isteğe göre fotoğrafla teslim ediyor. Diğer öğrencilerin teslimlerini görmüyor; yalnızca kendisininkini ve öğretmenin duyurularını görüyor.
+- Sınırlar: sınıfta en fazla 40 öğrenci, en fazla 10 sınıfta öğretmen, 5 sınıfta öğrenci. Dürtme, oyun ve alışkanlıklar sınıflara girmiyor; arkadaş grubu eskisi gibi.
+
 ## 2026-12-14 Pazartesi — Yiğit
 
 - Ortak projelerde ilerleme çubuğu ve "0 / 1 iş bitti" yazısı kalktı. Yerine tek satırlık özet geldi: "19 paylaşım · Son paylaşım: Bugün". Bugün ve Arkadaşlar ekranındaki proje kartlarında da aynısı yazıyor. Açık iş sayısı artık Yapılacaklar başlığının yanında.
