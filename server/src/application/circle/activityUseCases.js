@@ -177,6 +177,7 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
           type: group?.type ?? 'class',
           shareReports: Boolean(group?.shareReports),
           role: s.role,
+          owner: group?.ownerId === userId, // paketi yenileyebilecek kisi
           students: members.filter((p) => !p.owner).length,
         }),
         // Uyeler ve rolleri. Alanin adi eski: guncelleme aninda acik kalan sayfalar bozulmasin

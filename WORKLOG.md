@@ -22,6 +22,14 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 
 ---
 
+## 2026-12-14 Pazartesi — Yiğit (Gruplar)
+
+- "Sınıflarım" artık "Gruplarım": yalnızca öğretmenler değil herkes grup kurabiliyor. Kurarken tür seçiliyor (Sınıf, İş ekibi, Kurs veya koçluk, Topluluk veya kulüp) ve ekrandaki kelimeler ona göre değişiyor: sınıfta öğretmen, ders ve ödev; iş ekibinde yönetici, proje ve görev.
+- Ücretsiz planda herkes 1 grup kurup 10 üye alabiliyor. "Sınıf Paketi"nin adı "Grup Paketi" oldu; açılınca 10 gruba ve grup başına 100 üyeye çıkılıyor. Eski lisans kodları, açık paketler ve eski sınıf kodları çalışmaya devam ediyor.
+- Bir grubun birden fazla yöneticisi olabiliyor. Yetkiyi grubu kuran kişi veriyor ve alıyor; grubu da yalnızca o silebiliyor.
+- Her grupta "Üyeler birbirini görsün" ayarı var. Sınıf ve kursta kapalı başlıyor (teslimleri yalnızca yöneticiler görüyor), iş ekibi ve toplulukta açık.
+- Paketi biten kişinin grupları silinmiyor, yalnızca okunabilir kalıyor; ücretsiz sınıra inince ya da paket yenilenince yeniden açılıyor.
+
 ## 2026-12-14 Pazartesi — Yiğit (Sınıflar)
 
 - Sınıflar artık ayrı satılan bir ek paket: "Sınıf Paketi". Paket açılmadıkça uygulama eskisi gibi; Arkadaşlar ekranındaki "Sınıflarım" kilitli görünüyor ve dokununca paketi anlatıyor. Öğretmen kurumdan aldığı lisans koduyla paketi açıp sınıf kuruyor; öğrenciler öğretmenin verdiği sınıf koduyla ücretsiz katılıyor. Profil'de yeni "Paketler" bölümü paketin durumunu ve bitiş tarihini gösteriyor; paketi biten öğretmenin sınıfı silinmiyor, yalnızca okunabilir kalıyor.

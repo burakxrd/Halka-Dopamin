@@ -722,6 +722,8 @@ test('grup gizliligi: ekipte (shareReports acik) uye herkesin teslimini ve fotog
   d = await uc.get('s1', id);
   assert.equal(d.shareReports, true);
   assert.equal(d.type, 'class');
+  assert.equal(d.owner, false);
+  assert.equal((await uc.get('t', id)).owner, true);
   assert.deepEqual(d.reports.map((r) => r.userId), ['s2']);
   assert.deepEqual(d.tasks.map((x) => x.id).sort(), ['s1', 's2', 't']);
   assert.ok((await uc.photo('s1', id, rid)).photo);

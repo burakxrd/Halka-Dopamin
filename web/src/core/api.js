@@ -83,7 +83,7 @@ export const circleApi = {
 // Grubun ortak calisma alani
 const A = (id = '') => `/circle/activities${id && `/${encodeURIComponent(id)}`}`;
 export const activityApi = {
-  // classId verilirse sinifin dersleri
+  // classId verilirse grubun projeleri
   list: (classId) => request(classId ? `${A()}?classId=${encodeURIComponent(classId)}` : A()),
   create: (data) => post(A(), data),
   get: (id) => request(A(id)),
@@ -101,20 +101,22 @@ export const activityApi = {
   reportPhoto: (id, rid) => request(`${A(id)}/reports/${encodeURIComponent(rid)}/photo`),
 };
 
-// Siniflar: ogretmen kurar, ogrenciler kodla katilir. Dersleri activityApi (classId ile) kullanir.
+// Gruplar (sinif, ekip, kurs, topluluk): biri kurar, digerleri kodla katilir. Projeleri activityApi (classId ile) kullanir.
 const K = (id = '') => `/classes${id && `/${encodeURIComponent(id)}`}`;
 export const classApi = {
   list: () => request(K()),
-  create: (name) => post(K(), { name }),
+  create: (name, type) => post(K(), { name, type }),
   get: (id) => request(K(id)),
   join: (code) => post(`${K()}/join`, { code }),
+  update: (id, patch) => request(K(id), { method: 'PATCH', body: patch }),
+  setRole: (id, uid, role) => request(`${K(id)}/members/${encodeURIComponent(uid)}/role`, { method: 'PUT', body: { role } }),
   renewCode: (id) => post(`${K(id)}/code`),
   removeStudent: (id, uid) => request(`${K(id)}/students/${encodeURIComponent(uid)}`, { method: 'DELETE' }),
   leave: (id) => request(`${K(id)}/me`, { method: 'DELETE' }),
   remove: (id) => request(K(id), { method: 'DELETE' }),
 };
 
-// Ek paketler (or. Sinif Paketi): durum ve lisans koduyla acma
+// Ek paketler (or. Grup Paketi): durum ve lisans koduyla acma
 export const packageApi = {
   status: () => request('/packages'),
   redeem: (code) => post('/packages/redeem', { code }),

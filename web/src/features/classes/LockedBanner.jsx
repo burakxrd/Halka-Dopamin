@@ -1,13 +1,13 @@
-// Ogretmenin Sinif Paketi bittiginde: sinif salt okunur
-export default function LockedBanner({ teacher, onRenew }) {
+// Grubu kuranin Grup Paketi bitti ve grup ucretsiz sinirin (1 grup, 10 uye) disinda: grup salt okunur
+export default function LockedBanner({ owner, onRenew }) {
   return (
     <div className="banner" role="status">
       <span>
-        {teacher
-          ? 'Sınıf Paketin sona erdi. Sınıf salt okunur: yeni ders, ödev ve teslim eklenemez. Paketi yenileyince her şey kaldığı yerden devam eder.'
-          : 'Bu sınıf şu an salt okunur. Öğretmenin paketi yenileyince ödev teslimi yeniden açılır.'}
+        {owner
+          ? 'Grup Paketin sona erdi. Grup salt okunur: yeni şey eklenemez. Paketi yenile ya da ücretsiz sınıra in (1 grup, 10 üye); her şey kaldığı yerden devam eder.'
+          : 'Bu grup şu an salt okunur. Grubu kuran paketi yenileyince teslimler yeniden açılır.'}
       </span>
-      {teacher && onRenew && (
+      {owner && onRenew && (
         <button className="nav-btn" style={{ fontSize: 15, minHeight: 32 }} onClick={onRenew}>
           Yenile
         </button>
