@@ -1,19 +1,25 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { classApi } from '../../core/api.js';
 import { play } from '../../core/sound.js';
 import { usePoll } from '../../core/usePoll.js';
 import { Alert, Sheet, Skeleton } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
+import { PACKAGE_INFO } from '../packages/packageMeta.js';
+import RedeemSheet from '../packages/RedeemSheet.jsx';
 
 export const CLASS_NAME_MAX = 60;
 
-// Arkadaslar > Sınıflarım: ogretmeni ve ogrencisi olunan siniflar, sinif kurma ve kodla katilma
-export default function Classes() {
+// Arkadaslar > Sınıflarım: ogretmeni ve ogrencisi olunan siniflar, sinif kurma ve kodla katilma.
+// Sinif kurmak Sinif Paketi ister (canCreate); yoksa paketi anlatan kart gorunur. Kodla katilmak herkese acik.
+export default function Classes({ onChange }) {
   const navigate = useNavigate();
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
-  const [sheet, setSheet] = useState(null); // 'create' | 'join'
+  const [sheet, setSheet] = useState(null); // 'create' | 'join' | 'redeem'
+  // Ust sayfaya (sekmedeki kilit) haber verir; ref: her cizimde yeni gelen fonksiyon yoklamayi yeniden baslatmasin
+  const notify = useRef(onChange);
+  notify.current = onChange;
 
   const load = useCallback(
     () =>
@@ -22,6 +28,7 @@ export default function Classes() {
         .then((d) => {
           setData(d);
           setError('');
+          notify.current?.(d);
         })
         .catch((e) => setError(e.message)),
     [],
@@ -41,10 +48,10 @@ export default function Classes() {
   return (
     <>
       <Alert>{error}</Alert>
-      {data.classes.length === 0 && (
+      {!data.canCreate && teaching.length === 0 && <PackageCard onUnlock={() => setSheet('redeem')} />}
+      {data.canCreate && data.classes.length === 0 && (
         <div className="card sub" style={{ fontSize: 15 }}>
-          Öğretmensen bir sınıf kur ve kodunu öğrencilerinle paylaş. Öğrenciysen öğretmeninin verdiği kodla katıl. Ödevler ve teslimler sınıfın derslerinde
-          toplanır.
+          Bir sınıf kur ve kodunu öğrencilerinle paylaş. Ödevler ve teslimler sınıfın derslerinde toplanır.
         </div>
       )}
       {teaching.length > 0 && <ClassList label="ÖĞRETMENİ OLDUĞUN SINIFLAR" items={teaching} onOpen={(c) => navigate(`/siniflar/${c.id}`)} />}
@@ -54,13 +61,22 @@ export default function Classes() {
         <button className="dashed-btn" style={{ flex: 1 }} onClick={() => setSheet('join')}>
           Kodla Katıl
         </button>
-        {teaching.length < data.limits.teach && (
+        {data.canCreate && teaching.length < data.limits.teach && (
           <button className="dashed-btn" style={{ flex: 1 }} onClick={() => setSheet('create')}>
             + Sınıf Kur
           </button>
         )}
       </div>
 
+      {sheet === 'redeem' && (
+        <RedeemSheet
+          onClose={() => setSheet(null)}
+          onDone={() => {
+            setSheet('create'); // paket acildi: hemen ilk sinifi kur
+            load();
+          }}
+        />
+      )}
       {sheet === 'create' && (
         <FormSheet
           title="Yeni Sınıf"
@@ -104,7 +120,10 @@ function ClassList({ label, items, onOpen }) {
             </span>
             <span style={{ flex: 1, minWidth: 0 }}>
               <span style={{ display: 'block', overflowWrap: 'anywhere' }}>{c.name}</span>
-              <span className="small">{c.role === 'teacher' ? `${c.students} öğrenci` : 'Öğrencisin'}</span>
+              <span className="small">
+                {c.role === 'teacher' ? `${c.students} öğrenci` : 'Öğrencisin'}
+                {c.locked && ' · Salt okunur'}
+              </span>
             </span>
             <Sf name="chevron.right" size={14} stroke={2.2} style={{ color: 'var(--sub2)' }} />
           </button>
@@ -159,5 +178,35 @@ function FormSheet({ title, hint, label, placeholder, maxLength, minLength, subm
         </button>
       </form>
     </Sheet>
+  );
+}
+
+// Sinif Paketi kapaliyken: paketin anlatimi, lisans kodu ve ogrenci icin kodla katilma
+function PackageCard({ onUnlock }) {
+  const info = PACKAGE_INFO.classroom;
+  return (
+    <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+        <span className="row-icon" style={{ background: 'var(--glass2)', color: 'var(--text)' }}>
+          <Sf name="lock" size={16} stroke={2} />
+        </span>
+        <span style={{ flex: 1, minWidth: 0 }}>
+          <b style={{ display: 'block', fontSize: 17 }}>{info.name}</b>
+          <span className="small">Ek paket</span>
+        </span>
+      </div>
+      <div className="sub" style={{ fontSize: 15 }}>
+        {info.pitch}
+      </div>
+      <ul className="small" style={{ margin: 0, paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 4 }}>
+        {info.features.map((f) => (
+          <li key={f}>{f}</li>
+        ))}
+      </ul>
+      <button className="btn btn-primary" onClick={onUnlock}>
+        Lisans Kodunu Gir
+      </button>
+      <div className="small">Öğrenciysen pakete ihtiyacın yok: öğretmeninin verdiği sınıf koduyla aşağıdan katıl.</div>
+    </div>
   );
 }

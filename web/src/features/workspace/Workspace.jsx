@@ -9,14 +9,14 @@ import { DESCRIPTION_MAX, DESCRIPTION_MIN, IDEAS, endsLabel, progressText } from
 
 // Arkadaslar sayfasindaki "Ortak Projeler": grubun birlikte calistigi konular.
 // classId verilirse sinifin "Dersler"i: yalnizca ogretmen (teacher) ders acar.
-export default function Workspace({ classId = null, teacher = false }) {
+export default function Workspace({ classId = null, teacher = false, locked = false }) {
   const navigate = useNavigate();
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [creating, setCreating] = useState(false);
   const [showDone, setShowDone] = useState(false);
   const isClass = Boolean(classId);
-  const canCreate = !isClass || teacher;
+  const canCreate = !isClass || (teacher && !locked); // paketi biten sinifta ders acilmaz
 
   const load = useCallback(
     () =>
@@ -42,9 +42,11 @@ export default function Workspace({ classId = null, teacher = false }) {
         <div className="card sub" style={{ fontSize: 15 }}>
           {!isClass
             ? 'Grupça bir konu üzerinde birlikte çalışın. Projeyi birkaç cümleyle anlatın, herkes bir rol alsın ve yaptığını paylaşsın.'
-            : teacher
-              ? 'Bir ders aç. Ödevleri teslim günüyle ver, duyurularını yaz; kimin teslim ettiğini buradan gör.'
-              : 'Öğretmenin henüz ders açmadı.'}
+            : locked
+              ? 'Bu sınıfta ders yok.'
+              : teacher
+                ? 'Bir ders aç. Ödevleri teslim günüyle ver, duyurularını yaz; kimin teslim ettiğini buradan gör.'
+                : 'Öğretmenin henüz ders açmadı.'}
         </div>
       )}
       {open.map((a) => (

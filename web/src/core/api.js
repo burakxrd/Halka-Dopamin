@@ -114,6 +114,12 @@ export const classApi = {
   remove: (id) => request(K(id), { method: 'DELETE' }),
 };
 
+// Ek paketler (or. Sinif Paketi): durum ve lisans koduyla acma
+export const packageApi = {
+  status: () => request('/packages'),
+  redeem: (code) => post('/packages/redeem', { code }),
+};
+
 export const gameApi = {
   list: () => request('/games'),
   scores: () => request('/games/scores'),

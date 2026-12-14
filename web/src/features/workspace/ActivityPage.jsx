@@ -9,6 +9,7 @@ import { PhotoViewer, shrinkImage } from '../../ui/photo.jsx';
 import { MEMBER_COLORS } from '../friends/FriendsPage.jsx';
 import { useAvatar } from '../friends/useAvatar.js';
 import Homework from '../classes/Homework.jsx';
+import LockedBanner from '../classes/LockedBanner.jsx';
 import { DESCRIPTION_MAX, DESCRIPTION_MIN, ROLE_MAX, TODO_MAX, dayLabel, endsLabel, progressText } from './activityMeta.js';
 
 const initial = (name) => name.charAt(0).toLocaleUpperCase('tr-TR');
@@ -116,6 +117,8 @@ export default function ActivityPage() {
             {endsLabel(a.endsOn) && active && <div className="sub">{endsLabel(a.endsOn)}</div>}
           </div>
 
+          {a.locked && <LockedBanner teacher={a.role === 'teacher'} onRenew={() => navigate('/paketler')} />}
+
           <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             {a.description ? (
               <p className="activity-desc full">{a.description}</p>
@@ -125,7 +128,7 @@ export default function ActivityPage() {
               </div>
             )}
             <div className="small">{progressText(a.progress)}</div>
-            {active && (
+            {active && !a.locked && (
               <button className="btn btn-primary" onClick={() => setSheet('report')}>
                 {isClass && a.role === 'teacher' ? 'Sınıfa Duyuru Yaz' : isClass ? 'Öğretmene Not Yaz' : 'Yaptığımı Paylaş'}
               </button>

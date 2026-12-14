@@ -25,7 +25,7 @@ export const dueLabel = (dueOn, today) => {
 // Dersin odevleri. Ogretmen odev verir ve kimin teslim ettigini gorur; ogrenci teslim eder.
 export default function Homework({ a, onAdd, onSubmit, onRemove }) {
   const teacher = a.role === 'teacher';
-  const active = a.status === 'active';
+  const active = a.status === 'active' && !a.locked; // paketi biten sinifta odev verilmez, teslim edilmez
   const [all, setAll] = useState(false);
   const [who, setWho] = useState(null); // teslim listesi acik olan odev
   const shown = all ? a.todos : a.todos.slice(0, PREVIEW);

@@ -24,11 +24,11 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 
 ## 2026-12-14 Pazartesi — Yiğit (Sınıflar)
 
-- Arkadaşlar ekranının üstünde "Arkadaşlarım / Sınıflarım" seçimi var. Sınıflarım'da herkes sınıf kurabiliyor (kuran öğretmen olur) ya da öğretmenin verdiği kodla sınıfa katılabiliyor.
+- Sınıflar artık ayrı satılan bir ek paket: "Sınıf Paketi". Paket açılmadıkça uygulama eskisi gibi; Arkadaşlar ekranındaki "Sınıflarım" kilitli görünüyor ve dokununca paketi anlatıyor. Öğretmen kurumdan aldığı lisans koduyla paketi açıp sınıf kuruyor; öğrenciler öğretmenin verdiği sınıf koduyla ücretsiz katılıyor. Profil'de yeni "Paketler" bölümü paketin durumunu ve bitiş tarihini gösteriyor; paketi biten öğretmenin sınıfı silinmiyor, yalnızca okunabilir kalıyor.
 - Öğretmen sınıf sayfasında katılma kodunu görüyor, paylaşıyor ya da yeniliyor; öğrencileri görüyor ve çıkarabiliyor. Sınıfı silmeden ve öğrenci çıkarmadan önce neyin kaybolacağını söyleyen onay çıkıyor.
 - Sınıfta ders açılıyor; derste öğretmen ödev veriyor (istersen teslim günüyle) ve her ödevde "12/28 teslim" gibi kimin teslim edip kimin etmediğini görüyor.
-- Öğrenci ödevi "Teslim Et" ile yazıyla ve isteğe göre fotoğrafla teslim ediyor. Diğer öğrencilerin teslimlerini görmüyor; yalnızca kendisininkini ve öğretmenin duyurularını görüyor.
-- Sınırlar: sınıfta en fazla 40 öğrenci, en fazla 10 sınıfta öğretmen, 5 sınıfta öğrenci. Dürtme, oyun ve alışkanlıklar sınıflara girmiyor; arkadaş grubu eskisi gibi.
+- Öğrenci ödevi "Teslim Et" ile yazıyla ve isteğe göre fotoğrafla teslim ediyor; diğer öğrencilerin teslimlerini görmüyor. Sınırlar: sınıfta en fazla 40 öğrenci, en fazla 10 sınıfta öğretmen, 5 sınıfta öğrenci. Dürtme, oyun ve alışkanlıklar sınıflara girmiyor; arkadaş grubu eskisi gibi.
+- Sıradakine not: lisans kodları sunucuda `npm run license -- create --seats 30 --days 365 --label "Kurum adı"` ile üretilir (kodlar yalnızca o an gösterilir); `list` ve `revoke` da var.
 
 ## 2026-12-14 Pazartesi — Yiğit
 

@@ -294,6 +294,7 @@ export default function ProfilePage() {
         <Row icon="bell" label="Bildirimler" value={notifOn ? `${notifOn} açık` : 'Kapalı'} to="/bildirimler" />
         <Row icon="square.grid.2x2" label="Widget ve Kilit Ekranı" to="/widget" />
         <Row icon="lightbulb" label="Uygulama tanıtımı" to="/baslangic?bolum=tanitim" />
+        <Row icon="star" label="Paketler" to="/paketler" />
       </div>
 
       <div className="section-label">VERİ</div>

@@ -6,6 +6,7 @@ import { usePoll } from '../../core/usePoll.js';
 import { Alert, BackLink, Screen, Sheet, Skeleton, useToast } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
 import Workspace from '../workspace/Workspace.jsx';
+import LockedBanner from './LockedBanner.jsx';
 
 // Ogrenci listesi once bu kadar gorunur, gerisi "Tümünü göster" ile acilir
 const STUDENT_PREVIEW = 10;
@@ -68,16 +69,17 @@ export default function ClassPage() {
             <div className="sub">{teacher ? `${c.students} / ${c.maxStudents} öğrenci` : `Öğretmen: ${teacherName ?? '—'}`}</div>
           </div>
 
-          {teacher && <CodeCard code={c.code} onRenew={() => setSheet('renew')} />}
+          {c.locked && <LockedBanner teacher={teacher} onRenew={() => navigate('/paketler')} />}
+          {teacher && !c.locked && <CodeCard code={c.code} onRenew={() => setSheet('renew')} />}
 
-          <Workspace classId={c.id} teacher={teacher} />
+          <Workspace classId={c.id} teacher={teacher} locked={c.locked} />
 
           {teacher && (
             <>
               <div className="section-label">ÖĞRENCİLER{students.length > 0 && ` · ${students.length}`}</div>
               {students.length === 0 ? (
                 <div className="card sub" style={{ fontSize: 15 }}>
-                  Henüz öğrenci yok. Sınıf kodunu öğrencilerinle paylaş.
+                  {c.locked ? 'Henüz öğrenci yok.' : 'Henüz öğrenci yok. Sınıf kodunu öğrencilerinle paylaş.'}
                 </div>
               ) : (
                 <div className="list-card">
