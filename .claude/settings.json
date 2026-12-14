@@ -30,6 +30,7 @@
       "Bash(gh pr view:*)",
       "Bash(gh pr checks:*)",
       "Bash(gh pr diff:*)",
+      "Bash(gh pr merge:*)",
       "Bash(git switch -c:*)"
     ],
     "deny": [
@@ -41,7 +42,10 @@
       "Bash(git push -f:*)"
     ],
     "ask": [
-      "Bash(git reset --hard:*)"
+      "Bash(git reset --hard:*)",
+      "Bash(npm run db:migrate)",
+      "Bash(npm run db:migrate:*)",
+      "Bash(psql:*)"
     ]
   },
   "hooks": {

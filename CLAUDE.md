@@ -24,25 +24,25 @@ Each area has owners. Work inside your own area; nobody waits for anybody else.
 2. Keep the PR small: one job, ideally one area. Open it with `gh pr create`. Write in Turkish what changed and how you checked it.
 3. The PR checks run: test, lint, build, dependency audit, secret scan, schema guard. All of them must pass. If one fails, fix it in the same PR.
 4. Codex and Claude may leave review comments. They do not block the PR; read them and fix what is right. Burak may also ask Claude to fix a PR based on those comments.
-5. When the checks pass (and Burak approves, if his files are touched), merge with "Squash and merge". The merge to `main` deploys the site.
+5. When every check is green, merge the PR yourself without asking: `gh pr merge <number> --squash --delete-branch`. The merge to `main` deploys the site. Do not merge while a check is red or still running, while the schema guard waits for Burak, or when the PR touches Burak's files (`.github/CODEOWNERS`) and Burak is not the author; then say in one line that the PR waits for Burak.
 6. The other owner of your area reads the merged change on their own day. If they find a problem, they add a task to `TODO.md`. This review never blocks a merge.
 
-A schema change that could delete or rewrite data (`DROP`, `DELETE`, `UPDATE`, `TRUNCATE`, rename, type change, `DO` blocks) stops the schema guard. It passes only after Burak approves the PR on its latest commit.
+What needs approval for database changes, and from whom, is in "Database" below.
 
 ## How to work
 
-The goal: plan everything up front, ask everything up front, then work without stopping until the job is done.
+The goal: start quickly, ask only what you must, then work without stopping until the job is done.
 
 0. **Pull first.** Several people work on this repo. Run `git pull` at the start of every session and before every new job, and again right before committing or pushing. Never start working on an outdated copy. If the pull brings a conflict, stop and tell the team. A `SessionStart` hook in `.claude/settings.json` already pulls when a session starts; if it reports that the pull failed, sort that out before anything else.
 1. **Understand.** Read only the files the task touches. If `graphify-out/` exists, ask graphify first to find which file is related to what. Do not read the whole repo.
-2. **Plan.** Write a detailed todo list before writing code. Each step names the file it changes and how it will be checked. If the requirement is unclear or this is a new feature, use `superpowers:brainstorming` first and settle the requirement. For a multi-step job, write the plan with `superpowers:writing-plans`.
-3. **Ask once.** Put the open questions and the permissions you will need (commands to run, push, database changes) in a single message at the start. Do not start before the answer comes.
-4. **Work without stopping.** Once approved, finish the todo list from top to bottom. Do not ask in the middle and do not split the work. Stop only if:
-   - something that cannot be undone comes up that is not in the plan (deleting data, changing the schema destructively), or
+2. **Plan briefly.** For a job that touches one or two files, skip the written plan. Otherwise write a todo list of at most 8 lines: the file each step changes and how you will check it. Do not put code in the plan. Use `superpowers:brainstorming` or `superpowers:writing-plans` only when the user asks for them.
+3. **Ask only when you must.** If the requirement is clear, start without asking. Ask once, up front, only when the requirement is unclear or the plan includes a step listed under "Database > Needs the user's yes". Changes to `schema.sql` and to repository queries never need a yes in chat: the PR and the schema guard review them.
+4. **Work without stopping.** Finish the todo list from top to bottom. Do not ask in the middle and do not split the work. Stop only if:
+   - a step from "Database > Needs the user's yes" comes up that is not in the plan, or
    - the requirement turns out to contradict itself.
    Make small decisions yourself and list them in the closing summary.
-5. **Check.** Go through the "Before you finish" checklist below. Do not say "done" before `npm run check` (test, lint, build) passes. Use `superpowers:verification-before-completion`.
-6. **Close.** Add the `WORKLOG.md` entry, commit, push the branch and open a PR (see "How a change lands"). Never push to `main` directly: merging to `main` deploys to production.
+5. **Check.** Go through the "Before you finish" checklist below. Do not say "done" before `npm run check` (test, lint, build) passes.
+6. **Close.** Add the `WORKLOG.md` entry, commit, push the branch, open a PR and merge it when the checks are green (see "How a change lands"). Never push to `main` directly.
 
 ## Writing code
 
@@ -96,10 +96,10 @@ The plugins in `.claude/settings.json` are offered for install the first time th
 
 | Skill | When |
 |---|---|
-| `superpowers` | Always: brainstorming, plan, TDD, debugging, verification before "done" (see the steps above) |
+| `superpowers` | `test-driven-development` for server logic, `systematic-debugging` for bugs. Brainstorming and writing-plans only when the user asks. |
 | `caveman` | Chat replies stay short and to the point. Code, commits, `WORKLOG.md` and docs are written in normal language. |
 | `graphify` | Questions about the code structure ("where is this used", "what does what call"). Needs `pip install graphifyy` once. The output (`graphify-out/`) does not go into git. |
-| `postgres-best-practices` | Before every change to `server/src/infrastructure/db/schema.sql` and to queries in repositories |
+| `postgres-best-practices` | When adding a table or an index, or a query on a growing table. Not for every query change. |
 | `frontend-design` | New screens or design direction in `web/` |
 | `impeccable` | Polishing, critiquing or auditing existing screens, and animation |
 | `security-guidance` | Runs on its own and warns on risky code while editing |
@@ -117,11 +117,30 @@ Everyone has their own working day. The days and who works when are in `WORKLOG.
 - If something is left unfinished, add a `Yarım kalan:` bullet.
 - If you are working with Claude, Claude writes the log entry when the job is done and adds it to the same commit.
 
+## Database
+
+Every developer's local server uses the live Supabase database (see `.env.example`). The risk is running SQL against it from your machine, not editing `schema.sql`.
+
+No yes needed. Do it and mention it in the PR:
+- Additive `schema.sql` changes: `CREATE TABLE / INDEX IF NOT EXISTS`, `ADD COLUMN IF NOT EXISTS` (nullable or with a default), new `CHECK` or unique constraints, `DROP NOT NULL`, `DROP DEFAULT`, `DROP INDEX / CONSTRAINT / TRIGGER IF EXISTS` that is re-created right after.
+- Queries in repositories, with tests.
+- Learning the schema: read `schema.sql`. Do not query the live database for it.
+
+Needs the user's yes in chat first:
+- `npm run db:migrate`, or any SQL run from your machine (psql, `node -e`, Supabase dashboard or MCP). It changes live data before anyone reviews it. Never run a destructive statement this way, even with a yes.
+
+Needs Burak's approval on the PR. The schema guard enforces it, so do not ask in chat and do not stop working; say it in the PR description and the closing summary:
+- `DROP TABLE`, `DROP COLUMN`, `DELETE`, `UPDATE`, `TRUNCATE`, rename, type change, `DO` blocks in `schema.sql`.
+
+Always:
+- `schema.sql` runs on every container start, so every statement must be safe to run again (`IF NOT EXISTS`, an `UPDATE ... WHERE` that matches nothing the second time).
+- If a statement fails, the container does not start and the site is down. A new constraint on an existing table fails if old rows break it; say in the PR that the existing data must be checked first.
+
 ## Deploying
 
 - A push to `main` that changes the code running on the site (`server/`, `web/` except `android` and `ios`, `Dockerfile`, package files) starts GitHub Actions. Test, lint and build run, the image is published to `ghcr.io/burakxrd/halka-dopamin:latest`, and Watchtower on the server refreshes halka.aegis.net.tr within a minute.
 - If only the log, README or CLAUDE.md changes, CI does not start.
 - GitHub skips CI if `[skip ci]` appears anywhere in the commit message. If you do a job in several commits, put it on the intermediate commits and leave it off the last one, so the site updates once when the job is done. Do not write it into a commit message by accident.
 - Do not push to `main` directly. Changes reach `main` only through a PR whose checks passed.
-- The database schema is updated from `schema.sql` every time the container starts. Changes must be safe to run again, so use guards like `IF NOT EXISTS`. Do not write destructive changes (`DROP`, deleting a column) without approval.
+- The database schema is updated from `schema.sql` every time the container starts (see "Database").
 - Secrets (`.env`, Supabase password, Resend key) do not go into the repo.
