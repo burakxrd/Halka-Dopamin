@@ -1,6 +1,7 @@
 import { Suspense, lazy, useCallback, useLayoutEffect, useState } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
 import { useAuth } from './core/AuthContext.jsx';
+import { PageErrorBoundary, withReload } from './core/chunkReload.jsx';
 import { OfflineBanner, Screen, Skeleton, Splash } from './ui/components.jsx';
 import QuoteSplash from './ui/QuoteSplash.jsx';
 import LoginPage from './features/auth/LoginPage.jsx';
@@ -15,19 +16,21 @@ import TodayPage from './features/tabs/TodayPage.jsx';
 // Ilk acilista yalnizca giris ekranlari ve Bugun yuklenir; diger sayfalar (oyunlar, arkadaslar...)
 // acildiklari an ayri dosya olarak indirilir. Inerken sayfanin yerinde iskelet gorunur.
 function lazyPage(load) {
-  const Page = lazy(load);
+  const Page = lazy(withReload(load)); // yeni surum yayina ciktiysa eski dosya yerine sayfa yenilenir
   return function LazyPage(props) {
     return (
-      <Suspense
-        fallback={
-          <Screen>
-            <Skeleton height={44} />
-            <Skeleton height={96} count={3} />
-          </Screen>
-        }
-      >
-        <Page {...props} />
-      </Suspense>
+      <PageErrorBoundary>
+        <Suspense
+          fallback={
+            <Screen>
+              <Skeleton height={44} />
+              <Skeleton height={96} count={3} />
+            </Screen>
+          }
+        >
+          <Page {...props} />
+        </Suspense>
+      </PageErrorBoundary>
     );
   };
 }

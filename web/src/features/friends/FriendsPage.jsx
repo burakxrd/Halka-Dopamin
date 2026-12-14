@@ -4,6 +4,7 @@ import { circleApi, classApi, gameApi } from '../../core/api.js';
 import { useModule, usePrefs } from '../../core/PrefsContext.jsx';
 import { enablePush, pushPermission } from '../../core/push.js';
 import { usePoll } from '../../core/usePoll.js';
+import { withReload } from '../../core/chunkReload.jsx';
 import { play as playSound } from '../../core/sound.js';
 import { Alert, Screen, Sheet, Skeleton, Switch, useToast } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
@@ -16,7 +17,7 @@ import Workspace from '../workspace/Workspace.jsx';
 import { useAvatar } from './useAvatar.js';
 
 // Siniflar ayri dosyada: yalnizca "Sınıflarım" acilinca iner
-const Classes = lazy(() => import('../classes/Classes.jsx'));
+const Classes = lazy(withReload(() => import('../classes/Classes.jsx')));
 const TAB_KEY = 'halka.friendsTab';
 
 export const MEMBER_COLORS = ['#ff375f', '#5e5ce6', '#20b8a0', '#ff9f0a', '#30b0c7', '#bf5af2'];
