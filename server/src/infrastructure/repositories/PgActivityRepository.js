@@ -102,7 +102,7 @@ export const makeActivityRepository = (pool) => ({
   // Son paylasimlar (varsayilan 50). users verilirse yalnizca o kisilerin paylasimlari (sinifta ogrenci gorunumu).
   async reports(activityId, { users = null, limit = 50 } = {}) {
     const { rows } = await pool.query(
-      `select r.id, r.user_id, u.name, to_char(r.day, 'YYYY-MM-DD') as day, r.note, r.created_at, r.edited_at, r.photo is not null as has_photo, r.todo_id
+      `select r.id, r.user_id, u.name, to_char(r.day, 'YYYY-MM-DD') as day, r.note, r.created_at, r.edited_at, r.photo is not null as has_photo, r.todo_id, r.todo_text
          from circle_activity_reports r join users u on u.id = r.user_id
         where r.activity_id = $1 and ($2::uuid[] is null or r.user_id = any($2::uuid[]))
         order by r.created_at desc limit $3`,
@@ -112,6 +112,7 @@ export const makeActivityRepository = (pool) => ({
       id: r.id,
       userId: r.user_id,
       todoId: r.todo_id,
+      todoText: r.todo_text,
       name: r.name,
       day: r.day,
       note: r.note,
@@ -120,26 +121,28 @@ export const makeActivityRepository = (pool) => ({
       editedAt: r.edited_at,
     }));
   },
-  // todoId verilirse madde ayni islemde yapilacaklardan silinir; madde yoksa
-  // (ayni anda baskasi yapti ya da sildi) hicbir sey yazilmaz, false doner.
+  // todoId verilirse madde ayni islemde yapilacaklardan silinir, metni paylasima yazilir; madde yoksa
+  // (ayni anda baskasi yapti ya da sildi) hicbir sey yazilmaz, null doner. Sonuc: { id, todoText }
   async addReport(activityId, userId, { day, note, photo = null, todoId = null }) {
-    if (todoId && !okId(todoId)) return false;
+    if (todoId && !okId(todoId)) return null;
     const client = await pool.connect();
     try {
       await client.query('begin');
+      let todoText = null;
       if (todoId) {
-        const { rowCount } = await client.query('delete from circle_activity_todos where id = $1 and activity_id = $2', [todoId, activityId]);
-        if (!rowCount) {
+        const { rows: [t] } = await client.query('delete from circle_activity_todos where id = $1 and activity_id = $2 returning text', [todoId, activityId]);
+        if (!t) {
           await client.query('rollback');
-          return false;
+          return null;
         }
+        todoText = t.text;
       }
       const { rows } = await client.query(
-        'insert into circle_activity_reports (activity_id, user_id, day, note, photo, from_todo) values ($1, $2, $3, $4, $5, $6) returning id',
-        [activityId, userId, day, note, photo, Boolean(todoId)],
+        'insert into circle_activity_reports (activity_id, user_id, day, note, photo, from_todo, todo_text) values ($1, $2, $3, $4, $5, $6, $7) returning id',
+        [activityId, userId, day, note, photo, Boolean(todoId), todoText],
       );
       await client.query('commit');
-      return rows[0].id;
+      return { id: rows[0].id, todoText };
     } catch (e) {
       await client.query('rollback').catch(() => {}); // asil hata asagida firlatilir
       throw e;
@@ -218,8 +221,8 @@ export const makeActivityRepository = (pool) => ({
   },
   async getReport(id) {
     if (!okId(id)) return null;
-    const { rows } = await pool.query('select id, activity_id, user_id from circle_activity_reports where id = $1', [id]);
-    return rows[0] ? { id: rows[0].id, activityId: rows[0].activity_id, userId: rows[0].user_id } : null;
+    const { rows } = await pool.query('select id, activity_id, user_id, todo_text from circle_activity_reports where id = $1', [id]);
+    return rows[0] ? { id: rows[0].id, activityId: rows[0].activity_id, userId: rows[0].user_id, todoText: rows[0].todo_text } : null;
   },
   // patch: { note } ya da { note, photo }; photo alani yoksa fotografa dokunulmaz
   async updateReport(id, { note, photo }) {

@@ -40,12 +40,12 @@ export const Activity = {
   },
 
   // Paylasim: ne yaptigini kisaca yazar
-  // Not zorunlu; o anin fotografi istege bagli
-  validateReport({ note, photo } = {}) {
+  // Not zorunlu; o anin fotografi istege bagli. quoted: yapilan is alinti olarak gorunur, not bos (null) olabilir.
+  validateReport({ note, photo } = {}, { quoted = false } = {}) {
     const n = clean(note);
-    if (n.length < 2) throw ValidationError('Ne yaptığını kısaca yaz.');
+    if (n.length < 2 && !(quoted && !n)) throw ValidationError('Ne yaptığını kısaca yaz.');
     if (n.length > NOTE_MAX) throw ValidationError(`Not en fazla ${NOTE_MAX} karakter olabilir.`);
-    return { note: n, photo: validateImage(photo, PHOTO_MAX) };
+    return { note: n || null, photo: validateImage(photo, PHOTO_MAX) };
   },
 
   // Yapilacaklar listesine yazilan fikir. Ayni metin birden cok kez eklenebilir (bilerek serbest).

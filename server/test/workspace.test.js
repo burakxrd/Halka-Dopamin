@@ -76,14 +76,15 @@ function makeActivities() {
     },
     submissions: async (id) => reports.filter((r) => r.activityId === id && r.todoId).map((r) => ({ todoId: r.todoId, userId: r.userId })),
     addReport: async (id, userId, r) => {
+      let todoText = null;
       if (r.todoId) {
         const i = todos.findIndex((t) => t.id === r.todoId && t.activityId === id);
-        if (i < 0) return false;
-        todos.splice(i, 1);
+        if (i < 0) return null;
+        todoText = todos.splice(i, 1)[0].text;
       }
       const rid = `r${++n}`;
-      reports.push({ id: rid, activityId: id, userId, ...r });
-      return rid;
+      reports.push({ id: rid, activityId: id, userId, ...r, todoText });
+      return { id: rid, todoText };
     },
     getReport: async (rid) => reports.find((r) => r.id === rid) ?? null,
     todos: async (id) => todos.filter((t) => t.activityId === id),
@@ -221,9 +222,33 @@ test('yapilacaklar: gecersiz paylasimda madde listede kalir', async () => {
   const { uc } = workspace();
   const { id } = await uc.create('a', { title: 'Geri dönüşüm haritası', description: DESC });
   const { id: tid } = await uc.addTodo('a', id, { text: 'Afiş tasarla' });
-  await assert.rejects(uc.report('a', id, { note: ' ', todoId: tid }), bad);
+  await assert.rejects(uc.report('a', id, { note: 'x', todoId: tid }), bad);
   await assert.rejects(uc.report('a', id, { note: 'Tamam', todoId: 5 }), bad);
   assert.equal((await uc.get('a', id)).todos.length, 1);
+});
+
+test('yapilacaklar: biten is paylasimda alinti olur, not istege baglidir', async () => {
+  const { uc, sent } = withPush();
+  const { id } = await uc.create('a', { title: 'Geri dönüşüm haritası', description: DESC });
+  const { id: t1 } = await uc.addTodo('a', id, { text: 'Afiş tasarla' });
+  const { id: t2 } = await uc.addTodo('a', id, { text: 'Adresleri topla' });
+  const { id: r1 } = await uc.report('b', id, { note: 'Sorun çözüldü', todoId: t1 });
+  await uc.report('b', id, { note: '  ', todoId: t2 });
+  const { id: r3 } = await uc.report('b', id, { note: 'Serbest paylaşım' });
+  await flush();
+  const view = async () => (await uc.get('a', id)).reports.map((r) => [r.quote, r.note]);
+  assert.deepEqual(await view(), [['Afiş tasarla', 'Sorun çözüldü'], ['Adresleri topla', null], [null, 'Serbest paylaşım']]);
+  assert.deepEqual(sent.filter((x) => x.to === 'a').map((x) => x.body), [
+    'Geri dönüşüm haritası: “Afiş tasarla” Sorun çözüldü',
+    'Geri dönüşüm haritası: “Adresleri topla”',
+    'Geri dönüşüm haritası: Serbest paylaşım',
+  ]);
+
+  // Duzenlemede alinti durur, notu silinebilir; alintisiz paylasimin notu silinemez
+  await uc.editReport('b', id, r1, { note: '' });
+  assert.deepEqual((await view())[0], ['Afiş tasarla', null]);
+  await assert.rejects(uc.editReport('b', id, r3, { note: '' }), bad);
+  await assert.rejects(uc.report('b', id, { note: '' }), bad);
 });
 
 test('yapilacaklar: metin ve acik madde siniri', async () => {

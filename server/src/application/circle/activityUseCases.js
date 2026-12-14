@@ -212,6 +212,7 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
           name: names.get(r.userId) ?? firstName(r.name),
           me: r.userId === userId,
           day: r.day,
+          quote: r.todoText ?? null, // yapilacaklardan bitirilen isin metni
           note: r.note,
           hasPhoto: Boolean(r.hasPhoto ?? r.photo), // fotograf ayri yuklenir (sayfa hizli acilsin)
           createdAt: r.createdAt,
@@ -310,28 +311,29 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
       await activities.removeTodo(t.id);
     },
 
-    // Yaptigini paylasir. todoId verilirse o madde ayni islemde yapilacaklardan cikar (yapilanlara gecer).
+    // Yaptigini paylasir. todoId verilirse o madde ayni islemde yapilacaklardan cikar, metni paylasimda alinti olarak kalir.
     // Sinifta todoId odev teslimidir: odev listede kalir, her ogrenci bir kez teslim eder (sonra duzenler).
     async report(userId, id, input = {}) {
       const { s, a } = await load(userId, id);
       await requireOpen(s);
       requireActive(a);
-      const data = Activity.validateReport(input);
       const todoId = input.todoId ?? null;
       if (todoId !== null && typeof todoId !== 'string') throw ValidationError('Geçersiz değer.');
-      let rid;
+      const data = Activity.validateReport(input, { quoted: Boolean(todoId) && !s.isClass });
+      let saved;
       if (s.isClass && todoId) {
         if (isTeacher(s)) throw ForbiddenError('Görevi üyeler teslim eder; yöneticiler duyuru yazar.');
         const r = await activities.submit(a.id, userId, todoId, { ...data, day: today() });
         if (r.result === 'missing') throw NotFoundError('Bu görev artık listede yok.');
         if (r.result === 'duplicate') throw ConflictError('Bunu zaten teslim ettin. Teslimini düzenleyebilirsin.');
-        rid = r.id;
+        saved = r;
       } else {
-        rid = await activities.addReport(a.id, userId, { ...data, day: today(), todoId: s.isClass ? null : todoId });
-        if (!rid) throw NotFoundError('Bu madde artık listede yok. Başka biri yapmış ya da silmiş olabilir.');
+        saved = await activities.addReport(a.id, userId, { ...data, day: today(), todoId: s.isClass ? null : todoId });
+        if (!saved) throw NotFoundError('Bu madde artık listede yok. Başka biri yapmış ya da silmiş olabilir.');
       }
-      notifyReport(s, a, userId, data.note).catch((err) => console.error('Proje bildirimi:', err.message));
-      return { id: rid };
+      const text = [saved.todoText && `“${saved.todoText}”`, data.note].filter(Boolean).join(' ');
+      notifyReport(s, a, userId, text).catch((err) => console.error('Proje bildirimi:', err.message));
+      return { id: saved.id };
     },
 
     // Paylasimin fotografi: yalnizca grup uyeleri gorur. Gizli grupta uye yalnizca kendininkini ve yoneticilerinkini.
@@ -356,9 +358,9 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
     async editReport(userId, id, reportId, { note, photo } = {}) {
       const { s, a } = await load(userId, id);
       await requireOpen(s);
-      const data = Activity.validateReport({ note, photo });
       const r = await activities.getReport(reportId);
       if (!r || r.activityId !== a.id || r.userId !== userId) throw NotFoundError('Paylaşım bulunamadı.');
+      const data = Activity.validateReport({ note, photo }, { quoted: Boolean(r.todoText) });
       await activities.updateReport(r.id, photo === undefined ? { note: data.note } : data);
     },
 

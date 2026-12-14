@@ -215,6 +215,7 @@ export default function ActivityPage() {
                         {w.task}: {a.todos.find((t) => t.id === r.todoId).text}
                       </span>
                     )}
+                    {r.quote && <Quote>{r.quote}</Quote>}
                     {r.note && <span style={{ display: 'block', fontSize: 16, overflowWrap: 'anywhere', whiteSpace: 'pre-line' }}>{r.note}</span>}
                     {r.hasPhoto && <ReportPhoto activityId={a.id} report={r} />}
                     <span className="small">
@@ -238,7 +239,7 @@ export default function ActivityPage() {
       {sheet?.todo && (
         <ReportSheet
           title="Yapılanlara geçsin mi?"
-          initialNote={sheet.todo.text}
+          quote={sheet.todo.text}
           submitLabel="Yaptım"
           onClose={() => setSheet(null)}
           onSave={(d) => act(() => activityApi.report(a.id, { ...d, todoId: sheet.todo.id }), { msg: 'Yapılanlara geçti', sound: 'done' })}
@@ -272,6 +273,7 @@ export default function ActivityPage() {
           title="Paylaşımı düzenle"
           activityId={a.id}
           report={sheet.edit}
+          quote={sheet.edit.quote}
           initialNote={sheet.edit.note ?? ''}
           submitLabel="Kaydet"
           busyLabel="Kaydediliyor…"
@@ -494,8 +496,11 @@ function ReportPhoto({ activityId, report }) {
   );
 }
 
-// Yeni paylasim ya da (report verilirse) var olanin duzenlenmesi
-function ReportSheet({ title = 'Ne yaptın?', initialNote = '', submitLabel = 'Paylaş', busyLabel = 'Paylaşılıyor…', activityId, report = null, onSave, onClose }) {
+// Yapilacaklardan bitirilen isin metni, paylasimin ustunde alinti olarak
+const Quote = ({ children }) => <blockquote className="report-quote">{children}</blockquote>;
+
+// Yeni paylasim ya da (report verilirse) var olanin duzenlenmesi. quote varsa not bos birakilabilir.
+function ReportSheet({ title = 'Ne yaptın?', quote = null, initialNote = '', submitLabel = 'Paylaş', busyLabel = 'Paylaşılıyor…', activityId, report = null, onSave, onClose }) {
   const [note, setNote] = useState(initialNote);
   const [photo, setPhoto] = useState(undefined); // undefined: dokunulmadi, null: kaldirildi
   const current = useReportPhoto(activityId, report);
@@ -522,11 +527,12 @@ function ReportSheet({ title = 'Ne yaptın?', initialNote = '', submitLabel = 'P
   };
   return (
     <Sheet title={title} action="Vazgeç" onClose={onClose}>
+      {quote && <Quote>{quote}</Quote>}
       <textarea
         className="input-plain"
         style={{ height: 110, padding: 12, resize: 'none', lineHeight: 1.35 }}
         aria-label="Ne yaptığını kısaca yaz"
-        placeholder="Ne yaptığını birkaç cümleyle yaz"
+        placeholder={quote ? 'Not ekle (isteğe bağlı): sorun çözüldü…' : 'Ne yaptığını birkaç cümleyle yaz'}
         maxLength={300}
         autoFocus
         value={note}
@@ -570,7 +576,7 @@ function ReportSheet({ title = 'Ne yaptın?', initialNote = '', submitLabel = 'P
       <div className="small" style={{ marginTop: -6 }}>
         Fotoğraf isteğe bağlı; yalnızca grubundakiler görür.
       </div>
-      <button className="btn btn-primary" disabled={note.trim().length < 2 || busy} onClick={save}>
+      <button className="btn btn-primary" disabled={(note.trim().length < 2 && !(quote && !note.trim())) || busy} onClick={save}>
         {busy ? busyLabel : submitLabel}
       </button>
     </Sheet>

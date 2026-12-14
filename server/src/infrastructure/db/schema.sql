@@ -503,3 +503,6 @@ create table if not exists public.user_packages (
 );
 create index if not exists user_packages_code_idx on public.user_packages(code_id);
 alter table public.user_packages enable row level security;
+
+-- Yapilacaklardan bitirilen isin metni: paylasimda alinti olarak gorunur (eski ve serbest paylasimlarda bos)
+alter table public.circle_activity_reports add column if not exists todo_text text check (char_length(todo_text) <= 120); -- TODO_MAX
