@@ -95,11 +95,15 @@ jobs:
           # Bedeli: yorumda gecen supheli kelime de onay ister.
           added=$(git diff "$BASE...$HEAD" -- server/src/infrastructure/db/schema.sql | grep '^+[^+]' | cut -c2- \
             | tr '\n' ' ' | tr -s '[:space:]' ' ' | tr '[:upper:]' '[:lower:]' || true)
-          # Bilerek genis: supheli her kelime onay ister (zararsiz "drop not null" da dahil).
-          # Yalnizca yabanci anahtar kuralinin tam hali ("on delete cascade", "on update set null" ...) once metinden
-          # cikarilir; her yeni tabloda olur. Baska hicbir "on delete" bicimi muaf degildir.
+          # Bilerek genis: supheli her kelime onay ister. Once yalnizca veri silmeyen tam kaliplar metinden cikarilir:
+          # - yabanci anahtar kuralinin tam hali ("on delete cascade", "on update set null" ...); her yeni tabloda olur.
+          #   Baska hicbir "on delete" bicimi muaf degildir.
+          # - "alter column <ad> drop not null / drop default": yalnizca kisit gevsetir, veri degismez.
+          # - "drop index / trigger / constraint if exists": tekrar calistirilabilir yeniden kurma kalibi, veri silmez.
+          #   Yalnizca bu kelimeler silinir; ayni satirdaki baska "drop table", "update" vb. yine yakalanir.
           risky=$(printf '%s' "$added" \
             | perl -pe 's/\bon (delete|update) (cascade|restrict|no action|set null|set default)\b/ /g' \
+            | perl -pe 's/\balter column \S+ drop (not null|default)\b/ /g; s/\bdrop (index|trigger|constraint) if exists\b/ /g' \
             | perl -ne 'print "$&\n" while /\b(drop|delete|update|truncate|rename|execute|grant|revoke)\b|\bdo \$|\balter [^;]*\btype\b/g' | sort -u || true)
           if [ -z "$risky" ]; then echo "Semada yikici olabilecek degisiklik yok."; exit 0; fi
           echo "Semada veri silebilecek ya da degistirebilecek kod var:"; printf '%s\n' "$risky"

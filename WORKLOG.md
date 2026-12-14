@@ -29,6 +29,13 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 - Apple ile girişte kod sorulmuyor. Şifre sıfırlama kodu atlatmıyor.
 - Sıradakine not: giriş ve profil ekranları değişti (`TwoFactorStep.jsx`, `TwoFactorSheet.jsx`).
 
+## 2026-12-14 Pazar — Burak (Claude çalışma kuralları)
+
+- Claude artık her işte baştan izin istemiyor, iş netse doğrudan başlıyor. Uzun plan ve tasarım soruları yalnızca istenince yapılıyor; bu, hem bekleme hem token harcamasını azaltıyor.
+- Veritabanı kuralları tek yerde: tablo, sütun, indeks eklemek ve sorgu değişiklikleri onaysız; bilgisayardan canlı veritabanına SQL çalıştırmak (db:migrate dahil) kullanıcının onayını, veri silen ya da değiştiren şema değişiklikleri Burak'ın PR onayını istiyor.
+- Kontroller yeşil olunca Claude PR'ı kendisi birleştiriyor, "squash + merge" diye ayrıca sormuyor.
+- Şema korumasına artık zararsız kalıplar (kısıt gevşetme, `IF EXISTS` ile silip yeniden kurma) takılmıyor; bu yüzden Burak'ı bekleyen PR sayısı azalacak.
+
 ## 2026-12-14 Pazartesi — Yiğit (Birden fazla grup)
 
 - Alttaki "Arkadaşlar" sekmesinin adı "Gruplar" oldu. Her grup, Bugün ekranındaki gibi ayrı bir kutu; kutuya dokununca o grubun ekranı açılıyor.
