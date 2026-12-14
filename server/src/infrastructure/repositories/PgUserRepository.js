@@ -60,8 +60,8 @@ export const makeUserRepository = (pool) => ({
     await inTransaction(pool, async (client) => {
       const { rows } = await client.query('select circle_id from circle_members where user_id = $1', [id]);
       if (rows[0]) await leaveCircle(client, rows[0].circle_id, id);
-      // Ogretmeni oldugu siniflar da kalkar: ogretmensiz sinif yonetilemez (ogrencilik uyelikleri cascade ile gider)
-      await client.query(`delete from circles where kind = 'class' and id in (select circle_id from class_members where user_id = $1 and role = 'teacher')`, [id]);
+      // Kurdugu gruplar da kalkar: sahipsiz grup silinemez (diger uyelikleri cascade ile gider)
+      await client.query(`delete from circles where kind = 'class' and created_by = $1`, [id]);
       await client.query('delete from users where id = $1', [id]);
     });
   },

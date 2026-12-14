@@ -70,7 +70,7 @@ test('paket: kodla acilir; durum ekrani acik/kapali gosterir', async () => {
   assert.equal(await uc.hasPackage('t', 'classroom'), true);
   const s = (await uc.status('t')).packages[0];
   assert.equal(s.active, true);
-  assert.equal(s.name, 'Sınıf Paketi');
+  assert.equal(s.name, 'Grup Paketi');
 });
 
 test('paket: kodun kisi sayisi dolunca kullanilamaz (N ve N+1); ayni kisi ikinci kez kullanamaz', async () => {

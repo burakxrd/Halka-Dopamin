@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Sheet } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
 import { TODO_MAX } from '../workspace/activityMeta.js';
+import { lower, wordsFor } from './groupTypes.js';
 
 // Odevler en fazla bu kadar gorunur, gerisi "+N daha" ile acilir
 const PREVIEW = 8;
@@ -22,10 +23,11 @@ export const dueLabel = (dueOn, today) => {
   return { text: `Teslim: ${date} (${left} gün)` };
 };
 
-// Dersin odevleri. Ogretmen odev verir ve kimin teslim ettigini gorur; ogrenci teslim eder.
+// Grup projesinin gorevleri (sinifta odev). Yonetici gorev verir ve kimin teslim ettigini gorur; uye teslim eder.
 export default function Homework({ a, onAdd, onSubmit, onRemove }) {
   const teacher = a.role === 'teacher';
-  const active = a.status === 'active' && !a.locked; // paketi biten sinifta odev verilmez, teslim edilmez
+  const w = wordsFor(a.type);
+  const active = a.status === 'active' && !a.locked; // salt okunur grupta gorev verilmez, teslim edilmez
   const [all, setAll] = useState(false);
   const [who, setWho] = useState(null); // teslim listesi acik olan odev
   const shown = all ? a.todos : a.todos.slice(0, PREVIEW);
@@ -35,7 +37,7 @@ export default function Homework({ a, onAdd, onSubmit, onRemove }) {
     <div className="todo-block">
       {a.todos.length === 0 ? (
         <div className="card sub" style={{ fontSize: 15 }}>
-          {teacher ? 'Henüz ödev yok. Aşağıdan ödev ver; istersen teslim günü seç.' : 'Bu derste henüz ödev yok.'}
+          {teacher ? `Henüz ${lower(w.task)} yok. Aşağıdan ${lower(w.task)} ver; istersen teslim günü seç.` : `Henüz ${lower(w.task)} yok.`}
         </div>
       ) : (
         <div className="list-card">
@@ -102,14 +104,14 @@ export default function Homework({ a, onAdd, onSubmit, onRemove }) {
           )}
         </div>
       )}
-      {teacher && active && <AddHomework today={a.progress.today} onAdd={onAdd} />}
+      {teacher && active && <AddHomework word={w.task} today={a.progress.today} onAdd={onAdd} />}
 
       {who && <Submissions todo={who} students={students} onClose={() => setWho(null)} />}
     </div>
   );
 }
 
-function AddHomework({ today, onAdd }) {
+function AddHomework({ word, today, onAdd }) {
   const [text, setText] = useState('');
   const [dueOn, setDueOn] = useState('');
   const [busy, setBusy] = useState(false);
@@ -129,8 +131,8 @@ function AddHomework({ today, onAdd }) {
       <div className="todo-add">
         <input
           className="input-plain"
-          aria-label="Ödev"
-          placeholder="Ödevi yaz"
+          aria-label={word}
+          placeholder={`Yeni ${lower(word)}`}
           maxLength={TODO_MAX}
           enterKeyHint="done"
           value={text}
@@ -148,7 +150,7 @@ function AddHomework({ today, onAdd }) {
   );
 }
 
-// Ogretmen: bu odevi kim teslim etti, kim etmedi
+// Yonetici: bu gorevi kim teslim etti, kim etmedi
 function Submissions({ todo, students, onClose }) {
   const done = students.filter((p) => todo.submittedBy.includes(p.id));
   const waiting = students.filter((p) => !todo.submittedBy.includes(p.id));

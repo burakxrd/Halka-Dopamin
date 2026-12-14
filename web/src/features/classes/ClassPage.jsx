@@ -3,22 +3,25 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { classApi } from '../../core/api.js';
 import { play } from '../../core/sound.js';
 import { usePoll } from '../../core/usePoll.js';
-import { Alert, BackLink, Screen, Sheet, Skeleton, useToast } from '../../ui/components.jsx';
+import { Alert, BackLink, Screen, Sheet, Skeleton, Switch, useToast } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
 import Workspace from '../workspace/Workspace.jsx';
 import LockedBanner from './LockedBanner.jsx';
+import { lower, upper, wordsFor } from './groupTypes.js';
 
-// Ogrenci listesi once bu kadar gorunur, gerisi "Tümünü göster" ile acilir
-const STUDENT_PREVIEW = 10;
+// Uye listesi once bu kadar gorunur, gerisi "Tümünü göster" ile acilir
+const MEMBER_PREVIEW = 10;
 
-// Sinif sayfasi: dersler; ogretmene ayrica katilma kodu ve ogrenci listesi
+// Grup sayfasi: projeler; yoneticilere ayrica katilma kodu, ayarlar ve uye listesi.
+// Kuran kisi uyeleri yonetici yapar ve grubu siler; yoneticiler uyeleri cikarir.
 export default function ClassPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [c, setC] = useState(null);
   const [error, setError] = useState('');
-  const [sheet, setSheet] = useState(null); // 'renew' | 'delete' | 'leave' | { remove: ogrenci }
-  const [allStudents, setAllStudents] = useState(false);
+  // 'renew' | 'delete' | 'leave' | { member } | { remove: uye }
+  const [sheet, setSheet] = useState(null);
+  const [allMembers, setAllMembers] = useState(false);
   const [toast, toastView] = useToast();
 
   const load = useCallback(
@@ -32,7 +35,7 @@ export default function ClassPage() {
         .catch((e) => setError(e.message)),
     [id],
   );
-  // 60 sn: tek sinif ve en fazla 41 uye
+  // 60 sn: tek grup ve en fazla 101 uye
   usePoll(load, 60_000);
 
   const act = async (fn, { msg, sound, after } = {}) => {
@@ -49,64 +52,91 @@ export default function ClassPage() {
   };
   const toList = () => navigate('/arkadaslar', { replace: true });
 
-  const teacher = c?.role === 'teacher';
-  const teacherName = c?.members.find((m) => m.role === 'teacher')?.name;
-  const students = c?.members.filter((m) => m.role === 'student') ?? [];
-  const shown = allStudents ? students : students.slice(0, STUDENT_PREVIEW);
+  const w = wordsFor(c?.type);
+  const manager = c?.role === 'teacher';
+  const managers = c?.members.filter((m) => m.role === 'teacher') ?? [];
+  const others = c?.members.filter((m) => !m.me) ?? [];
+  const shown = allMembers ? others : others.slice(0, MEMBER_PREVIEW);
+  // Uye listesi yoneticilere hep, uyelere grup paylasimliysa gorunur
+  const showMembers = manager || c?.shareReports;
+  const badge = (m) => (m.owner ? 'Kurucu' : m.role === 'teacher' ? w.manager : null);
 
   return (
     <Screen>
-      <BackLink to="/arkadaslar">Sınıflar</BackLink>
+      <BackLink to="/arkadaslar">Gruplar</BackLink>
       <Alert>{error}</Alert>
       {!c && !error && <Skeleton height={140} count={2} />}
       {c && (
         <>
           <div>
-            <div className="eyebrow">SINIF</div>
+            <div className="eyebrow">{upper(w.label)}</div>
             <h1 className="h1" style={{ overflowWrap: 'anywhere' }}>
               {c.name}
             </h1>
-            <div className="sub">{teacher ? `${c.students} / ${c.maxStudents} öğrenci` : `Öğretmen: ${teacherName ?? '—'}`}</div>
+            <div className="sub">
+              {manager
+                ? `${c.students} / ${c.maxStudents} üye`
+                : `${managers.length > 1 ? w.managers : w.manager}: ${managers.map((m) => m.name).join(', ') || '—'}`}
+            </div>
           </div>
 
-          {c.locked && <LockedBanner teacher={teacher} onRenew={() => navigate('/paketler')} />}
-          {teacher && !c.locked && <CodeCard code={c.code} onRenew={() => setSheet('renew')} />}
+          {c.locked && <LockedBanner owner={c.owner} onRenew={() => navigate('/paketler')} />}
+          {manager && !c.locked && <CodeCard code={c.code} onRenew={() => setSheet('renew')} />}
 
-          <Workspace classId={c.id} teacher={teacher} locked={c.locked} />
+          <Workspace classId={c.id} type={c.type} teacher={manager} locked={c.locked} />
 
-          {teacher && (
+          {manager && (
             <>
-              <div className="section-label">ÖĞRENCİLER{students.length > 0 && ` · ${students.length}`}</div>
-              {students.length === 0 ? (
+              <div className="section-label">AYARLAR</div>
+              <div className="list-card">
+                <div className="list-row" style={{ paddingTop: 12, paddingBottom: 12 }}>
+                  <span style={{ flex: 1, minWidth: 0 }}>
+                    <span style={{ display: 'block' }}>Üyeler birbirini görsün</span>
+                    <span className="small">
+                      {c.shareReports
+                        ? 'Üyeler birbirinin teslimlerini ve üye listesini görür.'
+                        : `Üyeler yalnızca kendi teslimlerini ve ${lower(w.managers)}in yazdıklarını görür.`}
+                    </span>
+                  </span>
+                  <Switch
+                    checked={c.shareReports}
+                    label="Üyeler birbirini görsün"
+                    onChange={(v) => act(() => classApi.update(c.id, { shareReports: v }), { msg: v ? 'Üyeler birbirini görür' : 'Teslimler gizli' })}
+                  />
+                </div>
+              </div>
+            </>
+          )}
+
+          {showMembers && (
+            <>
+              <div className="section-label">ÜYELER{others.length > 0 && ` · ${others.length}`}</div>
+              {others.length === 0 ? (
                 <div className="card sub" style={{ fontSize: 15 }}>
-                  {c.locked ? 'Henüz öğrenci yok.' : 'Henüz öğrenci yok. Sınıf kodunu öğrencilerinle paylaş.'}
+                  {c.locked || !manager ? 'Henüz başka üye yok.' : 'Henüz üye yok. Grup kodunu paylaş.'}
                 </div>
               ) : (
                 <div className="list-card">
-                  {shown.map((m) => (
-                    <div key={m.id} className="list-row">
-                      <span
-                        style={{
-                          flex: 1,
-                          minWidth: 0,
-                          overflowWrap: 'anywhere',
-                        }}
-                      >
-                        {m.name}
-                      </span>
-                      <button
-                        className="nav-btn"
-                        style={{ color: 'var(--sub)' }}
-                        aria-label={`Sınıftan çıkar: ${m.name}`}
-                        onClick={() => setSheet({ remove: m })}
-                      >
-                        Çıkar
-                      </button>
-                    </div>
-                  ))}
-                  {students.length > STUDENT_PREVIEW && (
-                    <button className="nav-btn" style={{ fontSize: 15, padding: '0 16px' }} onClick={() => setAllStudents((v) => !v)}>
-                      {allStudents ? 'Daha az göster' : `Tümünü göster (${students.length})`}
+                  {shown.map((m) => {
+                    // Kuran herkesi yonetir; yonetici yalnizca uyeleri cikarir
+                    const canAct = manager && !m.owner && (c.owner || m.role === 'student');
+                    return (
+                      <div key={m.id} className="list-row">
+                        <span style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>
+                          {m.name}
+                          {badge(m) && <span className="small"> · {badge(m)}</span>}
+                        </span>
+                        {canAct && (
+                          <button className="nav-btn" style={{ color: 'var(--sub)' }} aria-label={`Seçenekler: ${m.name}`} onClick={() => setSheet({ member: m })}>
+                            <Sf name="ellipsis" size={18} stroke={2.2} />
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+                  {others.length > MEMBER_PREVIEW && (
+                    <button className="nav-btn" style={{ fontSize: 15, padding: '0 16px' }} onClick={() => setAllMembers((v) => !v)}>
+                      {allMembers ? 'Daha az göster' : `Tümünü göster (${others.length})`}
                     </button>
                   )}
                 </div>
@@ -114,16 +144,44 @@ export default function ClassPage() {
             </>
           )}
 
-          <button className="nav-btn" style={{ alignSelf: 'center', color: 'var(--red)', marginTop: 8 }} onClick={() => setSheet(teacher ? 'delete' : 'leave')}>
-            {teacher ? 'Sınıfı Sil' : 'Sınıftan Ayrıl'}
+          <button className="nav-btn" style={{ alignSelf: 'center', color: 'var(--red)', marginTop: 8 }} onClick={() => setSheet(c.owner ? 'delete' : 'leave')}>
+            {c.owner ? 'Grubu Sil' : 'Gruptan Ayrıl'}
           </button>
         </>
       )}
 
+      {sheet?.member && (
+        <Sheet title={sheet.member.name} action="Vazgeç" onClose={() => setSheet(null)}>
+          {c.owner && (
+            <button
+              className="btn"
+              style={{ background: 'var(--field)', color: 'var(--text)' }}
+              onClick={() => {
+                const m = sheet.member;
+                const make = m.role !== 'teacher';
+                act(() => classApi.setRole(c.id, m.id, make ? 'teacher' : 'student'), {
+                  msg: make ? `${m.name} artık ${lower(w.manager)}` : `${m.name} artık üye`,
+                  sound: 'tap',
+                });
+              }}
+            >
+              {sheet.member.role === 'teacher' ? `${w.manager} yetkisini al` : `${w.manager} yetkisi ver`}
+            </button>
+          )}
+          {c.owner && (
+            <div className="small">
+              {w.managers} {lower(w.project)} açar, {lower(w.task)} verir, teslimleri görür, üye çıkarır ve kodu yeniler. Grubu yalnızca sen silebilirsin.
+            </div>
+          )}
+          <button className="btn" style={{ background: 'var(--red)', color: '#fff' }} onClick={() => setSheet({ remove: sheet.member })}>
+            Gruptan Çıkar
+          </button>
+        </Sheet>
+      )}
       {sheet === 'renew' && (
         <Confirm
           title="Kod yenilensin mi?"
-          text={`Şu anki kod (${c.code}) hemen çalışmaz olur. Sınıftaki öğrenciler etkilenmez; yeni katılacaklar yeni kodu kullanır.`}
+          text={`Şu anki kod (${c.code}) hemen çalışmaz olur. Gruptaki üyeler etkilenmez; yeni katılacaklar yeni kodu kullanır.`}
           button="Kodu Yenile"
           onYes={() =>
             act(() => classApi.renewCode(c.id), {
@@ -137,8 +195,8 @@ export default function ClassPage() {
       {sheet?.remove && (
         <Confirm
           title={`${sheet.remove.name} çıkarılsın mı?`}
-          text={`${sheet.remove.name} bu sınıfın derslerini ve ödevlerini artık göremez. Teslim ettikleri derslerde kalır. Kodla yeniden katılabilir.`}
-          button="Sınıftan Çıkar"
+          text={`${sheet.remove.name} bu grubu artık göremez. Teslim ettikleri grupta kalır. Kodla yeniden katılabilir.`}
+          button="Gruptan Çıkar"
           onYes={() =>
             act(() => classApi.removeStudent(c.id, sheet.remove.id), {
               msg: `${sheet.remove.name} çıkarıldı`,
@@ -150,18 +208,18 @@ export default function ClassPage() {
       )}
       {sheet === 'delete' && (
         <Confirm
-          title="Sınıf silinsin mi?"
-          text={`“${c.name}” sınıfı; ${c.students} öğrencinin üyeliği, tüm dersler, ödevler ve teslimlerle birlikte silinir. Bu geri alınamaz.`}
-          button="Sınıfı Sil"
+          title="Grup silinsin mi?"
+          text={`“${c.name}” grubu; ${c.students} üyenin üyeliği, tüm ${lower(w.projects)}, ${lower(w.tasks)} ve teslimlerle birlikte silinir. Bu geri alınamaz.`}
+          button="Grubu Sil"
           onYes={() => act(() => classApi.remove(c.id), { sound: 'undo', after: toList })}
           onClose={() => setSheet(null)}
         />
       )}
       {sheet === 'leave' && (
         <Confirm
-          title="Sınıftan ayrılmak istiyor musun?"
-          text={`“${c.name}” sınıfının derslerini ve ödevlerini artık göremezsin. Teslimlerin öğretmende kalır. Yeniden katılmak için kod gerekir.`}
-          button="Sınıftan Ayrıl"
+          title="Gruptan ayrılmak istiyor musun?"
+          text={`“${c.name}” grubunu artık göremezsin. Teslimlerin grupta kalır. Yeniden katılmak için kod gerekir.`}
+          button="Gruptan Ayrıl"
           onYes={() => act(() => classApi.leave(c.id), { sound: 'undo', after: toList })}
           onClose={() => setSheet(null)}
         />
@@ -171,7 +229,7 @@ export default function ClassPage() {
   );
 }
 
-// Ogretmenin katilma kodu: kopyala, paylas, yenile
+// Yoneticinin katilma kodu: kopyala, paylas, yenile
 function CodeCard({ code, onRenew }) {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
@@ -186,7 +244,7 @@ function CodeCard({ code, onRenew }) {
     try {
       await navigator.share({
         title: 'Halka',
-        text: `Halka’da sınıfıma katıl. Arkadaşlar > Sınıflarım > Kodla Katıl: ${code}`,
+        text: `Halka’da grubuma katıl. Arkadaşlar > Gruplarım > Kodla Katıl: ${code}`,
       });
     } catch {
       // paylasim iptal edildi
@@ -194,7 +252,7 @@ function CodeCard({ code, onRenew }) {
   };
   return (
     <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-      <div className="small">Öğrencilerin bu kodla katılır. Kod birden çok kişi tarafından kullanılabilir.</div>
+      <div className="small">Üyeler bu kodla katılır. Kod birden çok kişi tarafından kullanılabilir.</div>
       <div className="invite-code">{code}</div>
       <div style={{ display: 'flex', gap: 8 }}>
         <button className="btn" style={{ background: 'var(--field)', color: 'var(--text)' }} onClick={copy}>

@@ -6,17 +6,19 @@ import { usePoll } from '../../core/usePoll.js';
 import { Alert, Sheet, Skeleton } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
 import { DESCRIPTION_MAX, DESCRIPTION_MIN, IDEAS, endsLabel, progressText } from './activityMeta.js';
+import { lower, upper, wordsFor } from '../classes/groupTypes.js';
 
 // Arkadaslar sayfasindaki "Ortak Projeler": grubun birlikte calistigi konular.
-// classId verilirse sinifin "Dersler"i: yalnizca ogretmen (teacher) ders acar.
-export default function Workspace({ classId = null, teacher = false, locked = false }) {
+// classId verilirse grubun projeleri (turune gore Dersler, Projeler, Modüller, Etkinlikler): yalnizca yoneticiler acar.
+export default function Workspace({ classId = null, type = 'class', teacher = false, locked = false }) {
   const navigate = useNavigate();
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [creating, setCreating] = useState(false);
   const [showDone, setShowDone] = useState(false);
   const isClass = Boolean(classId);
-  const canCreate = !isClass || (teacher && !locked); // paketi biten sinifta ders acilmaz
+  const canCreate = !isClass || (teacher && !locked); // salt okunur grupta proje acilmaz
+  const w = wordsFor(type);
 
   const load = useCallback(
     () =>
@@ -37,16 +39,16 @@ export default function Workspace({ classId = null, teacher = false, locked = fa
 
   return (
     <>
-      <div className="section-label">{isClass ? 'DERSLER' : 'ORTAK PROJELER'}</div>
+      <div className="section-label">{isClass ? upper(w.projects) : 'ORTAK PROJELER'}</div>
       {open.length === 0 && (
         <div className="card sub" style={{ fontSize: 15 }}>
           {!isClass
             ? 'Grupça bir konu üzerinde birlikte çalışın. Projeyi birkaç cümleyle anlatın, herkes bir rol alsın ve yaptığını paylaşsın.'
             : locked
-              ? 'Bu sınıfta ders yok.'
+              ? `Bu grupta ${lower(w.project)} yok.`
               : teacher
-                ? 'Bir ders aç. Ödevleri teslim günüyle ver, duyurularını yaz; kimin teslim ettiğini buradan gör.'
-                : 'Öğretmenin henüz ders açmadı.'}
+                ? `${w.project} aç, teslim günüyle ${lower(w.task)} ver, duyuru yaz; kimin teslim ettiğini buradan gör.`
+                : `Henüz ${lower(w.project)} açılmadı.`}
         </div>
       )}
       {open.map((a) => (
@@ -55,16 +57,16 @@ export default function Workspace({ classId = null, teacher = false, locked = fa
       {canCreate &&
         (open.length < data.maxActive ? (
           <button className="dashed-btn" onClick={() => setCreating(true)}>
-            {isClass ? '+ Yeni Ders Aç' : '+ Yeni Proje Başlat'}
+            {isClass ? `+ Yeni ${w.project} Aç` : '+ Yeni Proje Başlat'}
           </button>
         ) : (
           <div className="small" style={{ textAlign: 'center' }}>
-            Aynı anda en fazla {data.maxActive} {isClass ? 'ders' : 'proje'} açık olabilir. Yenisi için birini bitirin.
+            Aynı anda en fazla {data.maxActive} {isClass ? lower(w.project) : 'proje'} açık olabilir. Yenisi için birini bitirin.
           </div>
         ))}
       {done.length > 0 && (
         <button className="nav-btn" style={{ alignSelf: 'center', fontSize: 15 }} onClick={() => setShowDone(!showDone)}>
-          {showDone ? 'Bitenleri gizle' : `Biten ${isClass ? 'dersler' : 'projeler'} (${done.length})`}
+          {showDone ? 'Bitenleri gizle' : `Biten ${isClass ? lower(w.projects) : 'projeler'} (${done.length})`}
         </button>
       )}
       {showDone && (
@@ -84,6 +86,7 @@ export default function Workspace({ classId = null, teacher = false, locked = fa
       {creating && (
         <NewProjectSheet
           classId={classId}
+          w={w}
           onClose={() => setCreating(false)}
           onCreated={(id) => {
             setCreating(false);
@@ -116,7 +119,7 @@ function ProjectCard({ a, onOpen }) {
   );
 }
 
-function NewProjectSheet({ classId = null, onClose, onCreated }) {
+function NewProjectSheet({ classId = null, w, onClose, onCreated }) {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [endsOn, setEndsOn] = useState('');
@@ -138,16 +141,16 @@ function NewProjectSheet({ classId = null, onClose, onCreated }) {
   };
 
   return (
-    <Sheet title={classId ? 'Yeni Ders' : 'Yeni Ortak Proje'} action="Vazgeç" onClose={onClose}>
+    <Sheet title={classId ? `Yeni ${w.project}` : 'Yeni Ortak Proje'} action="Vazgeç" onClose={onClose}>
       <div className="sub" style={{ fontSize: 15 }}>
         {classId
-          ? 'Dersin konusunu yaz ve öğrencilere birkaç cümleyle anlat. Ödevleri dersin içinden verirsin.'
+          ? `Konuyu yaz ve birkaç cümleyle anlat. ${w.tasks} buradan verilir.`
           : 'Grupça üzerinde çalışacağınız bir konu seçin ve projeyi birkaç cümleyle anlatın. Sonra herkes bir rol alır.'}
       </div>
       <input
         className="input-plain"
-        aria-label={classId ? 'Dersin konusu' : 'Projenin konusu'}
-        placeholder={classId ? 'Dersin konusu' : 'Projenin konusu'}
+        aria-label={classId ? `${w.project} konusu` : 'Projenin konusu'}
+        placeholder={classId ? `${w.project} konusu` : 'Projenin konusu'}
         maxLength={80}
         value={title}
         onChange={(e) => setTitle(e.target.value)}
@@ -155,8 +158,8 @@ function NewProjectSheet({ classId = null, onClose, onCreated }) {
       <textarea
         className="input-plain"
         style={{ height: 120, padding: 12, resize: 'none', lineHeight: 1.35 }}
-        aria-label={classId ? 'Dersi birkaç cümleyle anlat' : 'Projeyi birkaç cümleyle anlat'}
-        placeholder={classId ? 'Dersi anlat: bu hafta ne çalışacaksınız?' : 'Projeyi birkaç cümleyle anlat: ne yapacaksınız, amacınız ne?'}
+        aria-label={classId ? 'Birkaç cümleyle anlat' : 'Projeyi birkaç cümleyle anlat'}
+        placeholder={classId ? 'Birkaç cümleyle anlat: ne yapacaksınız, amaç ne?' : 'Projeyi birkaç cümleyle anlat: ne yapacaksınız, amacınız ne?'}
         maxLength={DESCRIPTION_MAX}
         value={description}
         onChange={(e) => setDescription(e.target.value)}
@@ -195,7 +198,7 @@ function NewProjectSheet({ classId = null, onClose, onCreated }) {
         </div>
       )}
       <button className="btn btn-primary" disabled={!valid || busy} onClick={save}>
-        {classId ? 'Dersi Aç' : 'Projeyi Başlat'}
+        {classId ? `${w.project} Aç` : 'Projeyi Başlat'}
       </button>
     </Sheet>
   );

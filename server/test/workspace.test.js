@@ -575,7 +575,10 @@ test('ortak proje: gunluk paylasim siniri yok', async () => {
 // t ogretmen; s1, s2 ogrenci. s1 ayni zamanda arkadas grubunda (c1). k2 baska bir sinif.
 function classroom({ push } = {}) {
   const classes = makeClasses({ t: 'Ayşe Öğretmen', s1: 'Can Demir', s2: 'Ece', z: 'Zeki' });
-  classes.allClasses.push({ id: 'k1', name: '9-A', code: 'SNF-AAAAAA' }, { id: 'k2', name: '9-B', code: 'SNF-BBBBBB' });
+  classes.allClasses.push(
+    { id: 'k1', name: '9-A', code: 'SNF-AAAAAA', type: 'class', ownerId: 't', shareReports: false },
+    { id: 'k2', name: '9-B', code: 'SNF-BBBBBB', type: 'class', ownerId: 'z', shareReports: false },
+  );
   classes.allMembers.push(
     { circleId: 'k1', userId: 't', role: 'teacher' },
     { circleId: 'k1', userId: 's1', role: 'student' },
@@ -701,4 +704,27 @@ test('sinif paketi: paketi biten sinifta ders, odev ve teslim eklenmez; okunur v
   await assert.rejects(uc.editReport('s1', id, d.reports[0].id, { note: 'Düzelttim' }), code('FORBIDDEN'));
   await uc.removeTodo('t', id, tid);
   await uc.remove('t', id);
+});
+
+test('grup gizliligi: ekipte (shareReports acik) uye herkesin teslimini ve fotografini gorur', async () => {
+  const { uc, classes } = classroom();
+  const { id } = await uc.create('t', { classId: 'k1', title: 'Kesirler', description: DESC });
+  const { id: tid } = await uc.addTodo('t', id, { text: 'Sayfa 12' });
+  const { id: rid } = await uc.report('s2', id, { note: 'Bitirdim', todoId: tid, photo: PHOTO });
+
+  let d = await uc.get('s1', id);
+  assert.equal(d.shareReports, false);
+  assert.deepEqual(d.reports.map((r) => r.userId), []);
+  assert.deepEqual(d.tasks.map((x) => x.id).sort(), ['s1', 't']);
+  await assert.rejects(uc.photo('s1', id, rid), code('VALIDATION'));
+
+  classes.allClasses[0].shareReports = true;
+  d = await uc.get('s1', id);
+  assert.equal(d.shareReports, true);
+  assert.equal(d.type, 'class');
+  assert.equal(d.owner, false);
+  assert.equal((await uc.get('t', id)).owner, true);
+  assert.deepEqual(d.reports.map((r) => r.userId), ['s2']);
+  assert.deepEqual(d.tasks.map((x) => x.id).sort(), ['s1', 's2', 't']);
+  assert.ok((await uc.photo('s1', id, rid)).photo);
 });

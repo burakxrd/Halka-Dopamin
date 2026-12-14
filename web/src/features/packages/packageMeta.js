@@ -1,16 +1,16 @@
 // Ek paketlerin ekranda anlatimi. Anahtarlar sunucudaki PACKAGE_KEYS ile ayni.
 export const PACKAGE_INFO = {
+  // Anahtar eski adini korur (dagitilmis kodlar calissin); ekranda Grup Paketi
   classroom: {
-    name: 'Sınıf Paketi',
-    icon: 'graduationcap',
-    pitch: 'Öğretmenler için: sınıf kur, ders aç, ödev ver ve teslimleri tek yerden takip et.',
+    name: 'Grup Paketi',
+    icon: 'person.2',
+    pitch: 'Okul, şirket, kurs ya da kulüp: gruplarını büyüt. Ücretsiz planda 1 grup ve 10 üye var.',
     features: [
-      'Sınıf kur ve öğrencilerini tek bir kodla davet et (sınıf başına 40 öğrenci)',
-      'Ders aç, teslim günüyle ödev ver, duyuru yaz',
-      'Her ödevde kimin teslim edip kimin etmediğini gör',
-      'Öğrenciler birbirinin teslimini görmez; yalnızca sen görürsün',
+      '10 gruba kadar kur: sınıf, iş ekibi, kurs veya topluluk',
+      'Her grupta 100 üyeye kadar, tek bir kodla davet',
+      'Görevler, teslim takibi, birden fazla yönetici ve gizlilik ayarı ücretsiz planda da var',
     ],
-    studentNote: 'Öğrencilerin pakete ihtiyacı yok; öğretmenin verdiği sınıf koduyla ücretsiz katılırlar.',
+    studentNote: 'Gruba katılanların pakete ihtiyacı yok; yöneticinin verdiği kodla ücretsiz katılırlar.',
   },
 };
 

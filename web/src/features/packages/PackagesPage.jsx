@@ -66,7 +66,7 @@ export default function PackagesPage() {
             <div className="small">{info.studentNote}</div>
             {p.active ? (
               <button className="btn" style={{ background: 'var(--field)', color: 'var(--text)' }} onClick={() => navigate('/arkadaslar?sekme=siniflar')}>
-                Sınıflarıma Git
+                Gruplarıma Git
               </button>
             ) : (
               <button className="btn btn-primary" onClick={() => setRedeem(true)}>
