@@ -168,6 +168,7 @@ export default function ActivityPage() {
               <TodoList
                 todos={a.todos}
                 active={active}
+                avatar={(p) => <MemberAvatar id={p.id} avatarKey={avatarKeyOf(p.id)} name={p.name} color={colorOf(p.id)} />}
                 onAdd={(text) => act(() => activityApi.addTodo(a.id, text), { sound: 'tap', close: false })}
                 onDone={(t) => setSheet({ todo: t })}
                 onTake={(t) => assign(t, a.tasks.find((p) => p.me))}
@@ -197,14 +198,9 @@ export default function ActivityPage() {
                     </span>
                   </span>
                   {r.me && (
-                    <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 2 }}>
-                      <button className="nav-btn" style={{ fontSize: 14, minHeight: 32 }} onClick={() => setSheet({ edit: r })}>
-                        Düzenle
-                      </button>
-                      <button className="nav-btn" style={{ fontSize: 14, minHeight: 32, color: 'var(--sub)' }} onClick={() => setSheet({ remove: r.id })}>
-                        Sil
-                      </button>
-                    </span>
+                    <button className="report-more" aria-haspopup="dialog" aria-label="Paylaşım seçenekleri" onClick={() => setSheet({ more: r })}>
+                      <Sf name="ellipsis" size={20} stroke={3} />
+                    </button>
                   )}
                 </div>
               ))}
@@ -222,6 +218,20 @@ export default function ActivityPage() {
           onClose={() => setSheet(null)}
           onSave={(d) => act(() => activityApi.report(a.id, { ...d, todoId: sheet.todo.id }), { msg: 'Yapılanlara geçti', sound: 'done' })}
         />
+      )}
+      {sheet?.more && (
+        <Sheet title="Paylaşımın" action="Vazgeç" onClose={() => setSheet(null)}>
+          <div className="list-card">
+            <button className="list-row" onClick={() => setSheet({ edit: sheet.more })}>
+              <Sf name="pencil" size={20} />
+              Düzenle
+            </button>
+            <button className="list-row" style={{ color: 'var(--red)' }} onClick={() => setSheet({ remove: sheet.more.id })}>
+              <Sf name="trash" size={20} />
+              Sil
+            </button>
+          </div>
+        </Sheet>
       )}
       {sheet?.edit && (
         <ReportSheet
@@ -304,8 +314,8 @@ export default function ActivityPage() {
 // Yapilacaklar en fazla bu kadar gorunur, gerisi "+N daha" ile acilir
 const TODO_PREVIEW = 8;
 
-// Yapilacaklar: bostaki is ustlenilir ya da birine atanir. Daireye dokununca paylasim penceresi acilir; kaydedilince madde yapilanlara gecer.
-function TodoList({ todos, active, onAdd, onDone, onTake, onAssign, onRemove }) {
+// Yapilacaklar: bostaki is ustlenilir ya da birine atanir, kisi rozetine dokununca yapan degisir. Daireye dokununca paylasim penceresi acilir; kaydedilince madde yapilanlara gecer.
+function TodoList({ todos, active, avatar, onAdd, onDone, onTake, onAssign, onRemove }) {
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [all, setAll] = useState(false);
@@ -322,47 +332,69 @@ function TodoList({ todos, active, onAdd, onDone, onTake, onAssign, onRemove }) 
     setBusy(false);
   };
   return (
-    <div className="list-card">
-      {shown.map((t) => (
-        <div key={t.id} className="list-row todo-row">
-          {active && (
-            <button className="todo-check" aria-label={`Yaptım: ${t.text}`} onClick={() => onDone(t)}>
-              <i />
-            </button>
-          )}
-          <span style={{ flex: 1, minWidth: 0, paddingLeft: active ? 0 : 8 }}>
-            <span style={{ display: 'block', fontSize: 16, overflowWrap: 'anywhere' }}>{t.text}</span>
-            {t.assignee ? (
-              <span className="small todo-owner">{t.assignee.me ? 'Sende' : `${t.assignee.name} yapıyor`}</span>
-            ) : (
-              (t.me || t.name) && <span className="small">{t.me ? 'Sen ekledin' : `${t.name} ekledi`}</span>
-            )}
-            {(active || t.canRemove) && (
-              <span className="todo-actions">
-                {active && !t.assignee && (
-                  <button className="nav-btn" aria-label={`Üstlen: ${t.text}`} onClick={() => onTake(t)}>
-                    Üstlen
-                  </button>
-                )}
-                {active && (
-                  <button className="nav-btn" aria-label={`${t.assignee ? 'Yapanı değiştir' : 'Ata'}: ${t.text}`} onClick={() => onAssign(t)}>
-                    {t.assignee ? 'Değiştir' : 'Ata'}
-                  </button>
-                )}
-                {t.canRemove && (
-                  <button className="nav-btn" style={{ color: 'var(--sub)' }} aria-label={`Sil: ${t.text}`} onClick={() => onRemove(t)}>
-                    Sil
-                  </button>
+    <div className="todo-block">
+      {todos.length === 0 ? (
+        <div className="card sub" style={{ fontSize: 15 }}>
+          Listede iş yok. İlk fikri sen ekle.
+        </div>
+      ) : (
+        <div className="list-card">
+          {shown.map((t) => (
+            <div key={t.id} className="list-row todo-row">
+              {active && (
+                <button className="todo-check" aria-label={`Yaptım: ${t.text}`} onClick={() => onDone(t)}>
+                  <i />
+                </button>
+              )}
+              <span style={{ flex: 1, minWidth: 0, paddingLeft: active ? 0 : 8 }}>
+                <span style={{ display: 'block', fontSize: 16, overflowWrap: 'anywhere' }}>{t.text}</span>
+                {!t.assignee && (t.me || t.name) && <span className="small">{t.me ? 'Sen ekledin' : `${t.name} ekledi`}</span>}
+                {(active || t.assignee || t.canRemove) && (
+                  <span className="todo-actions">
+                    {active ? (
+                      <button
+                        className="todo-who"
+                        aria-haspopup="dialog"
+                        aria-label={t.assignee ? `${t.assignee.me ? 'Sen yapıyorsun' : `${t.assignee.name} yapıyor`}, değiştir: ${t.text}` : `Ata: ${t.text}`}
+                        onClick={() => onAssign(t)}
+                      >
+                        <span>
+                          {t.assignee ? avatar(t.assignee) : <Sf name="person" size={16} />}
+                          <b>{t.assignee ? (t.assignee.me ? 'Sen' : t.assignee.name) : 'Ata'}</b>
+                          <Sf name="chevron.down" size={12} stroke={2.4} />
+                        </span>
+                      </button>
+                    ) : (
+                      t.assignee && (
+                        <span className="todo-who">
+                          <span>
+                            {avatar(t.assignee)}
+                            <b>{t.assignee.me ? 'Sen' : t.assignee.name}</b>
+                          </span>
+                        </span>
+                      )
+                    )}
+                    {active && !t.assignee && (
+                      <button className="nav-btn" aria-label={`Üstlen: ${t.text}`} onClick={() => onTake(t)}>
+                        Üstlen
+                      </button>
+                    )}
+                    {t.canRemove && (
+                      <button className="nav-btn" style={{ color: 'var(--sub)' }} aria-label={`Sil: ${t.text}`} onClick={() => onRemove(t)}>
+                        Sil
+                      </button>
+                    )}
+                  </span>
                 )}
               </span>
-            )}
-          </span>
+            </div>
+          ))}
+          {todos.length > TODO_PREVIEW && (
+            <button className="nav-btn" style={{ fontSize: 15, padding: '0 16px' }} onClick={() => setAll((v) => !v)}>
+              {all ? 'Daha az göster' : `+${todos.length - TODO_PREVIEW} daha`}
+            </button>
+          )}
         </div>
-      ))}
-      {todos.length > TODO_PREVIEW && (
-        <button className="nav-btn" style={{ fontSize: 15, padding: '0 16px' }} onClick={() => setAll((v) => !v)}>
-          {all ? 'Daha az göster' : `+${todos.length - TODO_PREVIEW} daha`}
-        </button>
       )}
       {active && (
         <form className="todo-add" onSubmit={add}>
