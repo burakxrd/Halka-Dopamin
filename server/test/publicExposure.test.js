@@ -1,5 +1,5 @@
 // Site Cloudflare Access olmadan herkese acildiginda gereken sertlestirmeler:
-// kayit icin gunluk IP siniri, veritabani saglik denemesine sinir, istemci IP'si uyarisi,
+// veritabani saglik denemesine sinir, istemci IP'si uyarisi,
 // JWT algoritmasinin sabitlenmesi ve Apple anahtar listesinin istekle zorla cekilememesi
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -8,7 +8,6 @@ import { createApp } from '../src/presentation/http/app.js';
 import { isLocalAddress } from '../src/presentation/http/clientIp.js';
 import { makeJwtTokenService } from '../src/infrastructure/security/jwtTokenService.js';
 import { makeAppleIdentityVerifier } from '../src/infrastructure/security/appleIdentityVerifier.js';
-import { REGISTER_IP_DAILY_LIMIT } from '../src/domain/RateLimits.js';
 
 const SECRET = 'test-secret-'.padEnd(40, 'x');
 const warnings = [];
@@ -18,11 +17,9 @@ before(async () => {
   const app = createApp({
     useCases: {
       authenticate: async () => null,
-      register: async () => ({ token: 't', user: {} }),
     },
     ping: async () => {},
     authLimit: { windowMs: 60_000, max: 3 },
-    registerLimit: { windowMs: 60_000, max: 2 },
     warn: (msg) => warnings.push(msg),
   });
   await new Promise((r) => (server = app.listen(0, '127.0.0.1', r)));
@@ -31,18 +28,6 @@ before(async () => {
 after(() => server.close());
 
 const call = (path, opts = {}) => fetch(base + path, { ...opts, headers: { 'Content-Type': 'application/json', ...opts.headers } });
-const register = () => call('/api/auth/register', { method: 'POST', body: JSON.stringify({ name: 'A', email: 'a@b.co', password: 'gizli-sifre' }) });
-
-test('kayit: ayni IP den gunluk sinirin ustu 429', async () => {
-  assert.equal((await register()).status, 201);
-  assert.equal((await register()).status, 201);
-  assert.equal((await register()).status, 429);
-});
-
-test('kayit icin gunluk IP siniri tanimli ve makul', () => {
-  assert.equal(REGISTER_IP_DAILY_LIMIT.windowMs, 24 * 60 * 60_000);
-  assert.ok(REGISTER_IP_DAILY_LIMIT.max >= 5 && REGISTER_IP_DAILY_LIMIT.max <= 20);
-});
 
 test('saglik: veritabani denemesi IP basina sinirli, duz kontrol (docker) hic sinirlanmaz', async () => {
   for (let i = 0; i < 3; i++) assert.equal((await call('/api/health?db=1')).status, 200);
@@ -90,6 +75,29 @@ test('Apple: bilinmeyen anahtar kimligi her istekte Apple a yeniden istek attirm
     t += 61_000; // bir dakika sonra yeni anahtar yayinlanmis olabilir: tekrar bakilir
     await assert.rejects(apple.verify(fake('k4'), 'n'));
     assert.equal(fetches, 2);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
+
+test('Apple: anahtar listesi cekilirken gelen istekler ayni cekimi bekler', async () => {
+  const realFetch = globalThis.fetch;
+  const { generateKeyPairSync } = await import('node:crypto');
+  const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
+  const jwk = { ...publicKey.export({ format: 'jwk' }), kid: 'k1', alg: 'RS256' };
+  let fetches = 0;
+  globalThis.fetch = async () => {
+    fetches++;
+    await new Promise((r) => setTimeout(r, 20)); // yavas cevap
+    return { ok: true, json: async () => ({ keys: [jwk] }) };
+  };
+  try {
+    const apple = makeAppleIdentityVerifier({ clientId: 'app' });
+    const token = jwt.sign({ nonce: 'n', sub: 's1' }, privateKey, { algorithm: 'RS256', keyid: 'k1', issuer: 'https://appleid.apple.com', audience: 'app' });
+    const [a, b] = await Promise.all([apple.verify(token, 'n'), apple.verify(token, 'n')]);
+    assert.equal(a.sub, 's1');
+    assert.equal(b.sub, 's1');
+    assert.equal(fetches, 1);
   } finally {
     globalThis.fetch = realFetch;
   }

@@ -15,15 +15,22 @@ const REFETCH_MIN_MS = 60 * 1000;
 export const makeAppleIdentityVerifier = ({ clientId, now = Date.now }) => {
   let keys = new Map();
   let fetchedAt = -Infinity;
+  let inFlight = null; // suren cekim: ayni anda gelen istekler ayni cevabi bekler
+
+  const refresh = async () => {
+    const res = await fetch(KEYS_URL);
+    if (!res.ok) throw new Error('Apple anahtarlari alinamadi');
+    const { keys: list } = await res.json();
+    keys = new Map(list.map((jwk) => [jwk.kid, createPublicKey({ key: jwk, format: 'jwk' })]));
+  };
 
   const getKey = async (kid) => {
+    if (inFlight) await inFlight.catch(() => {}); // hata asagida "bilinmeyen anahtar" olarak doner
     const age = now() - fetchedAt;
     if ((!keys.has(kid) && age >= REFETCH_MIN_MS) || age > CACHE_MS) {
       fetchedAt = now(); // basarisiz cekim de sayilir: Apple'a hata halinde de yuklenilmez
-      const res = await fetch(KEYS_URL);
-      if (!res.ok) throw new Error('Apple anahtarlari alinamadi');
-      const { keys: list } = await res.json();
-      keys = new Map(list.map((jwk) => [jwk.kid, createPublicKey({ key: jwk, format: 'jwk' })]));
+      inFlight = refresh().finally(() => (inFlight = null));
+      await inFlight;
     }
     const key = keys.get(kid);
     if (!key) throw new Error('Bilinmeyen Apple anahtari');

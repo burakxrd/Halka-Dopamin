@@ -16,7 +16,7 @@ import { makeReminderRoutes } from './reminderRoutes.js';
 import { makePushRoutes } from './pushRoutes.js';
 import { makeRequireAuth } from './requireAuth.js';
 import { makeRateLimit, makeUserRateLimit } from './rateLimit.js';
-import { LOGIN_EMAIL_LIMIT, REGISTER_IP_DAILY_LIMIT, USER_RATE_LIMITS } from '../../domain/RateLimits.js';
+import { LOGIN_EMAIL_LIMIT, USER_RATE_LIMITS } from '../../domain/RateLimits.js';
 import { makeClientIpCheck } from './clientIp.js';
 import { errorHandler } from './errorHandler.js';
 import { makeSecurityHeaders } from './securityHeaders.js';
@@ -32,10 +32,9 @@ import { makeSecurityHeaders } from './securityHeaders.js';
  * @param {object} [o.pushSubscriptions]
  * @param {{windowMs: number, max: number}} [o.authLimit]
  * @param {object} [o.userLimits]  Kullanici basina sinirlar (varsayilan: domain/RateLimits.js)
- * @param {{windowMs: number, max: number}} [o.registerLimit]  Kayit icin IP basina uzun pencereli sinir
  * @param {(msg: string) => void} [o.warn]  Yapilandirma uyarilari (varsayilan: console.warn)
  */
-export const createApp = ({ useCases, appleConfig = {}, ping, staticDir, trustProxy, push, pushSubscriptions, authLimit = { windowMs: 15 * 60_000, max: 20 }, userLimits = USER_RATE_LIMITS, registerLimit = REGISTER_IP_DAILY_LIMIT, warn }) => {
+export const createApp = ({ useCases, appleConfig = {}, ping, staticDir, trustProxy, push, pushSubscriptions, authLimit = { windowMs: 15 * 60_000, max: 20 }, userLimits = USER_RATE_LIMITS, warn }) => {
   const app = express();
   app.disable('x-powered-by');
   if (trustProxy !== undefined && trustProxy !== false) app.set('trust proxy', trustProxy);
@@ -117,7 +116,7 @@ export const createApp = ({ useCases, appleConfig = {}, ping, staticDir, trustPr
   };
   // Giris: IP sinirinin yaninda ayni e-postaya gelen denemeler de sayilir (dagitik sifre tahmini)
   const loginEmail = makeRateLimit({ ...LOGIN_EMAIL_LIMIT, key: (req) => String(req.body.email ?? '').trim().toLowerCase() });
-  app.use('/api/auth', makeAuthRoutes({ useCases, requireAuth, appleConfig, limit, loginEmail, logoutLimit: limits.logout, registerLimit: makeRateLimit(registerLimit) }));
+  app.use('/api/auth', makeAuthRoutes({ useCases, requireAuth, appleConfig, limit, loginEmail, logoutLimit: limits.logout }));
   app.use('/api/cravings', requireAuth, makeCravingRoutes({ useCases, limits }));
   app.use('/api/focus', requireAuth, makeFocusRoutes({ useCases, limits }));
   app.use('/api/focus-tests', requireAuth, makeFocusTestRoutes({ useCases, limits }));

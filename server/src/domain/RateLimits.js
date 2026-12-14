@@ -29,9 +29,5 @@ export const USER_RATE_LIMITS = Object.freeze({
   profileEdit: { windowMs: HOUR, max: 30 }, // ad ve fotograf
 });
 
-// Kayit: ayni IP'den gunde en fazla bu kadar yeni hesap (15 dakikalik IP sinirinin yaninda).
-// Site herkese acikken toplu sahte hesapla kullanici basina sinirlarin (kod denemesi gibi) asilmasin
-export const REGISTER_IP_DAILY_LIMIT = Object.freeze({ windowMs: 24 * HOUR, max: 10 });
-
 // Giris: ayni e-postaya, IP'den bagimsiz, 15 dakikada en fazla bu kadar deneme
 export const LOGIN_EMAIL_LIMIT = Object.freeze({ windowMs: 15 * MINUTE, max: 10 });
