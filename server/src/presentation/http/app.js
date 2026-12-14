@@ -16,7 +16,8 @@ import { makeReminderRoutes } from './reminderRoutes.js';
 import { makePushRoutes } from './pushRoutes.js';
 import { makeRequireAuth } from './requireAuth.js';
 import { makeRateLimit, makeUserRateLimit } from './rateLimit.js';
-import { LOGIN_EMAIL_LIMIT, USER_RATE_LIMITS } from '../../domain/RateLimits.js';
+import { LOGIN_EMAIL_LIMIT, REGISTER_IP_DAILY_LIMIT, USER_RATE_LIMITS } from '../../domain/RateLimits.js';
+import { makeClientIpCheck } from './clientIp.js';
 import { errorHandler } from './errorHandler.js';
 import { makeSecurityHeaders } from './securityHeaders.js';
 
@@ -31,12 +32,15 @@ import { makeSecurityHeaders } from './securityHeaders.js';
  * @param {object} [o.pushSubscriptions]
  * @param {{windowMs: number, max: number}} [o.authLimit]
  * @param {object} [o.userLimits]  Kullanici basina sinirlar (varsayilan: domain/RateLimits.js)
+ * @param {{windowMs: number, max: number}} [o.registerLimit]  Kayit icin IP basina uzun pencereli sinir
+ * @param {(msg: string) => void} [o.warn]  Yapilandirma uyarilari (varsayilan: console.warn)
  */
-export const createApp = ({ useCases, appleConfig = {}, ping, staticDir, trustProxy, push, pushSubscriptions, authLimit = { windowMs: 15 * 60_000, max: 20 }, userLimits = USER_RATE_LIMITS }) => {
+export const createApp = ({ useCases, appleConfig = {}, ping, staticDir, trustProxy, push, pushSubscriptions, authLimit = { windowMs: 15 * 60_000, max: 20 }, userLimits = USER_RATE_LIMITS, registerLimit = REGISTER_IP_DAILY_LIMIT, warn }) => {
   const app = express();
   app.disable('x-powered-by');
   if (trustProxy !== undefined && trustProxy !== false) app.set('trust proxy', trustProxy);
 
+  app.use(makeClientIpCheck({ warn })); // IP sinirlari gercek istemci IP'sini goruyor mu
   app.use(makeSecurityHeaders({ staticDir })); // CSP, HSTS ve digerleri (bkz. securityHeaders.js)
   // Profil fotografi istemcide kucultulur; yalnizca bu adres icin daha buyuk govde kabul edilir
   app.use('/api/profile/avatar', express.json({ limit: '256kb' }));
@@ -67,8 +71,11 @@ export const createApp = ({ useCases, appleConfig = {}, ping, staticDir, trustPr
     next();
   });
 
-  // ?db=1 ile veritabani baglantisi da denenir (Supabase'i bagladiktan sonra kontrol icin)
-  app.get('/api/health', async (req, res) => {
+  const limit = makeRateLimit(authLimit);
+  // ?db=1 ile veritabani baglantisi da denenir (Supabase'i bagladiktan sonra kontrol icin).
+  // Duz kontrol (docker saglik kontrolu) sinirsiz; veritabanina giden deneme IP basina sinirli.
+  const dbProbeLimit = (req, res, next) => (req.query.db === undefined ? next() : limit(req, res, next));
+  app.get('/api/health', dbProbeLimit, async (req, res) => {
     if (req.query.db === undefined || !ping) return res.json({ ok: true });
     try {
       await ping();
@@ -80,7 +87,6 @@ export const createApp = ({ useCases, appleConfig = {}, ping, staticDir, trustPr
   });
 
   const requireAuth = makeRequireAuth(useCases.authenticate);
-  const limit = makeRateLimit(authLimit);
   // Kullanici basina sinirlar; durtme ve destekte ayni arkadasa ayrica dar sinir
   const toFriend = (req) => req.body.to;
   const userLimit = (name, target) => makeUserRateLimit({ ...userLimits[name], target });
@@ -111,7 +117,7 @@ export const createApp = ({ useCases, appleConfig = {}, ping, staticDir, trustPr
   };
   // Giris: IP sinirinin yaninda ayni e-postaya gelen denemeler de sayilir (dagitik sifre tahmini)
   const loginEmail = makeRateLimit({ ...LOGIN_EMAIL_LIMIT, key: (req) => String(req.body.email ?? '').trim().toLowerCase() });
-  app.use('/api/auth', makeAuthRoutes({ useCases, requireAuth, appleConfig, limit, loginEmail, logoutLimit: limits.logout }));
+  app.use('/api/auth', makeAuthRoutes({ useCases, requireAuth, appleConfig, limit, loginEmail, logoutLimit: limits.logout, registerLimit: makeRateLimit(registerLimit) }));
   app.use('/api/cravings', requireAuth, makeCravingRoutes({ useCases, limits }));
   app.use('/api/focus', requireAuth, makeFocusRoutes({ useCases, limits }));
   app.use('/api/focus-tests', requireAuth, makeFocusTestRoutes({ useCases, limits }));

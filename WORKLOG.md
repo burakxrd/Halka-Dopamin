@@ -22,6 +22,12 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 
 ---
 
+## 2026-12-14 Pazartesi — Burak (Cloudflare Access'i kaldırmaya hazırlık)
+
+- Site herkese açıldığında gerekenler eklendi: aynı internet adresinden günde en fazla 10 yeni hesap açılabiliyor, sağlık kontrolünün veritabanı denemesi sınırlı, oturum anahtarında yalnızca tek imza türü kabul ediliyor, sahte Apple girişleri sunucuyu Apple'a istek yağdırmaya zorlayamıyor.
+- Sunucu, gerçek kullanıcı IP'sini göremiyorsa (bütün kullanıcıları tek kişi sayıyorsa) loglara uyarı yazıyor. README'deki `TRUST_PROXY` anlatımı Cloudflare'e göre düzeltildi.
+- Sıradakine not: Access kaldırılmadan önce VPS'te nginx'in gerçek IP ayarı yapılmalı (README > TRUST_PROXY).
+
 ## 2026-12-14 Pazartesi — Yiğit (Birden fazla grup)
 
 - Alttaki "Arkadaşlar" sekmesinin adı "Gruplar" oldu. Her grup, Bugün ekranındaki gibi ayrı bir kutu; kutuya dokununca o grubun ekranı açılıyor.
