@@ -71,7 +71,7 @@ test('oyun kurallari: yalnizca gruptaki arkadas, sirasi gelen, oyunun oyuncusu',
       return true;
     },
   };
-  const circles = { membershipOf: async () => ({ circleId: 'c' }), members: async () => [{ userId: 'a' }, { userId: 'b' }] };
+  const circles = { sharedCircle: async (_a, b) => (['a', 'b'].includes(b) ? 'c' : null), members: async () => [{ userId: 'a' }, { userId: 'b' }] };
   const uc = makeGameUseCases({ games, circles, prefs: makePrefs() });
   await assert.rejects(uc.create('a', { type: 'chess', friend: 'x' }), DomainError);
   await assert.rejects(uc.create('a', { type: 'toString', friend: 'b' }), DomainError);
@@ -87,7 +87,7 @@ test('oyunlar kapaliysa yeni oyun acilamaz, suren oyuna girilmez; acinca kaldigi
   let current = null;
   let created = 0;
   const games = { findActive: async () => current, create: async () => `g${++created}` };
-  const circles = { membershipOf: async () => ({ circleId: 'c' }), members: async () => [{ userId: 'a', name: 'Ali' }, { userId: 'b', name: 'Banu Ak' }] };
+  const circles = { sharedCircle: async (_a, b) => (['a', 'b'].includes(b) ? 'c' : null), members: async () => [{ userId: 'a', name: 'Ali' }, { userId: 'b', name: 'Banu Ak' }] };
   const prefs = makePrefs();
   const uc = makeGameUseCases({ games, circles, prefs });
   const start = (from, friend) => uc.create(from, { type: 'chess', friend });
@@ -146,7 +146,7 @@ test('tek basina gizli kelime: grup gerekmez, 6 hak, kisisel istatistik', async 
     soloResults: async (u) => [...rows.values()].filter((g) => g.players[0] === u && g.players[1] === null && g.status === 'finished').map((g) => g.winner === u),
     listFor: async (u) => [...rows.values()].filter((g) => g.players.includes(u)),
   };
-  const circles = { membershipOf: async () => null, members: async () => [] }; // grubu yok
+  const circles = { sharedCircle: async () => null, members: async () => [] }; // grubu yok
   const prefs = makePrefs();
   await prefs.merge('a', { modGames: false }); // arkadas oyunlari kapali olsa da tek basina oynanir
   const uc = makeGameUseCases({ games, circles, prefs });

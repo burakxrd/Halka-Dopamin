@@ -34,7 +34,7 @@
  *
  * @typedef {Object} ActivityRepository  Grubun ortak projeleri: projeler, roller, yapilacaklar, paylasimlar
  * @property {Function} list @property {Function} get @property {Function} create
- * @property {Function} update @property {Function} remove @property {Function} stats @property {Function} todoCounts @property {Function} roles
+ * @property {Function} update @property {Function} remove @property {Function} stats @property {Function} roles
  * @property {Function} setRole @property {Function} reports @property {Function} addReport
  * @property {Function} getReport @property {Function} updateReport @property {Function} removeReport
  * @property {Function} todos @property {Function} addTodo @property {Function} getTodo @property {Function} assignTodo @property {Function} removeTodo

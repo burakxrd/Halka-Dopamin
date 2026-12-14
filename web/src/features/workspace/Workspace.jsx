@@ -3,47 +3,70 @@ import { useNavigate } from 'react-router-dom';
 import { activityApi } from '../../core/api.js';
 import { play } from '../../core/sound.js';
 import { usePoll } from '../../core/usePoll.js';
-import { Sheet, Skeleton } from '../../ui/components.jsx';
+import { Alert, Sheet, Skeleton } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
 import { DESCRIPTION_MAX, DESCRIPTION_MIN, IDEAS, endsLabel, progressText } from './activityMeta.js';
+import { lower, upper, wordsFor } from '../classes/groupTypes.js';
 
-// Arkadaslar sayfasindaki "Ortak Projeler": grubun birlikte calistigi konular
-export default function Workspace() {
+// Arkadas grubu sayfasindaki "Ortak Projeler" (circleId): grubun birlikte calistigi konular.
+// classId verilirse grubun projeleri (turune gore Dersler, Projeler, Modüller, Etkinlikler): yalnizca yoneticiler acar.
+export default function Workspace({ classId = null, circleId = null, type = 'class', teacher = false, locked = false }) {
   const navigate = useNavigate();
   const [data, setData] = useState(null);
+  const [error, setError] = useState('');
   const [creating, setCreating] = useState(false);
   const [showDone, setShowDone] = useState(false);
+  const isClass = Boolean(classId);
+  const canCreate = !isClass || (teacher && !locked); // salt okunur grupta proje acilmaz
+  const w = wordsFor(type);
 
-  const load = useCallback(() => activityApi.list().then(setData).catch(() => {}), []);
+  const load = useCallback(
+    () =>
+      activityApi
+        .list({ classId, circleId })
+        .then((d) => {
+          setData(d);
+          setError('');
+        })
+        .catch((e) => setError(e.message)),
+    [classId, circleId],
+  );
   usePoll(load, 30_000);
 
-  if (!data) return <Skeleton height={96} />;
+  if (!data) return error ? <Alert>{error}</Alert> : <Skeleton height={96} />;
   const open = data.activities.filter((a) => a.status === 'active');
   const done = data.activities.filter((a) => a.status !== 'active');
 
   return (
     <>
-      <div className="section-label">ORTAK PROJELER</div>
+      <div className="section-label">{isClass ? upper(w.projects) : 'ORTAK PROJELER'}</div>
       {open.length === 0 && (
         <div className="card sub" style={{ fontSize: 15 }}>
-          Grupça bir konu üzerinde birlikte çalışın. Projeyi birkaç cümleyle anlatın, herkes bir rol alsın ve yaptığını paylaşsın.
+          {!isClass
+            ? 'Grupça bir konu üzerinde birlikte çalışın. Projeyi birkaç cümleyle anlatın, herkes bir rol alsın ve yaptığını paylaşsın.'
+            : locked
+              ? `Bu grupta ${lower(w.project)} yok.`
+              : teacher
+                ? `${w.project} aç, teslim günüyle ${lower(w.task)} ver, duyuru yaz; kimin teslim ettiğini buradan gör.`
+                : `Henüz ${lower(w.project)} açılmadı.`}
         </div>
       )}
       {open.map((a) => (
         <ProjectCard key={a.id} a={a} onOpen={() => navigate(`/arkadaslar/aktivite/${a.id}`)} />
       ))}
-      {open.length < data.maxActive ? (
-        <button className="dashed-btn" onClick={() => setCreating(true)}>
-          + Yeni Proje Başlat
-        </button>
-      ) : (
-        <div className="small" style={{ textAlign: 'center' }}>
-          Aynı anda en fazla {data.maxActive} proje açık olabilir. Yenisi için birini bitirin.
-        </div>
-      )}
+      {canCreate &&
+        (open.length < data.maxActive ? (
+          <button className="dashed-btn" onClick={() => setCreating(true)}>
+            {isClass ? `+ Yeni ${w.project} Aç` : '+ Yeni Proje Başlat'}
+          </button>
+        ) : (
+          <div className="small" style={{ textAlign: 'center' }}>
+            Aynı anda en fazla {data.maxActive} {isClass ? lower(w.project) : 'proje'} açık olabilir. Yenisi için birini bitirin.
+          </div>
+        ))}
       {done.length > 0 && (
         <button className="nav-btn" style={{ alignSelf: 'center', fontSize: 15 }} onClick={() => setShowDone(!showDone)}>
-          {showDone ? 'Bitenleri gizle' : `Biten projeler (${done.length})`}
+          {showDone ? 'Bitenleri gizle' : `Biten ${isClass ? lower(w.projects) : 'projeler'} (${done.length})`}
         </button>
       )}
       {showDone && (
@@ -62,6 +85,9 @@ export default function Workspace() {
 
       {creating && (
         <NewProjectSheet
+          classId={classId}
+          circleId={circleId}
+          w={w}
           onClose={() => setCreating(false)}
           onCreated={(id) => {
             setCreating(false);
@@ -89,17 +115,12 @@ function ProjectCard({ a, onOpen }) {
         <Sf name="chevron.right" size={14} stroke={2.2} style={{ color: 'var(--sub2)' }} />
       </span>
       {a.description && <span className="activity-desc">{a.description}</span>}
-      {a.progress.percent != null && (
-        <span className="progress" aria-hidden="true">
-          <span style={{ display: 'block', width: `${a.progress.percent}%` }} />
-        </span>
-      )}
       <span className="small">{progressText(a.progress)}</span>
     </button>
   );
 }
 
-function NewProjectSheet({ onClose, onCreated }) {
+function NewProjectSheet({ classId = null, circleId = null, w, onClose, onCreated }) {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [endsOn, setEndsOn] = useState('');
@@ -112,7 +133,7 @@ function NewProjectSheet({ onClose, onCreated }) {
     setBusy(true);
     setError('');
     try {
-      const { id } = await activityApi.create({ title, description, endsOn: endsOn || null });
+      const { id } = await activityApi.create({ title, description, endsOn: endsOn || null, ...(classId ? { classId } : { circleId }) });
       onCreated(id);
     } catch (e) {
       setError(e.message);
@@ -121,40 +142,53 @@ function NewProjectSheet({ onClose, onCreated }) {
   };
 
   return (
-    <Sheet title="Yeni Ortak Proje" action="Vazgeç" onClose={onClose}>
+    <Sheet title={classId ? `Yeni ${w.project}` : 'Yeni Ortak Proje'} action="Vazgeç" onClose={onClose}>
       <div className="sub" style={{ fontSize: 15 }}>
-        Grupça üzerinde çalışacağınız bir konu seçin ve projeyi birkaç cümleyle anlatın. Sonra herkes bir rol alır.
+        {classId
+          ? `Konuyu yaz ve birkaç cümleyle anlat. ${w.tasks} buradan verilir.`
+          : 'Grupça üzerinde çalışacağınız bir konu seçin ve projeyi birkaç cümleyle anlatın. Sonra herkes bir rol alır.'}
       </div>
-      <input className="input-plain" aria-label="Projenin konusu" placeholder="Projenin konusu" maxLength={80} value={title} onChange={(e) => setTitle(e.target.value)} />
+      <input
+        className="input-plain"
+        aria-label={classId ? `${w.project} konusu` : 'Projenin konusu'}
+        placeholder={classId ? `${w.project} konusu` : 'Projenin konusu'}
+        maxLength={80}
+        value={title}
+        onChange={(e) => setTitle(e.target.value)}
+      />
       <textarea
         className="input-plain"
         style={{ height: 120, padding: 12, resize: 'none', lineHeight: 1.35 }}
-        aria-label="Projeyi birkaç cümleyle anlat"
-        placeholder="Projeyi birkaç cümleyle anlat: ne yapacaksınız, amacınız ne?"
+        aria-label={classId ? 'Birkaç cümleyle anlat' : 'Projeyi birkaç cümleyle anlat'}
+        placeholder={classId ? 'Birkaç cümleyle anlat: ne yapacaksınız, amaç ne?' : 'Projeyi birkaç cümleyle anlat: ne yapacaksınız, amacınız ne?'}
         maxLength={DESCRIPTION_MAX}
         value={description}
         onChange={(e) => setDescription(e.target.value)}
       />
       {description && short && <div className="small">Biraz daha anlat; birkaç cümle yeterli.</div>}
-      <div className="small" style={{ marginBottom: -4 }}>
-        Fikir mi lazım?
-      </div>
-      <div className="chips">
-        {IDEAS.map((i) => (
-          <button
-            key={i.title}
-            type="button"
-            className="chip"
-            aria-pressed={title === i.title}
-            onClick={() => {
-              setTitle(i.title);
-              setDescription(i.description);
-            }}
-          >
-            {i.title}
-          </button>
-        ))}
-      </div>
+      {!classId && (
+        <>
+          <div className="small" style={{ marginBottom: -4 }}>
+            Fikir mi lazım?
+          </div>
+          <div className="chips">
+            {IDEAS.map((i) => (
+              <button
+                key={i.title}
+                type="button"
+                className="chip"
+                aria-pressed={title === i.title}
+                onClick={() => {
+                  setTitle(i.title);
+                  setDescription(i.description);
+                }}
+              >
+                {i.title}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
       <label className="setting-row" style={{ padding: 0, borderBottom: 0 }}>
         <span>Bitiş tarihi (isteğe bağlı)</span>
         <input type="date" className="time-input" value={endsOn} min={new Date().toLocaleDateString('sv')} onChange={(e) => setEndsOn(e.target.value)} />
@@ -165,7 +199,7 @@ function NewProjectSheet({ onClose, onCreated }) {
         </div>
       )}
       <button className="btn btn-primary" disabled={!valid || busy} onClick={save}>
-        Projeyi Başlat
+        {classId ? `${w.project} Aç` : 'Projeyi Başlat'}
       </button>
     </Sheet>
   );

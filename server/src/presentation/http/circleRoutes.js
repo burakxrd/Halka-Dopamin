@@ -5,11 +5,13 @@ export const makeCircleRoutes = ({ circle, activities, limit, limits }) => {
   const r = Router();
   const ok = (res) => res.json({ ok: true });
 
-  r.get('/', async (req, res) => res.json(await circle.get(req.userId)));
-  r.post('/', limits.circleWrite, async (req, res) => res.status(201).json(await circle.create(req.userId)));
-  r.post('/invites', limits.invite, async (req, res) => res.status(201).json(await circle.newInvite(req.userId)));
+  // Kisi birden fazla arkadas grubunda olabilir. circleId verilmezse en eski grubu (eski istemciler).
+  r.get('/', async (req, res) => res.json(await circle.get(req.userId, req.query.circleId)));
+  r.get('/groups', async (req, res) => res.json(await circle.groups(req.userId)));
+  r.post('/', limits.circleWrite, async (req, res) => res.status(201).json(await circle.create(req.userId, req.body)));
+  r.post('/invites', limits.invite, async (req, res) => res.status(201).json(await circle.newInvite(req.userId, req.body)));
   r.get('/invites/:code', limit, limits.inviteTry, async (req, res) => res.json(await circle.invitePreview(req.params.code)));
-  r.post('/join', limit, limits.inviteTry, async (req, res) => ok(res, await circle.join(req.userId, req.body)));
+  r.post('/join', limit, limits.inviteTry, async (req, res) => res.json({ ok: true, ...(await circle.join(req.userId, req.body)) }));
   r.post('/support', limits.support, async (req, res) => ok(res, await circle.support(req.userId, req.body)));
   r.get('/avatars/:id', async (req, res) => {
     // Tarayici onbellegi oturuma bakmaz; istemci fotografi ozetine gore bellekte tutar
@@ -21,7 +23,8 @@ export const makeCircleRoutes = ({ circle, activities, limit, limits }) => {
   r.post('/pokes/seen', async (req, res) => ok(res, await circle.seePokes(req.userId)));
   // Ortak calisma alani
   const act = activities;
-  r.get('/activities', async (req, res) => res.json(await act.list(req.userId)));
+  // ?classId=... ile sinifin dersleri, ?circleId=... ile tek arkadas grubu; ikisi de yoksa butun arkadas gruplari
+  r.get('/activities', async (req, res) => res.json(await act.list(req.userId, { classId: req.query.classId ?? null, circleId: req.query.circleId ?? null })));
   r.post('/activities', limits.circleWrite, async (req, res) => res.status(201).json(await act.create(req.userId, req.body)));
   r.get('/activities/:id', async (req, res) => res.json(await act.get(req.userId, req.params.id)));
   r.patch('/activities/:id', limits.circleWrite, async (req, res) => ok(res, await act.update(req.userId, req.params.id, req.body)));
@@ -40,8 +43,9 @@ export const makeCircleRoutes = ({ circle, activities, limit, limits }) => {
     res.set('Cache-Control', 'no-store');
     res.json(await act.photo(req.userId, req.params.id, req.params.rid));
   });
+  r.patch('/', limits.circleWrite, async (req, res) => ok(res, await circle.rename(req.userId, req.body)));
   r.patch('/me', limits.circleWrite, async (req, res) => ok(res, await circle.updateMe(req.userId, req.body)));
-  r.delete('/me', limits.circleWrite, async (req, res) => ok(res, await circle.leave(req.userId)));
+  r.delete('/me', limits.circleWrite, async (req, res) => ok(res, await circle.leave(req.userId, req.query.circleId)));
 
   return r;
 };

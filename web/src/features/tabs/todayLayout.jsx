@@ -29,7 +29,11 @@ export const DEFAULT_LAYOUT = ['ring', 'streak', 'next', 'habits', 'craving', 'f
 const PROJECT = { title: 'Ortak proje', desc: 'Ortak proje', icon: 'lightbulb', color: '#ffa057', mod: 'modFriends', size: 'small' };
 export const projectWidget = (projectId) => `project:${projectId}`;
 export const projectIdOf = (id) => (id.startsWith('project:') ? id.slice(8) : null);
-export const widgetOf = (id) => WIDGETS[id] ?? (projectIdOf(id) ? PROJECT : undefined);
+// Gruplar da (arkadas grubu, sinif, ekip...) tek tek eklenir: group:<grup kimligi>
+const GROUP = { title: 'Grup', desc: 'Grup', icon: 'person.2', color: '#2fa8ff', mod: 'modFriends', size: 'small' };
+export const groupWidget = (groupId) => `group:${groupId}`;
+export const groupIdOf = (id) => (id.startsWith('group:') ? id.slice(6) : null);
+export const widgetOf = (id) => WIDGETS[id] ?? (projectIdOf(id) ? PROJECT : groupIdOf(id) ? GROUP : undefined);
 
 // Kaldirilan kutular (Nefes, Gunun sozu) kayitli duzende dursa da widgetOf onlari tanimaz: gosterilmez
 export const widgetOn = (prefs, id) => {
@@ -95,9 +99,9 @@ const PRESS_SLOP = 10; // bu kadar kayarsa basili tutma sayilmaz (sayfa kaydiril
 const TAP_SLOP = 6; // bundan az oynayan surukleme dokunus sayilir (kutu menusu acilir)
 const EDGE = 90; // ekran kenarina bu kadar yaklasinca sayfa kendiliginden kayar
 const SWAP_LOCK_MS = 120; // yer degistirdikten hemen sonra yeni degisim yok (titremesin)
-// Bu ogelerde basili tutmak duzenleme modunu acmaz: kendi islevleri var (aliskanlik halkasi uzun basinca miktar,
-// butonlar, yazi alanlari, satir menusu)
-const NO_DRAG = 'input, textarea, select, [contenteditable="true"], .ghabit, .grad-btn, .small-pill, .dashed-btn, .row-menu, .reminder-card button, .sheet-layer';
+// Bu ogelerde basili tutmak duzenleme modunu acmaz: kendi islevleri var (aliskanliga uzun basinca secenekler,
+// butonlar, yazi alanlari, alttan acilan pencereler)
+const NO_DRAG = 'input, textarea, select, [contenteditable="true"], .ghabit, .grad-btn, .small-pill, .dashed-btn, .reminder-card button, .sheet-layer';
 const SPRING = 'transform 0.42s cubic-bezier(0.34, 1.45, 0.64, 1)';
 
 // Bugun panosu: iki sutunlu izgara. Bir kutuya basili tutunca duzenleme modu acilir; kutu parmagi izler,

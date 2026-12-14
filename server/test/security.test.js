@@ -165,17 +165,22 @@ test('gruba katilma: sinir ve kod kontrolu veritabaninda tek islemde yapilir', a
   const calls = [];
   const outcome = { value: 'ok' };
   const circles = {
-    membershipOf: async () => null,
-    joinWithInvite: async (c, userId, max) => {
-      calls.push({ c, userId, max });
-      return outcome.value;
+    joinWithInvite: async (c, userId, limits) => {
+      calls.push({ c, userId, ...limits });
+      return { result: outcome.value, ...(outcome.value === 'ok' && { id: 'c1' }) };
     },
   };
   const circle = makeCircleUseCases({ circles, users: makeUsers(), timezone: TZ });
-  await circle.join('u1', { code: 'HLK-AB12CD' });
+  assert.deepEqual(await circle.join('u1', { code: 'HLK-AB12CD' }), { id: 'c1' });
   assert.equal(calls[0].c, 'HLK-AB12CD');
   assert.equal(calls[0].userId, 'u1');
-  assert.equal(calls[0].max, 6);
+  assert.equal(calls[0].maxMembers, 6);
+  assert.equal(calls[0].maxGroups, 5);
+
+  outcome.value = 'member';
+  await assert.rejects(circle.join('u1', { code: 'HLK-AB12CD' }), code('CONFLICT'));
+  outcome.value = 'limit';
+  await assert.rejects(circle.join('u1', { code: 'HLK-AB12CD' }), code('TOO_MANY'));
 
   outcome.value = 'full';
   await assert.rejects(circle.join('u1', { code: 'HLK-AB12CD' }), code('VALIDATION'));

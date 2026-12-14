@@ -1,6 +1,7 @@
 import { Suspense, lazy, useCallback, useLayoutEffect, useState } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
 import { useAuth } from './core/AuthContext.jsx';
+import { PageErrorBoundary, withReload } from './core/chunkReload.jsx';
 import { OfflineBanner, Screen, Skeleton, Splash } from './ui/components.jsx';
 import QuoteSplash from './ui/QuoteSplash.jsx';
 import LoginPage from './features/auth/LoginPage.jsx';
@@ -15,19 +16,21 @@ import TodayPage from './features/tabs/TodayPage.jsx';
 // Ilk acilista yalnizca giris ekranlari ve Bugun yuklenir; diger sayfalar (oyunlar, arkadaslar...)
 // acildiklari an ayri dosya olarak indirilir. Inerken sayfanin yerinde iskelet gorunur.
 function lazyPage(load) {
-  const Page = lazy(load);
+  const Page = lazy(withReload(load)); // yeni surum yayina ciktiysa eski dosya yerine sayfa yenilenir
   return function LazyPage(props) {
     return (
-      <Suspense
-        fallback={
-          <Screen>
-            <Skeleton height={44} />
-            <Skeleton height={96} count={3} />
-          </Screen>
-        }
-      >
-        <Page {...props} />
-      </Suspense>
+      <PageErrorBoundary>
+        <Suspense
+          fallback={
+            <Screen>
+              <Skeleton height={44} />
+              <Skeleton height={96} count={3} />
+            </Screen>
+          }
+        >
+          <Page {...props} />
+        </Suspense>
+      </PageErrorBoundary>
     );
   };
 }
@@ -50,9 +53,12 @@ const ProgramPage = lazyPage(() => import('./features/calm/ProgramPage.jsx'));
 const ScreenTimePage = lazyPage(() => import('./features/calm/ScreenTimePage.jsx'));
 const PausePreviewPage = lazyPage(() => import('./features/calm/PausePreviewPage.jsx'));
 const FriendsPage = lazyPage(() => import('./features/friends/FriendsPage.jsx'));
+const GroupsPage = lazyPage(() => import('./features/friends/GroupsPage.jsx'));
 const InvitePage = lazyPage(() => import('./features/friends/InvitePage.jsx'));
 const GamePage = lazyPage(() => import('./features/games/GamePage.jsx'));
 const ActivityPage = lazyPage(() => import('./features/workspace/ActivityPage.jsx'));
+const ClassPage = lazyPage(() => import('./features/classes/ClassPage.jsx'));
+const PackagesPage = lazyPage(() => import('./features/packages/PackagesPage.jsx'));
 const OnboardingPage = lazyPage(() => import('./features/onboarding/OnboardingPage.jsx'));
 const ChainPage = lazyPage(() => import('./features/progress/ChainPage.jsx'));
 const WidgetPage = lazyPage(() => import('./features/profile/WidgetPage.jsx'));
@@ -125,7 +131,8 @@ export default function App() {
           <Route index element={<TodayPage />} />
           <Route path="/sakinles" element={<CalmPage />} />
           <Route path="/sakinles/odak" element={<FocusPage />} />
-          <Route path="/arkadaslar" element={<FriendsPage />} />
+          <Route path="/arkadaslar" element={<GroupsPage />} />
+          <Route path="/arkadaslar/grup/:id" element={<FriendsPage />} />
           <Route path="/gelisim" element={<ProgressPage />} />
         </Route>
         {/* Tam ekran akislar (sekme cubugu yok) */}
@@ -147,6 +154,8 @@ export default function App() {
         <Route path="/arkadaslar/davet/:code" element={<InvitePage />} />
         <Route path="/oyun/:id" element={<GamePage />} />
         <Route path="/arkadaslar/aktivite/:id" element={<ActivityPage />} />
+        <Route path="/siniflar/:id" element={<ClassPage />} />
+        <Route path="/paketler" element={<PackagesPage />} />
         <Route path="/baslangic" element={<OnboardingPage />} />
         <Route path="/bahce" element={<ChainPage />} />
         <Route path="/widget" element={<WidgetPage />} />

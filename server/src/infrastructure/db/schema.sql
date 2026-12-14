@@ -141,9 +141,13 @@ create table if not exists public.circle_members (
   paused          boolean not null default false,  -- "Bu hafta ara veriyorum"
   notify_struggle boolean not null default true,   -- "Zorlanirsam haber ver"
   joined_at       timestamptz not null default now(),
-  primary key (circle_id, user_id),
-  unique (user_id)                                  -- bir kisi ayni anda tek cemberde
+  primary key (circle_id, user_id)
 );
+
+-- Bir kisi birden fazla arkadas grubunda olabilir (en fazla CIRCLE_MAX_PER_USER; sayim kilit altinda yapilir).
+-- Eski "kisi basina tek grup" kurali kalkar; veri silinmez.
+alter table public.circle_members drop constraint if exists circle_members_user_id_key;
+create index if not exists circle_members_user_idx on public.circle_members(user_id);
 
 create table if not exists public.circle_invites (
   code       text primary key,
@@ -433,3 +437,76 @@ alter table public.circle_activity_roles enable row level security;
 alter table public.circle_activity_todos add column if not exists assignee_id uuid references public.users(id) on delete set null;
 create index if not exists circle_activity_todos_assignee_idx on public.circle_activity_todos(assignee_id);
 alter table public.circle_activity_reports add column if not exists from_todo boolean not null default false;
+
+-- Siniflar: ayni circles tablosu, kind = 'class'. Uyelik arkadas grubundan ayri tabloda (class_members):
+-- arkadas grubu "kisi basina tek grup" kalir, sinifa durtme/destek/oyun/aliskanlik hic girmez.
+alter table public.circles add column if not exists kind text not null default 'friends' check (kind in ('friends', 'class'));
+alter table public.circles add column if not exists name text check (char_length(name) between 2 and 60); -- CLASS_NAME_MIN/MAX
+alter table public.circles add column if not exists join_code text; -- yalnizca siniflarda; ogretmen yeniler
+create unique index if not exists circles_join_code_key on public.circles(join_code) where join_code is not null;
+
+create table if not exists public.class_members (
+  circle_id uuid not null references public.circles(id) on delete cascade,
+  user_id   uuid not null references public.users(id) on delete cascade,
+  role      text not null check (role in ('teacher', 'student')), -- CLASS_ROLES
+  joined_at timestamptz not null default now(),
+  primary key (circle_id, user_id)
+);
+create index if not exists class_members_user_idx on public.class_members(user_id, role);
+alter table public.class_members enable row level security;
+
+-- Gruplar: sinif disinda is ekibi, kurs ve topluluk da kurulur. Tur ekrandaki kelimeleri belirler (GROUP_TYPES).
+alter table public.circles add column if not exists group_type text not null default 'class'
+  check (group_type in ('class', 'team', 'course', 'community'));
+-- Uyeler birbirinin teslimlerini ve uye listesini gorsun mu (yoneticiler secer; varsayilan ture gore)
+alter table public.circles add column if not exists share_reports boolean not null default false;
+-- Grubu kuran (created_by) sahibidir: kurdugu grup sayisi bununla sayilir (FREE_MAX_GROUPS / OWNER_MAX_GROUPS)
+create index if not exists circles_owner_idx on public.circles(created_by) where kind = 'class';
+-- Bir grubun birden fazla yoneticisi olabilir: eski "sinifin tek ogretmeni" kurali kalkar (veri silinmez)
+drop index if exists public.class_members_one_teacher;
+
+-- Odevin teslim gunu ve teslimin hangi odeve ait oldugu (odev silinirse teslim kalir, bagi kopar)
+alter table public.circle_activity_todos add column if not exists due_on date;
+alter table public.circle_activity_reports add column if not exists todo_id uuid references public.circle_activity_todos(id) on delete set null;
+-- Bir ogrenci bir odevi bir kez teslim eder
+create unique index if not exists circle_activity_reports_todo_user_key on public.circle_activity_reports(todo_id, user_id) where todo_id is not null;
+
+-- Ek paketler (or. Sinif Paketi). Hesaba lisans koduyla acilir; kodun kendisi degil sha256 ozeti saklanir.
+create table if not exists public.license_codes (
+  id          uuid primary key default gen_random_uuid(),
+  code_hash   text not null unique,
+  package     text not null check (package in ('classroom')),            -- PACKAGE_KEYS
+  seats       int not null check (seats between 1 and 1000),             -- LICENSE_MAX_SEATS: kac hesap acar
+  used        int not null default 0 check (used >= 0 and used <= seats),
+  days        int check (days between 1 and 3650),                       -- paketin suresi; bos = suresiz
+  label       text check (char_length(label) <= 80),                     -- kime verildi (kurum adi)
+  valid_until timestamptz,                                               -- kodun son kullanma ani; bos = suresiz
+  revoked_at  timestamptz,
+  created_at  timestamptz not null default now()
+);
+alter table public.license_codes enable row level security;
+
+-- Kim hangi kodu kullandi: ayni kisi ayni kodu ikinci kez kullanamaz
+create table if not exists public.license_redemptions (
+  code_id     uuid not null references public.license_codes(id) on delete cascade,
+  user_id     uuid not null references public.users(id) on delete cascade,
+  redeemed_at timestamptz not null default now(),
+  primary key (code_id, user_id)
+);
+create index if not exists license_redemptions_user_idx on public.license_redemptions(user_id);
+alter table public.license_redemptions enable row level security;
+
+-- Hesabin acik paketleri: paket basina tek satir. expires_at bos = suresiz
+create table if not exists public.user_packages (
+  user_id    uuid not null references public.users(id) on delete cascade,
+  package    text not null check (package in ('classroom')),             -- PACKAGE_KEYS
+  expires_at timestamptz,
+  code_id    uuid references public.license_codes(id) on delete set null,
+  granted_at timestamptz not null default now(),
+  primary key (user_id, package)
+);
+create index if not exists user_packages_code_idx on public.user_packages(code_id);
+alter table public.user_packages enable row level security;
+
+-- Yapilacaklardan bitirilen isin metni: paylasimda alinti olarak gorunur (eski ve serbest paylasimlarda bos)
+alter table public.circle_activity_reports add column if not exists todo_text text check (char_length(todo_text) <= 120); -- TODO_MAX

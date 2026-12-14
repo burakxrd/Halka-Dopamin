@@ -315,12 +315,6 @@ a:active, button:active:not(:disabled) { transform: scale(0.96); opacity: 0.85; 
 .empty-circle { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--sub2); }
 .shield { height: 32px; padding: 0 12px; border-radius: 16px; background: var(--glass2); border: 0.5px solid var(--line); color: var(--acc); font-size: 13px; font-weight: 600; display: flex; align-items: center; white-space: nowrap; }
 .chain-link { height: 14px; margin: -12px 0 -12px 32px; width: 4px; border-radius: 2px; opacity: 0.8; }
-.row-menu { position: absolute; right: 56px; top: 48px; width: 210px; z-index: 6; background: var(--card); border: 0.5px solid var(--line); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3); border-radius: 16px; overflow: hidden; animation: hfade 0.2s ease both; }
-.row-menu > * { width: 100%; min-height: 46px; padding: 0 16px; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--text); font-size: 16px; text-align: left; display: flex; align-items: center; }
-.row-menu > :last-child { border-bottom: 0; }
-.row-menu .strong { font-weight: 600; }
-.row-menu .danger { color: var(--red); }
-.click-away { position: fixed; inset: 0; z-index: 5; border: 0; background: transparent; }
 
 /* ---- Secim cipleri ---- */
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -454,7 +448,8 @@ a:active, button:active:not(:disabled) { transform: scale(0.96); opacity: 0.85; 
 
 /* ---- Durumlar: cevrimdisi, yukleniyor ---- */
 .offline { position: fixed; top: 0; padding-top: calc(10px + env(safe-area-inset-top)) !important; left: 50%; transform: translateX(-50%); width: min(430px, 100%); z-index: 30; background: #2c2c2e; color: #fff; font-size: 14px; padding: 10px 16px; text-align: center; animation: hfade 0.3s ease both; }
-.skeleton { border-radius: 12px; background: linear-gradient(90deg, var(--card) 25%, var(--field) 50%, var(--card) 75%); background-size: 200% 100%; animation: shimmer 1.4s ease-in-out infinite; }
+/* Yuklenirken: kartlarla ayni cam zemin, ustunden secili paletin rengiyle isik gecer */
+.skeleton { border-radius: 26px; border: 1px solid var(--glass-border); background: linear-gradient(90deg, transparent 25%, color-mix(in srgb, var(--glow-2) 40%, transparent) 50%, transparent 75%) 0 0 / 200% 100%, var(--glass-base); animation: shimmer 1.4s ease-in-out infinite; }
 @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 
 /* ---- Tanitim ---- */
@@ -548,15 +543,27 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .list-row.feed-row { align-items: flex-start; padding: 12px 16px; }
 /* Ortak proje: yapilacaklar listesi. Dokunma alani 44, gorunen daire 24 */
 .todo-row { align-items: center; padding: 6px 16px 6px 8px; }
-.todo-owner { color: var(--green); }
-.todo-actions { display: flex; gap: 16px; }
+.todo-actions { display: flex; align-items: center; gap: 16px; }
+/* Yapan kisi rozeti: dokunma alani 44, gorunen rozet 30 */
+.todo-who { min-width: 0; min-height: 44px; display: flex; align-items: center; border: 0; padding: 0; background: none; color: var(--text); font: inherit; }
+.todo-who > span { min-width: 0; height: 30px; display: flex; align-items: center; gap: 6px; padding: 0 10px 0 4px; border-radius: 15px; border: 1px solid var(--edge); background: var(--field); font-size: 14px; }
+.todo-who > span > svg:first-child { margin-left: 4px; }
+.todo-who b { min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.todo-who .row-icon { width: 22px; height: 22px; font-size: 12px; }
 .todo-actions .nav-btn { font-size: 14px; min-height: 36px; padding: 0; }
 .todo-check { width: 44px; height: 44px; flex: none; display: flex; align-items: center; justify-content: center; border: 0; padding: 0; background: none; }
 .todo-check i { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--sub2); }
 .todo-check:active i { border-color: var(--green); background: var(--green); }
-.todo-add { display: flex; gap: 8px; padding: 12px 16px; }
+/* Yeni is ekleme alani listenin kartindan ayri durur */
+.todo-block { display: flex; flex-direction: column; gap: 12px; }
+.todo-add { display: flex; gap: 8px; }
 .todo-add .input-plain { flex: 1; min-width: 0; height: 46px; }
 .todo-add .btn { width: auto; height: 46px; padding: 0 18px; flex: none; }
+
+/* Paylasimda alintilanan is */
+.report-quote { margin: 4px 0; padding: 2px 0 2px 10px; border-left: 3px solid var(--acc); color: var(--sub); font-size: 15px; line-height: 1.35; overflow-wrap: anywhere; }
+/* Paylasimin "..." dugmesi; satiri yukseltmesin diye bosluga tasar */
+.report-more { width: 44px; height: 44px; flex: none; margin: -10px -12px -10px -6px; display: flex; align-items: center; justify-content: center; border: 0; padding: 0; background: none; color: var(--sub); }
 
 /* Oyun skorlari */
 .score-row { display: grid; grid-template-columns: 22px 1fr 28px 28px 28px 44px; align-items: center; gap: 6px; min-height: 46px; padding: 0 16px; border-bottom: 1px solid var(--line); font-size: 16px; text-align: center; font-variant-numeric: tabular-nums; }
@@ -753,6 +760,12 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .avatars-row img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
 .avatars-row span + span { margin-left: -9px; }
 .avatars-row .empty { background: var(--track); color: var(--sub); }
+/* Gruplar ekrani: her grup bir kutu, sonda bos "Grup ekle" kutusu */
+.group-tile { color: var(--text); cursor: pointer; }
+.group-tile .project-name { display: block; }
+.group-tile .project-foot { display: flex; }
+.group-tile.add { align-items: center; justify-content: center; text-align: center; border: 2px dashed var(--sub2); box-shadow: none; }
+.group-tile.add .plus { width: 48px; height: 48px; border-radius: 50%; background: var(--track); display: flex; align-items: center; justify-content: center; }
 .heat { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 5px; margin-top: auto; }
 .heat i { aspect-ratio: 1; border-radius: 5px; background: var(--track); }
 .heat i.full { background: var(--grad-b); }
@@ -776,7 +789,6 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .ghabit.done .txt b { text-decoration: line-through; }
 .ring-num { font-size: 10.5px; font-weight: 800; }
 .ring-tick { color: var(--grad-b); }
-.ghabit .row-menu { right: 0; }
 .blk-habits .group-head { margin-top: 6px; }
 .blk-habits .empty { padding: 8px 0 12px; }
 .ghabit-list .chain-link { margin: -5px 0 -5px 18px; }
@@ -861,15 +873,15 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .game-tiles button, .note-card, .stat { border-radius: 20px; }
 .btn-plain, .btn-glass, .add-bar { background: var(--glass-fill-sm); }
 /* Acilir menuler ve hatirlatma penceresi: cam ama yazi net okunsun diye neredeyse opak */
-.menu, .row-menu, .reminder-pop {
+.menu, .reminder-pop {
   background: var(--glass-shine), var(--glass-sheet);
   -webkit-backdrop-filter: blur(30px) saturate(1.6);
   backdrop-filter: blur(30px) saturate(1.6);
   border: 1px solid var(--glass-border);
 }
-.menu, .row-menu { border-radius: 18px; }
+.menu { border-radius: 18px; }
 @media (prefers-reduced-transparency: reduce) {
-  .game-tiles button, .note-card, .stat, .btn-plain, .btn-glass, .add-bar, .menu, .row-menu, .reminder-pop { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .game-tiles button, .note-card, .stat, .btn-plain, .btn-glass, .add-bar, .menu, .reminder-pop { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
 /* ---- Arka plan paleti (features/appearance/PaletteSheet.jsx) ---- */

@@ -1,6 +1,8 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
-import { activityApi, dayApi, focusTestApi, habitApi } from '../../core/api.js';
+import { activityApi, circleApi, classApi, dayApi, focusTestApi, habitApi } from '../../core/api.js';
+import { wordsFor } from '../classes/groupTypes.js';
+import { ClassTile, FriendTile } from '../friends/GroupTiles.jsx';
 import { useQuery } from '../../core/useQuery.js';
 import { play } from '../../core/sound.js';
 import { usePrefs } from '../../core/PrefsContext.jsx';
@@ -10,7 +12,7 @@ import { Sf } from '../../ui/sf.jsx';
 import { ICONS, dayTitle, isCounter, isShield, isSuccess, stepOf, todaySubtitle, unitOf } from '../habits/habitMeta.js';
 import { PROGRAM_DAYS, programState } from '../calm/programData.js';
 import PageHeader from './PageHeader.jsx';
-import { AddSheet, DEFAULT_LAYOUT, EditControls, TodayGrid, WIDGETS, move, resizable, projectIdOf, projectWidget, sizeOf, widgetOf, widgetOn } from './todayLayout.jsx';
+import { AddSheet, DEFAULT_LAYOUT, EditControls, TodayGrid, WIDGETS, move, resizable, groupIdOf, groupWidget, projectIdOf, projectWidget, sizeOf, widgetOf, widgetOn } from './todayLayout.jsx';
 import {
   CravingBlock,
   FriendsBlock,
@@ -32,16 +34,17 @@ const EVENING_HOUR = 20; // "Gunu degerlendir" bu saatten sonra gorunur
 const LAYOUT_CACHE = 'halka.todayLayout'; // duzenin cihazdaki kopyasi (kullanici kimligiyle)
 
 // ---- Aliskanlik satiri: ikon kutusu + ad + alt yazi + ilerleme halkasi ----
-// Halkaya dokun: adim kadar ilerle (tamamsa sifirla, "Geri al" ile). Uzun bas: deger gir (sayili) / secenekler.
-function HabitRow({ h, menuOpen, onMenu, onTap, onLong, onFull, onMini, onReset, onArchive, chainTo }) {
+// Halkaya dokun: adim kadar ilerle; sayili aliskanlik hedefi asinca da saymaya devam eder, digerleri
+// tamamsa sifirlanir ("Geri al" ile). Ada dokunmak ya da satira uzun basmak secenekleri acar.
+function HabitRow({ h, menuOpen, onMenu, onTap, onLong, onFull, onMini, onValue, onReset, onArchive, chainTo }) {
   const done = isSuccess(h.log);
   const counter = isCounter(h);
   const value = progressOf(h);
   const press = useRef({ timer: null, fired: false });
-  const tapLabel = done
-    ? `${h.name} tamamlandı, sıfırla`
-    : counter
-      ? `${h.name}, ${h.log?.value ?? 0} / ${h.target}, ilerlet`
+  const tapLabel = counter
+    ? `${h.name}, ${h.log?.value ?? 0} / ${h.target}${done ? ', tamamlandı' : ''}, ilerlet`
+    : done
+      ? `${h.name} tamamlandı, sıfırla`
       : isShield(h)
         ? `${h.name}: bugün başardım`
         : `${h.name} tamamla`;
@@ -55,62 +58,66 @@ function HabitRow({ h, menuOpen, onMenu, onTap, onLong, onFull, onMini, onReset,
     }, LONG_PRESS_MS);
   };
   const up = () => clearTimeout(press.current.timer);
-  const click = () => {
-    if (press.current.fired) return; // uzun basis zaten islendi
-    onTap();
+  // Uzun basis zaten islendiyse parmak kalkinca gelen tiklama yok sayilir
+  const click = (action) => () => {
+    if (press.current.fired) press.current.fired = false;
+    else action();
+  };
+  const pressProps = {
+    onPointerDown: down,
+    onPointerUp: up,
+    onPointerLeave: up,
+    onPointerCancel: up,
+    onContextMenu: (e) => e.preventDefault(),
   };
 
   return (
     <>
-      <div className={`ghabit ${done ? 'done' : ''}`} style={{ zIndex: menuOpen ? 20 : 'auto' }}>
+      <div className={`ghabit ${done ? 'done' : ''}`}>
         <span className="ic-box" style={{ '--c': h.color }}>
           <Sf name={ICONS[h.icon]} size={20} />
         </span>
-        <button className="txt" onClick={onMenu} aria-label={`${h.name} seçenekleri`}>
+        <button className="txt" onClick={click(onMenu)} {...pressProps} aria-label={`${h.name} seçenekleri`}>
           <b>{h.name}</b>
-          <span>{done ? 'tamamlandı' : todaySubtitle(h, h.log)}</span>
+          <span>{done && !counter ? 'tamamlandı' : todaySubtitle(h, h.log)}</span>
         </button>
-        <button
-          className="tap"
-          onClick={click}
-          onPointerDown={down}
-          onPointerUp={up}
-          onPointerLeave={up}
-          onPointerCancel={up}
-          onContextMenu={(e) => e.preventDefault()}
-          aria-label={tapLabel}
-        >
+        <button className="tap" onClick={click(onTap)} {...pressProps} aria-label={tapLabel}>
           <ProgressRing value={value} size={40} stroke={5}>
             {done ? <Sf name="checkmark" size={16} stroke={3} className="ring-tick" /> : counter ? <span className="ring-num">{pctLabel(value)}</span> : null}
           </ProgressRing>
         </button>
-        {menuOpen && (
-          <>
-            <button className="click-away" aria-label="Menüyü kapat" onClick={onMenu} />
-            <div className="row-menu" role="menu">
-              <button role="menuitem" className="strong" onClick={onFull}>
-                Yaptım
-              </button>
-              {h.kind === 'build' && (
-                <button role="menuitem" onClick={onMini}>
-                  Kolay Halini Yaptım
-                </button>
-              )}
-              {counter && (h.log?.value > 0 || done) && (
-                <button role="menuitem" onClick={onReset}>
-                  Sıfırla
-                </button>
-              )}
-              <Link role="menuitem" to={`/aliskanlik/${h.id}/duzenle`}>
-                Düzenle
-              </Link>
-              <button role="menuitem" className="danger" onClick={onArchive}>
-                Arşivle
-              </button>
-            </div>
-          </>
-        )}
       </div>
+      {menuOpen && (
+        // Alttan acilan pencere: satirin yanindaki menu alttaki kutularin arkasinda kaliyordu
+        <Sheet title={h.name} action="Vazgeç" onClose={onMenu}>
+          <div className="list-card" style={{ background: 'var(--field)' }}>
+            <button className="list-row" onClick={onFull}>
+              <b>Yaptım</b>
+            </button>
+            {h.kind === 'build' && (
+              <button className="list-row" onClick={onMini}>
+                Kolay Halini Yaptım
+              </button>
+            )}
+            {counter && (
+              <button className="list-row" onClick={onValue}>
+                Miktarı Gir
+              </button>
+            )}
+            {(done || (counter && h.log?.value > 0)) && (
+              <button className="list-row" onClick={onReset}>
+                Sıfırla
+              </button>
+            )}
+            <Link className="list-row" to={`/aliskanlik/${h.id}/duzenle`}>
+              Düzenle
+            </Link>
+            <button className="list-row" style={{ color: 'var(--red)' }} onClick={onArchive}>
+              Arşivle
+            </button>
+          </div>
+        </Sheet>
+      )}
       {chainTo && <div className="chain-link" aria-hidden="true" style={{ background: `linear-gradient(180deg, ${h.color}, ${chainTo})` }} />}
     </>
   );
@@ -144,7 +151,7 @@ function BlockMenuSheet({ title, index, count, size, canResize, onMove, onResize
 // Halka ortasindaki yuzde (yer darsa yalnizca sayi)
 const pctLabel = (v) => `${Math.round(v * 100)}`;
 
-// Sayili aliskanliga deger girme (halkaya uzun basinca)
+// Sayili aliskanliga deger girme (menudeki "Miktarı Gir")
 function ValueSheet({ h, onSave, onClose }) {
   const [text, setText] = useState(String(h.log?.value ?? 0));
   const n = Number(text.replace(',', '.'));
@@ -368,6 +375,9 @@ export default function TodayPage() {
   // Eklenebilecek ve eklenmis ortak projeler (Arkadaslar modulu kapaliysa istek gitmez)
   const friendsOn = p.modFriends !== false;
   const { data: projectData, error: projectError } = useQuery(friendsOn ? 'activities' : 'activities:off', () => (friendsOn ? activityApi.list() : Promise.resolve({ activities: [] })));
+  // Eklenebilecek ve eklenmis gruplar; arkadas gruplari istegi Cember kutusuyla ortaktir
+  const { data: circleData, error: circleError } = useQuery(friendsOn ? 'groups' : 'groups:off', () => (friendsOn ? circleApi.groups() : Promise.resolve({ groups: [] })));
+  const { data: classData, error: classError } = useQuery(friendsOn ? 'classes' : 'classes:off', () => (friendsOn ? classApi.list() : Promise.resolve({ classes: [] })));
   const news = useOutletContext(); // arkadaslardan gelenler (TabsLayout)
   // "Bugun'u duzenle" ayari ve modul birlikte acik olmali
   const prefs = {
@@ -421,7 +431,7 @@ export default function TodayPage() {
     const completes = isSuccess(next) && !isSuccess(prev);
     const ringFull = completes && data.habits.every((x) => x.id === h.id || isSuccess(x.log));
     if (completes) navigator.vibrate?.(20); // aliskanlik tamamlandi: kisa titresim
-    play(ringFull ? 'ringFull' : completes ? 'done' : isSuccess(prev) || (next.value ?? 0) < (prev?.value ?? 0) ? 'undo' : 'tap');
+    play(ringFull ? 'ringFull' : completes ? 'done' : (isSuccess(prev) && !isSuccess(next)) || (next.value ?? 0) < (prev?.value ?? 0) ? 'undo' : 'tap');
     try {
       const saved = await sendLog(h.id, { day: data.day, ...next });
       if (!isLatest()) return; // arkadan yeni dokunus geldi; ekrani o belirler
@@ -444,16 +454,17 @@ export default function TodayPage() {
 
   const onTap = (h) => {
     const value = h.log?.value ?? 0;
-    // Sayili aliskanlik: her dokunus ekler; hedef dolunca "tamamlandi" olur ama sayim surer
-    // Tamamlanmis aliskanliga dokunmak sifirlar ("Geri al" ile geri alinir)
-    if (isSuccess(h.log)) return saveLog(h, { value: 0, status: null }, `${h.name} sıfırlandı`);
+    // Sayili aliskanlik: her dokunus ekler; hedef dolunca "tamamlandi" olur ama sayim surer (30 / 20).
+    // Sifirlamak icin menudeki "Sifirla" ya da "Miktarı Gir"; yeni gun zaten 0'dan baslar.
     if (isCounter(h)) {
       const n = +(value + stepOf(h)).toFixed(1);
       const full = n >= h.target;
-      const status = full ? 'done' : h.log?.status === 'mini' ? 'mini' : null;
-      const msg = full ? `${h.name} tamamlandı · ${n} / ${h.target}` : `+${stepOf(h)} ${unitOf(h)} · ${n} / ${h.target}`;
+      const status = full ? 'done' : (h.log?.status ?? null); // tamamlanmis olan eklemeyle geri acilmaz
+      const msg = full && !isSuccess(h.log) ? `${h.name} tamamlandı · ${n} / ${h.target}` : `+${stepOf(h)} ${unitOf(h)} · ${n} / ${h.target}`;
       return saveLog(h, { value: n, status }, msg);
     }
+    // Digerlerinde tamamlanmisa dokunmak isareti kaldirir ("Geri al" ile geri alinir)
+    if (isSuccess(h.log)) return saveLog(h, { value: 0, status: null }, `${h.name} sıfırlandı`);
     if (isShield(h)) return saveLog(h, { value, status: 'done' }, 'Bugün başardın');
     saveLog(h, { value, status: 'done' }, `${h.name} tamamlandı`);
   };
@@ -531,17 +542,24 @@ export default function TodayPage() {
   const ids = custom ? saved.layout : DEFAULT_LAYOUT;
   const projects = projectData?.activities ?? [];
   const projectOf = (id) => projects.find((a) => a.id === projectIdOf(id));
-  const titleOf = (id) => projectOf(id)?.title ?? widgetOf(id).title;
+  const circleOf = (id) => circleData?.groups.find((g) => g.id === groupIdOf(id));
+  const classOf = (id) => classData?.classes.find((c) => c.id === groupIdOf(id));
+  const groupsLoaded = Boolean(circleData && classData);
+  const titleOf = (id) => projectOf(id)?.title ?? circleOf(id)?.name ?? classOf(id)?.name ?? widgetOf(id).title;
   // Proje karti: liste inene kadar yer tutar; proje bittiyse ya da liste alinamadiysa (or. gruptan ayrilinca) gizlenir
   const shown = (id) => {
     if (!widgetOn(p, id)) return false;
+    if (groupIdOf(id)) return Boolean(circleOf(id) || classOf(id)) || (!groupsLoaded && !circleError && !classError);
     if (!projectIdOf(id)) return true;
     return projectData ? projectOf(id)?.status === 'active' : !projectError;
   };
   const layout = ids.filter(shown);
   // Gosterilmeyen kutular duzende saklanir: modul acilinca ya da proje yeniden acilinca donerler.
   // Kaldirilmis kutular ve silinmis projeler bir sonraki kayitta duzenden duser.
-  const gone = (id) => !widgetOf(id) || (friendsOn && projectData && projectIdOf(id) && !projectOf(id));
+  const gone = (id) =>
+    !widgetOf(id) ||
+    (friendsOn && projectData && projectIdOf(id) && !projectOf(id)) ||
+    (friendsOn && groupsLoaded && groupIdOf(id) && !circleOf(id) && !classOf(id));
   const hidden = custom ? ids.filter((id) => !shown(id) && !gone(id)) : [];
   const editItems = layout;
   // Gunu degerlendir aksam cikar; bugun zaten kaydedildiyse kalir. Duzenlerken hep gorunur ki tasinabilsin.
@@ -553,8 +571,8 @@ export default function TodayPage() {
   const saveLayout = (next) => updatePrefs({ todayLayout: [...next, ...hidden] });
   const resize = (id) => {
     if (!resizable(id)) return;
-    // Duzende olmayan projelerin boyutu birikmesin
-    const kept = Object.entries(sizes ?? {}).filter(([x]) => !projectIdOf(x) || ids.includes(x));
+    // Duzende olmayan projelerin ve gruplarin boyutu birikmesin
+    const kept = Object.entries(sizes ?? {}).filter(([x]) => !(projectIdOf(x) || groupIdOf(x)) || ids.includes(x));
     updatePrefs({ todaySizes: { ...Object.fromEntries(kept), [id]: sizeOf(sizes, id) === 'small' ? 'wide' : 'small' } });
     play('tap');
   };
@@ -577,6 +595,13 @@ export default function TodayPage() {
   };
   const addable = [
     ...Object.keys(WIDGETS).map((id) => ({ id, ...WIDGETS[id] })),
+    ...(circleData?.groups ?? []).map((g) => ({
+      ...widgetOf(groupWidget(g.id)),
+      id: groupWidget(g.id),
+      title: g.name ?? 'Arkadaş grubu',
+      desc: g.name ? 'Arkadaş grubu' : g.members.filter((m) => !m.me).map((m) => m.name).join(', ') || 'Henüz kimse yok',
+    })),
+    ...(classData?.classes ?? []).map((c) => ({ ...widgetOf(groupWidget(c.id)), id: groupWidget(c.id), title: c.name, desc: wordsFor(c.type).label })),
     ...projects.filter((a) => a.status === 'active').map((a) => ({ ...widgetOf(projectWidget(a.id)), id: projectWidget(a.id), title: a.title })),
   ].filter((w) => widgetOn(p, w.id) && !editItems.includes(w.id));
   const canAdd = addable.length > 0;
@@ -729,7 +754,11 @@ export default function TodayPage() {
                         menuOpen={menu === h.id}
                         onMenu={() => setMenu(menu === h.id ? null : h.id)}
                         onTap={() => onTap(h)}
-                        onLong={() => (isCounter(h) ? setValueFor(h.id) : setMenu(h.id))}
+                        onLong={() => setMenu(h.id)}
+                        onValue={() => {
+                          setMenu(null);
+                          setValueFor(h.id);
+                        }}
                         onFull={() => saveLog(h, { value: isCounter(h) ? Math.max(h.target, h.log?.value ?? 0) : h.log?.value ?? 0, status: 'done' }, `${h.name} tamamlandı`)}
                         onReset={() => saveLog(h, { value: 0, status: null }, `${h.name} sıfırlandı`)}
                         onMini={() => saveLog(h, { value: h.log?.value ?? 0, status: 'mini' }, `${h.name}: kolay hali yapıldı`)}
@@ -822,7 +851,11 @@ export default function TodayPage() {
             items={editing ? editItems : visibleItems}
             editing={editing}
             titleOf={titleOf}
-            renderBlock={(id, wide) => (projectIdOf(id) ? <ProjectBlock a={projectOf(id)} /> : typeof blocks[id] === 'function' ? blocks[id](wide) : blocks[id])}
+            renderBlock={(id, wide) => {
+              if (projectIdOf(id)) return <ProjectBlock a={projectOf(id)} />;
+              if (groupIdOf(id)) return circleOf(id) ? <FriendTile g={circleOf(id)} /> : classOf(id) ? <ClassTile c={classOf(id)} /> : <GlassCard className="blk" />;
+              return typeof blocks[id] === 'function' ? blocks[id](wide) : blocks[id];
+            }}
             onStartEdit={() => setEditing(true)}
             sizes={sizes}
             onChange={saveLayout}

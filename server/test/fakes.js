@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { Habit } from '../src/domain/Habit.js';
 import { User } from '../src/domain/User.js';
 import { todayIn } from '../src/domain/dates.js';
+import { FREE_MAX_GROUPS, FREE_MAX_MEMBERS } from '../src/domain/Classroom.js';
 
 export const TZ = 'Europe/Istanbul';
 
@@ -250,6 +251,115 @@ export function makeHabits() {
     },
     async repairsInMonth(userId, month) {
       return [...notes.values()].filter((n) => n.userId === userId && n.repaired && n.day.startsWith(month)).length;
+    },
+  };
+}
+
+// Bellekte calisan grup deposu (PgClassRepository ile ayni sozlesme).
+// closed: elle kilitlenen gruplar. paid: Grup Paketi acik olan kullanicilar.
+// Acik olma kurali SQL'deki gibi: kuranin paketi var ya da grup ucretsiz sinirin (1 grup, 10 uye) icinde.
+export function makeClasses(names = {}, closed = new Set(), paid = new Set()) {
+  const classes = []; // { id, name, code, type, ownerId, shareReports }
+  const members = []; // { circleId, userId, role }
+  let n = 0;
+  const count = (f) => members.filter(f).length;
+  const memberCount = (c) => count((m) => m.circleId === c.id && m.userId !== c.ownerId);
+  const owned = (userId) => classes.filter((c) => c.ownerId === userId).length;
+  const open = (c) =>
+    !closed.has(c.id) && (paid.has(c.ownerId) || (owned(c.ownerId) <= FREE_MAX_GROUPS && memberCount(c) <= FREE_MAX_MEMBERS));
+  const byId = (id) => classes.find((x) => x.id === id);
+  return {
+    allClasses: classes,
+    allMembers: members,
+    closed,
+    paid,
+    isOpen: async (circleId) => Boolean(byId(circleId)) && open(byId(circleId)),
+    roleIn: async (circleId, userId) => members.find((m) => m.circleId === circleId && m.userId === userId)?.role ?? null,
+    members: async (circleId) =>
+      members
+        .filter((m) => m.circleId === circleId)
+        .sort((a, b) => (a.role === b.role ? 0 : a.role === 'teacher' ? -1 : 1))
+        .map((m) => ({ userId: m.userId, name: names[m.userId] ?? m.userId, role: m.role, owner: byId(circleId)?.ownerId === m.userId })),
+    get: async (circleId) => {
+      const c = byId(circleId);
+      return c ? { ...c, open: open(c), paid: paid.has(c.ownerId), students: memberCount(c) } : null;
+    },
+    listFor: async (userId) =>
+      members
+        .filter((m) => m.userId === userId)
+        .map((m) => {
+          const c = byId(m.circleId);
+          return { id: c.id, name: c.name, code: c.code, type: c.type, role: m.role, owner: c.ownerId === userId, open: open(c), students: memberCount(c) };
+        }),
+    create: async (userId, { name, code, type, shareReports }, maxGroups) => {
+      if (classes.some((c) => c.code === code)) throw Object.assign(new Error('dup'), { code: '23505' });
+      if (owned(userId) >= maxGroups) return null;
+      const id = `k${++n}`;
+      classes.push({ id, name, code, type, ownerId: userId, shareReports });
+      members.push({ circleId: id, userId, role: 'teacher' });
+      return id;
+    },
+    join: async (codes, userId, { maxFree, maxPaid, maxGroups }) => {
+      const c = classes.find((x) => codes.includes(x.code));
+      if (!c) return { result: 'invalid' };
+      if (!open(c)) return { result: 'locked' };
+      if (members.some((m) => m.circleId === c.id && m.userId === userId)) return { result: 'member' };
+      if (memberCount(c) >= (paid.has(c.ownerId) ? maxPaid : maxFree)) return { result: 'full', paid: paid.has(c.ownerId) };
+      if (count((m) => m.userId === userId && byId(m.circleId).ownerId !== userId) >= maxGroups) return { result: 'limit' };
+      members.push({ circleId: c.id, userId, role: 'student' });
+      return { result: 'ok', id: c.id, name: c.name };
+    },
+    setCode: async (circleId, code) => {
+      if (classes.some((c) => c.code === code)) throw Object.assign(new Error('dup'), { code: '23505' });
+      byId(circleId).code = code;
+    },
+    // Kuranin rolu degismez
+    setRole: async (circleId, userId, role) => {
+      const m = members.find((x) => x.circleId === circleId && x.userId === userId && byId(circleId).ownerId !== userId);
+      if (!m) return false;
+      m.role = role;
+      return true;
+    },
+    removeMember: async (circleId, userId, { managers = false } = {}) => {
+      const i = members.findIndex(
+        (m) => m.circleId === circleId && m.userId === userId && byId(circleId).ownerId !== userId && (managers || m.role === 'student'),
+      );
+      if (i < 0) return false;
+      members.splice(i, 1);
+      return true;
+    },
+    update: async (circleId, patch) => {
+      Object.assign(byId(circleId), patch);
+    },
+    remove: async (circleId) => {
+      classes.splice(classes.findIndex((c) => c.id === circleId), 1);
+      for (let i = members.length - 1; i >= 0; i--) if (members[i].circleId === circleId) members.splice(i, 1);
+    },
+  };
+}
+
+// Bellekte calisan paket deposu (PgPackageRepository ile ayni sozlesme).
+// owners: Grup Paketi suresiz acik olan kullanicilar
+export function makePackages(owners = []) {
+  const grants = new Map(owners.map((u) => [`${u}|classroom`, { expiresAt: null }]));
+  const codes = []; // { hash, pkg, seats, used, days, validUntil, revoked, users: Set }
+  return {
+    grants,
+    codes,
+    get: async (userId) =>
+      [...grants].filter(([k]) => k.startsWith(`${userId}|`)).map(([k, v]) => ({ pkg: k.split('|')[1], expiresAt: v.expiresAt })),
+    redeem: async (hash, userId, decide) => {
+      const c = codes.find((x) => x.hash === hash);
+      if (!c || c.revoked || (c.validUntil && c.validUntil <= new Date())) return { result: 'invalid' };
+      if (c.users.has(userId)) return { result: 'used' };
+      if (c.used >= c.seats) return { result: 'full' };
+      const k = `${userId}|${c.pkg}`;
+      const next = decide(grants.has(k) ? grants.get(k).expiresAt : undefined, c.days);
+      if (next === false) return { result: 'noextend', pkg: c.pkg };
+      grants.set(k, { expiresAt: next });
+      c.used++;
+      c.users.add(userId);
+      return { result: 'ok', pkg: c.pkg, expiresAt: next };
     },
   };
 }

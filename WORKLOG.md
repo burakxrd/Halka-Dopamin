@@ -22,6 +22,40 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 
 ---
 
+## 2026-12-14 Pazartesi — Yiğit (Birden fazla grup)
+
+- Alttaki "Arkadaşlar" sekmesinin adı "Gruplar" oldu. Her grup, Bugün ekranındaki gibi ayrı bir kutu; kutuya dokununca o grubun ekranı açılıyor.
+- Artık birden fazla arkadaş grubunda olunabiliyor (en fazla 5). Yeni kurulan gruba ad veriliyor. Dürtme, ortak projeler, oyunlar ve gizlilik ayarı her grupta ayrı.
+- Yeni grup, "+" işaretli "Grup ekle" kutusundan kuruluyor. Arkadaş grubu herkese açık; Sınıf, İş ekibi, Kurs ve Topluluk kilitli görünüyor ve Grup Paketi istiyor.
+- Paketsiz 1 ücretsiz sınıf/ekip kurma hakkı kalktı. Daha önce ücretsiz kurulmuş gruplar açık kalıyor, kodla katılmak da ücretsiz.
+- Bugün'deki Çember kutusu bütün arkadaş gruplarını birlikte gösteriyor. İstersen her grubu Bugün ekranına ayrı bir kutu olarak da ekleyebiliyorsun: "Düzenle"ye, sonra artıya bas.
+- Arkadaş grubunun adını gruptaki herkes, grup ekranındaki kalem düğmesinden değiştirebiliyor. Sınıf, ekip, kurs ve toplulukta adı yöneticiler Ayarlar'dan değiştiriyor.
+
+## 2026-12-14 Pazartesi — Yiğit (Gruplar)
+
+- "Sınıflarım" artık "Gruplarım": yalnızca öğretmenler değil herkes grup kurabiliyor. Kurarken tür seçiliyor (Sınıf, İş ekibi, Kurs veya koçluk, Topluluk veya kulüp) ve ekrandaki kelimeler ona göre değişiyor: sınıfta öğretmen, ders ve ödev; iş ekibinde yönetici, proje ve görev.
+- Ücretsiz planda herkes 1 grup kurup 10 üye alabiliyor. "Sınıf Paketi"nin adı "Grup Paketi" oldu; açılınca 10 gruba ve grup başına 100 üyeye çıkılıyor. Eski lisans kodları, açık paketler ve eski sınıf kodları çalışmaya devam ediyor.
+- Bir grubun birden fazla yöneticisi olabiliyor. Yetkiyi grubu kuran kişi veriyor ve alıyor; grubu da yalnızca o silebiliyor.
+- Her grupta "Üyeler birbirini görsün" ayarı var. Sınıf ve kursta kapalı başlıyor (teslimleri yalnızca yöneticiler görüyor), iş ekibi ve toplulukta açık.
+- Paketi biten kişinin grupları silinmiyor, yalnızca okunabilir kalıyor; ücretsiz sınıra inince ya da paket yenilenince yeniden açılıyor.
+
+## 2026-12-14 Pazartesi — Yiğit (Sınıflar)
+
+- Sınıflar artık ayrı satılan bir ek paket: "Sınıf Paketi". Paket açılmadıkça uygulama eskisi gibi; Arkadaşlar ekranındaki "Sınıflarım" kilitli görünüyor ve dokununca paketi anlatıyor. Öğretmen kurumdan aldığı lisans koduyla paketi açıp sınıf kuruyor; öğrenciler öğretmenin verdiği sınıf koduyla ücretsiz katılıyor. Profil'de yeni "Paketler" bölümü paketin durumunu ve bitiş tarihini gösteriyor; paketi biten öğretmenin sınıfı silinmiyor, yalnızca okunabilir kalıyor.
+- Öğretmen sınıf sayfasında katılma kodunu görüyor, paylaşıyor ya da yeniliyor; öğrencileri görüyor ve çıkarabiliyor. Sınıfı silmeden ve öğrenci çıkarmadan önce neyin kaybolacağını söyleyen onay çıkıyor.
+- Sınıfta ders açılıyor; derste öğretmen ödev veriyor (istersen teslim günüyle) ve her ödevde "12/28 teslim" gibi kimin teslim edip kimin etmediğini görüyor.
+- Öğrenci ödevi "Teslim Et" ile yazıyla ve isteğe göre fotoğrafla teslim ediyor; diğer öğrencilerin teslimlerini görmüyor. Sınırlar: sınıfta en fazla 40 öğrenci, en fazla 10 sınıfta öğretmen, 5 sınıfta öğrenci. Dürtme, oyun ve alışkanlıklar sınıflara girmiyor; arkadaş grubu eskisi gibi.
+- Sıradakine not: lisans kodları sunucuda `npm run license -- create --seats 30 --days 365 --label "Kurum adı"` ile üretilir (kodlar yalnızca o an gösterilir); `list` ve `revoke` da var.
+
+## 2026-12-14 Pazartesi — Yiğit
+
+- Ortak projede yapılacak bir işi bitirince işin metni artık paylaşımda alıntı olarak duruyor; altına kendi notunu ("sorun çözüldü" gibi) yazıyorsun. Metni silip baştan yazmak gerekmiyor, not boş da bırakılabiliyor. Paylaşım bildirimi de kısaldı: yalnızca kimin hangi projeye ekleme yaptığı yazıyor. Eski paylaşımlar olduğu gibi kaldı.
+- Ortak projelerde ilerleme çubuğu ve "0 / 1 iş bitti" yazısı kalktı. Yerine tek satırlık özet geldi: "19 paylaşım · Son paylaşım: Bugün". Bugün ve Arkadaşlar ekranındaki proje kartlarında da aynısı yazıyor. Açık iş sayısı artık Yapılacaklar başlığının yanında.
+- Ortak projede bir işi kimin yapacağını artık isim rozetine dokunarak seçiyorsun; "Değiştir" yazısı kalktı. Boştaki işte rozet "Ata" yazıyor, "Üstlen" yanında duruyor.
+- Ortak projede kendi paylaşımındaki "Düzenle" ve "Sil" artık "⋯" düğmesinin altında. Yeni fikir yazma kutusu da Yapılacaklar listesinden ayrıldı; liste boşsa bunu söylüyor.
+- Sayılı alışkanlıklarda (tekrar, dakika gibi) hedef dolduktan sonra da saymaya devam edebiliyorsun: 30 / 20, 35 / 20 gibi. Önceden tekrar dokununca sıfırlanıyordu. Ertesi gün yine 0'dan başlıyor. Yanlış dokunduysan "Geri al", sıfırlamak için alışkanlığa uzun basıp "Sıfırla". Uzun basınca artık bütün seçenekler açılıyor, miktarı elle yazmak da orada.
+- Alışkanlık seçenekleri artık ekranın altından açılıyor. Önceden alttaki kutuların arkasında kalabiliyordu, "Sıfırla" ve "Arşivle"ye basılamıyordu.
+
 ## 2026-12-13 Pazar — Burak
 
 - Arkadaş grubunda ara veren birinin o gün işlerini kapatıp kapatmadığı artık diğerlerine gitmiyor; "bugün halkasını kapattı" sayısına da girmiyor.

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { makeCircleUseCases } from '../src/application/circle/circleUseCases.js';
 import { Habit } from '../src/domain/Habit.js';
 import { todayIn } from '../src/domain/dates.js';
-import { INVITE_MAX_OPEN, POKE_MESSAGE_MAX } from '../src/domain/Circle.js';
+import { CIRCLE_MAX_PER_USER, CIRCLE_NAME_MAX, INVITE_MAX_OPEN, POKE_MESSAGE_MAX } from '../src/domain/Circle.js';
 import { TZ, makeHabits } from './fakes.js';
 
 const ME = 'u1';
@@ -27,11 +27,12 @@ const setup = async ({ paused = [] } = {}) => {
   }
   const members = [ME, FRIEND, LAZY].map((userId) => ({ userId, name: `${userId} Soyad`, avatarKey: userId === FRIEND ? 'k2' : null, paused: paused.includes(userId), notifyStruggle: true }));
   const avatars = { [FRIEND]: 'data:image/jpeg;base64,AAAA' };
-  const membership = { circleId: 'c1', paused: false, notifyStruggle: true, shareHabits: true };
+  const membership = { circleId: 'c1', name: 'Ev', paused: false, notifyStruggle: true, shareHabits: true };
   const circles = {
-    membershipOf: async () => (perMember.membershipOf++, membership),
+    membershipOf: async (_u, id) => (perMember.membershipOf++, id == null || id === 'c1' ? membership : null),
+    sharedCircle: async (a, b) => ([a, b].every((id) => members.some((p) => p.userId === id)) ? 'c1' : null),
     members: async () => (perMember.members++, members),
-    membershipWithMembers: async (userId) => (members.some((p) => p.userId === userId) ? { membership, members } : null),
+    membershipWithMembers: async (userId, id) => ((id == null || id === 'c1') && members.some((p) => p.userId === userId) ? { membership, members } : null),
     supportsOn: async () => [{ from: FRIEND, to: ME }],
     activityOn: async () => [],
     unseenPokes: async () => [],
@@ -39,7 +40,7 @@ const setup = async ({ paused = [] } = {}) => {
     invites: [],
     countMembers: async () => members.length,
     createInvite: async (circleId, userId, code, expiresAt, maxOpen) => circles.invites.push({ circleId, userId, code, maxOpen }),
-    memberAvatar: async (circleId, userId) => (circleId === 'c1' && members.some((p) => p.userId === userId) ? (avatars[userId] ?? null) : null),
+    memberAvatar: async (userId, id) => ([userId, id].every((x) => members.some((p) => p.userId === x)) ? (avatars[id] ?? null) : null),
   };
   const cravings = {
     notifiedOn: async () => (perMember.notifiedOn++, false),
@@ -174,6 +175,7 @@ test('durtme bildirimi: Geri durt eylemi ve gonderen bilgisi tasir', async () =>
   await new Promise((r) => setImmediate(r));
   assert.equal(sent[0].tag, 'poke');
   assert.equal(sent[0].from, ME);
+  assert.equal(sent[0].url, '/arkadaslar/grup/c1'); // dokununca o grup acilir
   assert.deepEqual(sent[0].actions, [{ action: 'poke-back', title: 'Geri dürt' }]);
 });
 
@@ -194,4 +196,69 @@ test('durtme: 30 dakika dolmadan tekrar durtulemez', async () => {
   circles.poke = async () => null;
   const circle = makeCircleUseCases({ circles, habits: makeHabits(), cravings: {}, timezone: TZ });
   await assert.rejects(circle.poke(ME, { to: FRIEND }), /az önce dürttün/);
+});
+
+// ---- Birden fazla arkadas grubu ----
+const groupCode = (c) => (e) => e.code === c;
+
+test('arkadas grubu: istenen grup gelir, uyesi olunmayan grup gorunmez ve degistirilemez', async () => {
+  const { circle } = await setup();
+  const { circle: c } = await circle.get(ME, 'c1');
+  assert.deepEqual([c.id, c.name], ['c1', 'Ev']);
+  assert.deepEqual(await circle.get(ME, 'baska'), { circle: null });
+  await assert.rejects(circle.newInvite(ME, { circleId: 'baska' }), groupCode('NOT_FOUND'));
+  await assert.rejects(circle.updateMe(ME, { circleId: 'baska', paused: true }), groupCode('NOT_FOUND'));
+  await assert.rejects(circle.leave(ME, 'baska'), groupCode('NOT_FOUND'));
+});
+
+test('arkadas grubu: sinir ve ad kurallari; ad vermeyen eski istemci de kurabilir', async () => {
+  const { circles } = await setup();
+  const made = [];
+  circles.createCircle = async (userId, name, max) => (made.length >= max ? null : `g${made.push({ userId, name })}`);
+  const circle = makeCircleUseCases({ circles, habits: makeHabits(), cravings: {}, timezone: TZ });
+
+  const first = await circle.create(ME);
+  assert.equal(first.id, 'g1');
+  assert.match(first.code, /^HLK-/);
+  assert.equal(made[0].name, null);
+  await assert.rejects(circle.create(ME, { name: ' a ' }), groupCode('VALIDATION'));
+  await assert.rejects(circle.create(ME, { name: 'a'.repeat(CIRCLE_NAME_MAX + 1) }), groupCode('VALIDATION'));
+  await circle.create(ME, { name: '  Ev   arkadaşları ' });
+  assert.equal(made[1].name, 'Ev arkadaşları');
+  while (made.length < CIRCLE_MAX_PER_USER) await circle.create(ME, { name: 'a'.repeat(CIRCLE_NAME_MAX) });
+  await assert.rejects(circle.create(ME, { name: 'Bir fazla' }), groupCode('TOO_MANY'));
+});
+
+test('gruplar ozeti: her grubun uyeleri, halkasini kapatanlar ve durtenler; uye basina sorgu yok', async () => {
+  const { circle, circles, perMember } = await setup();
+  const person = (userId) => ({ userId, name: `${userId} Soyad`, avatarKey: null });
+  circles.groupsOf = async (u) =>
+    u === ME ? [{ id: 'c1', name: 'Ev', members: [ME, FRIEND].map(person) }, { id: 'c2', name: null, members: [ME, LAZY].map(person) }] : [];
+  circles.unseenPokes = async () => [{ userId: LAZY, name: 'Ece Ak' }];
+  circles.supportersOf = async () => 2;
+  const r = await circle.groups(ME);
+  assert.deepEqual(r.groups.map((g) => [g.id, g.name, g.closedCount, g.pokes]), [['c1', 'Ev', 1, []], ['c2', null, 1, ['Ece']]]);
+  assert.deepEqual(r.groups[0].members.map((m) => [m.name, m.me, m.closedToday, m.pokedByMe]), [['u1', true, true, false], ['u2', false, false, true]]);
+  assert.deepEqual([r.supportReceived, r.max], [2, CIRCLE_MAX_PER_USER]);
+  assert.deepEqual([perMember.list, perMember.successLogs], [0, 0]);
+  assert.deepEqual((await circle.groups('yabanci')).groups, []);
+});
+
+test('durtme ve destek: ortak grubu olmayan kisiye gitmez', async () => {
+  const { circle, pokeCount } = await pokeSetup();
+  await assert.rejects(circle.poke(ME, { to: 'yabanci', circleId: 'c1' }), groupCode('VALIDATION'));
+  await assert.rejects(circle.support(ME, { to: 'yabanci', circleId: 'c1' }), groupCode('VALIDATION'));
+  assert.equal(pokeCount(), 0);
+});
+
+test('arkadas grubu: adi uyeler degistirir; bos ya da uzun ad ve baska grup reddedilir', async () => {
+  const { circle, circles } = await setup();
+  const renamed = [];
+  circles.rename = async (id, name) => renamed.push([id, name]);
+  await circle.rename(ME, { circleId: 'c1', name: '  Koşu   ekibi ' });
+  await assert.rejects(circle.rename(ME, { circleId: 'c1' }), groupCode('VALIDATION'));
+  await assert.rejects(circle.rename(ME, { circleId: 'c1', name: ' ' }), groupCode('VALIDATION'));
+  await assert.rejects(circle.rename(ME, { circleId: 'c1', name: 'a'.repeat(CIRCLE_NAME_MAX + 1) }), groupCode('VALIDATION'));
+  await assert.rejects(circle.rename(ME, { circleId: 'baska', name: 'Ele geçir' }), groupCode('NOT_FOUND'));
+  assert.deepEqual(renamed, [['c1', 'Koşu ekibi']]);
 });

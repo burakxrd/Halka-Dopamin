@@ -9,7 +9,8 @@ import { makeHabitUseCases } from '../src/application/habits/habitUseCases.js';
 import { HABIT_LIMIT } from '../src/domain/Habit.js';
 import { DomainError } from '../src/domain/errors.js';
 import { todayIn } from '../src/domain/dates.js';
-import { TZ, makeHabits, makePrefs } from './fakes.js';
+import { TZ, makeClasses, makeHabits, makePrefs } from './fakes.js';
+import { CLASS_MAX_ACTIVE } from '../src/domain/Classroom.js';
 
 const code = (c) => (err) => err instanceof DomainError && err.code === c;
 const bad = code('VALIDATION');
@@ -24,7 +25,7 @@ function makeActivities() {
   return {
     acts,
     allReports: reports,
-    list: async (circleId) => acts.filter((a) => a.circleId === circleId).map((a) => ({ ...a })),
+    list: async (circleIds) => acts.filter((a) => [].concat(circleIds).includes(a.circleId)).map((a) => ({ ...a })),
     get: async (id) => {
       const a = acts.find((x) => x.id === id);
       return a ? { ...a } : null;
@@ -46,18 +47,13 @@ function makeActivities() {
       const out = new Map();
       for (const r of reports.filter((x) => ids.includes(x.activityId))) {
         const k = `${r.activityId}|${r.userId}`;
-        const s = out.get(k) ?? { activityId: r.activityId, userId: r.userId, count: 0 };
+        const s = out.get(k) ?? { activityId: r.activityId, userId: r.userId, count: 0, lastDay: r.day };
         s.count++;
+        if (r.day > s.lastDay) s.lastDay = r.day;
         out.set(k, s);
       }
       return [...out.values()];
     },
-    todoCounts: async (ids) =>
-      ids.map((id) => ({
-        activityId: id,
-        open: todos.filter((t) => t.activityId === id).length,
-        done: reports.filter((r) => r.activityId === id && r.todoId).length,
-      })),
     roles: async (id) => roles.filter((t) => t.activityId === id),
     setRole: async (id, userId, role) => {
       const i = roles.findIndex((x) => x.activityId === id && x.userId === userId);
@@ -66,26 +62,36 @@ function makeActivities() {
       if (role) roles.push({ activityId: id, userId, role });
       return true;
     },
-    reports: async (id) =>
+    reports: async (id, { users = null } = {}) =>
       reports
-        .filter((r) => r.activityId === id)
+        .filter((r) => r.activityId === id && (!users || users.includes(r.userId)))
         .map((r) => ({ ...r, name: r.userId })),
+    // Odev teslimi: madde listede kalir; ayni ogrenci ayni odevi bir kez teslim eder
+    submit: async (id, userId, todoId, r) => {
+      if (!todos.some((t) => t.id === todoId && t.activityId === id)) return { result: 'missing' };
+      if (reports.some((x) => x.todoId === todoId && x.userId === userId)) return { result: 'duplicate' };
+      const rid = `r${++n}`;
+      reports.push({ id: rid, activityId: id, userId, todoId, ...r });
+      return { result: 'ok', id: rid };
+    },
+    submissions: async (id) => reports.filter((r) => r.activityId === id && r.todoId).map((r) => ({ todoId: r.todoId, userId: r.userId })),
     addReport: async (id, userId, r) => {
+      let todoText = null;
       if (r.todoId) {
         const i = todos.findIndex((t) => t.id === r.todoId && t.activityId === id);
-        if (i < 0) return false;
-        todos.splice(i, 1);
+        if (i < 0) return null;
+        todoText = todos.splice(i, 1)[0].text;
       }
       const rid = `r${++n}`;
-      reports.push({ id: rid, activityId: id, userId, ...r });
-      return rid;
+      reports.push({ id: rid, activityId: id, userId, ...r, todoText });
+      return { id: rid, todoText };
     },
     getReport: async (rid) => reports.find((r) => r.id === rid) ?? null,
     todos: async (id) => todos.filter((t) => t.activityId === id),
-    addTodo: async (id, userId, text, maxOpen) => {
+    addTodo: async (id, userId, text, maxOpen, dueOn = null) => {
       if (todos.filter((t) => t.activityId === id).length >= maxOpen) return null;
       const tid = `t${++n}`;
-      todos.push({ id: tid, activityId: id, userId, text, assigneeId: null });
+      todos.push({ id: tid, activityId: id, userId, text, assigneeId: null, dueOn });
       return tid;
     },
     getTodo: async (tid) => todos.find((t) => t.id === tid) ?? null,
@@ -110,11 +116,17 @@ function workspace({ push, prefs } = {}) {
     { userId: 'c', name: 'Can' },
   ];
   const circles = {
-    membershipOf: async (u) => (groups[u] ? { circleId: groups[u] } : null),
+    // Kisi birden fazla grupta olabilir (groups[u] dizi ise); id verilmezse ilk grup
+    membershipOf: async (u, id) => {
+      const mine = [].concat(groups[u] ?? []);
+      const circleId = id == null ? mine[0] : mine.find((c) => c === id);
+      return circleId ? { circleId } : null;
+    },
     members: async (circleId) => (circleId === 'c1' ? people : [{ userId: 'x', name: 'Xe' }]),
+    groupsOf: async (u) => Promise.all([].concat(groups[u] ?? []).map(async (id) => ({ id, members: await circles.members(id) }))),
   };
   const activities = makeActivities();
-  return { activities, people, uc: makeActivityUseCases({ circles, activities, push, prefs, timezone: TZ }) };
+  return { activities, people, groups, uc: makeActivityUseCases({ circles, activities, push, prefs, timezone: TZ }) };
 }
 
 const PHOTO = 'data:image/jpeg;base64,' + 'C'.repeat(2000);
@@ -141,11 +153,16 @@ test('ortak proje: proje kurallari', () => {
   assert.equal(Activity.validateRole({ role: ' ' }), null); // bos: rolu kaldir
   assert.equal(Activity.validateRole({ role: '🎨'.repeat(ROLE_MAX) }), '🎨'.repeat(ROLE_MAX)); // emoji tek karakter
   assert.throws(() => Activity.validateRole({ role: 'x'.repeat(ROLE_MAX + 1) }), DomainError);
-  assert.deepEqual(Activity.progress({ open: 3, done: 1 }, 3), { total: 4, done: 1, percent: 25, updates: 3 });
-  assert.equal(Activity.progress(undefined, 0).percent, null);
+  // Ozet: toplam paylasim ve kimin yaptigindan bagimsiz en son paylasim gunu
+  assert.deepEqual(Activity.progress([{ count: 2, lastDay: '2026-01-05' }, { count: 1, lastDay: '2026-01-03' }], '2026-01-06'), {
+    updates: 3,
+    lastDay: '2026-01-05',
+    today: '2026-01-06',
+  });
+  assert.deepEqual(Activity.progress([], '2026-01-06'), { updates: 0, lastDay: null, today: '2026-01-06' });
 });
 
-test('ortak proje: olustur, rol al, paylas, ilerleme yapilacaklardan hesaplanir', async () => {
+test('ortak proje: olustur, rol al, paylas, ozet paylasimlardan hesaplanir', async () => {
   const { uc } = workspace();
   await assert.rejects(uc.list('yok'), bad); // grupta degil
   const { id } = await uc.create('a', { title: 'Geri dönüşüm haritası', description: DESC });
@@ -158,7 +175,7 @@ test('ortak proje: olustur, rol al, paylas, ilerleme yapilacaklardan hesaplanir'
 
   const d = await uc.get('a', id);
   assert.equal(d.description, DESC);
-  assert.deepEqual(d.progress, { total: 2, done: 1, percent: 50, updates: 2 });
+  assert.deepEqual(d.progress, { updates: 2, lastDay: todayIn(TZ), today: todayIn(TZ) });
   assert.equal(d.tasks.find((t) => t.id === 'b').role, 'Araştırma');
   assert.equal(d.tasks.find((t) => t.id === 'a').name, 'Ayşe');
   assert.equal(d.tasks.find((t) => t.id === 'c').role, null);
@@ -167,7 +184,7 @@ test('ortak proje: olustur, rol al, paylas, ilerleme yapilacaklardan hesaplanir'
   assert.equal((await uc.get('b', id)).canManage, false);
 
   const { activities } = await uc.list('c');
-  assert.deepEqual(activities[0].progress, { total: 2, done: 1, percent: 50, updates: 2 });
+  assert.deepEqual(activities[0].progress, { updates: 2, lastDay: todayIn(TZ), today: todayIn(TZ) });
 });
 
 test('ortak proje: profil fotografinin ozeti gorevlerde, sahibinin kimligi paylasimlarda gelir', async () => {
@@ -211,9 +228,29 @@ test('yapilacaklar: gecersiz paylasimda madde listede kalir', async () => {
   const { uc } = workspace();
   const { id } = await uc.create('a', { title: 'Geri dönüşüm haritası', description: DESC });
   const { id: tid } = await uc.addTodo('a', id, { text: 'Afiş tasarla' });
-  await assert.rejects(uc.report('a', id, { note: ' ', todoId: tid }), bad);
+  await assert.rejects(uc.report('a', id, { note: 'x', todoId: tid }), bad);
   await assert.rejects(uc.report('a', id, { note: 'Tamam', todoId: 5 }), bad);
   assert.equal((await uc.get('a', id)).todos.length, 1);
+});
+
+test('yapilacaklar: biten is paylasimda alinti olur, not istege baglidir', async () => {
+  const { uc, sent } = withPush();
+  const { id } = await uc.create('a', { title: 'Geri dönüşüm haritası', description: DESC });
+  const { id: t1 } = await uc.addTodo('a', id, { text: 'Afiş tasarla' });
+  const { id: t2 } = await uc.addTodo('a', id, { text: 'Adresleri topla' });
+  const { id: r1 } = await uc.report('b', id, { note: 'Sorun çözüldü', todoId: t1 });
+  await uc.report('b', id, { note: '  ', todoId: t2 });
+  const { id: r3 } = await uc.report('b', id, { note: 'Serbest paylaşım' });
+  await flush();
+  const view = async () => (await uc.get('a', id)).reports.map((r) => [r.quote, r.note]);
+  assert.deepEqual(await view(), [['Afiş tasarla', 'Sorun çözüldü'], ['Adresleri topla', null], [null, 'Serbest paylaşım']]);
+  assert.deepEqual(new Set(sent.filter((x) => x.to === 'a').map((x) => x.body)), new Set(['Geri dönüşüm haritası']));
+
+  // Duzenlemede alinti durur, notu silinebilir; alintisiz paylasimin notu silinemez
+  await uc.editReport('b', id, r1, { note: '' });
+  assert.deepEqual((await view())[0], ['Afiş tasarla', null]);
+  await assert.rejects(uc.editReport('b', id, r3, { note: '' }), bad);
+  await assert.rejects(uc.report('b', id, { note: '' }), bad);
 });
 
 test('yapilacaklar: metin ve acik madde siniri', async () => {
@@ -336,7 +373,7 @@ test('ortak proje: paylasim, paylasan disindaki uyelere bildirilir', async () =>
   assert.deepEqual(sent.map((s) => s.to), ['b', 'c']); // kendisine ve baska gruba gitmez
   assert.deepEqual(sent[0].payload, {
     title: 'Ayşe projeye ekleme yaptı',
-    body: 'Geri dönüşüm haritası: Taslak hazır',
+    body: 'Geri dönüşüm haritası', // kisa kalsin: not ve alinti bildirimde yok
     url: `/arkadaslar/aktivite/${id}`,
     tag: `project-${id}`,
   });
@@ -559,4 +596,180 @@ test('ortak proje: gunluk paylasim siniri yok', async () => {
   const { id } = await uc.create('a', { title: 'Geri dönüşüm haritası', description: DESC });
   for (let i = 0; i < 25; i++) await uc.report('b', id, { note: `not ${i}` });
   assert.equal((await uc.get('a', id)).reports.length, 25);
+});
+
+// ---- Sinif: dersler ve odevler ----
+// t ogretmen; s1, s2 ogrenci. s1 ayni zamanda arkadas grubunda (c1). k2 baska bir sinif.
+function classroom({ push } = {}) {
+  const classes = makeClasses({ t: 'Ayşe Öğretmen', s1: 'Can Demir', s2: 'Ece', z: 'Zeki' });
+  classes.allClasses.push(
+    { id: 'k1', name: '9-A', code: 'SNF-AAAAAA', type: 'class', ownerId: 't', shareReports: false },
+    { id: 'k2', name: '9-B', code: 'SNF-BBBBBB', type: 'class', ownerId: 'z', shareReports: false },
+  );
+  classes.allMembers.push(
+    { circleId: 'k1', userId: 't', role: 'teacher' },
+    { circleId: 'k1', userId: 's1', role: 'student' },
+    { circleId: 'k1', userId: 's2', role: 'student' },
+    { circleId: 'k2', userId: 'z', role: 'teacher' },
+  );
+  const circles = {
+    membershipOf: async (u) => (u === 's1' ? { circleId: 'c1' } : null),
+    members: async () => [{ userId: 's1', name: 'Can Demir' }],
+    groupsOf: async (u) => (u === 's1' ? [{ id: 'c1', members: [{ userId: 's1', name: 'Can Demir' }] }] : []),
+  };
+  const activities = makeActivities();
+  return { activities, classes, uc: makeActivityUseCases({ circles, classes, activities, push, timezone: TZ }) };
+}
+
+test('sinif dersi: yalnizca ogretmen acar; ogrenci kendi sinifinin derslerini gorur', async () => {
+  const { uc } = classroom();
+  await assert.rejects(uc.create('s1', { classId: 'k1', title: 'Kesirler', description: DESC }), code('FORBIDDEN'));
+  await assert.rejects(uc.create('z', { classId: 'k1', title: 'Kesirler', description: DESC }), code('NOT_FOUND')); // sinifta degil
+  const { id } = await uc.create('t', { classId: 'k1', title: 'Kesirler', description: DESC });
+
+  const list = await uc.list('s1', { classId: 'k1' });
+  assert.equal(list.activities.length, 1);
+  assert.equal(list.activities[0].canManage, false);
+  assert.equal((await uc.list('t', { classId: 'k1' })).activities[0].canManage, true);
+  assert.equal((await uc.list('s1')).activities.length, 0); // arkadas grubunun projeleri ayri
+  await assert.rejects(uc.list('z', { classId: 'k1' }), code('NOT_FOUND'));
+  await assert.rejects(uc.get('z', id), bad); // baska sinifin dersi "yok" sayilir
+  assert.equal((await uc.get('s1', id)).isClass, true);
+  assert.equal((await uc.get('s1', id)).classId, 'k1'); // ders sayfasindan sinifa donus
+
+  // Ogrenci dersi duzenleyemez, bitiremez, silemez
+  await assert.rejects(uc.update('s1', id, { title: 'Başka' }), code('FORBIDDEN'));
+  await assert.rejects(uc.update('s1', id, { status: 'done' }), code('FORBIDDEN'));
+  await assert.rejects(uc.remove('s1', id), code('FORBIDDEN'));
+  await uc.update('t', id, { title: 'Kesirler ve ondalık' });
+});
+
+test('sinif dersi: sinifta en fazla 10 acik ders (N ve N+1)', async () => {
+  const { uc } = classroom();
+  for (let i = 0; i < CLASS_MAX_ACTIVE; i++) await uc.create('t', { classId: 'k1', title: `Ders ${i}`, description: DESC });
+  await assert.rejects(uc.create('t', { classId: 'k1', title: 'Bir fazla', description: DESC }), code('TOO_MANY'));
+});
+
+test('odev: ogretmen teslim tarihiyle verir; ogrenci odev ekleyemez, atama yok', async () => {
+  const { uc } = classroom();
+  const { id } = await uc.create('t', { classId: 'k1', title: 'Kesirler', description: DESC });
+  const today = todayIn(TZ);
+  await assert.rejects(uc.addTodo('s1', id, { text: 'Kendi ödevim' }), code('FORBIDDEN'));
+  await assert.rejects(uc.addTodo('t', id, { text: 'Sayfa 12', dueOn: '2000-01-01' }), bad);
+  const { id: tid } = await uc.addTodo('t', id, { text: 'Sayfa 12', dueOn: today });
+  await assert.rejects(uc.assignTodo('t', id, tid, { from: null, to: 's1' }), bad);
+  await assert.rejects(uc.removeTodo('s1', id, tid), code('FORBIDDEN'));
+  await assert.rejects(uc.setRole('s1', id, 's1', { role: 'Sözcü' }), code('FORBIDDEN'));
+  const d = await uc.get('s1', id);
+  assert.equal(d.todos[0].dueOn, today);
+  assert.equal(d.todos[0].submitted, false);
+});
+
+test('odev: teslim edilen odev listede kalir; ayni odev ikinci kez teslim edilmez', async () => {
+  const { uc } = classroom();
+  const { id } = await uc.create('t', { classId: 'k1', title: 'Kesirler', description: DESC });
+  const { id: tid } = await uc.addTodo('t', id, { text: 'Sayfa 12' });
+  await uc.report('s1', id, { note: 'Bitirdim', photo: PHOTO, todoId: tid });
+  await assert.rejects(uc.report('s1', id, { note: 'Yine', todoId: tid }), code('CONFLICT'));
+  await assert.rejects(uc.report('s2', id, { note: 'Yok', todoId: 'yok' }), code('NOT_FOUND'));
+  await assert.rejects(uc.report('t', id, { note: 'Öğretmen', todoId: tid }), code('FORBIDDEN')); // ogretmen teslim etmez
+
+  const t = await uc.get('t', id);
+  assert.equal(t.todos.length, 1);
+  assert.deepEqual(t.todos[0].submittedBy, ['s1']);
+  assert.equal(t.students, 2);
+  assert.equal((await uc.get('s1', id)).todos[0].submitted, true);
+  assert.equal((await uc.get('s2', id)).todos[0].submitted, false);
+  assert.equal((await uc.get('s2', id)).todos[0].submittedBy, undefined); // kimin teslim ettigini yalnizca ogretmen gorur
+});
+
+test('odev: ogrenci yalnizca kendi ve ogretmenin paylasimlarini gorur', async () => {
+  const { uc } = classroom();
+  const { id } = await uc.create('t', { classId: 'k1', title: 'Kesirler', description: DESC });
+  await uc.report('t', id, { note: 'Yarın sınav var' });
+  const { id: r1 } = await uc.report('s1', id, { note: 'Can teslim', photo: PHOTO });
+  await uc.report('s2', id, { note: 'Ece teslim' });
+
+  const notes = async (u) => (await uc.get(u, id)).reports.map((r) => r.note).sort();
+  assert.deepEqual(await notes('t'), ['Can teslim', 'Ece teslim', 'Yarın sınav var']);
+  assert.deepEqual(await notes('s1'), ['Can teslim', 'Yarın sınav var']);
+  assert.deepEqual(await notes('s2'), ['Ece teslim', 'Yarın sınav var']);
+  // Ogrenci listesi de gorunmez: ogretmen ve kendisi
+  assert.deepEqual((await uc.get('s2', id)).tasks.map((x) => x.id).sort(), ['s2', 't']);
+
+  // Baska ogrencinin fotografi acilmaz; ogretmen acar
+  await assert.rejects(uc.photo('s2', id, r1), bad);
+  assert.equal((await uc.photo('t', id, r1)).photo, PHOTO);
+  assert.equal((await uc.photo('s1', id, r1)).photo, PHOTO);
+});
+
+test('odev: ogrencinin teslimi yalnizca ogretmene bildirilir', async () => {
+  const sent = [];
+  const { uc } = classroom({ push: { send: async (to, msg) => sent.push({ to, msg }) } });
+  const { id } = await uc.create('t', { classId: 'k1', title: 'Kesirler', description: DESC });
+  await uc.report('s1', id, { note: 'Bitirdim' });
+  await uc.report('t', id, { note: 'Duyuru' });
+  await new Promise((r) => setTimeout(r, 0));
+  assert.deepEqual(sent.map((x) => x.to), ['t']);
+});
+
+test('sinif paketi: paketi biten sinifta ders, odev ve teslim eklenmez; okunur ve silinir', async () => {
+  const { uc, classes } = classroom();
+  const { id } = await uc.create('t', { classId: 'k1', title: 'Kesirler', description: DESC });
+  const { id: tid } = await uc.addTodo('t', id, { text: 'Sayfa 12' });
+  await uc.report('s1', id, { note: 'Bitirdim', todoId: tid });
+  classes.closed.add('k1');
+
+  const d = await uc.get('s1', id);
+  assert.equal(d.locked, true);
+  assert.equal(d.reports.length, 1);
+  assert.equal((await uc.list('t', { classId: 'k1' })).locked, true);
+  await assert.rejects(uc.create('t', { classId: 'k1', title: 'Yeni ders', description: DESC }), code('FORBIDDEN'));
+  await assert.rejects(uc.addTodo('t', id, { text: 'Sayfa 13' }), code('FORBIDDEN'));
+  await assert.rejects(uc.report('s2', id, { note: 'Geç teslim', todoId: tid }), code('FORBIDDEN'));
+  await assert.rejects(uc.report('t', id, { note: 'Duyuru' }), code('FORBIDDEN'));
+  await assert.rejects(uc.update('t', id, { title: 'Başka' }), code('FORBIDDEN'));
+  await assert.rejects(uc.editReport('s1', id, d.reports[0].id, { note: 'Düzelttim' }), code('FORBIDDEN'));
+  await uc.removeTodo('t', id, tid);
+  await uc.remove('t', id);
+});
+
+test('grup gizliligi: ekipte (shareReports acik) uye herkesin teslimini ve fotografini gorur', async () => {
+  const { uc, classes } = classroom();
+  const { id } = await uc.create('t', { classId: 'k1', title: 'Kesirler', description: DESC });
+  const { id: tid } = await uc.addTodo('t', id, { text: 'Sayfa 12' });
+  const { id: rid } = await uc.report('s2', id, { note: 'Bitirdim', todoId: tid, photo: PHOTO });
+
+  let d = await uc.get('s1', id);
+  assert.equal(d.shareReports, false);
+  assert.deepEqual(d.reports.map((r) => r.userId), []);
+  assert.deepEqual(d.tasks.map((x) => x.id).sort(), ['s1', 't']);
+  await assert.rejects(uc.photo('s1', id, rid), code('VALIDATION'));
+
+  classes.allClasses[0].shareReports = true;
+  d = await uc.get('s1', id);
+  assert.equal(d.shareReports, true);
+  assert.equal(d.type, 'class');
+  assert.equal(d.owner, false);
+  assert.equal((await uc.get('t', id)).owner, true);
+  assert.deepEqual(d.reports.map((r) => r.userId), ['s2']);
+  assert.deepEqual(d.tasks.map((x) => x.id).sort(), ['s1', 's2', 't']);
+  assert.ok((await uc.photo('s1', id, rid)).photo);
+});
+
+test('birden fazla arkadas grubu: proje secilen grupta acilir, listeler karismaz, baska grubunki gorunmez', async () => {
+  const { uc, groups } = workspace();
+  groups.a = ['c1', 'c2'];
+  const description = 'Boş arsayı birlikte bahçeye çevirelim, herkes bir köşeyi alsın.';
+  const one = await uc.create('a', { circleId: 'c1', title: 'Mahalle bahçesi', description });
+  const two = await uc.create('a', { circleId: 'c2', title: 'Kitap kulübü', description });
+  const ids = async (u, opts) => (await uc.list(u, opts)).activities.map((x) => x.id).sort();
+  assert.deepEqual(await ids('a', { circleId: 'c1' }), [one.id]);
+  assert.deepEqual(await ids('a', { circleId: 'c2' }), [two.id]);
+  assert.deepEqual(await ids('a'), [one.id, two.id].sort()); // Bugun ekrani: hepsi
+  assert.deepEqual(await ids('b'), [one.id]);
+  assert.equal((await uc.get('a', two.id)).circleId, 'c2');
+  await assert.rejects(uc.get('b', two.id), DomainError);
+  await assert.rejects(uc.list('b', { circleId: 'c2' }), (e) => e.code === 'NOT_FOUND');
+  await assert.rejects(uc.create('b', { circleId: 'c2', title: 'İzinsiz', description }), (e) => e.code === 'NOT_FOUND');
 });

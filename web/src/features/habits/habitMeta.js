@@ -158,7 +158,7 @@ const clock = (iso) => new Date(iso).toLocaleTimeString('tr-TR', { hour: '2-digi
 
 // Bugun ekranindaki alt satir
 export function todaySubtitle(h, log) {
-  if (log?.status === 'mini') return 'Kolay hali yapıldı';
+  if (log?.status === 'mini') return isCounter(h) && log.value > 0 ? `${fmt(log.value)} / ${amount(h, h.target)} · kolay hali yapıldı` : 'Kolay hali yapıldı';
   if (log?.status === 'done') {
     if (isShield(h)) return h.kind === 'quit' ? `${h.streak} gündür yapmıyorsun` : 'Sınırı aşmadın';
     // Sayili aliskanlikta hedef dolduktan sonra da sayim surer
