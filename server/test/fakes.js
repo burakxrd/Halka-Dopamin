@@ -250,8 +250,9 @@ export function makeHabits() {
   };
 }
 
-// Bellekte calisan sinif deposu (PgClassRepository ile ayni sozlesme)
-export function makeClasses(names = {}) {
+// Bellekte calisan sinif deposu (PgClassRepository ile ayni sozlesme).
+// closed: ogretmeninin paketi bitmis (salt okunur) siniflar
+export function makeClasses(names = {}, closed = new Set()) {
   const classes = []; // { id, name, code }
   const members = []; // { circleId, userId, role }
   let n = 0;
@@ -259,6 +260,8 @@ export function makeClasses(names = {}) {
   return {
     allClasses: classes,
     allMembers: members,
+    closed,
+    isOpen: async (circleId) => !closed.has(circleId),
     roleIn: async (circleId, userId) => members.find((m) => m.circleId === circleId && m.userId === userId)?.role ?? null,
     members: async (circleId) =>
       members
@@ -267,14 +270,14 @@ export function makeClasses(names = {}) {
         .map((m) => ({ userId: m.userId, name: names[m.userId] ?? m.userId, role: m.role })),
     get: async (circleId) => {
       const c = classes.find((x) => x.id === circleId);
-      return c ? { ...c, students: count((m) => m.circleId === c.id && m.role === 'student') } : null;
+      return c ? { ...c, open: !closed.has(c.id), students: count((m) => m.circleId === c.id && m.role === 'student') } : null;
     },
     listFor: async (userId) =>
       members
         .filter((m) => m.userId === userId)
         .map((m) => {
           const c = classes.find((x) => x.id === m.circleId);
-          return { id: c.id, name: c.name, code: c.code, role: m.role, students: count((x) => x.circleId === c.id && x.role === 'student') };
+          return { id: c.id, name: c.name, code: c.code, role: m.role, open: !closed.has(c.id), students: count((x) => x.circleId === c.id && x.role === 'student') };
         }),
     create: async (userId, { name, code }, maxClasses) => {
       if (classes.some((c) => c.code === code)) throw Object.assign(new Error('dup'), { code: '23505' });
@@ -287,6 +290,7 @@ export function makeClasses(names = {}) {
     join: async (code, userId, { maxStudents, maxClasses }) => {
       const c = classes.find((x) => x.code === code);
       if (!c) return { result: 'invalid' };
+      if (closed.has(c.id)) return { result: 'locked' };
       if (members.some((m) => m.circleId === c.id && m.userId === userId)) return { result: 'member' };
       if (count((m) => m.circleId === c.id && m.role === 'student') >= maxStudents) return { result: 'full' };
       if (count((m) => m.userId === userId && m.role === 'student') >= maxClasses) return { result: 'limit' };
@@ -306,6 +310,32 @@ export function makeClasses(names = {}) {
     remove: async (circleId) => {
       classes.splice(classes.findIndex((c) => c.id === circleId), 1);
       for (let i = members.length - 1; i >= 0; i--) if (members[i].circleId === circleId) members.splice(i, 1);
+    },
+  };
+}
+
+// Bellekte calisan paket deposu (PgPackageRepository ile ayni sozlesme).
+// owners: Sinif Paketi suresiz acik olan kullanicilar
+export function makePackages(owners = []) {
+  const grants = new Map(owners.map((u) => [`${u}|classroom`, { expiresAt: null }]));
+  const codes = []; // { hash, pkg, seats, used, days, validUntil, revoked, users: Set }
+  return {
+    grants,
+    codes,
+    get: async (userId) =>
+      [...grants].filter(([k]) => k.startsWith(`${userId}|`)).map(([k, v]) => ({ pkg: k.split('|')[1], expiresAt: v.expiresAt })),
+    redeem: async (hash, userId, decide) => {
+      const c = codes.find((x) => x.hash === hash);
+      if (!c || c.revoked || (c.validUntil && c.validUntil <= new Date())) return { result: 'invalid' };
+      if (c.users.has(userId)) return { result: 'used' };
+      if (c.used >= c.seats) return { result: 'full' };
+      const k = `${userId}|${c.pkg}`;
+      const next = decide(grants.has(k) ? grants.get(k).expiresAt : undefined, c.days);
+      if (next === false) return { result: 'noextend', pkg: c.pkg };
+      grants.set(k, { expiresAt: next });
+      c.used++;
+      c.users.add(userId);
+      return { result: 'ok', pkg: c.pkg, expiresAt: next };
     },
   };
 }

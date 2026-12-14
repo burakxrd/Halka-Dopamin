@@ -6,6 +6,7 @@
     "dev": "node --env-file=../.env --watch-path=./src src/main.js",
     "start": "node --env-file=../.env src/main.js",
     "db:migrate": "node --env-file=../.env src/infrastructure/db/migrate.js",
+    "license": "node --env-file=../.env src/presentation/cli/license.js",
     "test": "node --test --test-concurrency=1 \"test/*.test.js\"",
     "secret": "node -e \"console.log(require('crypto').randomBytes(48).toString('base64url'))\""
   },

@@ -23,11 +23,13 @@ import { makeProfileUseCases } from './application/profile/profileUseCases.js';
 import { makeCircleRepository } from './infrastructure/repositories/PgCircleRepository.js';
 import { makeActivityRepository } from './infrastructure/repositories/PgActivityRepository.js';
 import { makeClassRepository } from './infrastructure/repositories/PgClassRepository.js';
+import { makePackageRepository } from './infrastructure/repositories/PgPackageRepository.js';
 import { makeGameRepository } from './infrastructure/repositories/PgGameRepository.js';
 import { makeGameUseCases } from './application/games/gameUseCases.js';
 import { makeCircleUseCases } from './application/circle/circleUseCases.js';
 import { makeActivityUseCases } from './application/circle/activityUseCases.js';
 import { makeClassUseCases } from './application/circle/classUseCases.js';
+import { makePackageUseCases } from './application/packages/packageUseCases.js';
 import { makeRegister } from './application/auth/register.js';
 import { makeAuthenticate } from './application/auth/authenticate.js';
 import { makeLogin } from './application/auth/login.js';
@@ -53,6 +55,7 @@ const deps = {
   circles: makeCircleRepository(pool),
   activities: makeActivityRepository(pool),
   classes: makeClassRepository(pool),
+  packages: makePackageRepository(pool),
   games: makeGameRepository(pool),
   reminders: makeReminderRepository(pool),
   push: makePushSender({ vapid: config.vapid, subscriptions: pushSubscriptions }),
@@ -65,6 +68,7 @@ const deps = {
   appUrl: config.appUrl,
 };
 
+const packageUseCases = makePackageUseCases(deps);
 const useCases = {
   authenticate: makeAuthenticate(deps),
   register: makeRegister(deps),
@@ -85,7 +89,9 @@ const useCases = {
   profile: makeProfileUseCases(deps),
   circle: makeCircleUseCases(deps),
   activities: makeActivityUseCases(deps),
-  classes: makeClassUseCases(deps),
+  // Sinif kurmak icin Sinif Paketi gerekir: siniflar paketlerin use case'ini kullanir
+  classes: makeClassUseCases({ ...deps, packages: packageUseCases }),
+  packages: packageUseCases,
   games: makeGameUseCases(deps),
   reminders: makeReminderUseCases(deps),
 };
