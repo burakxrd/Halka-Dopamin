@@ -89,7 +89,7 @@ const useCases = {
   profile: makeProfileUseCases(deps),
   circle: makeCircleUseCases(deps),
   activities: makeActivityUseCases(deps),
-  // Sinif kurmak icin Sinif Paketi gerekir: siniflar paketlerin use case'ini kullanir
+  // Grup Paketi grup sinirlarini buyutur: gruplar paketlerin use case'ini kullanir
   classes: makeClassUseCases({ ...deps, packages: packageUseCases }),
   packages: packageUseCases,
   games: makeGameUseCases(deps),

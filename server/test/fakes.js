@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { Habit } from '../src/domain/Habit.js';
 import { User } from '../src/domain/User.js';
 import { todayIn } from '../src/domain/dates.js';
+import { FREE_MAX_GROUPS, FREE_MAX_MEMBERS } from '../src/domain/Classroom.js';
 
 export const TZ = 'Europe/Istanbul';
 
@@ -250,62 +251,81 @@ export function makeHabits() {
   };
 }
 
-// Bellekte calisan sinif deposu (PgClassRepository ile ayni sozlesme).
-// closed: ogretmeninin paketi bitmis (salt okunur) siniflar
-export function makeClasses(names = {}, closed = new Set()) {
-  const classes = []; // { id, name, code }
+// Bellekte calisan grup deposu (PgClassRepository ile ayni sozlesme).
+// closed: elle kilitlenen gruplar. paid: Grup Paketi acik olan kullanicilar.
+// Acik olma kurali SQL'deki gibi: kuranin paketi var ya da grup ucretsiz sinirin (1 grup, 10 uye) icinde.
+export function makeClasses(names = {}, closed = new Set(), paid = new Set()) {
+  const classes = []; // { id, name, code, type, ownerId, shareReports }
   const members = []; // { circleId, userId, role }
   let n = 0;
   const count = (f) => members.filter(f).length;
+  const memberCount = (c) => count((m) => m.circleId === c.id && m.userId !== c.ownerId);
+  const owned = (userId) => classes.filter((c) => c.ownerId === userId).length;
+  const open = (c) =>
+    !closed.has(c.id) && (paid.has(c.ownerId) || (owned(c.ownerId) <= FREE_MAX_GROUPS && memberCount(c) <= FREE_MAX_MEMBERS));
+  const byId = (id) => classes.find((x) => x.id === id);
   return {
     allClasses: classes,
     allMembers: members,
     closed,
-    isOpen: async (circleId) => !closed.has(circleId),
+    paid,
+    isOpen: async (circleId) => Boolean(byId(circleId)) && open(byId(circleId)),
     roleIn: async (circleId, userId) => members.find((m) => m.circleId === circleId && m.userId === userId)?.role ?? null,
     members: async (circleId) =>
       members
         .filter((m) => m.circleId === circleId)
         .sort((a, b) => (a.role === b.role ? 0 : a.role === 'teacher' ? -1 : 1))
-        .map((m) => ({ userId: m.userId, name: names[m.userId] ?? m.userId, role: m.role })),
+        .map((m) => ({ userId: m.userId, name: names[m.userId] ?? m.userId, role: m.role, owner: byId(circleId)?.ownerId === m.userId })),
     get: async (circleId) => {
-      const c = classes.find((x) => x.id === circleId);
-      return c ? { ...c, open: !closed.has(c.id), students: count((m) => m.circleId === c.id && m.role === 'student') } : null;
+      const c = byId(circleId);
+      return c ? { ...c, open: open(c), paid: paid.has(c.ownerId), students: memberCount(c) } : null;
     },
     listFor: async (userId) =>
       members
         .filter((m) => m.userId === userId)
         .map((m) => {
-          const c = classes.find((x) => x.id === m.circleId);
-          return { id: c.id, name: c.name, code: c.code, role: m.role, open: !closed.has(c.id), students: count((x) => x.circleId === c.id && x.role === 'student') };
+          const c = byId(m.circleId);
+          return { id: c.id, name: c.name, code: c.code, type: c.type, role: m.role, owner: c.ownerId === userId, open: open(c), students: memberCount(c) };
         }),
-    create: async (userId, { name, code }, maxClasses) => {
+    create: async (userId, { name, code, type, shareReports }, maxGroups) => {
       if (classes.some((c) => c.code === code)) throw Object.assign(new Error('dup'), { code: '23505' });
-      if (count((m) => m.userId === userId && m.role === 'teacher') >= maxClasses) return null;
+      if (owned(userId) >= maxGroups) return null;
       const id = `k${++n}`;
-      classes.push({ id, name, code });
+      classes.push({ id, name, code, type, ownerId: userId, shareReports });
       members.push({ circleId: id, userId, role: 'teacher' });
       return id;
     },
-    join: async (code, userId, { maxStudents, maxClasses }) => {
-      const c = classes.find((x) => x.code === code);
+    join: async (codes, userId, { maxFree, maxPaid, maxGroups }) => {
+      const c = classes.find((x) => codes.includes(x.code));
       if (!c) return { result: 'invalid' };
-      if (closed.has(c.id)) return { result: 'locked' };
+      if (!open(c)) return { result: 'locked' };
       if (members.some((m) => m.circleId === c.id && m.userId === userId)) return { result: 'member' };
-      if (count((m) => m.circleId === c.id && m.role === 'student') >= maxStudents) return { result: 'full' };
-      if (count((m) => m.userId === userId && m.role === 'student') >= maxClasses) return { result: 'limit' };
+      if (memberCount(c) >= (paid.has(c.ownerId) ? maxPaid : maxFree)) return { result: 'full', paid: paid.has(c.ownerId) };
+      if (count((m) => m.userId === userId && byId(m.circleId).ownerId !== userId) >= maxGroups) return { result: 'limit' };
       members.push({ circleId: c.id, userId, role: 'student' });
       return { result: 'ok', id: c.id, name: c.name };
     },
     setCode: async (circleId, code) => {
       if (classes.some((c) => c.code === code)) throw Object.assign(new Error('dup'), { code: '23505' });
-      classes.find((c) => c.id === circleId).code = code;
+      byId(circleId).code = code;
     },
-    removeStudent: async (circleId, userId) => {
-      const i = members.findIndex((m) => m.circleId === circleId && m.userId === userId && m.role === 'student');
+    // Kuranin rolu degismez
+    setRole: async (circleId, userId, role) => {
+      const m = members.find((x) => x.circleId === circleId && x.userId === userId && byId(circleId).ownerId !== userId);
+      if (!m) return false;
+      m.role = role;
+      return true;
+    },
+    removeMember: async (circleId, userId, { managers = false } = {}) => {
+      const i = members.findIndex(
+        (m) => m.circleId === circleId && m.userId === userId && byId(circleId).ownerId !== userId && (managers || m.role === 'student'),
+      );
       if (i < 0) return false;
       members.splice(i, 1);
       return true;
+    },
+    update: async (circleId, patch) => {
+      Object.assign(byId(circleId), patch);
     },
     remove: async (circleId) => {
       classes.splice(classes.findIndex((c) => c.id === circleId), 1);
@@ -315,7 +335,7 @@ export function makeClasses(names = {}, closed = new Set()) {
 }
 
 // Bellekte calisan paket deposu (PgPackageRepository ile ayni sozlesme).
-// owners: Sinif Paketi suresiz acik olan kullanicilar
+// owners: Grup Paketi suresiz acik olan kullanicilar
 export function makePackages(owners = []) {
   const grants = new Map(owners.map((u) => [`${u}|classroom`, { expiresAt: null }]));
   const codes = []; // { hash, pkg, seats, used, days, validUntil, revoked, users: Set }

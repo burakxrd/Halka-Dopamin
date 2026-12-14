@@ -3,7 +3,8 @@ import { ValidationError } from './errors.js';
 
 // Ek paketler: hesaba lisans koduyla acilir. Paket acilmadikca o ozellik kullanilamaz.
 export const PACKAGES = Object.freeze({
-  classroom: { name: 'Sınıf Paketi' },
+  // Anahtar eski adini korur: dagitilmis kodlar ve acik paketler calismaya devam etsin
+  classroom: { name: 'Grup Paketi' },
 });
 export const PACKAGE_KEYS = Object.freeze(Object.keys(PACKAGES));
 

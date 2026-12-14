@@ -449,9 +449,17 @@ create table if not exists public.class_members (
   primary key (circle_id, user_id)
 );
 create index if not exists class_members_user_idx on public.class_members(user_id, role);
--- Sinifin tek ogretmeni olur
-create unique index if not exists class_members_one_teacher on public.class_members(circle_id) where role = 'teacher';
 alter table public.class_members enable row level security;
+
+-- Gruplar: sinif disinda is ekibi, kurs ve topluluk da kurulur. Tur ekrandaki kelimeleri belirler (GROUP_TYPES).
+alter table public.circles add column if not exists group_type text not null default 'class'
+  check (group_type in ('class', 'team', 'course', 'community'));
+-- Uyeler birbirinin teslimlerini ve uye listesini gorsun mu (yoneticiler secer; varsayilan ture gore)
+alter table public.circles add column if not exists share_reports boolean not null default false;
+-- Grubu kuran (created_by) sahibidir: kurdugu grup sayisi bununla sayilir (FREE_MAX_GROUPS / OWNER_MAX_GROUPS)
+create index if not exists circles_owner_idx on public.circles(created_by) where kind = 'class';
+-- Bir grubun birden fazla yoneticisi olabilir: eski "sinifin tek ogretmeni" kurali kalkar (veri silinmez)
+drop index if exists public.class_members_one_teacher;
 
 -- Odevin teslim gunu ve teslimin hangi odeve ait oldugu (odev silinirse teslim kalir, bagi kopar)
 alter table public.circle_activity_todos add column if not exists due_on date;
