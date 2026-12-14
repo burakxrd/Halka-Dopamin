@@ -95,9 +95,9 @@ const PRESS_SLOP = 10; // bu kadar kayarsa basili tutma sayilmaz (sayfa kaydiril
 const TAP_SLOP = 6; // bundan az oynayan surukleme dokunus sayilir (kutu menusu acilir)
 const EDGE = 90; // ekran kenarina bu kadar yaklasinca sayfa kendiliginden kayar
 const SWAP_LOCK_MS = 120; // yer degistirdikten hemen sonra yeni degisim yok (titremesin)
-// Bu ogelerde basili tutmak duzenleme modunu acmaz: kendi islevleri var (aliskanlik halkasi uzun basinca miktar,
-// butonlar, yazi alanlari, satir menusu)
-const NO_DRAG = 'input, textarea, select, [contenteditable="true"], .ghabit, .grad-btn, .small-pill, .dashed-btn, .row-menu, .reminder-card button, .sheet-layer';
+// Bu ogelerde basili tutmak duzenleme modunu acmaz: kendi islevleri var (aliskanliga uzun basinca secenekler,
+// butonlar, yazi alanlari, alttan acilan pencereler)
+const NO_DRAG = 'input, textarea, select, [contenteditable="true"], .ghabit, .grad-btn, .small-pill, .dashed-btn, .reminder-card button, .sheet-layer';
 const SPRING = 'transform 0.42s cubic-bezier(0.34, 1.45, 0.64, 1)';
 
 // Bugun panosu: iki sutunlu izgara. Bir kutuya basili tutunca duzenleme modu acilir; kutu parmagi izler,

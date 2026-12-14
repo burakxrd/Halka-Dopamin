@@ -315,12 +315,6 @@ a:active, button:active:not(:disabled) { transform: scale(0.96); opacity: 0.85; 
 .empty-circle { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--sub2); }
 .shield { height: 32px; padding: 0 12px; border-radius: 16px; background: var(--glass2); border: 0.5px solid var(--line); color: var(--acc); font-size: 13px; font-weight: 600; display: flex; align-items: center; white-space: nowrap; }
 .chain-link { height: 14px; margin: -12px 0 -12px 32px; width: 4px; border-radius: 2px; opacity: 0.8; }
-.row-menu { position: absolute; right: 56px; top: 48px; width: 210px; z-index: 6; background: var(--card); border: 0.5px solid var(--line); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3); border-radius: 16px; overflow: hidden; animation: hfade 0.2s ease both; }
-.row-menu > * { width: 100%; min-height: 46px; padding: 0 16px; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--text); font-size: 16px; text-align: left; display: flex; align-items: center; }
-.row-menu > :last-child { border-bottom: 0; }
-.row-menu .strong { font-weight: 600; }
-.row-menu .danger { color: var(--red); }
-.click-away { position: fixed; inset: 0; z-index: 5; border: 0; background: transparent; }
 
 /* ---- Secim cipleri ---- */
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -776,7 +770,6 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .ghabit.done .txt b { text-decoration: line-through; }
 .ring-num { font-size: 10.5px; font-weight: 800; }
 .ring-tick { color: var(--grad-b); }
-.ghabit .row-menu { right: 0; }
 .blk-habits .group-head { margin-top: 6px; }
 .blk-habits .empty { padding: 8px 0 12px; }
 .ghabit-list .chain-link { margin: -5px 0 -5px 18px; }
@@ -861,15 +854,15 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .game-tiles button, .note-card, .stat { border-radius: 20px; }
 .btn-plain, .btn-glass, .add-bar { background: var(--glass-fill-sm); }
 /* Acilir menuler ve hatirlatma penceresi: cam ama yazi net okunsun diye neredeyse opak */
-.menu, .row-menu, .reminder-pop {
+.menu, .reminder-pop {
   background: var(--glass-shine), var(--glass-sheet);
   -webkit-backdrop-filter: blur(30px) saturate(1.6);
   backdrop-filter: blur(30px) saturate(1.6);
   border: 1px solid var(--glass-border);
 }
-.menu, .row-menu { border-radius: 18px; }
+.menu { border-radius: 18px; }
 @media (prefers-reduced-transparency: reduce) {
-  .game-tiles button, .note-card, .stat, .btn-plain, .btn-glass, .add-bar, .menu, .row-menu, .reminder-pop { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .game-tiles button, .note-card, .stat, .btn-plain, .btn-glass, .add-bar, .menu, .reminder-pop { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
 /* ---- Arka plan paleti (features/appearance/PaletteSheet.jsx) ---- */
