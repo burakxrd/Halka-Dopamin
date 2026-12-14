@@ -17,10 +17,13 @@ const addCode = (packages, { seats = 1, days = 365, validUntil = null, revoked =
 
 test('lisans: kod bicimi, ozet ve uretim girdisi', () => {
   const c = Package.newLicenseCode();
-  assert.match(c, /^LIS-[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/);
+  assert.match(c, /^[A-Z2-9]{4}-[A-Z2-9]{4}$/); // 8 karakter, elle yazilir
   assert.equal(Package.normalizeLicense(c.toLowerCase().replaceAll('-', ' ')), c);
+  assert.equal(Package.normalizeLicense(c.replace('-', '')), c); // tiresiz
+  assert.equal(Package.normalizeLicense(`LIS-${c}`), c); // on ek yazilirsa atilir
+  assert.equal(Package.normalizeLicense(c.slice(0, 7)), null); // eksik
   assert.equal(Package.normalizeLicense('SNF-ABCDEF'), null); // sinif kodu lisans degil
-  assert.equal(Package.normalizeLicense('LIS-0000-0000-0000'), null); // alfabede olmayan karakter
+  assert.equal(Package.normalizeLicense('0000-0000'), null); // alfabede olmayan karakter
   assert.equal(Package.hashLicense(c).length, 64);
   assert.notEqual(Package.hashLicense(c), c);
 
@@ -86,7 +89,7 @@ test('paket: gecersiz, iptal edilmis ya da suresi gecmis kod ayni hatayi verir',
   const uc = makePackageUseCases({ packages });
   const revoked = addCode(packages, { revoked: true });
   const stale = addCode(packages, { validUntil: new Date(Date.now() - 1000) });
-  for (const c of ['LIS-AAAA-AAAA-AAAA', 'bozuk', '', revoked, stale]) {
+  for (const c of ['AAAA-AAAA', 'bozuk', '', revoked, stale]) {
     await assert.rejects(uc.redeem('t', { code: c }), (e) => code('NOT_FOUND')(e) && e.message === 'Bu lisans kodu geçersiz ya da süresi dolmuş.');
   }
   assert.equal(await uc.hasPackage('t', 'classroom'), false);
