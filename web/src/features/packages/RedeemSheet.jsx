@@ -8,7 +8,7 @@ export default function RedeemSheet({ onDone, onClose }) {
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const ready = code.replace(/[^A-Za-z0-9]/g, '').length >= 12 && !busy;
+  const ready = code.replace(/[^A-Za-z0-9]/g, '').length >= 8 && !busy; // kod 8 karakter (XXXX-XXXX)
 
   const save = async (e) => {
     e.preventDefault();
@@ -34,8 +34,8 @@ export default function RedeemSheet({ onDone, onClose }) {
         <input
           className="input-plain"
           aria-label="Lisans kodu"
-          placeholder="LIS-XXXX-XXXX-XXXX"
-          maxLength={24}
+          placeholder="XXXX-XXXX"
+          maxLength={16}
           autoCapitalize="characters"
           autoComplete="off"
           enterKeyHint="go"

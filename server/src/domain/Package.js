@@ -12,8 +12,10 @@ export const LICENSE_MAX_SEATS = 1000; // bir kodla en fazla kac hesap acilir
 export const LICENSE_MAX_DAYS = 3650; // paketin en uzun suresi (10 yil); bos = suresiz
 export const LICENSE_LABEL_MAX = 80; // kodun kime verildigi (or. kurum adi)
 
-const GROUPS = 3;
-const GROUP_LEN = 4; // 31^12: tahminle kod bulunamaz
+// 8 karakter (XXXX-XXXX): elle yazmasi kolay. 31^8 ~ 852 milyar; kod denemesi IP ve kisi basina
+// saatte 10 ile sinirli (licenseTry), tahminle bulunamaz.
+const GROUPS = 2;
+const GROUP_LEN = 4;
 const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // karistirilabilen 0/O, 1/I/L yok
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -21,13 +23,14 @@ export const Package = {
   isKnown: (key) => PACKAGE_KEYS.includes(key),
 
   newLicenseCode: () =>
-    'LIS-' + Array.from({ length: GROUPS }, () => Array.from({ length: GROUP_LEN }, () => ALPHABET[randomInt(ALPHABET.length)]).join('')).join('-'),
+    Array.from({ length: GROUPS }, () => Array.from({ length: GROUP_LEN }, () => ALPHABET[randomInt(ALPHABET.length)]).join('')).join('-'),
 
+  // Tire, bosluk ve kucuk harf onemsiz; eski bicimdeki "LIS-" on eki yazilirsa atilir
   normalizeLicense(code) {
     const raw = String(code ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-    const body = raw.startsWith('LIS') ? raw.slice(3) : raw;
+    const body = raw.length === GROUPS * GROUP_LEN + 3 && raw.startsWith('LIS') ? raw.slice(3) : raw;
     if (body.length !== GROUPS * GROUP_LEN || [...body].some((c) => !ALPHABET.includes(c))) return null;
-    return 'LIS-' + body.match(new RegExp(`.{${GROUP_LEN}}`, 'g')).join('-');
+    return body.match(new RegExp(`.{${GROUP_LEN}}`, 'g')).join('-');
   },
 
   // Veritabaninda kodun kendisi degil ozeti tutulur: tablo sizsa bile kodlar kullanilamaz

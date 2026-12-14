@@ -1,7 +1,7 @@
 // Lisans kodlari icin yonetici komutu. Kodlar yalnizca uretildigi an ekrana yazilir; veritabaninda ozetleri durur.
 //   npm run license -- create --seats 30 --days 365 --label "Ata Koleji" [--count 1] [--valid-days 90]
 //   npm run license -- list
-//   npm run license -- revoke LIS-XXXX-XXXX-XXXX
+//   npm run license -- revoke XXXX-XXXX
 // --days verilmezse paket suresiz, --valid-days verilmezse kod suresiz kullanilabilir.
 // Iptal, kodun yeni kullanimini durdurur; o kodla acilmis paketler bitis tarihine kadar acik kalir.
 import { parseArgs } from 'node:util';
