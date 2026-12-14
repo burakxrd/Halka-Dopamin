@@ -9,6 +9,7 @@ export const USER_RATE_LIMITS = Object.freeze({
   export: { windowMs: HOUR, max: 5 },
   invite: { windowMs: HOUR, max: 10 },
   inviteTry: { windowMs: HOUR, max: 20 }, // davet kodu onizleme ve katilma: kod tahmini olmasin
+  licenseTry: { windowMs: HOUR, max: 10 }, // lisans koduyla paket acma: kod tahmini olmasin
   gameCreate: { windowMs: HOUR, max: 20 },
   gameMove: { windowMs: MINUTE, max: 120 },
   pushSubscribe: { windowMs: HOUR, max: 10 },

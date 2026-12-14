@@ -9,6 +9,8 @@ import { makeHabitRoutes } from './habitRoutes.js';
 import { makeProgressRoutes } from './progressRoutes.js';
 import { makeProfileRoutes } from './profileRoutes.js';
 import { makeCircleRoutes } from './circleRoutes.js';
+import { makeClassRoutes } from './classRoutes.js';
+import { makePackageRoutes } from './packageRoutes.js';
 import { makeGameRoutes } from './gameRoutes.js';
 import { makeReminderRoutes } from './reminderRoutes.js';
 import { makePushRoutes } from './pushRoutes.js';
@@ -93,6 +95,7 @@ export const createApp = ({ useCases, appleConfig = {}, ping, staticDir, trustPr
     export: userLimit('export'),
     invite: userLimit('invite'),
     inviteTry: userLimit('inviteTry'),
+    licenseTry: userLimit('licenseTry'),
     circleWrite: userLimit('circleWrite'),
     reportCreate: userLimit('reportCreate'),
     reminderWrite: userLimit('reminderWrite'),
@@ -114,6 +117,8 @@ export const createApp = ({ useCases, appleConfig = {}, ping, staticDir, trustPr
   app.use('/api/focus', requireAuth, makeFocusRoutes({ useCases, limits }));
   app.use('/api/focus-tests', requireAuth, makeFocusTestRoutes({ useCases, limits }));
   app.use('/api/circle', requireAuth, makeCircleRoutes({ circle: useCases.circle, activities: useCases.activities, limit, limits }));
+  if (useCases.packages) app.use('/api/packages', requireAuth, makePackageRoutes({ packages: useCases.packages, limit, limits }));
+  if (useCases.classes) app.use('/api/classes', requireAuth, makeClassRoutes({ classes: useCases.classes, limit, limits }));
   app.use('/api/games', requireAuth, makeGameRoutes({ games: useCases.games, limits }));
   app.use('/api/profile', requireAuth, makeProfileRoutes({ profile: useCases.profile, limit, limits }));
   if (push && pushSubscriptions) app.use('/api/push', requireAuth, makePushRoutes({ push, subscriptions: pushSubscriptions, limits }));

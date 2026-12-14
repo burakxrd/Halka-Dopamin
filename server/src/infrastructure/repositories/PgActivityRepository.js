@@ -99,17 +99,19 @@ export const makeActivityRepository = (pool) => ({
     return rowCount > 0;
   },
 
-  // Son 50 rapor
-  async reports(activityId) {
+  // Son paylasimlar (varsayilan 50). users verilirse yalnizca o kisilerin paylasimlari (sinifta ogrenci gorunumu).
+  async reports(activityId, { users = null, limit = 50 } = {}) {
     const { rows } = await pool.query(
-      `select r.id, r.user_id, u.name, to_char(r.day, 'YYYY-MM-DD') as day, r.note, r.created_at, r.edited_at, r.photo is not null as has_photo
+      `select r.id, r.user_id, u.name, to_char(r.day, 'YYYY-MM-DD') as day, r.note, r.created_at, r.edited_at, r.photo is not null as has_photo, r.todo_id
          from circle_activity_reports r join users u on u.id = r.user_id
-        where r.activity_id = $1 order by r.created_at desc limit 50`,
-      [activityId],
+        where r.activity_id = $1 and ($2::uuid[] is null or r.user_id = any($2::uuid[]))
+        order by r.created_at desc limit $3`,
+      [activityId, users, Math.min(Number(limit) || 50, 200)],
     );
     return rows.map((r) => ({
       id: r.id,
       userId: r.user_id,
+      todoId: r.todo_id,
       name: r.name,
       day: r.day,
       note: r.note,
@@ -146,20 +148,49 @@ export const makeActivityRepository = (pool) => ({
     }
   },
 
+  // Odev teslimi (sinif): odev listede kalir. Ayni ogrenci ayni odevi bir kez teslim eder (unique index).
+  // Sonuc: { result: 'ok', id } | { result: 'missing' } (odev yok) | { result: 'duplicate' }
+  async submit(activityId, userId, todoId, { day, note, photo = null }) {
+    if (!okId(todoId)) return { result: 'missing' };
+    const { rows } = await pool.query(
+      `insert into circle_activity_reports (activity_id, user_id, day, note, photo, todo_id)
+       select $1, $2, $3, $4, $5, t.id from circle_activity_todos t where t.id = $6 and t.activity_id = $1
+       on conflict (todo_id, user_id) where todo_id is not null do nothing
+       returning id`,
+      [activityId, userId, day, note, photo, todoId],
+    );
+    if (rows[0]) return { result: 'ok', id: rows[0].id };
+    const { rows: [t] } = await pool.query('select 1 from circle_activity_todos where id = $1 and activity_id = $2', [todoId, activityId]);
+    return { result: t ? 'duplicate' : 'missing' };
+  },
+  // Hangi ogrenci hangi odevi teslim etti (en fazla 30 odev x 40 ogrenci)
+  async submissions(activityId) {
+    const { rows } = await pool.query(
+      'select todo_id, user_id from circle_activity_reports where activity_id = $1 and todo_id is not null limit 2000',
+      [activityId],
+    );
+    return rows.map((r) => ({ todoId: r.todo_id, userId: r.user_id }));
+  },
+
   // Acik yapilacaklar, eklenme sirasiyla (sayisi TODO_MAX_OPEN ile sinirli)
   async todos(activityId) {
     const { rows } = await pool.query(
-      'select id, user_id, text, assignee_id from circle_activity_todos where activity_id = $1 order by created_at, id limit 100',
+      `select id, user_id, text, assignee_id, to_char(due_on, 'YYYY-MM-DD') as due_on
+         from circle_activity_todos where activity_id = $1 order by created_at, id limit 100`,
       [activityId],
     );
-    return rows.map((r) => ({ id: r.id, userId: r.user_id, text: r.text, assigneeId: r.assignee_id }));
+    return rows.map((r) => ({ id: r.id, userId: r.user_id, text: r.text, assigneeId: r.assignee_id, dueOn: r.due_on }));
   },
-  // Projedeki acik madde sayisi maxOpen'in altindaysa ekler (proje basina kilit altinda); doluysa null
-  async addTodo(activityId, userId, text, maxOpen) {
+  // Projedeki acik madde sayisi maxOpen'in altindaysa ekler (proje basina kilit altinda); doluysa null.
+  // dueOn: odevin teslim gunu (yalnizca sinifta)
+  async addTodo(activityId, userId, text, maxOpen, dueOn = null) {
     return withLock(pool, `todo|${activityId}`, async (client) => {
       const { rows: [{ n }] } = await client.query('select count(*)::int as n from circle_activity_todos where activity_id = $1', [activityId]);
       if (n >= maxOpen) return null;
-      const { rows } = await client.query('insert into circle_activity_todos (activity_id, user_id, text) values ($1, $2, $3) returning id', [activityId, userId, text]);
+      const { rows } = await client.query(
+        'insert into circle_activity_todos (activity_id, user_id, text, due_on) values ($1, $2, $3, $4) returning id',
+        [activityId, userId, text, dueOn],
+      );
       return rows[0].id;
     });
   },
