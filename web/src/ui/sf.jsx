@@ -12,6 +12,7 @@ const PATHS = {
   'chevron.right': '<path d="M9 5l7 7-7 7"/>',
   'chevron.left': '<path d="M15 5l-7 7 7 7"/>',
   flame: '<path d="M12 21a5.5 5.5 0 0 0 5.5-5.5c0-4.5-5.5-9.5-5.5-12.5 0 0-5.5 5-5.5 11 0 1 .3 2 .8 2.8"/>',
+  ellipsis: '<path d="M5 12h.01M12 12h.01M19 12h.01"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   checkmark: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   'sun.max': '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',

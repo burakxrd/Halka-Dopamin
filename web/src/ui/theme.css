@@ -542,15 +542,25 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .list-row.feed-row { align-items: flex-start; padding: 12px 16px; }
 /* Ortak proje: yapilacaklar listesi. Dokunma alani 44, gorunen daire 24 */
 .todo-row { align-items: center; padding: 6px 16px 6px 8px; }
-.todo-owner { color: var(--green); }
-.todo-actions { display: flex; gap: 16px; }
+.todo-actions { display: flex; align-items: center; gap: 16px; }
+/* Yapan kisi rozeti: dokunma alani 44, gorunen rozet 30 */
+.todo-who { min-width: 0; min-height: 44px; display: flex; align-items: center; border: 0; padding: 0; background: none; color: var(--text); font: inherit; }
+.todo-who > span { min-width: 0; height: 30px; display: flex; align-items: center; gap: 6px; padding: 0 10px 0 4px; border-radius: 15px; border: 1px solid var(--edge); background: var(--field); font-size: 14px; }
+.todo-who > span > svg:first-child { margin-left: 4px; }
+.todo-who b { min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.todo-who .row-icon { width: 22px; height: 22px; font-size: 12px; }
 .todo-actions .nav-btn { font-size: 14px; min-height: 36px; padding: 0; }
 .todo-check { width: 44px; height: 44px; flex: none; display: flex; align-items: center; justify-content: center; border: 0; padding: 0; background: none; }
 .todo-check i { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--sub2); }
 .todo-check:active i { border-color: var(--green); background: var(--green); }
-.todo-add { display: flex; gap: 8px; padding: 12px 16px; }
+/* Yeni is ekleme alani listenin kartindan ayri durur */
+.todo-block { display: flex; flex-direction: column; gap: 12px; }
+.todo-add { display: flex; gap: 8px; }
 .todo-add .input-plain { flex: 1; min-width: 0; height: 46px; }
 .todo-add .btn { width: auto; height: 46px; padding: 0 18px; flex: none; }
+
+/* Paylasimin "..." dugmesi; satiri yukseltmesin diye bosluga tasar */
+.report-more { width: 44px; height: 44px; flex: none; margin: -10px -12px -10px -6px; display: flex; align-items: center; justify-content: center; border: 0; padding: 0; background: none; color: var(--sub); }
 
 /* Oyun skorlari */
 .score-row { display: grid; grid-template-columns: 22px 1fr 28px 28px 28px 44px; align-items: center; gap: 6px; min-height: 46px; padding: 0 16px; border-bottom: 1px solid var(--line); font-size: 16px; text-align: center; font-variant-numeric: tabular-nums; }
