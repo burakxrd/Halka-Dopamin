@@ -1,4 +1,12 @@
-const UUID_RE = /^[0-9a-f-]{36}$/i;
+import { withLock } from '../db/locked.js';
+
+const UUID_RE = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+const okId = (id) => typeof id === 'string' && UUID_RE.test(id);
+// Kisinin arkadas grubu sayisi bu anahtarla kilitlenir: ayni anda gelen iki istek siniri asamaz
+const userKey = (userId) => `circle-user|${userId}`;
+const countFor = async (client, userId) =>
+  (await client.query('select count(*)::int as n from circle_members where user_id = $1', [userId])).rows[0].n;
+const toMember = (x) => ({ userId: x.user_id, name: x.name, avatarKey: x.avatar_key, paused: x.paused, notifyStruggle: x.notify_struggle, gamesOn: x.games_on });
 
 /** @returns {import('../../application/ports.js').CircleRepository} */
 // Bir transaction icinde (client) gruptan ayrilma adimlari. Hesap silme de bunu kullanir.
@@ -29,10 +37,14 @@ export const inTransaction = async (pool, fn) => {
 };
 
 export const makeCircleRepository = (pool) => ({
-  async membershipOf(userId) {
+  // circleId verilmezse kisinin en eski grubu (eski istemciler tek grup bilir)
+  async membershipOf(userId, circleId = null) {
+    if (circleId != null && !okId(circleId)) return null;
     const { rows } = await pool.query(
-      'select m.circle_id, m.paused, m.notify_struggle, m.share_habits from circle_members m where m.user_id = $1',
-      [userId],
+      `select m.circle_id, m.paused, m.notify_struggle, m.share_habits from circle_members m
+        where m.user_id = $1 and ($2::uuid is null or m.circle_id = $2::uuid)
+        order by m.joined_at, m.circle_id limit 1`,
+      [userId, circleId],
     );
     const r = rows[0];
     return r ? { circleId: r.circle_id, paused: r.paused, notifyStruggle: r.notify_struggle, shareHabits: r.share_habits } : null;
@@ -47,89 +59,113 @@ export const makeCircleRepository = (pool) => ({
         where m.circle_id = $1 order by m.joined_at`,
       [circleId],
     );
-    return rows.map((r) => ({ userId: r.user_id, name: r.name, avatarKey: r.avatar_key, paused: r.paused, notifyStruggle: r.notify_struggle, gamesOn: r.games_on }));
+    return rows.map(toMember);
   },
 
-  // Kullanicinin uyeligi ve grubun uyeleri tek sorguda (Arkadaslar ekrani); grupta degilse null
-  async membershipWithMembers(userId) {
+  // Kisinin butun gruplari ve uyeleri tek sorguda (en fazla CIRCLE_MAX_PER_USER x CIRCLE_MAX_MEMBERS satir)
+  async groupsOf(userId) {
     const { rows } = await pool.query(
-      `select me.circle_id, me.paused as my_paused, me.notify_struggle as my_notify, me.share_habits as my_share,
-              m.user_id, u.name, md5(u.avatar) as avatar_key, m.paused, m.notify_struggle,
+      `select me.circle_id, c.name as circle_name, m.user_id, u.name, md5(u.avatar) as avatar_key, m.paused, m.notify_struggle,
               coalesce(p.data->>'modGames', 'true') <> 'false' as games_on
          from circle_members me
+         join circles c on c.id = me.circle_id
          join circle_members m on m.circle_id = me.circle_id
          join users u on u.id = m.user_id
          left join user_prefs p on p.user_id = m.user_id
         where me.user_id = $1
-        order by m.joined_at`,
+        order by me.joined_at, me.circle_id, m.joined_at`,
       [userId],
+    );
+    const groups = new Map();
+    for (const r of rows) {
+      if (!groups.has(r.circle_id)) groups.set(r.circle_id, { id: r.circle_id, name: r.circle_name, members: [] });
+      groups.get(r.circle_id).members.push(toMember(r));
+    }
+    return [...groups.values()];
+  },
+
+  // Iki kisinin ortak grubu; preferred ortaksa o, degilse en eskisi, ortak grup yoksa null
+  async sharedCircle(userId, otherId, preferred = null) {
+    if (!okId(otherId)) return null;
+    const { rows } = await pool.query(
+      `select me.circle_id from circle_members me join circle_members o on o.circle_id = me.circle_id
+        where me.user_id = $1 and o.user_id = $2
+        order by (me.circle_id = $3::uuid) is true desc, me.joined_at, me.circle_id limit 1`,
+      [userId, otherId, okId(preferred) ? preferred : null],
+    );
+    return rows[0]?.circle_id ?? null;
+  },
+
+  // Kullanicinin uyeligi ve grubun uyeleri tek sorguda (grup ekrani); grupta degilse null.
+  // circleId verilmezse en eski grup.
+  async membershipWithMembers(userId, circleId = null) {
+    if (circleId != null && !okId(circleId)) return null;
+    const { rows } = await pool.query(
+      `select me.circle_id, c.name as circle_name, me.paused as my_paused, me.notify_struggle as my_notify, me.share_habits as my_share,
+              m.user_id, u.name, md5(u.avatar) as avatar_key, m.paused, m.notify_struggle,
+              coalesce(p.data->>'modGames', 'true') <> 'false' as games_on
+         from (select * from circle_members
+                where user_id = $1 and ($2::uuid is null or circle_id = $2::uuid)
+                order by joined_at, circle_id limit 1) me
+         join circles c on c.id = me.circle_id
+         join circle_members m on m.circle_id = me.circle_id
+         join users u on u.id = m.user_id
+         left join user_prefs p on p.user_id = m.user_id
+        order by m.joined_at`,
+      [userId, circleId],
     );
     if (!rows.length) return null;
     const r = rows[0];
     return {
-      membership: { circleId: r.circle_id, paused: r.my_paused, notifyStruggle: r.my_notify, shareHabits: r.my_share },
-      members: rows.map((x) => ({ userId: x.user_id, name: x.name, avatarKey: x.avatar_key, paused: x.paused, notifyStruggle: x.notify_struggle, gamesOn: x.games_on })),
+      membership: { circleId: r.circle_id, name: r.circle_name, paused: r.my_paused, notifyStruggle: r.my_notify, shareHabits: r.my_share },
+      members: rows.map(toMember),
     };
   },
 
-  // Gruptaki bir uyenin fotografi; uye bu grupta degilse ya da fotografi yoksa null
-  async memberAvatar(circleId, userId) {
+  // Ortak gruptaki bir uyenin fotografi; ortak grup ya da fotograf yoksa null
+  async memberAvatar(userId, memberId) {
     const { rows } = await pool.query(
-      `select u.avatar from circle_members m join users u on u.id = m.user_id
-        where m.circle_id = $1 and m.user_id::text = $2`,
-      [circleId, String(userId)],
+      `select u.avatar from circle_members me
+         join circle_members m on m.circle_id = me.circle_id
+         join users u on u.id = m.user_id
+        where me.user_id = $1 and m.user_id::text = $2 limit 1`,
+      [userId, String(memberId)],
     );
     return rows[0]?.avatar ?? null;
   },
 
-  // Cember + ilk uye tek islemde
-  async createCircle(userId) {
-    const client = await pool.connect();
-    try {
-      await client.query('begin');
-      const { rows } = await client.query('insert into circles (created_by) values ($1) returning id', [userId]);
+  // Cember + ilk uye tek islemde. Kisi zaten maxGroups gruptaysa null.
+  async createCircle(userId, name, maxGroups) {
+    return withLock(pool, userKey(userId), async (client) => {
+      if ((await countFor(client, userId)) >= maxGroups) return null;
+      const { rows } = await client.query('insert into circles (created_by, name) values ($1, $2) returning id', [userId, name]);
       await client.query('insert into circle_members (circle_id, user_id) values ($1, $2)', [rows[0].id, userId]);
-      await client.query('commit');
       return rows[0].id;
-    } catch (e) {
-      await client.query('rollback');
-      throw e;
-    } finally {
-      client.release();
-    }
+    });
   },
 
-  // Davetle katilma tek islemde. Grup satiri kilitlenir: ayni gruba ayni anda gelen istekler sirayla calisir.
-  // Sonuc: 'ok' | 'full' | 'invalid'. Hata ya da sinir durumunda kod harcanmaz.
-  async joinWithInvite(code, userId, max) {
-    const client = await pool.connect();
-    try {
-      await client.query('begin');
+  // Davetle katilma tek islemde: kisinin kilidi (kac grupta) ve grup satirinin kilidi (kac uye) altinda.
+  // Sonuc: { result: 'ok' | 'full' | 'invalid' | 'member' | 'limit', id? }. Katilma olmazsa kod harcanmaz.
+  async joinWithInvite(code, userId, { maxMembers, maxGroups }) {
+    return withLock(pool, userKey(userId), async (client) => {
       const inv = await client.query(
         'select circle_id from circle_invites where code = $1 and used_at is null and expires_at > now() for update',
         [code],
       );
-      const circleId = inv.rows[0]?.circle_id;
-      if (!circleId) {
-        await client.query('rollback');
-        return 'invalid';
-      }
-      await client.query('select id from circles where id = $1 for update', [circleId]);
-      const { rows } = await client.query('select count(*)::int as n from circle_members where circle_id = $1', [circleId]);
-      if (rows[0].n >= max) {
-        await client.query('rollback');
-        return 'full';
-      }
+      const id = inv.rows[0]?.circle_id;
+      if (!id) return { result: 'invalid' };
+      await client.query('select id from circles where id = $1 for update', [id]);
+      const { rows: [s] } = await client.query(
+        `select count(*)::int as n, coalesce(bool_or(user_id = $2), false) as member from circle_members where circle_id = $1`,
+        [id, userId],
+      );
+      if (s.member) return { result: 'member', id };
+      if (s.n >= maxMembers) return { result: 'full' };
+      if ((await countFor(client, userId)) >= maxGroups) return { result: 'limit' };
       await client.query('update circle_invites set used_at = now() where code = $1', [code]);
-      await client.query('insert into circle_members (circle_id, user_id) values ($1, $2)', [circleId, userId]);
-      await client.query('commit');
-      return 'ok';
-    } catch (e) {
-      await client.query('rollback');
-      throw e;
-    } finally {
-      client.release();
-    }
+      await client.query('insert into circle_members (circle_id, user_id) values ($1, $2)', [id, userId]);
+      return { result: 'ok', id };
+    });
   },
 
   // Gruptan ayrilma tek transaction'da: yarida kalirsa hicbiri olmaz.
@@ -178,6 +214,11 @@ export const makeCircleRepository = (pool) => ({
   async supportsOn(circleId, day) {
     const { rows } = await pool.query('select from_user, to_user from circle_supports where circle_id = $1 and day = $2', [circleId, day]);
     return rows.map((r) => ({ from: r.from_user, to: r.to_user }));
+  },
+  // Bugun bana destek olan kisi sayisi (butun gruplar; ayni kisi bir kez)
+  async supportersOf(userId, day) {
+    const { rows } = await pool.query('select count(distinct from_user)::int as n from circle_supports where to_user = $1 and day = $2', [userId, day]);
+    return rows[0].n;
   },
   async setSupport(circleId, from, to, day, on) {
     if (!UUID_RE.test(to)) return;

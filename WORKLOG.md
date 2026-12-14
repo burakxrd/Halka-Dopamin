@@ -22,6 +22,14 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 
 ---
 
+## 2026-12-14 Pazartesi — Yiğit (Birden fazla grup)
+
+- Alttaki "Arkadaşlar" sekmesinin adı "Gruplar" oldu. Her grup, Bugün ekranındaki gibi ayrı bir kutu; kutuya dokununca o grubun ekranı açılıyor.
+- Artık birden fazla arkadaş grubunda olunabiliyor (en fazla 5). Yeni kurulan gruba ad veriliyor. Dürtme, ortak projeler, oyunlar ve gizlilik ayarı her grupta ayrı.
+- Yeni grup, "+" işaretli "Grup ekle" kutusundan kuruluyor. Arkadaş grubu herkese açık; Sınıf, İş ekibi, Kurs ve Topluluk kilitli görünüyor ve Grup Paketi istiyor.
+- Paketsiz 1 ücretsiz sınıf/ekip kurma hakkı kalktı. Daha önce ücretsiz kurulmuş gruplar açık kalıyor, kodla katılmak da ücretsiz.
+- Bugün'deki Çember kutusu bütün arkadaş gruplarını birlikte gösteriyor.
+
 ## 2026-12-14 Pazartesi — Yiğit (Gruplar)
 
 - "Sınıflarım" artık "Gruplarım": yalnızca öğretmenler değil herkes grup kurabiliyor. Kurarken tür seçiliyor (Sınıf, İş ekibi, Kurs veya koçluk, Topluluk veya kulüp) ve ekrandaki kelimeler ona göre değişiyor: sınıfta öğretmen, ders ve ödev; iş ekibinde yönetici, proje ve görev.

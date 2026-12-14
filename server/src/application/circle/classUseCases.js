@@ -19,9 +19,9 @@ export const CLASS_LOCKED = `Bu grup şu an yalnızca okunabilir: grubu kuranın
 const planOf = (paid) =>
   paid
     ? { paid: true, maxGroups: OWNER_MAX_GROUPS, maxMembers: GROUP_MAX_MEMBERS }
-    : { paid: false, maxGroups: FREE_MAX_GROUPS, maxMembers: FREE_MAX_MEMBERS };
+    : { paid: false, maxGroups: 0, maxMembers: FREE_MAX_MEMBERS };
 
-// Gruplar (sinif, is ekibi, kurs, topluluk): herkes kurar, digerleri kodla katilir.
+// Gruplar (sinif, is ekibi, kurs, topluluk): Grup Paketi olan kurar, digerleri kodla katilir.
 // Kuran kisi grubun sahibidir; uyeleri yonetici yapabilir. Yoneticiler grubu yonetir, yalnizca kuran siler.
 // Uyelik arkadas grubundan ayri tutulur: durtme, destek, oyun ve kisisel aliskanliklar gruba hic girmez.
 export const makeClassUseCases = ({ classes, packages }) => {
@@ -84,14 +84,11 @@ export const makeClassUseCases = ({ classes, packages }) => {
       const name = Classroom.validateName(input);
       const type = Classroom.validateType(input.type);
       const { paid, maxGroups } = planOf(await packages.hasPackage(userId, 'classroom'));
+      if (!paid) throw ForbiddenError('Bu tür bir grup kurmak için Grup Paketi gerekir.');
       return withFreshCode(async (code) => {
         const id = await classes.create(userId, { name, code, type, shareReports: GROUP_SHARE_DEFAULT[type] }, maxGroups);
         if (!id) {
-          throw TooManyRequestsError(
-            paid
-              ? `En fazla ${OWNER_MAX_GROUPS} grup kurabilirsin. Yenisi için birini sil.`
-              : `Ücretsiz planda ${FREE_MAX_GROUPS} grup kurabilirsin. Daha fazlası için Grup Paketi gerekir.`,
-          );
+          throw TooManyRequestsError(`En fazla ${OWNER_MAX_GROUPS} grup kurabilirsin. Yenisi için birini sil.`);
         }
         return { id, code };
       });

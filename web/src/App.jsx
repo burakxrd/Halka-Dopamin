@@ -53,6 +53,7 @@ const ProgramPage = lazyPage(() => import('./features/calm/ProgramPage.jsx'));
 const ScreenTimePage = lazyPage(() => import('./features/calm/ScreenTimePage.jsx'));
 const PausePreviewPage = lazyPage(() => import('./features/calm/PausePreviewPage.jsx'));
 const FriendsPage = lazyPage(() => import('./features/friends/FriendsPage.jsx'));
+const GroupsPage = lazyPage(() => import('./features/friends/GroupsPage.jsx'));
 const InvitePage = lazyPage(() => import('./features/friends/InvitePage.jsx'));
 const GamePage = lazyPage(() => import('./features/games/GamePage.jsx'));
 const ActivityPage = lazyPage(() => import('./features/workspace/ActivityPage.jsx'));
@@ -130,7 +131,8 @@ export default function App() {
           <Route index element={<TodayPage />} />
           <Route path="/sakinles" element={<CalmPage />} />
           <Route path="/sakinles/odak" element={<FocusPage />} />
-          <Route path="/arkadaslar" element={<FriendsPage />} />
+          <Route path="/arkadaslar" element={<GroupsPage />} />
+          <Route path="/arkadaslar/grup/:id" element={<FriendsPage />} />
           <Route path="/gelisim" element={<ProgressPage />} />
         </Route>
         {/* Tam ekran akislar (sekme cubugu yok) */}

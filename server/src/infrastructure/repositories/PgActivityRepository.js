@@ -18,12 +18,13 @@ const COLS = `id, circle_id, title, description, to_char(ends_on, 'YYYY-MM-DD') 
 /** @returns {import('../../application/ports.js').ActivityRepository} */
 export const makeActivityRepository = (pool) => ({
   // Acik olanlar once; bitenlerden yalnizca son 90 gunde acilanlar
-  async list(circleId) {
+  // circleIds: tek grup ya da grup listesi
+  async list(circleIds) {
     const { rows } = await pool.query(
       `select ${COLS} from circle_activities
-        where circle_id = $1 and (status = 'active' or created_at > now() - interval '90 days')
+        where circle_id = any($1::uuid[]) and (status = 'active' or created_at > now() - interval '90 days')
         order by status, created_at desc limit 40`,
-      [circleId],
+      [[].concat(circleIds)],
     );
     return rows.map(toActivity);
   },

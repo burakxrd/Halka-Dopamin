@@ -760,6 +760,12 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .avatars-row img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
 .avatars-row span + span { margin-left: -9px; }
 .avatars-row .empty { background: var(--track); color: var(--sub); }
+/* Gruplar ekrani: her grup bir kutu, sonda bos "Grup ekle" kutusu */
+.group-tile { color: var(--text); cursor: pointer; }
+.group-tile .project-name { display: block; }
+.group-tile .project-foot { display: flex; }
+.group-tile.add { align-items: center; justify-content: center; text-align: center; border: 2px dashed var(--sub2); box-shadow: none; }
+.group-tile.add .plus { width: 48px; height: 48px; border-radius: 50%; background: var(--track); display: flex; align-items: center; justify-content: center; }
 .heat { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 5px; margin-top: auto; }
 .heat i { aspect-ratio: 1; border-radius: 5px; background: var(--track); }
 .heat i.full { background: var(--grad-b); }

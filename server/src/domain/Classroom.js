@@ -9,7 +9,8 @@ export const GROUP_TYPES = Object.freeze(['class', 'team', 'course', 'community'
 // Uyeler birbirinin teslimlerini ve uye listesini gorsun mu: varsayilan ture gore, yoneticiler degistirir
 export const GROUP_SHARE_DEFAULT = Object.freeze({ class: false, course: false, team: true, community: true });
 
-// Ucretsiz plan: herkes paketsiz 1 grup kurar, en fazla 10 uyeyle. Grup Paketi bu sinirlari buyutur.
+// Grup kurmak Grup Paketi ister; kodla katilmak ucretsiz. Paketsiz kisinin eskiden kurdugu (ya da paketi bitince
+// kalan) gruplari bu sinirlarin icindeyse acik kalir: 1 grup, en fazla 10 uye.
 export const FREE_MAX_GROUPS = 1;
 export const FREE_MAX_MEMBERS = 10;
 export const OWNER_MAX_GROUPS = 10; // paketle bir kisinin kurabilecegi en fazla grup

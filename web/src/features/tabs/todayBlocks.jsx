@@ -138,34 +138,37 @@ export function CravingBlock({ wide }) {
   );
 }
 
-const AVATAR_COLORS = ['#ffa057', '#22c38e', '#7c6cff', '#2fa8ff', '#ff6680', '#c47be0'];
+export const AVATAR_COLORS = ['#ffa057', '#22c38e', '#7c6cff', '#2fa8ff', '#ff6680', '#c47be0'];
 
 // Fotografi yoksa (ya da inene kadar) renkli daire icinde bas harf
-function CircleAvatar({ m, color }) {
+export function CircleAvatar({ m, color }) {
   const src = useAvatar(m.id, m.avatarKey);
   return <span style={{ background: color }}>{src ? <img src={src} alt="" /> : m.name.charAt(0).toLocaleUpperCase('tr-TR')}</span>;
 }
 
 // ---- Cember: arkadaslar, durtmeler, destek ----
 export function FriendsBlock({ pokes, wide }) {
-  const { data, reload } = useQuery('circle', circleApi.get);
+  // Butun arkadas gruplari tek kutuda: iki grupta da olan kisi bir kez sayilir
+  const { data, reload } = useQuery('groups', circleApi.groups);
   // Dürtü bildiriminde geri dürtülünce "✓ ... dürttün" hemen gorunsun
   useEffect(() => {
     window.addEventListener(NEWS_EVENT, reload);
     return () => window.removeEventListener(NEWS_EVENT, reload);
   }, [reload]);
-  const c = data?.circle;
-  const others = c?.members.filter((m) => !m.me) ?? [];
+  const groups = data?.groups ?? [];
+  const people = [...new Map(groups.flatMap((g) => g.members).map((m) => [m.id, m])).values()];
+  const others = people.filter((m) => !m.me);
   const poked = others.filter((m) => m.pokedByMe).map((m) => m.name);
   const text = pokes.length
     ? `${pokes.join(', ')} seni dürttü`
-    : !c
+    : !groups.length
       ? 'Arkadaşlarını davet et'
-      : c.supportReceived
-        ? `${c.supportReceived} arkadaşın yanında 💛`
-        : `${c.closedCount} / ${c.members.length} bugün halkasını kapattı`;
+      : data.supportReceived
+        ? `${data.supportReceived} arkadaşın yanında 💛`
+        : `${people.filter((m) => m.closedToday).length} / ${people.length} bugün halkasını kapattı`;
+  const to = groups.length === 1 ? `/arkadaslar/grup/${groups[0].id}` : '/arkadaslar';
   return (
-    <GlassCard as={Link} to="/arkadaslar" className={`blk ${wide ? 'blk-friends-wide' : ''}`} aria-label={`Çember: ${text}`}>
+    <GlassCard as={Link} to={to} className={`blk ${wide ? 'blk-friends-wide' : ''}`} aria-label={`Çember: ${text}`}>
       <Label>Çember</Label>
       <div className="avatars-row" aria-hidden="true">
         {others.slice(0, 4).map((m, i) => (

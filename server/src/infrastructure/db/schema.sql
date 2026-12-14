@@ -141,9 +141,13 @@ create table if not exists public.circle_members (
   paused          boolean not null default false,  -- "Bu hafta ara veriyorum"
   notify_struggle boolean not null default true,   -- "Zorlanirsam haber ver"
   joined_at       timestamptz not null default now(),
-  primary key (circle_id, user_id),
-  unique (user_id)                                  -- bir kisi ayni anda tek cemberde
+  primary key (circle_id, user_id)
 );
+
+-- Bir kisi birden fazla arkadas grubunda olabilir (en fazla CIRCLE_MAX_PER_USER; sayim kilit altinda yapilir).
+-- Eski "kisi basina tek grup" kurali kalkar; veri silinmez.
+alter table public.circle_members drop constraint if exists circle_members_user_id_key;
+create index if not exists circle_members_user_idx on public.circle_members(user_id);
 
 create table if not exists public.circle_invites (
   code       text primary key,

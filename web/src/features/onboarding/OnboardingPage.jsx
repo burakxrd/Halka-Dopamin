@@ -83,7 +83,7 @@ const intro = (name) => [
   },
   {
     title: 'Arkadaşlarını davet et',
-    text: 'Arkadaşlar ekranında birbirinizin yaptıklarını görebilir, birbirinizi dürtebilir ve satranç gibi oyunlar oynayabilirsiniz.',
+    text: 'Gruplar ekranında birbirinizin yaptıklarını görebilir, birbirinizi dürtebilir ve satranç gibi oyunlar oynayabilirsiniz.',
     art: (
       <div style={{ display: 'flex', gap: 14 }}>
         <Badge color="#20b8a0">

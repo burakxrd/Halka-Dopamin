@@ -25,7 +25,7 @@ function makeActivities() {
   return {
     acts,
     allReports: reports,
-    list: async (circleId) => acts.filter((a) => a.circleId === circleId).map((a) => ({ ...a })),
+    list: async (circleIds) => acts.filter((a) => [].concat(circleIds).includes(a.circleId)).map((a) => ({ ...a })),
     get: async (id) => {
       const a = acts.find((x) => x.id === id);
       return a ? { ...a } : null;
@@ -116,11 +116,17 @@ function workspace({ push, prefs } = {}) {
     { userId: 'c', name: 'Can' },
   ];
   const circles = {
-    membershipOf: async (u) => (groups[u] ? { circleId: groups[u] } : null),
+    // Kisi birden fazla grupta olabilir (groups[u] dizi ise); id verilmezse ilk grup
+    membershipOf: async (u, id) => {
+      const mine = [].concat(groups[u] ?? []);
+      const circleId = id == null ? mine[0] : mine.find((c) => c === id);
+      return circleId ? { circleId } : null;
+    },
     members: async (circleId) => (circleId === 'c1' ? people : [{ userId: 'x', name: 'Xe' }]),
+    groupsOf: async (u) => Promise.all([].concat(groups[u] ?? []).map(async (id) => ({ id, members: await circles.members(id) }))),
   };
   const activities = makeActivities();
-  return { activities, people, uc: makeActivityUseCases({ circles, activities, push, prefs, timezone: TZ }) };
+  return { activities, people, groups, uc: makeActivityUseCases({ circles, activities, push, prefs, timezone: TZ }) };
 }
 
 const PHOTO = 'data:image/jpeg;base64,' + 'C'.repeat(2000);
@@ -609,6 +615,7 @@ function classroom({ push } = {}) {
   const circles = {
     membershipOf: async (u) => (u === 's1' ? { circleId: 'c1' } : null),
     members: async () => [{ userId: 's1', name: 'Can Demir' }],
+    groupsOf: async (u) => (u === 's1' ? [{ id: 'c1', members: [{ userId: 's1', name: 'Can Demir' }] }] : []),
   };
   const activities = makeActivities();
   return { activities, classes, uc: makeActivityUseCases({ circles, classes, activities, push, timezone: TZ }) };
@@ -748,4 +755,21 @@ test('grup gizliligi: ekipte (shareReports acik) uye herkesin teslimini ve fotog
   assert.deepEqual(d.reports.map((r) => r.userId), ['s2']);
   assert.deepEqual(d.tasks.map((x) => x.id).sort(), ['s1', 's2', 't']);
   assert.ok((await uc.photo('s1', id, rid)).photo);
+});
+
+test('birden fazla arkadas grubu: proje secilen grupta acilir, listeler karismaz, baska grubunki gorunmez', async () => {
+  const { uc, groups } = workspace();
+  groups.a = ['c1', 'c2'];
+  const description = 'Boş arsayı birlikte bahçeye çevirelim, herkes bir köşeyi alsın.';
+  const one = await uc.create('a', { circleId: 'c1', title: 'Mahalle bahçesi', description });
+  const two = await uc.create('a', { circleId: 'c2', title: 'Kitap kulübü', description });
+  const ids = async (u, opts) => (await uc.list(u, opts)).activities.map((x) => x.id).sort();
+  assert.deepEqual(await ids('a', { circleId: 'c1' }), [one.id]);
+  assert.deepEqual(await ids('a', { circleId: 'c2' }), [two.id]);
+  assert.deepEqual(await ids('a'), [one.id, two.id].sort()); // Bugun ekrani: hepsi
+  assert.deepEqual(await ids('b'), [one.id]);
+  assert.equal((await uc.get('a', two.id)).circleId, 'c2');
+  await assert.rejects(uc.get('b', two.id), DomainError);
+  await assert.rejects(uc.list('b', { circleId: 'c2' }), (e) => e.code === 'NOT_FOUND');
+  await assert.rejects(uc.create('b', { circleId: 'c2', title: 'İzinsiz', description }), (e) => e.code === 'NOT_FOUND');
 });

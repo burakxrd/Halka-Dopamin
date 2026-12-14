@@ -5,7 +5,7 @@ export const MODULES = [
   ['modCraving', 'Canım çekiyor', '90 saniyelik nefes egzersizi'],
   ['modPause', 'Ekran Süresi', 'Telefonda geçirdiğin süreyi gör ve sınırla'],
   ['modFocus', 'Odak', 'Çalışırken süre tut'],
-  ['modFriends', 'Arkadaşlar', 'Arkadaşlarını takip et, dürt ve oyun oyna'],
+  ['modFriends', 'Gruplar', 'Arkadaşlarını takip et, dürt ve oyun oyna'],
   ['modCategories', 'Kategoriler', 'Alışkanlıkları gruplara ayırır'],
   ['modEvening', 'Günü değerlendir', 'Günün nasıl geçtiğini kaydet · 20:00’den sonra görünür'],
   ['modPrograms', '21 günlük program', 'Telefonu azaltmak için günlük görevler'],
@@ -26,7 +26,7 @@ export default function ModulesPage() {
     on('modCategories') ? 'Alışkanlıklar · kategorilere göre' : 'Alışkanlıklar · tek liste',
     on('modCraving') && 'Canım çekiyor düğmesi',
   ].filter(Boolean);
-  const tabs = ['Bugün', ...(calm ? ['Sakinleş'] : []), ...(on('modFriends') ? ['Arkadaşlar'] : []), 'Gelişim'];
+  const tabs = ['Bugün', ...(calm ? ['Sakinleş'] : []), ...(on('modFriends') ? ['Gruplar'] : []), 'Gelişim'];
 
   return (
     <Screen>

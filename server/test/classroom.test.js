@@ -82,15 +82,18 @@ test('grup: kuran yonetici olur; kodu yalnizca yoneticiler gorur', async () => {
   await assert.rejects(uc.get('yabanci', id), notFound);
 });
 
-test('ucretsiz plan: paketsiz 1 grup ve 10 uye (N ve N+1)', async () => {
-  const { uc } = setup();
+test('paketsiz: grup kurulamaz; eskiden kurulmus 1 grup 10 uyeyle acik kalir (N ve N+1)', async () => {
+  const { uc, classes } = setup();
   const before = await uc.list('f');
-  assert.equal(before.canCreate, true);
-  assert.deepEqual(before.plan, { paid: false, groups: 0, maxGroups: FREE_MAX_GROUPS, maxMembers: FREE_MAX_MEMBERS });
+  assert.equal(before.canCreate, false);
+  assert.deepEqual(before.plan, { paid: false, groups: 0, maxGroups: 0, maxMembers: FREE_MAX_MEMBERS });
 
-  const { id, code: c } = await uc.create('f', { name: 'Pazartesi Koşucuları', type: 'community' });
-  await assert.rejects(uc.create('f', { name: 'İkinci grup' }), tooMany);
-  assert.equal((await uc.list('f')).canCreate, false);
+  for (const type of ['class', 'team', 'course', 'community']) await assert.rejects(uc.create('f', { name: 'Koşucular', type }), forbidden);
+  assert.equal(classes.allClasses.length, 0);
+
+  // Kural gelmeden once ucretsiz kurulmus grup
+  const c = 'GRP-ABCDEF';
+  const id = await classes.create('f', { name: 'Pazartesi Koşucuları', code: c, type: 'community', shareReports: true }, FREE_MAX_GROUPS);
 
   for (let i = 0; i < FREE_MAX_MEMBERS; i++) await uc.join(`u${i}`, { code: c });
   assert.equal((await uc.get('f', id)).students, FREE_MAX_MEMBERS);

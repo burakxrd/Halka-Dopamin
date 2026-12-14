@@ -2,6 +2,9 @@ import { randomInt } from 'node:crypto';
 import { ValidationError } from './errors.js';
 
 export const CIRCLE_MAX_MEMBERS = 6;
+export const CIRCLE_MAX_PER_USER = 5; // bir kisinin ayni anda bulunabilecegi arkadas grubu
+export const CIRCLE_NAME_MIN = 2;
+export const CIRCLE_NAME_MAX = 30;
 export const INVITE_TTL_MS = 48 * 60 * 60 * 1000; // 48 saat
 // Bir grupta ayni anda gecerli en fazla davet kodu (fazlasi olusunca en eskisi silinir)
 export const INVITE_MAX_OPEN = CIRCLE_MAX_MEMBERS - 1;
@@ -13,6 +16,17 @@ const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // karistirilabilen 0/O, 1/I
 
 export const Circle = {
   newInviteCode: () => 'HLK-' + Array.from({ length: CODE_LEN }, () => ALPHABET[randomInt(ALPHABET.length)]).join(''),
+
+  // Grup adi. Eski istemciler ad gondermez: null kalir, ekranda "Arkadaş grubu" yazar.
+  validateName(name) {
+    if (name == null) return null;
+    if (typeof name !== 'string') throw ValidationError('Geçersiz grup adı.');
+    const t = name.replace(/[\p{Cc}\s]+/gu, ' ').trim();
+    const n = [...t].length;
+    if (n < CIRCLE_NAME_MIN) throw ValidationError('Gruba bir ad ver.');
+    if (n > CIRCLE_NAME_MAX) throw ValidationError(`Grup adı en fazla ${CIRCLE_NAME_MAX} karakter olabilir.`);
+    return t;
+  },
 
   // Bos ya da yoksa null (varsayilan metin gider). Satir sonu ve kontrol karakterleri tek bosluga iner.
   pokeMessage(raw) {

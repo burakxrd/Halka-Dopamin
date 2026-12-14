@@ -65,26 +65,29 @@ export const dayApi = {
   setReason: (reason) => request('/streak/reason', { method: 'PUT', body: { reason } }),
 };
 
+// Kisi birden fazla arkadas grubunda olabilir: id hangi grup oldugunu soyler
+const inCircle = (path, id) => (id ? `${path}?circleId=${encodeURIComponent(id)}` : path);
 export const circleApi = {
-  get: () => request('/circle'),
-  create: () => post('/circle'),
-  newInvite: () => post('/circle/invites'),
+  groups: () => request('/circle/groups'),
+  get: (id) => request(inCircle('/circle', id)),
+  create: (name) => post('/circle', { name }),
+  newInvite: (circleId) => post('/circle/invites', { circleId }),
   invite: (code) => request(`/circle/invites/${encodeURIComponent(code)}`),
   join: (code) => post('/circle/join', { code }),
   news: () => request('/circle/news'),
   avatar: (id) => request(`/circle/avatars/${encodeURIComponent(id)}`),
-  poke: (to, message) => post('/circle/poke', { to, message }),
+  poke: (to, message, circleId) => post('/circle/poke', { to, message, circleId }),
   seePokes: () => post('/circle/pokes/seen'),
-  support: (to, on) => post('/circle/support', { to, on }),
-  updateMe: (patch) => request('/circle/me', { method: 'PATCH', body: patch }),
-  leave: () => request('/circle/me', { method: 'DELETE' }),
+  support: (to, on, circleId) => post('/circle/support', { to, on, circleId }),
+  updateMe: (circleId, patch) => request('/circle/me', { method: 'PATCH', body: { ...patch, circleId } }),
+  leave: (circleId) => request(inCircle('/circle/me', circleId), { method: 'DELETE' }),
 };
 
 // Grubun ortak calisma alani
 const A = (id = '') => `/circle/activities${id && `/${encodeURIComponent(id)}`}`;
 export const activityApi = {
-  // classId verilirse grubun projeleri
-  list: (classId) => request(classId ? `${A()}?classId=${encodeURIComponent(classId)}` : A()),
+  // classId (sinif, ekip...) ya da circleId (arkadas grubu) ile tek grup; ikisi de yoksa butun arkadas gruplari
+  list: ({ classId, circleId } = {}) => request(classId ? `${A()}?classId=${encodeURIComponent(classId)}` : inCircle(A(), circleId)),
   create: (data) => post(A(), data),
   get: (id) => request(A(id)),
   update: (id, patch) => request(A(id), { method: 'PATCH', body: patch }),
@@ -124,7 +127,7 @@ export const packageApi = {
 
 export const gameApi = {
   list: () => request('/games'),
-  scores: () => request('/games/scores'),
+  scores: (circleId) => request(inCircle('/games/scores', circleId)),
   create: (type, friend, opts = {}) => post('/games', { type, friend, ...opts }),
   solo: () => request('/games/solo'),
   get: (id) => request(`/games/${id}`),

@@ -65,7 +65,7 @@ export default function PackagesPage() {
             </ul>
             <div className="small">{info.studentNote}</div>
             {p.active ? (
-              <button className="btn" style={{ background: 'var(--field)', color: 'var(--text)' }} onClick={() => navigate('/arkadaslar?sekme=siniflar')}>
+              <button className="btn" style={{ background: 'var(--field)', color: 'var(--text)' }} onClick={() => navigate('/arkadaslar')}>
                 Gruplarıma Git
               </button>
             ) : (

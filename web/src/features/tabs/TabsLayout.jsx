@@ -10,7 +10,7 @@ import { ChartIcon, FriendsIcon, TargetIcon } from '../../ui/icons.jsx';
 // Sakinles sekmesi kalkti (2026-12-09): araclarina Bugun kutularindan ulasilir
 const TABS = [
   { to: '/', label: 'Bugün', Icon: TargetIcon, end: true },
-  { to: '/arkadaslar', label: 'Arkadaşlar', Icon: FriendsIcon },
+  { to: '/arkadaslar', label: 'Gruplar', Icon: FriendsIcon },
   { to: '/gelisim', label: 'Gelişim', Icon: ChartIcon },
 ];
 const NO_NEWS = { pokes: [], turns: 0 };
