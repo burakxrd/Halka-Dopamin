@@ -16,15 +16,20 @@ export class ApiError extends Error {
   }
 }
 
-async function request(path, { method = 'GET', body } = {}) {
+// file verilirse govde dosyanin kendisidir (JSON degil); adi X-File-Name basliginda gider
+async function request(path, { method = 'GET', body, file } = {}) {
   const token = tokenStore.get();
   const headers = {};
   if (body) headers['Content-Type'] = 'application/json';
+  if (file) {
+    headers['Content-Type'] = 'application/octet-stream';
+    headers['X-File-Name'] = encodeURIComponent(file.name);
+  }
   if (token) headers.Authorization = `Bearer ${token}`;
 
   let res;
   try {
-    res = await fetch(`${API_BASE}/api${path}`, { method, headers, body: body && JSON.stringify(body) });
+    res = await fetch(`${API_BASE}/api${path}`, { method, headers, body: file ?? (body && JSON.stringify(body)) });
   } catch {
     throw new ApiError('Sunucuya ulaşılamadı. Bağlantını kontrol et.', 0);
   }
@@ -103,6 +108,10 @@ export const activityApi = {
   editReport: (id, rid, data) => request(`${A(id)}/reports/${encodeURIComponent(rid)}`, { method: 'PATCH', body: data }),
   removeReport: (id, rid) => request(`${A(id)}/reports/${encodeURIComponent(rid)}`, { method: 'DELETE' }),
   reportPhoto: (id, rid) => request(`${A(id)}/reports/${encodeURIComponent(rid)}/photo`),
+  // Paylasim dosyalari: tek tek yuklenir; acmak icin kisa omurlu indirme baglantisi alinir
+  addFile: (id, rid, file) => request(`${A(id)}/reports/${encodeURIComponent(rid)}/files`, { method: 'POST', file }),
+  removeFile: (id, rid, fid) => request(`${A(id)}/reports/${encodeURIComponent(rid)}/files/${encodeURIComponent(fid)}`, { method: 'DELETE' }),
+  fileUrl: (id, rid, fid) => request(`${A(id)}/reports/${encodeURIComponent(rid)}/files/${encodeURIComponent(fid)}`),
 };
 
 // Gruplar (sinif, ekip, kurs, topluluk): biri kurar, digerleri kodla katilir. Projeleri activityApi (classId ile) kullanir.

@@ -69,11 +69,13 @@ export default function ActivityPage() {
   );
   usePoll(load, 20_000);
 
+  // fn bir metin dondururse msg yerine o gosterilir (or. paylasim kaydedildi ama bir dosya yuklenemedi)
   const act = async (fn, { msg, sound, close = true } = {}) => {
     try {
-      await fn();
+      const note = await fn();
       if (sound) play(sound);
-      if (msg) toast(msg);
+      if (typeof note === 'string') toast(note);
+      else if (msg) toast(msg);
       if (close) setSheet(null);
       await load();
       return true;
@@ -82,6 +84,29 @@ export default function ActivityPage() {
       return false;
     }
   };
+
+  // Paylasim kaydedildikten sonra dosyalar: once kaldirilanlar, sonra yeniler tek tek. Paylasim zaten kaydedildigi
+  // icin hata olursa pencere yine kapanir (tekrar basilip ikinci paylasim acilmasin); eksik dosya sonra eklenir.
+  const sendFiles = async (rid, { files = [], removed = [] }) => {
+    const failed = [];
+    for (const fid of removed) await activityApi.removeFile(a.id, rid, fid).catch(() => failed.push('kaldırma'));
+    for (const f of files) {
+      try {
+        await activityApi.addFile(a.id, rid, f);
+      } catch (e) {
+        failed.push(`“${f.name}”: ${e.message}`);
+      }
+    }
+    return failed.length ? `Kaydedildi ama dosya işlenemedi. ${failed.join(' ')} Düzenleyerek tekrar ekleyebilirsin.` : undefined;
+  };
+  const saveReport = (d, extra, msg) =>
+    act(
+      async () => {
+        const { id: rid } = await activityApi.report(a.id, { note: d.note, photo: d.photo, ...extra });
+        return sendFiles(rid, d);
+      },
+      { msg, sound: 'done' },
+    );
 
   // Isi birine ver; person yoksa bosa cikar
   const assign = (t, person) =>
@@ -218,6 +243,7 @@ export default function ActivityPage() {
                     {r.quote && <Quote>{r.quote}</Quote>}
                     {r.note && <span style={{ display: 'block', fontSize: 16, overflowWrap: 'anywhere', whiteSpace: 'pre-line' }}>{r.note}</span>}
                     {r.hasPhoto && <ReportPhoto activityId={a.id} report={r} />}
+                    {r.files?.length > 0 && <ReportFiles activityId={a.id} report={r} onError={toast} />}
                     <span className="small">
                       {dayLabel(r.day, a.progress.today)}
                       {r.editedAt && ' · mesaj düzenlendi'}
@@ -235,14 +261,15 @@ export default function ActivityPage() {
         </>
       )}
 
-      {sheet === 'report' && a && <ReportSheet onClose={() => setSheet(null)} onSave={(d) => act(() => activityApi.report(a.id, d), { msg: 'Paylaşımın eklendi', sound: 'done' })} />}
+      {sheet === 'report' && a && <ReportSheet filesEnabled={a.filesEnabled} onClose={() => setSheet(null)} onSave={(d) => saveReport(d, {}, 'Paylaşımın eklendi')} />}
       {sheet?.todo && (
         <ReportSheet
           title="Yapılanlara geçsin mi?"
           quote={sheet.todo.text}
           submitLabel="Yaptım"
+          filesEnabled={a.filesEnabled}
           onClose={() => setSheet(null)}
-          onSave={(d) => act(() => activityApi.report(a.id, { ...d, todoId: sheet.todo.id }), { msg: 'Yapılanlara geçti', sound: 'done' })}
+          onSave={(d) => saveReport(d, { todoId: sheet.todo.id }, 'Yapılanlara geçti')}
         />
       )}
       {sheet?.submit && (
@@ -250,8 +277,9 @@ export default function ActivityPage() {
           title="Teslim et"
           submitLabel="Teslim Et"
           busyLabel="Teslim ediliyor…"
+          filesEnabled={a.filesEnabled}
           onClose={() => setSheet(null)}
-          onSave={(d) => act(() => activityApi.report(a.id, { ...d, todoId: sheet.submit.id }), { msg: 'Teslim edildi', sound: 'done' })}
+          onSave={(d) => saveReport(d, { todoId: sheet.submit.id }, 'Teslim edildi')}
         />
       )}
       {sheet?.more && (
@@ -277,8 +305,17 @@ export default function ActivityPage() {
           initialNote={sheet.edit.note ?? ''}
           submitLabel="Kaydet"
           busyLabel="Kaydediliyor…"
+          filesEnabled={a.filesEnabled}
           onClose={() => setSheet(null)}
-          onSave={(d) => act(() => activityApi.editReport(a.id, sheet.edit.id, d), { msg: 'Paylaşımın güncellendi', sound: 'tap' })}
+          onSave={(d) =>
+            act(
+              async () => {
+                await activityApi.editReport(a.id, sheet.edit.id, { note: d.note, photo: d.photo });
+                return sendFiles(sheet.edit.id, d);
+              },
+              { msg: 'Paylaşımın güncellendi', sound: 'tap' },
+            )
+          }
         />
       )}
       {sheet?.removeTodo && (
@@ -496,12 +533,72 @@ function ReportPhoto({ activityId, report }) {
   );
 }
 
+// Dosya boyutu: 350 KB, 1,2 MB
+const sizeText = (b) => (b < 1024 * 1024 ? `${Math.max(1, Math.round(b / 1024))} KB` : `${(b / 1024 / 1024).toFixed(1).replace('.', ',')} MB`);
+const FILE_MAX_BYTES = 10 * 1024 * 1024;
+const FILE_MAX_PER_REPORT = 3;
+const FILE_ACCEPT = '.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp';
+
+// Paylasimin dosyalari: dokununca kisa omurlu bir indirme baglantisi alinir ve dosya iner.
+// Telefon uygulamasinda baglanti sistem tarayicisinda acilir.
+function ReportFiles({ activityId, report, onError }) {
+  const [busy, setBusy] = useState(null);
+  const open = async (f) => {
+    setBusy(f.id);
+    try {
+      const { url } = await activityApi.fileUrl(activityId, report.id, f.id);
+      window.location.assign(url);
+    } catch (e) {
+      onError(e.message);
+    }
+    setBusy(null);
+  };
+  return (
+    <span className="report-files">
+      {report.files.map((f) => (
+        <button key={f.id} className="report-file" disabled={busy === f.id} onClick={() => open(f)} aria-label={`${f.name} dosyasını indir`}>
+          <Sf name="paperclip" size={16} />
+          <span className="report-file-name">{f.name}</span>
+          <span className="small">{busy === f.id ? 'Açılıyor…' : sizeText(f.size)}</span>
+        </button>
+      ))}
+    </span>
+  );
+}
+
 // Yapilacaklardan bitirilen isin metni, paylasimin ustunde alinti olarak
 const Quote = ({ children }) => <blockquote className="report-quote">{children}</blockquote>;
 
 // Yeni paylasim ya da (report verilirse) var olanin duzenlenmesi. quote varsa not bos birakilabilir.
-function ReportSheet({ title = 'Ne yaptın?', quote = null, initialNote = '', submitLabel = 'Paylaş', busyLabel = 'Paylaşılıyor…', activityId, report = null, onSave, onClose }) {
+function ReportSheet({
+  title = 'Ne yaptın?',
+  quote = null,
+  initialNote = '',
+  submitLabel = 'Paylaş',
+  busyLabel = 'Paylaşılıyor…',
+  activityId,
+  report = null,
+  filesEnabled = false,
+  onSave,
+  onClose,
+}) {
   const [note, setNote] = useState(initialNote);
+  // Dosyalar: kept = paylasimda duranlar (kaldirilmayanlar), files = yeni secilenler. Kaydedince gonderilir.
+  const [removed, setRemoved] = useState([]);
+  const [files, setFiles] = useState([]);
+  const [fileError, setFileError] = useState('');
+  const kept = (report?.files ?? []).filter((f) => !removed.includes(f.id));
+  const filePicker = useRef(null);
+  const pickFiles = (e) => {
+    const chosen = [...(e.target.files ?? [])];
+    e.target.value = '';
+    setFileError('');
+    const big = chosen.find((f) => f.size > FILE_MAX_BYTES);
+    if (big) return setFileError(`“${big.name}” çok büyük. Dosya en fazla 10 MB olabilir.`);
+    const room = FILE_MAX_PER_REPORT - kept.length - files.length;
+    if (chosen.length > room) setFileError(`Bir paylaşıma en fazla ${FILE_MAX_PER_REPORT} dosya eklenebilir.`);
+    setFiles([...files, ...chosen.slice(0, Math.max(0, room))]);
+  };
   const [photo, setPhoto] = useState(undefined); // undefined: dokunulmadi, null: kaldirildi
   const current = useReportPhoto(activityId, report);
   const keeping = photo === undefined && Boolean(report?.hasPhoto); // paylasimin eski fotografi duruyor
@@ -523,7 +620,7 @@ function ReportSheet({ title = 'Ne yaptın?', quote = null, initialNote = '', su
   };
   const save = async () => {
     setBusy(true);
-    if (!(await onSave({ note, photo }))) setBusy(false);
+    if (!(await onSave({ note, photo, files, removed }))) setBusy(false);
   };
   return (
     <Sheet title={title} action="Vazgeç" onClose={onClose}>
@@ -573,8 +670,42 @@ function ReportSheet({ title = 'Ne yaptın?', quote = null, initialNote = '', su
           {photoError}
         </div>
       )}
+      {filesEnabled && (
+        <>
+          {(kept.length > 0 || files.length > 0) && (
+            <div className="list-card">
+              {[...kept.map((f) => ({ key: f.id, name: f.name, size: f.size, drop: () => setRemoved([...removed, f.id]) })),
+                ...files.map((f, i) => ({ key: `n${i}`, name: f.name, size: f.size, drop: () => setFiles(files.filter((_, j) => j !== i)) }))].map((f) => (
+                <div key={f.key} className="list-row">
+                  <Sf name="paperclip" size={18} />
+                  <span style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>
+                    {f.name} <span className="small">{sizeText(f.size)}</span>
+                  </span>
+                  <button className="report-more" aria-label={`${f.name} dosyasını kaldır`} onClick={f.drop}>
+                    <span aria-hidden="true">×</span>
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+          {kept.length + files.length < FILE_MAX_PER_REPORT && (
+            <button className="btn photo-pick file-pick" onClick={() => filePicker.current?.click()}>
+              <Sf name="paperclip" size={18} />
+              Dosya Ekle
+            </button>
+          )}
+          <input ref={filePicker} type="file" accept={FILE_ACCEPT} multiple hidden onChange={pickFiles} />
+          {fileError && (
+            <div className="small" role="alert" style={{ color: 'var(--red)' }}>
+              {fileError}
+            </div>
+          )}
+        </>
+      )}
       <div className="small" style={{ marginTop: -6 }}>
-        Fotoğraf isteğe bağlı; yalnızca grubundakiler görür.
+        {filesEnabled
+          ? 'Fotoğraf ve dosyalar isteğe bağlı; yalnızca grubundakiler görür. PDF, Word, Excel, PowerPoint ya da resim, en fazla 3 dosya, her biri 10 MB.'
+          : 'Fotoğraf isteğe bağlı; yalnızca grubundakiler görür.'}
       </div>
       <button className="btn btn-primary" disabled={(note.trim().length < 2 && !(quote && !note.trim())) || busy} onClick={save}>
         {busy ? busyLabel : submitLabel}

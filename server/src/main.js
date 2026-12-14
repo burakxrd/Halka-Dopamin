@@ -45,6 +45,9 @@ import { makePushSender } from './infrastructure/push/webPushSender.js';
 import { makeReminderRepository } from './infrastructure/repositories/PgReminderRepository.js';
 import { makeReminderUseCases } from './application/reminders/reminderUseCases.js';
 import { makeReminderNotifier } from './application/reminders/reminderNotifier.js';
+import { makeReportFileRepository } from './infrastructure/repositories/PgReportFileRepository.js';
+import { makeSupabaseStorage } from './infrastructure/storage/supabaseStorage.js';
+import { makeFileSweeper } from './application/circle/fileSweeper.js';
 import { createApp } from './presentation/http/app.js';
 
 const pushSubscriptions = makePushRepository(pool);
@@ -61,6 +64,8 @@ const deps = {
   prefs: makePrefsRepository(pool),
   circles: makeCircleRepository(pool),
   activities: makeActivityRepository(pool),
+  reportFiles: makeReportFileRepository(pool),
+  storage: makeSupabaseStorage(config.storage),
   classes: makeClassRepository(pool),
   packages: makePackageRepository(pool),
   games: makeGameRepository(pool),
@@ -151,6 +156,28 @@ if (process.env.NODE_ENV === 'production' && deps.push.publicKey) {
     }
     running = false;
   }, 30_000).unref();
+}
+
+// Teslim dosyalari: alan sunucu acilirken kurulur; silinen kayitlarin dosyalari 5 dakikada bir depolamadan silinir.
+// Kuyruk bir kisi tarafindan bosaltilsin diye silme yalnizca canlida calisir.
+if (deps.storage.enabled) {
+  deps.storage.ensureBucket().catch((err) => console.error('Dosya alani kurulamadi:', err.message));
+  if (process.env.NODE_ENV === 'production') {
+    const sweep = makeFileSweeper(deps);
+    let sweeping = false;
+    setInterval(async () => {
+      if (sweeping) return;
+      sweeping = true;
+      try {
+        await sweep();
+      } catch (err) {
+        console.error('Dosya silme kuyrugu:', err.message); // sonraki turda yeniden denenir
+      }
+      sweeping = false;
+    }, 5 * 60_000).unref();
+  }
+} else {
+  console.warn('SUPABASE_URL / SUPABASE_SECRET_KEY yok: teslimlere dosya eklenemeyecek (.env).');
 }
 
 // Duzgun kapanis: acik istekler bitsin, baglanti havuzu kapansin

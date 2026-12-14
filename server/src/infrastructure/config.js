@@ -51,6 +51,12 @@ export const config = {
     clientId: process.env.APPLE_CLIENT_ID || '', // Apple Developer > Services ID
     redirectUri: process.env.APPLE_REDIRECT_URI || '', // Services ID'de kayitli HTTPS adres
   },
+  // Teslimlere dosya (Supabase Storage). Bos birakilirsa dosya eklenemez, uygulamanin geri kalani calisir.
+  storage: {
+    url: process.env.SUPABASE_URL || '',
+    key: process.env.SUPABASE_SECRET_KEY || '', // yalnizca sunucuda; istemciye asla gitmez
+    bucket: process.env.STORAGE_BUCKET || 'teslimler',
+  },
   // Web Push (telefona bildirim). Bos birakilirsa bildirim gonderilmez.
   vapid: {
     publicKey: process.env.VAPID_PUBLIC_KEY || '',
