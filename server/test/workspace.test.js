@@ -46,18 +46,13 @@ function makeActivities() {
       const out = new Map();
       for (const r of reports.filter((x) => ids.includes(x.activityId))) {
         const k = `${r.activityId}|${r.userId}`;
-        const s = out.get(k) ?? { activityId: r.activityId, userId: r.userId, count: 0 };
+        const s = out.get(k) ?? { activityId: r.activityId, userId: r.userId, count: 0, lastDay: r.day };
         s.count++;
+        if (r.day > s.lastDay) s.lastDay = r.day;
         out.set(k, s);
       }
       return [...out.values()];
     },
-    todoCounts: async (ids) =>
-      ids.map((id) => ({
-        activityId: id,
-        open: todos.filter((t) => t.activityId === id).length,
-        done: reports.filter((r) => r.activityId === id && r.todoId).length,
-      })),
     roles: async (id) => roles.filter((t) => t.activityId === id),
     setRole: async (id, userId, role) => {
       const i = roles.findIndex((x) => x.activityId === id && x.userId === userId);
@@ -141,11 +136,16 @@ test('ortak proje: proje kurallari', () => {
   assert.equal(Activity.validateRole({ role: ' ' }), null); // bos: rolu kaldir
   assert.equal(Activity.validateRole({ role: '🎨'.repeat(ROLE_MAX) }), '🎨'.repeat(ROLE_MAX)); // emoji tek karakter
   assert.throws(() => Activity.validateRole({ role: 'x'.repeat(ROLE_MAX + 1) }), DomainError);
-  assert.deepEqual(Activity.progress({ open: 3, done: 1 }, 3), { total: 4, done: 1, percent: 25, updates: 3 });
-  assert.equal(Activity.progress(undefined, 0).percent, null);
+  // Ozet: toplam paylasim ve kimin yaptigindan bagimsiz en son paylasim gunu
+  assert.deepEqual(Activity.progress([{ count: 2, lastDay: '2026-01-05' }, { count: 1, lastDay: '2026-01-03' }], '2026-01-06'), {
+    updates: 3,
+    lastDay: '2026-01-05',
+    today: '2026-01-06',
+  });
+  assert.deepEqual(Activity.progress([], '2026-01-06'), { updates: 0, lastDay: null, today: '2026-01-06' });
 });
 
-test('ortak proje: olustur, rol al, paylas, ilerleme yapilacaklardan hesaplanir', async () => {
+test('ortak proje: olustur, rol al, paylas, ozet paylasimlardan hesaplanir', async () => {
   const { uc } = workspace();
   await assert.rejects(uc.list('yok'), bad); // grupta degil
   const { id } = await uc.create('a', { title: 'Geri dönüşüm haritası', description: DESC });
@@ -158,7 +158,7 @@ test('ortak proje: olustur, rol al, paylas, ilerleme yapilacaklardan hesaplanir'
 
   const d = await uc.get('a', id);
   assert.equal(d.description, DESC);
-  assert.deepEqual(d.progress, { total: 2, done: 1, percent: 50, updates: 2 });
+  assert.deepEqual(d.progress, { updates: 2, lastDay: todayIn(TZ), today: todayIn(TZ) });
   assert.equal(d.tasks.find((t) => t.id === 'b').role, 'Araştırma');
   assert.equal(d.tasks.find((t) => t.id === 'a').name, 'Ayşe');
   assert.equal(d.tasks.find((t) => t.id === 'c').role, null);
@@ -167,7 +167,7 @@ test('ortak proje: olustur, rol al, paylas, ilerleme yapilacaklardan hesaplanir'
   assert.equal((await uc.get('b', id)).canManage, false);
 
   const { activities } = await uc.list('c');
-  assert.deepEqual(activities[0].progress, { total: 2, done: 1, percent: 50, updates: 2 });
+  assert.deepEqual(activities[0].progress, { updates: 2, lastDay: todayIn(TZ), today: todayIn(TZ) });
 });
 
 test('ortak proje: profil fotografinin ozeti gorevlerde, sahibinin kimligi paylasimlarda gelir', async () => {

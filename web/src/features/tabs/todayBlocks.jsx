@@ -204,11 +204,6 @@ export function ProjectBlock({ a }) {
       <Label>Ortak proje</Label>
       <b className="project-name clamp-2">{a.title}</b>
       <div className="project-foot">
-        {a.progress.percent != null && (
-          <div className="progress" aria-hidden="true">
-            <div style={{ width: `${a.progress.percent}%` }} />
-          </div>
-        )}
         <span className="blk-sub">{progressText(a.progress)}</span>
         {ends && <span className="blk-sub">{ends}</span>}
       </div>

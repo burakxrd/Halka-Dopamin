@@ -72,25 +72,14 @@ export const makeActivityRepository = (pool) => ({
     await pool.query('delete from circle_activities where id = $1', [id]);
   },
 
-  // Uye basina paylasim sayisi
+  // Uye basina paylasim sayisi ve son paylasim gunu
   async stats(ids) {
     const { rows } = await pool.query(
-      `select activity_id, user_id, count(*)::int as count
+      `select activity_id, user_id, count(*)::int as count, to_char(max(day), 'YYYY-MM-DD') as last_day
          from circle_activity_reports where activity_id = any($1::uuid[]) group by activity_id, user_id`,
       [ids],
     );
-    return rows.map((r) => ({ activityId: r.activity_id, userId: r.user_id, count: r.count }));
-  },
-  // Proje basina acik yapilacak ve listeden yapilip paylasilan is sayisi
-  async todoCounts(ids) {
-    const { rows } = await pool.query(
-      `select a.id,
-              (select count(*)::int from circle_activity_todos t where t.activity_id = a.id) as open,
-              (select count(*)::int from circle_activity_reports r where r.activity_id = a.id and r.from_todo) as done
-         from unnest($1::uuid[]) as a(id)`,
-      [ids],
-    );
-    return rows.map((r) => ({ activityId: r.id, open: r.open, done: r.done }));
+    return rows.map((r) => ({ activityId: r.activity_id, userId: r.user_id, count: r.count, lastDay: r.last_day }));
   },
 
   async roles(activityId) {

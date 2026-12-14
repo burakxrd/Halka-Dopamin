@@ -23,20 +23,19 @@ export const IDEAS = [
 
 const localDay = (d = new Date()) => d.toLocaleDateString('sv'); // YYYY-MM-DD
 
-export function dayLabel(day) {
-  const y = new Date();
+// today: sunucunun gonderdigi gun; verilmezse cihazin gunu
+export function dayLabel(day, today = localDay()) {
+  const y = new Date(`${today}T12:00:00`);
   y.setDate(y.getDate() - 1);
-  if (day === localDay()) return 'Bugün';
+  if (day === today) return 'Bugün';
   if (day === localDay(y)) return 'Dün';
   return new Date(`${day}T12:00:00`).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' });
 }
 
 export const endsLabel = (endsOn) => (!endsOn ? null : endsOn < localDay() ? 'Süresi doldu' : `Son gün: ${dayLabel(endsOn).toLocaleLowerCase('tr-TR')}`);
 
-// Kartta ve sayfada ilerleme cumlesi
+// Kartta ve sayfada ozet satiri
 export function progressText(p) {
-  const parts = [];
-  if (p.total) parts.push(`${p.done} / ${p.total} iş bitti`);
-  parts.push(p.updates ? `${p.updates} paylaşım` : 'Henüz paylaşım yok');
-  return parts.join(' · ');
+  if (!p.updates) return 'Henüz paylaşım yok';
+  return `${p.updates} paylaşım${p.lastDay ? ` · Son paylaşım: ${dayLabel(p.lastDay, p.today)}` : ''}`;
 }

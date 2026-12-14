@@ -120,11 +120,6 @@ export default function ActivityPage() {
                 Bu projenin tanımı yok. “Düzenle”den birkaç cümleyle anlatabilirsin.
               </div>
             )}
-            {a.progress.percent != null && (
-              <div className="progress" aria-hidden="true">
-                <div style={{ width: `${a.progress.percent}%` }} />
-              </div>
-            )}
             <div className="small">{progressText(a.progress)}</div>
             {active && (
               <button className="btn btn-primary" onClick={() => setSheet('report')}>
@@ -164,7 +159,7 @@ export default function ActivityPage() {
 
           {(active || a.todos.length > 0) && (
             <>
-              <div className="section-label">YAPILACAKLAR</div>
+              <div className="section-label">YAPILACAKLAR{a.todos.length > 0 && ` · ${a.todos.length}`}</div>
               <TodoList
                 todos={a.todos}
                 active={active}
@@ -193,7 +188,7 @@ export default function ActivityPage() {
                     {r.note && <span style={{ display: 'block', fontSize: 16, overflowWrap: 'anywhere', whiteSpace: 'pre-line' }}>{r.note}</span>}
                     {r.hasPhoto && <ReportPhoto activityId={a.id} report={r} />}
                     <span className="small">
-                      {dayLabel(r.day)}
+                      {dayLabel(r.day, a.progress.today)}
                       {r.editedAt && ' · mesaj düzenlendi'}
                     </span>
                   </span>

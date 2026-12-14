@@ -64,10 +64,13 @@ export const Activity = {
     return t || null;
   },
 
-  // Ilerleme: yapilacaklar listesinden biten / hepsi. todos: {open, done}, updates: paylasim sayisi
-  progress(todos, updates) {
-    const { open = 0, done = 0 } = todos ?? {};
-    const total = open + done;
-    return { total, done, percent: total ? Math.round((done / total) * 100) : null, updates };
+  // Ozet: toplam paylasim ve en son paylasim gunu (hic yoksa null). stats: uye basina { count, lastDay }.
+  // today, ekranin "Bugün / Dün" yazisini cihaz saatine bakmadan secmesi icindir.
+  progress(stats, today) {
+    return {
+      updates: stats.reduce((n, s) => n + s.count, 0),
+      lastDay: stats.reduce((last, s) => (!last || s.lastDay > last ? s.lastDay : last), null),
+      today,
+    };
   },
 };

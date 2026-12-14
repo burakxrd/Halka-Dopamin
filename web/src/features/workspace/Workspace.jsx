@@ -89,11 +89,6 @@ function ProjectCard({ a, onOpen }) {
         <Sf name="chevron.right" size={14} stroke={2.2} style={{ color: 'var(--sub2)' }} />
       </span>
       {a.description && <span className="activity-desc">{a.description}</span>}
-      {a.progress.percent != null && (
-        <span className="progress" aria-hidden="true">
-          <span style={{ display: 'block', width: `${a.progress.percent}%` }} />
-        </span>
-      )}
       <span className="small">{progressText(a.progress)}</span>
     </button>
   );
