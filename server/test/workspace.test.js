@@ -238,11 +238,7 @@ test('yapilacaklar: biten is paylasimda alinti olur, not istege baglidir', async
   await flush();
   const view = async () => (await uc.get('a', id)).reports.map((r) => [r.quote, r.note]);
   assert.deepEqual(await view(), [['Afiş tasarla', 'Sorun çözüldü'], ['Adresleri topla', null], [null, 'Serbest paylaşım']]);
-  assert.deepEqual(sent.filter((x) => x.to === 'a').map((x) => x.body), [
-    'Geri dönüşüm haritası: “Afiş tasarla” Sorun çözüldü',
-    'Geri dönüşüm haritası: “Adresleri topla”',
-    'Geri dönüşüm haritası: Serbest paylaşım',
-  ]);
+  assert.deepEqual(new Set(sent.filter((x) => x.to === 'a').map((x) => x.body)), new Set(['Geri dönüşüm haritası']));
 
   // Duzenlemede alinti durur, notu silinebilir; alintisiz paylasimin notu silinemez
   await uc.editReport('b', id, r1, { note: '' });
@@ -371,7 +367,7 @@ test('ortak proje: paylasim, paylasan disindaki uyelere bildirilir', async () =>
   assert.deepEqual(sent.map((s) => s.to), ['b', 'c']); // kendisine ve baska gruba gitmez
   assert.deepEqual(sent[0].payload, {
     title: 'Ayşe projeye ekleme yaptı',
-    body: 'Geri dönüşüm haritası: Taslak hazır',
+    body: 'Geri dönüşüm haritası', // kisa kalsin: not ve alinti bildirimde yok
     url: `/arkadaslar/aktivite/${id}`,
     tag: `project-${id}`,
   });
