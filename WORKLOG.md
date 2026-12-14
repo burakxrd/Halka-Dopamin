@@ -1,6 +1,6 @@
 # Çalışma Günlüğü
 
-Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayıt en üste eklenir.
+Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün en üste eklenir.
 
 ## Çalışma günleri
 
@@ -14,7 +14,8 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 
 ## Nasıl yazılır
 
-- Başlık: `## YYYY-AA-GG Gün — İsim`
+- Her gün için tek başlık: `## YYYY-AA-GG Gün`. O günün başlığı zaten varsa yenisini açma, altına ekle.
+- Başlığın altında her iş kendi satırıyla başlar: `**İsim — konu**`, ardından maddeler.
 - Altına 1–5 madde. Ne yaptığını herkesin anlayacağı dille yaz, teknik ayrıntıya girme.
 - Sadece önemli işler yazılır: kullanıcının fark edeceği değişiklikler, yeni özellikler, kurulum ve altyapı değişiklikleri. Lint uyarısı, küçük düzeltme, yazım hatası, ufak yeniden düzenleme gibi küçük işler **yazılmaz**.
 - Yarım kalan bir iş varsa sonuna `Yarım kalan:` diye ekle.
@@ -22,14 +23,23 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 
 ---
 
-## 2026-12-14 Pazar — Burak (Claude çalışma kuralları)
+## 2026-12-14 Pazartesi
+
+**Burak — İki adımlı giriş**
+
+- Şifreyle her girişte e-postaya 6 haneli bir kod gidiyor; kod girilmeden oturum açılmıyor. Şifre çalınsa bile hesaba girilemiyor.
+- Profil > İki adımlı giriş'ten isteyen bir doğrulama uygulaması (Google Authenticator, 2FAS) bağlayabiliyor. Telefonda "uygulamada aç" düğmesi, bilgisayarda QR kodu var. E-posta yolu her zaman açık.
+- Apple ile girişte kod sorulmuyor. Şifre sıfırlama kodu atlatmıyor.
+- Sıradakine not: giriş ekranı ve profildeki iki adımlı giriş bölümü yeni; Yiğit ve Kaan bir göz atsın.
+
+**Burak — Claude çalışma kuralları**
 
 - Claude artık her işte baştan izin istemiyor, iş netse doğrudan başlıyor. Uzun plan ve tasarım soruları yalnızca istenince yapılıyor; bu, hem bekleme hem token harcamasını azaltıyor.
 - Veritabanı kuralları tek yerde: tablo, sütun, indeks eklemek ve sorgu değişiklikleri onaysız; bilgisayardan canlı veritabanına SQL çalıştırmak (db:migrate dahil) kullanıcının onayını, veri silen ya da değiştiren şema değişiklikleri Burak'ın PR onayını istiyor.
 - Kontroller yeşil olunca Claude PR'ı kendisi birleştiriyor, "squash + merge" diye ayrıca sormuyor.
 - Şema korumasına artık zararsız kalıplar (kısıt gevşetme, `IF EXISTS` ile silip yeniden kurma) takılmıyor; bu yüzden Burak'ı bekleyen PR sayısı azalacak.
 
-## 2026-12-14 Pazartesi — Yiğit (Birden fazla grup)
+**Yiğit — Birden fazla grup**
 
 - Alttaki "Arkadaşlar" sekmesinin adı "Gruplar" oldu. Her grup, Bugün ekranındaki gibi ayrı bir kutu; kutuya dokununca o grubun ekranı açılıyor.
 - Artık birden fazla arkadaş grubunda olunabiliyor (en fazla 5). Yeni kurulan gruba ad veriliyor. Dürtme, ortak projeler, oyunlar ve gizlilik ayarı her grupta ayrı.
@@ -38,7 +48,7 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 - Bugün'deki Çember kutusu bütün arkadaş gruplarını birlikte gösteriyor. İstersen her grubu Bugün ekranına ayrı bir kutu olarak da ekleyebiliyorsun: "Düzenle"ye, sonra artıya bas.
 - Arkadaş grubunun adını gruptaki herkes, grup ekranındaki kalem düğmesinden değiştirebiliyor. Sınıf, ekip, kurs ve toplulukta adı yöneticiler Ayarlar'dan değiştiriyor.
 
-## 2026-12-14 Pazartesi — Yiğit (Gruplar)
+**Yiğit — Gruplar**
 
 - "Sınıflarım" artık "Gruplarım": yalnızca öğretmenler değil herkes grup kurabiliyor. Kurarken tür seçiliyor (Sınıf, İş ekibi, Kurs veya koçluk, Topluluk veya kulüp) ve ekrandaki kelimeler ona göre değişiyor: sınıfta öğretmen, ders ve ödev; iş ekibinde yönetici, proje ve görev.
 - Ücretsiz planda herkes 1 grup kurup 10 üye alabiliyor. "Sınıf Paketi"nin adı "Grup Paketi" oldu; açılınca 10 gruba ve grup başına 100 üyeye çıkılıyor. Eski lisans kodları, açık paketler ve eski sınıf kodları çalışmaya devam ediyor.
@@ -46,7 +56,7 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 - Her grupta "Üyeler birbirini görsün" ayarı var. Sınıf ve kursta kapalı başlıyor (teslimleri yalnızca yöneticiler görüyor), iş ekibi ve toplulukta açık.
 - Paketi biten kişinin grupları silinmiyor, yalnızca okunabilir kalıyor; ücretsiz sınıra inince ya da paket yenilenince yeniden açılıyor.
 
-## 2026-12-14 Pazartesi — Yiğit (Sınıflar)
+**Yiğit — Sınıflar**
 
 - Sınıflar artık ayrı satılan bir ek paket: "Sınıf Paketi". Paket açılmadıkça uygulama eskisi gibi; Arkadaşlar ekranındaki "Sınıflarım" kilitli görünüyor ve dokununca paketi anlatıyor. Öğretmen kurumdan aldığı lisans koduyla paketi açıp sınıf kuruyor; öğrenciler öğretmenin verdiği sınıf koduyla ücretsiz katılıyor. Profil'de yeni "Paketler" bölümü paketin durumunu ve bitiş tarihini gösteriyor; paketi biten öğretmenin sınıfı silinmiyor, yalnızca okunabilir kalıyor.
 - Öğretmen sınıf sayfasında katılma kodunu görüyor, paylaşıyor ya da yeniliyor; öğrencileri görüyor ve çıkarabiliyor. Sınıfı silmeden ve öğrenci çıkarmadan önce neyin kaybolacağını söyleyen onay çıkıyor.
@@ -54,7 +64,7 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 - Öğrenci ödevi "Teslim Et" ile yazıyla ve isteğe göre fotoğrafla teslim ediyor; diğer öğrencilerin teslimlerini görmüyor. Sınırlar: sınıfta en fazla 40 öğrenci, en fazla 10 sınıfta öğretmen, 5 sınıfta öğrenci. Dürtme, oyun ve alışkanlıklar sınıflara girmiyor; arkadaş grubu eskisi gibi.
 - Sıradakine not: lisans kodları sunucuda `npm run license -- create --seats 30 --days 365 --label "Kurum adı"` ile üretilir (kodlar yalnızca o an gösterilir); `list` ve `revoke` da var.
 
-## 2026-12-14 Pazartesi — Yiğit
+**Yiğit**
 
 - Ortak projede yapılacak bir işi bitirince işin metni artık paylaşımda alıntı olarak duruyor; altına kendi notunu ("sorun çözüldü" gibi) yazıyorsun. Metni silip baştan yazmak gerekmiyor, not boş da bırakılabiliyor. Paylaşım bildirimi de kısaldı: yalnızca kimin hangi projeye ekleme yaptığı yazıyor. Eski paylaşımlar olduğu gibi kaldı.
 - Ortak projelerde ilerleme çubuğu ve "0 / 1 iş bitti" yazısı kalktı. Yerine tek satırlık özet geldi: "19 paylaşım · Son paylaşım: Bugün". Bugün ve Arkadaşlar ekranındaki proje kartlarında da aynısı yazıyor. Açık iş sayısı artık Yapılacaklar başlığının yanında.
@@ -63,7 +73,9 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 - Sayılı alışkanlıklarda (tekrar, dakika gibi) hedef dolduktan sonra da saymaya devam edebiliyorsun: 30 / 20, 35 / 20 gibi. Önceden tekrar dokununca sıfırlanıyordu. Ertesi gün yine 0'dan başlıyor. Yanlış dokunduysan "Geri al", sıfırlamak için alışkanlığa uzun basıp "Sıfırla". Uzun basınca artık bütün seçenekler açılıyor, miktarı elle yazmak da orada.
 - Alışkanlık seçenekleri artık ekranın altından açılıyor. Önceden alttaki kutuların arkasında kalabiliyordu, "Sıfırla" ve "Arşivle"ye basılamıyordu.
 
-## 2026-12-13 Pazar — Burak
+## 2026-12-13 Pazar
+
+**Burak**
 
 - Arkadaş grubunda ara veren birinin o gün işlerini kapatıp kapatmadığı artık diğerlerine gitmiyor; "bugün halkasını kapattı" sayısına da girmiyor.
 - Çıkış yapınca oturum sunucuda da kapanıyor: anahtarın kopyası kalsa bile artık çalışmıyor. Bu, hesabın diğer cihazlardaki oturumlarını da kapatıyor.
@@ -71,7 +83,9 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 - Canlıda e-posta ayarı yoksa şifre sıfırlama bağlantıları ve onay kodları artık sunucu loglarına yazılmıyor.
 - Veritabanı bağlantısı, Supabase'in sertifikası eklenince sertifikayı doğruluyor. Yarım kalan: sertifika dosyası henüz eklenmedi (TODO #18).
 
-## 2026-12-12 Cumartesi — Yiğit
+## 2026-12-12 Cumartesi
+
+**Yiğit**
 
 - Arkadaşların profil fotoğrafları artık Bugün ekranındaki Çember kutusunda ve ortak proje ekranında da (herkesin görevi ve paylaşımlar) görünüyor. Fotoğrafı olmayanlarda eskisi gibi baş harf çıkıyor.
 - Ortak projede biri paylaşım yapınca gruptaki diğer kişilerin telefonuna bildirim gidiyor: "Yiğit projeye ekleme yaptı". Bildirime dokununca proje açılıyor. Profil > Bildirimler'deki "Arkadaşlar" anahtarı bunu da kapatıyor.
@@ -95,22 +109,26 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 - Yapılacaklar listesindeki bir işi üstlenebilir ya da birine atayabilirsin; kimin yaptığı altında yazıyor. Rol ya da iş verilen kişinin telefonuna bildirim gidiyor. İlerleme çubuğu artık listedeki işlerin kaçının bittiğini gösteriyor.
 - Profil'deki "Sakinleş araçları" satırı kalktı. Dürtü, odak seansı ve 21 günlük program Bugün ekranına kutu olarak eklenebiliyor.
 
-## 2026-12-11 Cuma - Muhammet
+## 2026-12-11 Cuma
+
+**Muhammet**
 
 - Bugün'deki Seri kısmı düzenlendi. Artık sadece gelişim ekranına atmıyor, gelişim ekranındaki yılın altındaki takvime atıyor ki kullanan kişi seriyi tamamen görebilsin.
 - Gelişim ekranında tutulan sözler önceden gösterilmiyordu. Artık 'sözleri gör'e basınca o yıl veya ay içindeki tutulan veya tutulmayan sözler gözükecek.
 - Gelişim ekranında haftalık gelişimde odak testi pazar gününden pazartesi gününe kadar duruyordu. Sadece odak testi için pazar gününden diğer pazar gününe kadar gözükecek.
 - Gelişim ekranındaki istatistikler excel dosyası ile bilgisayara indirilebilecek. 
 
-## 2026-12-11 Cuma — Burak
+**Burak**
 
 - Bir geliştiricinin bilgisayarında çalışan sunucu, canlı siteyle aynı veritabanı bağlantı kotasını paylaşıyordu; kota dolunca yeni bağlantılar reddediliyordu. Artık bilgisayarda çalışan sunucu en fazla 2 bağlantı açıyor ve boşta kalanı bırakıyor, canlı site 10 bağlantısını koruyor.
 
-## 2026-12-10 Perşembe — Burak
+## 2026-12-10 Perşembe
+
+**Burak**
 
 - Halka telefonda gerçek bir uygulama gibi yüklenebiliyor: Android'de Chrome menüsünde "Uygulamayı yükle" çıkıyor, ana ekrandaki simgeden adres çubuğu olmadan açılıyor. Site giriş korumasının (Cloudflare Access) arkasındayken tarayıcı uygulama bilgilerini okuyamıyordu; artık oturum çereziyle istiyor.
 
-## 2026-12-10 Perşembe — Yiğit
+**Yiğit**
 
 - Biri seni dürttüğünde, uygulamayı açınca ya da uygulamaya geri dönünce hangi ekranda olursan ol üstten bir bildirim kayarak iniyor: "Caner seni dürttü". "Geri dürt" ile tek dokunuşta karşılık verebiliyorsun; birden çok kişi dürttüyse hepsine birden gidiyor. ✕, "Sonra" ya da yukarı kaydırma kapatıyor.
 - Telefona gelen dürtme bildiriminde (destekleyen telefonlarda) "Geri dürt" düğmesi var. Bildirime dokunarak gelince uygulama içinde aynı bildirim bir daha çıkmıyor.
@@ -120,7 +138,9 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 - Küçük kutular kendiliğinden genişlemiyor; sürüklerken kutular zıplamıyor ve boş kalan yarım hücreye kutu sürüklenip bırakılabiliyor.
 - Alışkanlık halkasına, "İlerlet" ve "Dürtü geldi" düğmelerine basılı tutmak artık yanlışlıkla düzenleme modunu açmıyor. İpucu satırı pano bir kez düzenlenince gizleniyor.
 
-## 2026-12-09 Çarşamba — Yiğit
+## 2026-12-09 Çarşamba
+
+**Yiğit**
 
 - Bugün ekranı baştan tasarlandı: renkli bulanık ışıkların üstünde buzlu cam kutular. Yeni kutular: Seri (son 7 gün), Sıradaki (yapılmamış ilk alışkanlık, tek dokunuşla ilerlet), Dürtü, Çember, Nefes, Son 4 hafta ve Günün sözü. Günün halkası artık alışkanlıkların ortalama ilerlemesini gösteriyor.
 - Alışkanlıklarda tik yerine ilerleme halkası var: dokununca bir adım ilerliyor, tamamlanana dokununca sıfırlanıyor ("Geri al" ile), sayılı alışkanlığın halkasına basılı tutunca miktar yazılabiliyor.
@@ -129,13 +149,17 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 - Uygulamanın bütün ekranları (Gelişim, Arkadaşlar, Profil, Sakinleş, giriş ve diğerleri) Bugün ekranıyla aynı cam görünüme geçti: renkli ışıklı zemin, buzlu cam kartlar, gradyanlı ana düğmeler.
 - Yarım kalan: Su, Ruh hali, Adım, Uyku ve Ekran süresi kutuları sunucuda veri olmadığı için eklenmedi (TODO.md'de Backend'e görev olarak yazıldı).
 
-## 2026-12-08 Salı — Yiğit
+## 2026-12-08 Salı
+
+**Yiğit**
 
 - Bugün ekranı artık bir pano: bloklar iki sütunlu ızgarada duruyor. Günün halkası küçüldü; alışkanlıklara ulaşmak için eskisi kadar aşağı kaydırmak gerekmiyor. Kısayollar (Odak, Program, Arkadaşlar, Canım çekiyor) yan yana küçük kutucuk oluyor.
 - Bir bloğa basılı tutunca düzenleme modu açılıyor: bloklar titriyor, tutup sürükleyerek yerlerini değiştirebiliyor, eksiyle kaldırabiliyorsun. Basılı tutup bırakmadan doğrudan taşımaya da devam edebiliyorsun. "Bitti" ile çıkılıyor. Eski ayrı düzenleme listesi kalktı.
 - Arkadaşını dürtürken artık kendi mesajını yazabiliyorsun: "Dürt"e basınca mesaj kutusu açılıyor, yazdığın mesaj (en fazla 60 karakter) arkadaşının telefonuna giden bildirimde görünüyor. Boş bırakılırsa eskisi gibi "Alışkanlıklarını yapma zamanı." gidiyor.
 
-## 2026-12-07 Pazartesi — Burak
+## 2026-12-07 Pazartesi
+
+**Burak**
 
 - Kütüphaneden toplu alışkanlık eklerken bir hata çıkarsa artık yarım kayıt kalmıyor; tekrar denenebiliyor. Alışkanlık sınırı (10 aktif, arşiv dahil 100) aynı anda yapılan isteklerle de aşılamıyor.
 - Odak seansları artık kaybolmuyor ve iki kez sayılmıyor: kayıt başarısız olursa "Tekrar Dene" çıkıyor, "Bitti/Bitmedi" cevabı erken verilse de kaydediliyor, ertesi gün bitirilen seans da kaydediliyor. İki sekmede açık kalan seans bir kez sayılıyor.
@@ -146,11 +170,11 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 - Arkadaşlar ekranı daha hızlı açılıyor. Grup bilgisi her arkadaş için ayrı ayrı sorulmak yerine tek seferde alınıyor; sunucudaki bekleme yaklaşık 0,6 saniyeden 0,1 saniyenin altına indi.
 - Arkadaş fotoğrafları artık her yenilemede baştan inmiyor: bir kez iniyor, fotoğraf değişene kadar tekrar inmiyor. Arkadaşlar ve oyun ekranları daha az veri harcıyor, daha hızlı açılıyor.
 
-## 2026-12-07 Pazartesi — Burak
+**Burak**
 
 - Arkadaşları dürtme, destek gönderme, veri indirme, davet kodu üretme, oyun açma, oyun hamlesi ve bildirim aboneliğine kullanıcı başına sınır geldi. Bir arkadaşa saatte en fazla 3 dürtme, 5 destek gidebiliyor; sınır aşılırsa "Çok sık istek gönderdin" uyarısı çıkıyor. Normal kullanımda kimse fark etmez, kötüye kullanım ve bildirim yağdırma engelleniyor.
 
-## 2026-12-07 Pazartesi — Burak
+**Burak**
 
 - Yalnızca Apple ile giriş yapılan hesaplarda hesabı silmek ve ilk şifreyi belirlemek artık e-postaya gelen 6 haneli kodla onaylanıyor. Kod 10 dakika geçerli, 5 yanlış denemede iptal oluyor.
 - Repo artık Burak'ın hesabında. Ekip alanlara ayrıldı: arayüz Yiğit ve Kaan'da, sunucu Muhammet ve Caner'de, güvenlik ve dağıtım hattı Burak'ta. Yapılacaklar listesi de bu alanlara bölündü; herkes kendi bölümünden iş alır.
@@ -163,7 +187,7 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 - Kod taramasında çıkan kalan işler küçük görevler halinde yapılacaklar listesine yazıldı.
 - Sıradakine not (herkes): çalışmaya başlamadan CLAUDE.md'deki "Team and areas" ve "How a change lands" bölümlerini oku, `TODO.md`'de kendi alanından iş al.
 
-## 2026-12-07 Pazartesi — Yiğit
+**Yiğit**
 
 - Arkadaş grubuna "Ortak Projeler" geldi. Grup bir konu seçip projeyi birkaç cümleyle anlatıyor; herkes projede kendi görevini üstleniyor, yaptığını kısa notla paylaşıyor, arkadaşlarının paylaşımlarını beğenebiliyor. İlerleme çubuğu biten görev sayısını gösteriyor. Grupta aynı anda en fazla 3 proje açık olabiliyor. Eski "ortak hedef" kaybolmadan bir projeye taşındı. Paylaşıma istenirse o anın fotoğrafı (kamerayla ya da galeriden) eklenebiliyor; fotoğrafı yalnızca grup görüyor.
 - Alışkanlıklar: aynı anda en fazla 10 aktif alışkanlık. Sayılı alışkanlıklarda her dokunuşta kaç eklenecek seçilebiliyor (100 şınavda 10'ar, 1000 sayfada 100'er önerilir); hedef dolunca "tamamlandı" yazıyor ama saymaya devam ediyor. Simge sayısı 11'den 38'e çıktı.
@@ -171,7 +195,9 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 - Yeni hesaplarda Bugün ekranı yalnızca büyük bir "Ekle" düğmesiyle başlıyor; kişi bölümleri kendisi ekleyip sürükleyerek sıralıyor (eski hesapların ekranı değişmedi). Hesap açılışında 1 dakikalık başlangıç odak testi var, her pazar 3 dakikalık haftalık test çıkıyor ve Gelişim'de başlangıçtan bu yana değişim görünüyor.
 - Bugün'e "Hatırlat" bölümü geldi: kişi hatırlaması gereken şeyi yazıyor, uygulamayı bir dahaki açışında not ekranın ortasında büyük bir kart olarak çıkıyor. "Kapat" deyince bitiyor, "Yarın da hatırlat" ile ertesi gün tekrar çıkıyor. Eski hesaplarda da alışkanlıkların üstünde görünüyor.
 
-## 2026-12-06 Pazar — Burak
+## 2026-12-06 Pazar
+
+**Burak**
 
 - Uygulamayı sunucuya taşıdım. halka.aegis.net.tr artık bu repodaki sürümü çalıştırıyor. Eski sürüm sunucudan kaldırıldı.
 - Otomatik güncellemeyi kurdum. `main`'e yapılan her değişiklik birkaç dakika içinde kendiliğinden siteye yansıyor. GitHub önce testleri çalıştırıyor, testler geçerse sunucudaki Watchtower yeni sürümü alıp uygulamayı yeniliyor.

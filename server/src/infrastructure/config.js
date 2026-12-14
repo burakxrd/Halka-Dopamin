@@ -30,6 +30,14 @@ export const config = {
   get codeSecret() {
     return createHash('sha256').update(`halka-email-code:${this.jwtSecret}`).digest('hex');
   },
+  // Giris biletini (ikinci adim) imzalayan anahtar: oturum anahtarindan ayri, bilet oturum yerine gecemez
+  get ticketSecret() {
+    return createHash('sha256').update(`halka-2fa-ticket:${this.jwtSecret}`).digest('hex');
+  },
+  // Dogrulama uygulamasi anahtarlarini veritabaninda sifreleyen anahtarin kaynagi
+  get totpKey() {
+    return `halka-totp:${this.jwtSecret}`;
+  },
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '30d',
   host: process.env.HOST || '0.0.0.0',
   port: Number(process.env.PORT) || 3000,

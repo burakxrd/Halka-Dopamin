@@ -109,7 +109,7 @@ The plugins in `.claude/settings.json` are offered for install the first time th
 
 Everyone has their own working day. The days and who works when are in `WORKLOG.md`.
 
-- When you finish a job, add a short summary to `WORKLOG.md` with the date, the day and your name. The new entry goes at the top, right under the `---` line.
+- When you finish a job, add a short summary to `WORKLOG.md`. Each date has exactly one heading, `## YYYY-MM-DD Day` (day name in Turkish), with the newest date at the top, right under the `---` line. If today's heading already exists, add your entry under it; never open a second heading for the same date. Each entry starts with `**Name — topic**` and is followed by its bullet points.
 - Write it in plain language anyone can understand, 1–5 bullet points: what changed and what the user will see. No file names or code details.
 - Only significant work goes in: changes the user will notice, new features, setup and infrastructure changes. Small jobs (lint warnings, small fixes, typos, minor refactors) are **never** logged. They are noise. Mention them in the commit message only.
 - At the start of a session, read the latest `Sıradakine not:` in `WORKLOG.md`. If it is addressed to you, do that first.

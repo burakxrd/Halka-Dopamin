@@ -13,14 +13,14 @@ import { makeCircleUseCases } from '../src/application/circle/circleUseCases.js'
 import { isAllowedPushEndpoint } from '../src/domain/PushEndpoint.js';
 import { EMAIL_CODE_MAX_PER_DAY } from '../src/domain/EmailCode.js';
 import { DomainError } from '../src/domain/errors.js';
-import { TZ, fakeHasher, fakeTokens, makeEmailCodes, makeHabits, makeMailer, makeResets, makeUsers } from './fakes.js';
+import { TZ, fakeHasher, fakeTokens, signIn, withTwoFactor, makeEmailCodes, makeHabits, makeMailer, makeResets, makeUsers } from './fakes.js';
 
 const code = (c) => (err) => err instanceof DomainError && err.code === c;
 const noCircle = { membershipOf: async () => null, removeMember: async () => {} };
 
 function setup() {
-  const d = { users: makeUsers(), resets: makeResets(), emailCodes: makeEmailCodes(), mailer: makeMailer(), hasher: fakeHasher, tokens: fakeTokens, appUrl: 'http://app' };
-  const profile = makeProfileUseCases({ ...d, habits: makeHabits(), circles: noCircle, codeSecret: 'test-kod-anahtari', timezone: TZ });
+  const d = withTwoFactor({ users: makeUsers(), resets: makeResets(), emailCodes: makeEmailCodes(), mailer: makeMailer(), hasher: fakeHasher, tokens: fakeTokens, appUrl: 'http://app' });
+  const profile = makeProfileUseCases({ ...d, habits: makeHabits(), circles: noCircle, timezone: TZ });
   return { d, profile, authenticate: makeAuthenticate(d) };
 }
 
@@ -37,7 +37,7 @@ test('sifre degisince diger oturumlar kapanir, degistiren cihaz yeni oturum alir
   const link = new URL(d.mailer.sent[0].link).searchParams.get('token');
   await profile.changePassword(user.id, { current: 'yeni-sifre1', next: 'yeni-sifre2' });
   await assert.rejects(makeResetPassword(d)({ token: link, password: 'saldirgan1' }), code('VALIDATION'));
-  assert.equal(await authenticate((await makeLogin(d)({ email: 'ece@ornek.com', password: 'yeni-sifre2' })).token), user.id);
+  assert.equal(await authenticate((await signIn(d, 'ece@ornek.com', 'yeni-sifre2')).token), user.id);
 });
 
 test('giris: hesap olsun olmasin sifre karsilastirmasi calisir (sure hesabi ele vermez)', async () => {
@@ -51,7 +51,7 @@ test('giris: hesap olsun olmasin sifre karsilastirmasi calisir (sure hesabi ele 
   }
   assert.equal(compares.length, 2); // bilinmeyen e-postada da karsilastirma yapildi
   assert.ok(compares[0]); // sahte ozetle
-  assert.ok((await login({ email: 'ece@ornek.com', password: 'gizli-sifre' })).token);
+  assert.ok((await login({ email: 'ece@ornek.com', password: 'gizli-sifre' })).twoFactor.ticket);
 });
 
 test('oturum kontrolu kullanicinin tum kaydini (fotograf dahil) okumaz', async () => {
@@ -217,7 +217,7 @@ test('cikis: sunucu oturumu kapatir, eski anahtar bir daha kabul edilmez', async
   await makeLogout(d)(user.id);
   assert.equal(await authenticate(token), null);
   // Yeniden giris yeni surumle imzalanir ve calisir
-  const again = await makeLogin(d)({ email: 'ece@ornek.com', password: 'gizli-sifre' });
+  const again = await signIn(d, 'ece@ornek.com', 'gizli-sifre');
   assert.equal(await authenticate(again.token), user.id);
 });
 
