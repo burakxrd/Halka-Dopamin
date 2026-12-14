@@ -8,9 +8,9 @@ import { Sf } from '../../ui/sf.jsx';
 import { DESCRIPTION_MAX, DESCRIPTION_MIN, IDEAS, endsLabel, progressText } from './activityMeta.js';
 import { lower, upper, wordsFor } from '../classes/groupTypes.js';
 
-// Arkadaslar sayfasindaki "Ortak Projeler": grubun birlikte calistigi konular.
+// Arkadas grubu sayfasindaki "Ortak Projeler" (circleId): grubun birlikte calistigi konular.
 // classId verilirse grubun projeleri (turune gore Dersler, Projeler, Modüller, Etkinlikler): yalnizca yoneticiler acar.
-export default function Workspace({ classId = null, type = 'class', teacher = false, locked = false }) {
+export default function Workspace({ classId = null, circleId = null, type = 'class', teacher = false, locked = false }) {
   const navigate = useNavigate();
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
@@ -23,13 +23,13 @@ export default function Workspace({ classId = null, type = 'class', teacher = fa
   const load = useCallback(
     () =>
       activityApi
-        .list(classId)
+        .list({ classId, circleId })
         .then((d) => {
           setData(d);
           setError('');
         })
         .catch((e) => setError(e.message)),
-    [classId],
+    [classId, circleId],
   );
   usePoll(load, 30_000);
 
@@ -86,6 +86,7 @@ export default function Workspace({ classId = null, type = 'class', teacher = fa
       {creating && (
         <NewProjectSheet
           classId={classId}
+          circleId={circleId}
           w={w}
           onClose={() => setCreating(false)}
           onCreated={(id) => {
@@ -119,7 +120,7 @@ function ProjectCard({ a, onOpen }) {
   );
 }
 
-function NewProjectSheet({ classId = null, w, onClose, onCreated }) {
+function NewProjectSheet({ classId = null, circleId = null, w, onClose, onCreated }) {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [endsOn, setEndsOn] = useState('');
@@ -132,7 +133,7 @@ function NewProjectSheet({ classId = null, w, onClose, onCreated }) {
     setBusy(true);
     setError('');
     try {
-      const { id } = await activityApi.create({ title, description, endsOn: endsOn || null, ...(classId && { classId }) });
+      const { id } = await activityApi.create({ title, description, endsOn: endsOn || null, ...(classId ? { classId } : { circleId }) });
       onCreated(id);
     } catch (e) {
       setError(e.message);

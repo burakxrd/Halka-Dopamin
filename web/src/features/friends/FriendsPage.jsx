@@ -1,12 +1,11 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useLocation, useNavigate, useOutletContext, useParams } from 'react-router-dom';
 import { circleApi, gameApi } from '../../core/api.js';
 import { useModule, usePrefs } from '../../core/PrefsContext.jsx';
 import { enablePush, pushPermission } from '../../core/push.js';
 import { usePoll } from '../../core/usePoll.js';
-import { withReload } from '../../core/chunkReload.jsx';
 import { play as playSound } from '../../core/sound.js';
-import { Alert, Screen, Sheet, Skeleton, Switch, useToast } from '../../ui/components.jsx';
+import { Alert, BackLink, Screen, Sheet, Skeleton, Switch, useToast } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
 import { PhotoViewer } from '../../ui/photo.jsx';
 import { GAMES } from '../games/gameMeta.js';
@@ -15,10 +14,6 @@ import { ICONS } from '../habits/habitMeta.js';
 import PageHeader from '../tabs/PageHeader.jsx';
 import Workspace from '../workspace/Workspace.jsx';
 import { useAvatar } from './useAvatar.js';
-
-// Gruplar ayri dosyada: yalnizca "Gruplarım" acilinca iner
-const Classes = lazy(withReload(() => import('../classes/Classes.jsx')));
-const TAB_KEY = 'halka.friendsTab';
 
 export const MEMBER_COLORS = ['#ff375f', '#5e5ce6', '#20b8a0', '#ff9f0a', '#30b0c7', '#bf5af2'];
 const STATUS_COLOR = { good: 'var(--green)', hard: '#F4A06B', quiet: 'var(--sub2)', paused: 'var(--sub2)' };
@@ -61,68 +56,6 @@ function CodeBox({ code }) {
         )}
       </div>
       <div className="small">Bağlantı 48 saat geçerlidir ve bir kişi kullanabilir. Her arkadaşın için yeni bir davet oluştur.</div>
-    </>
-  );
-}
-
-// Grup yokken: tanitim + kur / katil
-function Setup({ onCreated }) {
-  const navigate = useNavigate();
-  const [joining, setJoining] = useState(false);
-  const [code, setCode] = useState('');
-  const [error, setError] = useState('');
-
-  const create = async () => {
-    setError('');
-    try {
-      onCreated(await circleApi.create());
-    } catch (e) {
-      setError(e.message);
-    }
-  };
-
-  return (
-    <>
-      <div className="sub" style={{ fontSize: 16 }}>
-        En fazla 6 kişilik bir arkadaş grubu kur.
-      </div>
-      <div className="list-card">
-        {[
-          ['checkmark', 'Birbirinizi takip edin', 'Arkadaşlarının bugün hangi alışkanlıklarını yaptığını gör.'],
-          ['hand.point', 'Birbirinizi dürtün', 'Alışkanlıklarını yapmayı unutan arkadaşını dürt.'],
-          ['square.grid.2x2', 'Birlikte oynayın', 'Satranç, Kart Eşleştirme ve Gizli Kelime oyna.'],
-          ['lock', 'Neyi göstereceğini seç', 'Alışkanlıklarını istediğin zaman gizleyebilirsin. Notların ve “Canım Çekiyor” seçimlerin hiç görünmez.'],
-        ].map(([icon, t, d]) => (
-          <div key={t} className="list-row" style={{ alignItems: 'flex-start', padding: '14px 16px' }}>
-            <span className="row-icon" style={{ background: 'var(--glass2)', color: 'var(--text)' }}>
-              <Sf name={icon} size={16} stroke={2} />
-            </span>
-            <span>
-              <span style={{ display: 'block', fontWeight: 600 }}>{t}</span>
-              <span className="small">{d}</span>
-            </span>
-          </div>
-        ))}
-      </div>
-      <Alert>{error}</Alert>
-      <button className="btn btn-primary" onClick={create}>
-        Grup Kur
-      </button>
-      <button className="btn btn-glass" style={{ color: 'var(--acc)' }} onClick={() => setJoining(true)}>
-        Davet Koduyla Katıl
-      </button>
-      {joining && (
-        <Sheet title="Davet Koduyla Katıl" action="Vazgeç" onClose={() => setJoining(false)}>
-          <input className="input-plain" aria-label="Davet kodu" placeholder="HLK-000000" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} />
-          <button
-            className="btn btn-primary"
-            disabled={code.replace(/[^a-z0-9]/gi, '').replace(/^HLK/i, '').length !== 6}
-            onClick={() => navigate(`/arkadaslar/davet/${code.replace(/[^A-Z0-9]/g, '')}`)}
-          >
-            Devam
-          </button>
-        </Sheet>
-      )}
     </>
   );
 }
@@ -277,46 +210,24 @@ function Friend({ m, color, onPoke, onMessage, onSupport }) {
   );
 }
 
-// Ust kisimdaki secim: arkadas grubu ya da gruplar (sinif, ekip, kurs, topluluk).
-// Secim bu oturum boyunca hatirlanir (?sekme=siniflar ile de acilir).
+// Bir arkadas grubu: uyelerin gunu, durtme, ortak projeler, oyunlar
 export default function FriendsPage() {
-  const [params] = useSearchParams();
-  const [tab, setTab] = useState(() => (params.get('sekme') === 'siniflar' ? 'classes' : (sessionStorage.getItem(TAB_KEY) ?? 'friends')));
-  const pick = (t) => {
-    sessionStorage.setItem(TAB_KEY, t);
-    setTab(t);
-  };
-  const seg = (
-    <div className="segmented" role="group" aria-label="Arkadaşlar ya da gruplar">
-      <button aria-pressed={tab === 'friends'} onClick={() => pick('friends')}>
-        Arkadaşlarım
-      </button>
-      <button aria-pressed={tab === 'classes'} onClick={() => pick('classes')}>
-        Gruplarım
-      </button>
-    </div>
-  );
-  if (tab !== 'classes') return <FriendsTab seg={seg} />;
-  return (
-    <Screen className="with-tabs">
-      <PageHeader title="Arkadaşlar" />
-      {seg}
-      <Suspense fallback={<Skeleton height={96} count={2} />}>
-        <Classes />
-      </Suspense>
-    </Screen>
-  );
+  const { id } = useParams();
+  return <FriendGroup key={id} id={id} />;
 }
 
-function FriendsTab({ seg }) {
+function FriendGroup({ id }) {
   const navigate = useNavigate();
+  const location = useLocation();
+  const path = `/arkadaslar/grup/${id}`;
   const { refresh: refreshNews } = useOutletContext();
-  const [c, setCircle] = useState(undefined); // undefined: yukleniyor, null: grup yok
+  const [c, setCircle] = useState(undefined); // undefined: yukleniyor, null: bu grupta degil
   const [games, setGames] = useState([]);
   const [scores, setScores] = useState([]);
   const [error, setError] = useState('');
-  const [sheet, setSheet] = useState(null); // 'invite' | 'privacy' | 'leave' | oyun turu
-  const [invite, setInvite] = useState(null);
+  // Grup yeni kurulduysa davet kodu gelir: pencere hemen acilir
+  const [invite, setInvite] = useState(location.state?.invite ?? null);
+  const [sheet, setSheet] = useState(invite ? 'invite' : null); // 'invite' | 'privacy' | 'leave' | oyun turu
   const [toast, toastView] = useToast();
   const { prefs, update: updatePrefs } = usePrefs();
   const gamesOn = useModule('modGames');
@@ -324,16 +235,21 @@ function FriendsTab({ seg }) {
 
   const load = useCallback(async () => {
     try {
-      const [d, g, s] = await Promise.all([circleApi.get(), gameApi.list(), gameApi.scores()]);
+      const [d, g, s] = await Promise.all([circleApi.get(id), gameApi.list(), gameApi.scores(id)]);
       setCircle(d.circle);
-      setGames(g);
+      // Liste kisinin butun oyunlarini verir; burada yalnizca bu gruptakilerle olanlar
+      setGames(g.filter((x) => d.circle?.members.some((m) => m.id === x.friend.id)));
       setScores(s.table);
       setError('');
     } catch (e) {
       setError(e.message);
     }
-  }, []);
+  }, [id]);
   usePoll(load, 30_000);
+  // Davet kodu gecmiste kalmasin: sayfa yenilenince pencere yeniden acilmasin
+  useEffect(() => {
+    if (location.state?.invite) navigate(path, { replace: true, state: null });
+  }, [location.state, navigate, path]);
 
   const act = async (fn, msg, sound) => {
     try {
@@ -351,21 +267,22 @@ function FriendsTab({ seg }) {
     setInvite(i);
     setSheet('invite');
   };
-  const openInvite = () => circleApi.newInvite().then(showInvite).catch((e) => toast(e.message));
+  const openInvite = () => circleApi.newInvite(id).then(showInvite).catch((e) => toast(e.message));
   const play = (type, friend) =>
     gameApi
-      .create(type, friend)
-      .then((g) => navigate(`/oyun/${g.id}`))
+      .create(type, friend, { circleId: id })
+      .then((g) => navigate(`/oyun/${g.id}`, { state: { from: path } }))
       .catch((e) => toast(e.message));
 
   const friends = c?.members.filter((m) => !m.me) ?? [];
   const [poking, setPoking] = useState(null); // mesaj yazilan arkadas
-  const poke = (m, message) => act(() => circleApi.poke(m.id, message || undefined), `${m.name} dürtüldü`, 'pop');
+  const poke = (m, message) => act(() => circleApi.poke(m.id, message || undefined, id), `${m.name} dürtüldü`, 'pop');
 
   return (
     <Screen className="with-tabs">
+      <BackLink to="/arkadaslar">Gruplar</BackLink>
       <PageHeader
-        title="Arkadaşlar"
+        title={c?.name ?? 'Arkadaş grubu'}
         actions={
           c && (
             <button className="avatar" aria-label="Gizlilik" onClick={() => setSheet('privacy')}>
@@ -374,16 +291,13 @@ function FriendsTab({ seg }) {
           )
         }
       />
-      {seg}
       <Alert>{error}</Alert>
       {c === undefined && !error && <Skeleton height={110} count={3} />}
       {c === null && (
-        <Setup
-          onCreated={(i) => {
-            showInvite(i);
-            load();
-          }}
-        />
+        <div className="card empty">
+          <div style={{ fontSize: 17, fontWeight: 600 }}>Grup bulunamadı</div>
+          <div className="sub">Bu gruptan ayrılmış olabilirsin.</div>
+        </div>
       )}
 
       {c && (
@@ -412,7 +326,7 @@ function FriendsTab({ seg }) {
                 color={MEMBER_COLORS[i % MEMBER_COLORS.length]}
                 onPoke={() => poke(m)}
                 onMessage={() => setPoking(m)}
-                onSupport={() => act(() => circleApi.support(m.id, !m.supportedByMe), null, m.supportedByMe ? null : 'pop')}
+                onSupport={() => act(() => circleApi.support(m.id, !m.supportedByMe, id), null, m.supportedByMe ? null : 'pop')}
               />
             ))}
           </div>
@@ -423,7 +337,7 @@ function FriendsTab({ seg }) {
             </button>
           )}
 
-          <Workspace />
+          <Workspace circleId={id} />
 
           <div className="section-label" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span>OYUNLAR</span>
@@ -444,7 +358,7 @@ function FriendsTab({ seg }) {
               {games.length > 0 && (
                 <div className="list-card">
                   {games.map((g) => (
-                    <button key={g.id} className="list-row" style={{ minHeight: 60 }} onClick={() => navigate(`/oyun/${g.id}`)}>
+                    <button key={g.id} className="list-row" style={{ minHeight: 60 }} onClick={() => navigate(`/oyun/${g.id}`, { state: { from: path } })}>
                       <span style={{ flex: 1 }}>
                         <span style={{ display: 'block' }}>{GAMES[g.type].name}</span>
                         <span className="small">Rakibin: {g.friend.name}</span>
@@ -525,7 +439,7 @@ function FriendsTab({ seg }) {
           <CodeBox code={invite.code} />
         </Sheet>
       )}
-      {sheet === 'word' && <WordStartSheet friends={friends} from="/arkadaslar" onClose={() => setSheet(null)} />}
+      {sheet === 'word' && <WordStartSheet friends={friends} from={path} circleId={id} onClose={() => setSheet(null)} />}
       {GAMES[sheet] && sheet !== 'word' && (
         <Sheet title={GAMES[sheet].name} action="Vazgeç" onClose={() => setSheet(null)}>
           <div className="sub">{GAMES[sheet].rule}</div>
@@ -562,7 +476,7 @@ function FriendsTab({ seg }) {
                   <span style={{ display: 'block' }}>{t}</span>
                   <span className="small">{d}</span>
                 </span>
-                <Switch checked={c[key]} onChange={(v) => act(() => circleApi.updateMe({ [key]: v }))} label={t} />
+                <Switch checked={c[key]} onChange={(v) => act(() => circleApi.updateMe(id, { [key]: v }))} label={t} />
               </div>
             ))}
           </div>
@@ -576,7 +490,13 @@ function FriendsTab({ seg }) {
             style={{ background: 'var(--red)', color: '#fff' }}
             onClick={() => {
               setSheet(null);
-              act(circleApi.leave);
+              circleApi
+                .leave(id)
+                .then(() => {
+                  refreshNews();
+                  navigate('/arkadaslar', { replace: true });
+                })
+                .catch((e) => toast(e.message));
             }}
           >
             Gruptan Ayrıl

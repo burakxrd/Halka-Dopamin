@@ -81,7 +81,7 @@ export default function GamePage() {
   return (
     <Screen>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <BackLink to={back}>{back === '/sakinles' ? 'Sakinleş' : 'Arkadaşlar'}</BackLink>
+        <BackLink to={back}>{back === '/sakinles' ? 'Sakinleş' : back === '/arkadaslar' ? 'Gruplar' : 'Grup'}</BackLink>
         {game?.active && (
           <button className="nav-btn" onClick={() => setLeaving(true)}>
             Oyunu Bırak

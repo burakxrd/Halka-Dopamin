@@ -13,16 +13,17 @@ const firstName = (name) => String(name).trim().split(/\s+/)[0];
 export const makeActivityUseCases = ({ circles, classes = null, activities, prefs, push, timezone }) => {
   const today = () => todayIn(timezone);
 
-  const requireMembership = async (userId) => {
-    const m = await circles.membershipOf(userId);
-    if (!m) throw ValidationError('Henüz bir arkadaş grubunda değilsin.');
+  // circleId verilmezse (eski istemciler) kisinin en eski grubu
+  const requireMembership = async (userId, circleId = null) => {
+    const m = await circles.membershipOf(userId, circleId);
+    if (!m) throw circleId == null ? ValidationError('Henüz bir arkadaş grubunda değilsin.') : NotFoundError('Grup bulunamadı.');
     return m;
   };
 
   // Baglam (s): { circleId, isClass, role }. role: 'member' (arkadas grubu), 'teacher' ya da 'student'
-  const scopeFor = async (userId, classId) => {
+  const scopeFor = async (userId, classId, circleId) => {
     if (classId == null) {
-      const m = await requireMembership(userId);
+      const m = await requireMembership(userId, circleId ?? null);
       return { circleId: m.circleId, isClass: false, role: 'member' };
     }
     const role = classes && typeof classId === 'string' ? await classes.roleIn(classId, userId) : null;
@@ -34,7 +35,7 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
   const load = async (userId, id) => {
     const a = await activities.get(id);
     if (a) {
-      const m = await circles.membershipOf(userId);
+      const m = await circles.membershipOf(userId, a.circleId);
       if (m && m.circleId === a.circleId) return { s: { circleId: a.circleId, isClass: false, role: 'member' }, a };
       const role = classes ? await classes.roleIn(a.circleId, userId) : null;
       if (role) return { s: { circleId: a.circleId, isClass: true, role }, a };
@@ -122,10 +123,26 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
     progress: Activity.progress(stats, today()),
   });
 
+  // Kisinin butun arkadas gruplarinin projeleri (Bugun ekranindaki proje kutulari): grup basina sorgu yok
+  const listAll = async (userId) => {
+    const groups = await circles.groupsOf(userId);
+    if (!groups.length) throw ValidationError('Henüz bir arkadaş grubunda değilsin.');
+    const byId = new Map(groups.map((g) => [g.id, g.members]));
+    const list = await activities.list([...byId.keys()]);
+    const stats = list.length ? await activities.stats(list.map((a) => a.id)) : [];
+    const s = { isClass: false, role: 'member' };
+    return {
+      locked: false,
+      activities: list.map((a) => summarize(s, a, stats.filter((x) => x.activityId === a.id), byId.get(a.circleId), userId)),
+      maxActive: ACTIVITY_MAX_ACTIVE,
+    };
+  };
+
   return {
-    // Ortak projeler (classId verilirse o sinifin dersleri): once acik olanlar, sonra bitenler
-    async list(userId, { classId = null } = {}) {
-      const s = await scopeFor(userId, classId);
+    // Ortak projeler (circleId ya da classId ile tek grup, ikisi de yoksa butun arkadas gruplari): once acik olanlar, sonra bitenler
+    async list(userId, { classId = null, circleId = null } = {}) {
+      if (classId == null && circleId == null) return listAll(userId);
+      const s = await scopeFor(userId, classId, circleId);
       const [list, members] = await Promise.all([activities.list(s.circleId), membersOf(s)]);
       const ids = list.map((a) => a.id);
       const [stats, locked] = await Promise.all([ids.length ? activities.stats(ids) : [], lockedOf(s)]);
@@ -138,7 +155,7 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
 
     // classId verilirse sinifa ders acar (yalnizca ogretmen)
     async create(userId, input = {}) {
-      const s = await scopeFor(userId, input.classId ?? null);
+      const s = await scopeFor(userId, input.classId ?? null, input.circleId ?? null);
       teacherOnly(s);
       await requireOpen(s);
       const data = Activity.validate(input, today());
@@ -171,6 +188,7 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
       return {
         ...summarize(s, a, stats, members, userId),
         isClass: s.isClass,
+        ...(!s.isClass && { circleId: a.circleId }),
         ...(s.isClass && {
           locked: !group?.open,
           classId: a.circleId,

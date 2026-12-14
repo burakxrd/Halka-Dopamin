@@ -244,7 +244,7 @@ function CodeCard({ code, onRenew }) {
     try {
       await navigator.share({
         title: 'Halka',
-        text: `Halka’da grubuma katıl. Arkadaşlar > Gruplarım > Kodla Katıl: ${code}`,
+        text: `Halka’da grubuma katıl. Gruplar > Grup ekle > Kodla Katıl: ${code}`,
       });
     } catch {
       // paylasim iptal edildi

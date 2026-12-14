@@ -23,8 +23,8 @@ export default function InvitePage() {
   const join = async () => {
     setBusy(true);
     try {
-      await circleApi.join(invite.code);
-      navigate('/arkadaslar', { replace: true });
+      const { id } = await circleApi.join(invite.code);
+      navigate(`/arkadaslar/grup/${id}`, { replace: true });
     } catch (e) {
       setError(e.message);
       setBusy(false);
@@ -35,7 +35,7 @@ export default function InvitePage() {
 
   return (
     <Screen>
-      <BackLink to="/arkadaslar">Arkadaşlar</BackLink>
+      <BackLink to="/arkadaslar">Gruplar</BackLink>
       {error && !invite && (
         <div className="card empty">
           <div style={{ fontSize: 17, fontWeight: 600 }}>Davet açılamadı</div>

@@ -94,7 +94,7 @@ export default function ActivityPage() {
   // Grup projesi (ders, modul, etkinlik): roller ve is atama yok; yapilacaklar gorev/odevdir, yoneticiler yonetir
   const isClass = Boolean(a?.isClass);
   const w = wordsFor(a?.type);
-  const back = isClass ? `/siniflar/${a.classId}` : '/arkadaslar';
+  const back = isClass ? `/siniflar/${a.classId}` : a?.circleId ? `/arkadaslar/grup/${a.circleId}` : '/arkadaslar';
   const colorOf = (userId) => MEMBER_COLORS[Math.max(0, a.tasks.findIndex((t) => t.id === userId)) % MEMBER_COLORS.length];
   // Gruptan ayrilan kisi rol listesinde yoktur: fotografi istenmez, bas harfi gorunur
   const avatarKeyOf = (userId) => a.tasks.find((t) => t.id === userId)?.avatarKey;
@@ -102,7 +102,7 @@ export default function ActivityPage() {
   return (
     <Screen>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <BackLink to={back}>{isClass ? 'Grup' : 'Arkadaşlar'}</BackLink>
+        <BackLink to={back}>{a ? 'Grup' : 'Gruplar'}</BackLink>
         {a && (!isClass || a.canManage) && (
           <button className="nav-btn" onClick={() => setSheet('manage')}>
             Düzenle

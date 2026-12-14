@@ -55,11 +55,11 @@ export const makeUserRepository = (pool) => ({
     await pool.query('update users set name = $2 where id = $1', [id, name]);
   },
   // Tum veriler (aliskanliklar, kayitlar, durtuler, seanslar...) "on delete cascade" ile birlikte silinir
-  // Hesap silme tek transaction'da: once gruptan ayrilir (son uyeyse grup da kalkar), sonra kullanici silinir
+  // Hesap silme tek transaction'da: once gruplarindan ayrilir (son uyeyse grup da kalkar), sonra kullanici silinir
   async remove(id) {
     await inTransaction(pool, async (client) => {
       const { rows } = await client.query('select circle_id from circle_members where user_id = $1', [id]);
-      if (rows[0]) await leaveCircle(client, rows[0].circle_id, id);
+      for (const r of rows) await leaveCircle(client, r.circle_id, id); // en fazla CIRCLE_MAX_PER_USER grup
       // Kurdugu gruplar da kalkar: sahipsiz grup silinemez (diger uyelikleri cascade ile gider)
       await client.query(`delete from circles where kind = 'class' and created_by = $1`, [id]);
       await client.query('delete from users where id = $1', [id]);

@@ -4,7 +4,7 @@ import { Router } from 'express';
 export const makeGameRoutes = ({ games, limits }) => {
   const r = Router();
   r.get('/', async (req, res) => res.json(await games.list(req.userId)));
-  r.get('/scores', async (req, res) => res.json(await games.scores(req.userId)));
+  r.get('/scores', async (req, res) => res.json(await games.scores(req.userId, req.query.circleId)));
   r.get('/solo', async (req, res) => res.json(await games.solo(req.userId)));
   r.post('/', limits.gameCreate, async (req, res) => res.status(201).json(await games.create(req.userId, req.body)));
   r.get('/:id', async (req, res) => res.json(await games.get(req.userId, req.params.id)));

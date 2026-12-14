@@ -4,11 +4,11 @@ export const PACKAGE_INFO = {
   classroom: {
     name: 'Grup Paketi',
     icon: 'person.2',
-    pitch: 'Okul, şirket, kurs ya da kulüp: gruplarını büyüt. Ücretsiz planda 1 grup ve 10 üye var.',
+    pitch: 'Okul, şirket, kurs ya da kulüp: ekibin için grup kur, görev ver, teslimleri takip et.',
     features: [
       '10 gruba kadar kur: sınıf, iş ekibi, kurs veya topluluk',
       'Her grupta 100 üyeye kadar, tek bir kodla davet',
-      'Görevler, teslim takibi, birden fazla yönetici ve gizlilik ayarı ücretsiz planda da var',
+      'Görevler, teslim takibi, birden fazla yönetici ve gizlilik ayarı',
     ],
     studentNote: 'Gruba katılanların pakete ihtiyacı yok; yöneticinin verdiği kodla ücretsiz katılırlar.',
   },

@@ -11,7 +11,7 @@ export const PlayLabel = ({ on }) =>
 
 // Gizli Kelime'yi baslatir: once harf sayisi secilir, sonra tek basina ya da bir arkadasla.
 // from: oyundan donulecek sayfa (Sakinles ya da Arkadaslar)
-export default function WordStartSheet({ friends = [], from, onClose }) {
+export default function WordStartSheet({ friends = [], from, circleId, onClose }) {
   const navigate = useNavigate();
   const [length, setLength] = useState(5);
   const [busy, setBusy] = useState(false);
@@ -21,7 +21,7 @@ export default function WordStartSheet({ friends = [], from, onClose }) {
     setBusy(true);
     setError('');
     try {
-      const { id } = await gameApi.create('word', friend, friend ? { length } : { length, solo: true });
+      const { id } = await gameApi.create('word', friend, friend ? { length, circleId } : { length, solo: true });
       navigate(`/oyun/${id}`, { state: { from } });
     } catch (e) {
       setError(e.message);
