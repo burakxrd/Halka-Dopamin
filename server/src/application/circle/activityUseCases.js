@@ -1,5 +1,6 @@
 import { Activity, ACTIVITY_MAX_ACTIVE, TODO_MAX_OPEN } from '../../domain/Activity.js';
 import { Classroom, CLASS_MAX_ACTIVE } from '../../domain/Classroom.js';
+import { CLASS_LOCKED } from './classUseCases.js';
 import { ConflictError, ForbiddenError, NotFoundError, TooManyRequestsError, ValidationError } from '../../domain/errors.js';
 import { PREF_DEFAULTS, Prefs } from '../../domain/Prefs.js';
 import { todayIn } from '../../domain/dates.js';
@@ -61,6 +62,11 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
     }
     return { s, a };
   };
+  // Paketi biten sinifta yeni bir sey yazilmaz (okuma ve silme serbest)
+  const requireOpen = async (s) => {
+    if (s.isClass && !(await classes.isOpen(s.circleId))) throw ForbiddenError(CLASS_LOCKED);
+  };
+  const lockedOf = async (s) => s.isClass && !(await classes.isOpen(s.circleId));
   const requireActive = (a) => {
     if (a.status !== 'active') throw ValidationError('Bu proje bitti. Önce yeniden aç.');
   };
@@ -122,8 +128,9 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
       const s = await scopeFor(userId, classId);
       const [list, members] = await Promise.all([activities.list(s.circleId), membersOf(s)]);
       const ids = list.map((a) => a.id);
-      const stats = ids.length ? await activities.stats(ids) : [];
+      const [stats, locked] = await Promise.all([ids.length ? activities.stats(ids) : [], lockedOf(s)]);
       return {
+        locked,
         activities: list.map((a) => summarize(s, a, stats.filter((x) => x.activityId === a.id), members, userId)),
         maxActive: maxActive(s),
       };
@@ -133,6 +140,7 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
     async create(userId, input = {}) {
       const s = await scopeFor(userId, input.classId ?? null);
       teacherOnly(s);
+      await requireOpen(s);
       const data = Activity.validate(input, today());
       const id = await activities.create(s.circleId, userId, data, maxActive(s)); // sayim kilit altinda
       if (!id) throw limitError(s);
@@ -146,13 +154,14 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
       const members = await membersOf(s);
       const teacherIds = members.filter((p) => p.role === 'teacher').map((p) => p.userId);
       const student = isStudent(s);
-      const [stats, roles, reports, todos, subs] = await Promise.all([
+      const [stats, roles, reports, todos, subs, locked] = await Promise.all([
         activities.stats([a.id]),
         activities.roles(a.id),
         // Sinifta 40 kisinin teslimi 50'lik pencereye sigmaz; ogretmen daha fazlasini gorur
         activities.reports(a.id, student ? { users: [userId, ...teacherIds] } : s.isClass ? { limit: 200 } : undefined),
         activities.todos(a.id),
         s.isClass ? activities.submissions(a.id) : [],
+        lockedOf(s),
       ]);
       const names = new Map(members.map((p) => [p.userId, firstName(p.name)]));
       const manages = canManage(s, a, userId, members);
@@ -160,7 +169,7 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
       return {
         ...summarize(s, a, stats, members, userId),
         isClass: s.isClass,
-        ...(s.isClass && { classId: a.circleId, role: s.role, students: members.filter((p) => p.role === 'student').length }),
+        ...(s.isClass && { locked, classId: a.circleId, role: s.role, students: members.filter((p) => p.role === 'student').length }),
         // Uyeler ve rolleri. Alanin adi eski: guncelleme aninda acik kalan sayfalar bozulmasin
         tasks: visible.map((p) => {
           const x = stats.find((st) => st.userId === p.userId);
@@ -207,6 +216,7 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
     async update(userId, id, { title, description, endsOn, status } = {}) {
       const { s, a } = status === undefined ? await load(userId, id) : await requireManager(userId, id);
       teacherOnly(s);
+      await requireOpen(s);
       const patch = {};
       if (title !== undefined || description !== undefined || endsOn !== undefined) {
         // Eski bitis tarihi gecmiste kalmis olabilir; yalnizca yeni verilen tarih denetlenir.
@@ -236,6 +246,7 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
     async setRole(userId, id, to, input) {
       const { s, a } = await load(userId, id);
       teacherOnly(s);
+      await requireOpen(s);
       requireActive(a);
       const role = Activity.validateRole(input);
       const members = await membersOf(s);
@@ -268,6 +279,7 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
     async addTodo(userId, id, input = {}) {
       const { s, a } = await load(userId, id);
       teacherOnly(s);
+      await requireOpen(s);
       requireActive(a);
       const text = Activity.validateTodo(input);
       const dueOn = s.isClass ? Classroom.validateDue(input.dueOn, today()) : null;
@@ -292,6 +304,7 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
     // Sinifta todoId odev teslimidir: odev listede kalir, her ogrenci bir kez teslim eder (sonra duzenler).
     async report(userId, id, input = {}) {
       const { s, a } = await load(userId, id);
+      await requireOpen(s);
       requireActive(a);
       const data = Activity.validateReport(input);
       const todoId = input.todoId ?? null;
@@ -326,7 +339,8 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
 
     // Yalnizca kendi paylasimini duzenler; kimseye bildirim gitmez. photo verilmezse fotograf kalir, null ise kalkar.
     async editReport(userId, id, reportId, { note, photo } = {}) {
-      const { a } = await load(userId, id);
+      const { s, a } = await load(userId, id);
+      await requireOpen(s);
       const data = Activity.validateReport({ note, photo });
       const r = await activities.getReport(reportId);
       if (!r || r.activityId !== a.id || r.userId !== userId) throw NotFoundError('Paylaşım bulunamadı.');

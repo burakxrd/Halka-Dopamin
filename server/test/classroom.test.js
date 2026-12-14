@@ -9,7 +9,8 @@ import {
 } from '../src/domain/Classroom.js';
 import { makeClassUseCases } from '../src/application/circle/classUseCases.js';
 import { DomainError } from '../src/domain/errors.js';
-import { TZ, makeClasses } from './fakes.js';
+import { TZ, makeClasses, makePackages } from './fakes.js';
+import { makePackageUseCases } from '../src/application/packages/packageUseCases.js';
 
 const code = (c) => (err) => err instanceof DomainError && err.code === c;
 const bad = code('VALIDATION');
@@ -18,9 +19,12 @@ const conflict = code('CONFLICT');
 const forbidden = code('FORBIDDEN');
 const notFound = code('NOT_FOUND');
 
+// t ve t2'nin Sinif Paketi acik; ogrenciler paketsiz katilir
 const setup = () => {
   const classes = makeClasses({ t: 'Ayşe Öğretmen', s1: 'Can Demir', s2: 'Ece' });
-  return { classes, uc: makeClassUseCases({ classes, timezone: TZ }) };
+  const packages = makePackages(['t', 't2']);
+  const pkgs = makePackageUseCases({ packages });
+  return { classes, packages, uc: makeClassUseCases({ classes, packages: pkgs, timezone: TZ }) };
 };
 
 test('sinif: ad, kod ve teslim tarihi kurallari', () => {
@@ -125,4 +129,28 @@ test('sinif: ogretmen ogrenci cikarir ve sinifi siler; ogrenci ayrilir', async (
   await uc.remove('t', id);
   assert.equal(classes.allClasses.length, 0);
   assert.equal(classes.allMembers.length, 0);
+});
+
+test('sinif paketi: paketi olmayan sinif kuramaz; ogrenci paketsiz katilir', async () => {
+  const { uc } = setup();
+  await assert.rejects(uc.create('s1', { name: 'Benim sınıfım' }), forbidden);
+  const { code: c } = await uc.create('t', { name: '9-A' });
+  await uc.join('s1', { code: c });
+  assert.equal((await uc.list('s1')).canCreate, false);
+  assert.equal((await uc.list('t')).canCreate, true);
+});
+
+test('sinif paketi: ogretmenin paketi bitince sinif salt okunur', async () => {
+  const { uc, classes } = setup();
+  const { id, code: c } = await uc.create('t', { name: '9-A' });
+  await uc.join('s1', { code: c });
+  classes.closed.add(id);
+  assert.equal((await uc.get('t', id)).locked, true);
+  assert.equal((await uc.list('s1')).classes[0].locked, true);
+  await assert.rejects(uc.join('s2', { code: c }), forbidden); // yeni ogrenci katilamaz
+  await assert.rejects(uc.renewCode('t', id), forbidden);
+  // Okuma, ayrilma, cikarma ve silme serbest
+  assert.equal((await uc.get('s1', id)).name, '9-A');
+  await uc.leave('s1', id);
+  await uc.remove('t', id);
 });

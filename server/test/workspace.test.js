@@ -681,3 +681,24 @@ test('odev: ogrencinin teslimi yalnizca ogretmene bildirilir', async () => {
   await new Promise((r) => setTimeout(r, 0));
   assert.deepEqual(sent.map((x) => x.to), ['t']);
 });
+
+test('sinif paketi: paketi biten sinifta ders, odev ve teslim eklenmez; okunur ve silinir', async () => {
+  const { uc, classes } = classroom();
+  const { id } = await uc.create('t', { classId: 'k1', title: 'Kesirler', description: DESC });
+  const { id: tid } = await uc.addTodo('t', id, { text: 'Sayfa 12' });
+  await uc.report('s1', id, { note: 'Bitirdim', todoId: tid });
+  classes.closed.add('k1');
+
+  const d = await uc.get('s1', id);
+  assert.equal(d.locked, true);
+  assert.equal(d.reports.length, 1);
+  assert.equal((await uc.list('t', { classId: 'k1' })).locked, true);
+  await assert.rejects(uc.create('t', { classId: 'k1', title: 'Yeni ders', description: DESC }), code('FORBIDDEN'));
+  await assert.rejects(uc.addTodo('t', id, { text: 'Sayfa 13' }), code('FORBIDDEN'));
+  await assert.rejects(uc.report('s2', id, { note: 'Geç teslim', todoId: tid }), code('FORBIDDEN'));
+  await assert.rejects(uc.report('t', id, { note: 'Duyuru' }), code('FORBIDDEN'));
+  await assert.rejects(uc.update('t', id, { title: 'Başka' }), code('FORBIDDEN'));
+  await assert.rejects(uc.editReport('s1', id, d.reports[0].id, { note: 'Düzelttim' }), code('FORBIDDEN'));
+  await uc.removeTodo('t', id, tid);
+  await uc.remove('t', id);
+});

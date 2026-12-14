@@ -458,3 +458,40 @@ alter table public.circle_activity_todos add column if not exists due_on date;
 alter table public.circle_activity_reports add column if not exists todo_id uuid references public.circle_activity_todos(id) on delete set null;
 -- Bir ogrenci bir odevi bir kez teslim eder
 create unique index if not exists circle_activity_reports_todo_user_key on public.circle_activity_reports(todo_id, user_id) where todo_id is not null;
+
+-- Ek paketler (or. Sinif Paketi). Hesaba lisans koduyla acilir; kodun kendisi degil sha256 ozeti saklanir.
+create table if not exists public.license_codes (
+  id          uuid primary key default gen_random_uuid(),
+  code_hash   text not null unique,
+  package     text not null check (package in ('classroom')),            -- PACKAGE_KEYS
+  seats       int not null check (seats between 1 and 1000),             -- LICENSE_MAX_SEATS: kac hesap acar
+  used        int not null default 0 check (used >= 0 and used <= seats),
+  days        int check (days between 1 and 3650),                       -- paketin suresi; bos = suresiz
+  label       text check (char_length(label) <= 80),                     -- kime verildi (kurum adi)
+  valid_until timestamptz,                                               -- kodun son kullanma ani; bos = suresiz
+  revoked_at  timestamptz,
+  created_at  timestamptz not null default now()
+);
+alter table public.license_codes enable row level security;
+
+-- Kim hangi kodu kullandi: ayni kisi ayni kodu ikinci kez kullanamaz
+create table if not exists public.license_redemptions (
+  code_id     uuid not null references public.license_codes(id) on delete cascade,
+  user_id     uuid not null references public.users(id) on delete cascade,
+  redeemed_at timestamptz not null default now(),
+  primary key (code_id, user_id)
+);
+create index if not exists license_redemptions_user_idx on public.license_redemptions(user_id);
+alter table public.license_redemptions enable row level security;
+
+-- Hesabin acik paketleri: paket basina tek satir. expires_at bos = suresiz
+create table if not exists public.user_packages (
+  user_id    uuid not null references public.users(id) on delete cascade,
+  package    text not null check (package in ('classroom')),             -- PACKAGE_KEYS
+  expires_at timestamptz,
+  code_id    uuid references public.license_codes(id) on delete set null,
+  granted_at timestamptz not null default now(),
+  primary key (user_id, package)
+);
+create index if not exists user_packages_code_idx on public.user_packages(code_id);
+alter table public.user_packages enable row level security;

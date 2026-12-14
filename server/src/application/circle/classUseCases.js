@@ -9,10 +9,16 @@ import { ConflictError, ForbiddenError, NotFoundError, TooManyRequestsError, Val
 
 const firstName = (name) => String(name).trim().split(/\s+/)[0];
 const notFound = () => NotFoundError('Sınıf bulunamadı.');
+// Ogretmenin Sinif Paketi bitince sinif salt okunur: okunur, ayrilinir, silinir ama yeni bir sey eklenmez
+export const CLASS_LOCKED = 'Bu sınıfın paketi sona erdi. Sınıf yalnızca okunabilir; öğretmen paketi yenileyince yeniden açılır.';
+const NEED_PACKAGE = 'Sınıf kurmak için Sınıf Paketi gerekir. Profil > Paketler bölümünden lisans kodunu gir.';
 
 // Siniflar: ogretmen kurar ve yonetir, ogrenciler kodla katilir.
 // Uyelik arkadas grubundan ayri tutulur: durtme, destek, oyun ve kisisel aliskanliklar sinifa hic girmez.
-export const makeClassUseCases = ({ classes }) => {
+export const makeClassUseCases = ({ classes, packages }) => {
+  const requireOpen = async (id) => {
+    if (!(await classes.isOpen(id))) throw ForbiddenError(CLASS_LOCKED);
+  };
   const roleOf = async (userId, id) => {
     const role = typeof id === 'string' ? await classes.roleIn(id, userId) : null;
     if (!role) throw notFound(); // baska sinif "yok" sayilir
@@ -37,13 +43,15 @@ export const makeClassUseCases = ({ classes }) => {
 
   return {
     async list(userId) {
-      const rows = await classes.listFor(userId);
+      const [rows, canCreate] = await Promise.all([classes.listFor(userId), packages.hasPackage(userId, 'classroom')]);
       return {
+        canCreate, // Sinif Paketi acik mi (ogrenci olmak icin gerekmez)
         classes: rows.map((c) => ({
           id: c.id,
           name: c.name,
           role: c.role,
           students: c.students,
+          locked: !c.open,
           ...(c.role === 'teacher' && { code: c.code }), // kod yalnizca ogretmene
         })),
         limits: { students: CLASS_MAX_STUDENTS, teach: TEACHER_MAX_CLASSES, learn: STUDENT_MAX_CLASSES, active: CLASS_MAX_ACTIVE },
@@ -53,6 +61,7 @@ export const makeClassUseCases = ({ classes }) => {
     // Kuran kisi ogretmen olur. Sinir sayimi ve ekleme kilit altinda tek islemde.
     async create(userId, input) {
       const name = Classroom.validateName(input);
+      if (!(await packages.hasPackage(userId, 'classroom'))) throw ForbiddenError(NEED_PACKAGE);
       return withFreshCode(async (code) => {
         const id = await classes.create(userId, { name, code }, TEACHER_MAX_CLASSES);
         if (!id) throw TooManyRequestsError(`En fazla ${TEACHER_MAX_CLASSES} sınıfın öğretmeni olabilirsin. Yenisi için birini sil.`);
@@ -71,6 +80,7 @@ export const makeClassUseCases = ({ classes }) => {
         name: c.name,
         role,
         students: c.students,
+        locked: !c.open,
         maxStudents: CLASS_MAX_STUDENTS,
         ...(teacher && { code: c.code }),
         members: members
@@ -84,6 +94,7 @@ export const makeClassUseCases = ({ classes }) => {
       const c = Classroom.normalizeCode(code);
       const r = c ? await classes.join(c, userId, { maxStudents: CLASS_MAX_STUDENTS, maxClasses: STUDENT_MAX_CLASSES }) : { result: 'invalid' };
       if (r.result === 'invalid') throw NotFoundError('Bu sınıf kodu geçersiz. Öğretmeninden yeni kodu iste.');
+      if (r.result === 'locked') throw ForbiddenError(CLASS_LOCKED);
       if (r.result === 'member') throw ConflictError('Zaten bu sınıftasın.');
       if (r.result === 'full') throw TooManyRequestsError(`Bu sınıf dolu. Bir sınıfta en fazla ${CLASS_MAX_STUDENTS} öğrenci olabilir.`);
       if (r.result === 'limit') throw TooManyRequestsError(`En fazla ${STUDENT_MAX_CLASSES} sınıfta öğrenci olabilirsin.`);
@@ -93,6 +104,7 @@ export const makeClassUseCases = ({ classes }) => {
     // Yeni kod: eskisi hemen gecersiz olur (kod disariya sizdiysa)
     async renewCode(userId, id) {
       await requireTeacher(userId, id);
+      await requireOpen(id);
       return withFreshCode(async (code) => {
         await classes.setCode(id, code);
         return { code };
