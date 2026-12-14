@@ -11,6 +11,7 @@
  * @property {(data: {name: string, email: string, passwordHash?: string|null, appleSub?: string|null}) => Promise<User>} create
  * @property {(id: string, passwordHash: string) => Promise<number>} updatePassword  Oturum surumunu de artirir, yenisini dondurur.
  * @property {(id: string, appleSub: string) => Promise<void>} linkApple
+ * @property {(id: string) => Promise<void>} endSessions  Oturum surumunu artirir: butun oturumlar kapanir (cikis).
  *
  * @typedef {Object} CravingRepository
  * @property {(data: {userId: string, type: string, outcome: string, alternative: string|null, notifyCircle: boolean}) => Promise<void>} create

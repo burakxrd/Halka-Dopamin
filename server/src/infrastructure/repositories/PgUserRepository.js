@@ -48,6 +48,10 @@ export const makeUserRepository = (pool) => ({
     );
     return rows[0]?.token_version ?? 0;
   },
+  // Cikista: oturum surumu artar, eski anahtarlarin hepsi gecersiz olur (bkz. application/auth/logout.js)
+  async endSessions(id) {
+    await pool.query('update users set token_version = token_version + 1 where id = $1', [id]);
+  },
   async updateAvatar(id, avatar) {
     await pool.query('update users set avatar = $2 where id = $1', [id, avatar]);
   },

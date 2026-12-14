@@ -39,9 +39,8 @@ Numaralar 2026-12-07 kod taramasından (4 ajan, sayfa sayfa). Küçük numara da
 
 ## DevSecOps (Burak)
 
-- [ ] **Burak:** **#15** Ara veren üyenin bugün işlerini kapatıp kapatmadığı (`closedToday`, `closedCount`) `/api/circle` cevabında gidiyor. Ara verenlerde gönderme.
-- [ ] **Burak:** **#17** Oturum anahtarı 30 gün geçerli, `localStorage`'da duruyor, çıkışta sunucuda iptal edilmiyor; CSP ve HSTS başlıkları yok. Çıkışta `token_version` artır, CSP/HSTS ekle, süreyi kısaltmayı düşün. Üretimde SMTP yoksa sıfırlama bağlantıları loglara yazılmasın.
-- [ ] **Burak:** **#18** Veritabanı bağlantısı sertifikayı doğrulamıyor (`rejectUnauthorized: false`). Supabase CA sertifikasını ekleyip doğrulamayı aç.
+- [ ] **Burak:** **#17** (kalan) Oturum anahtarı 30 gün geçerli ve `localStorage`'da. Süreyi kısaltmayı ya da yenileme anahtarına geçmeyi düşün. (Çıkışta sunucuda iptal, CSP/HSTS ve canlıda e-posta loglarının kapanması 2026-12-13'te yapıldı.)
+- [ ] **Burak:** **#18** (kalan) Doğrulama kodu hazır. Supabase CA sertifikasını indir (Project Settings > Database > SSL Configuration > Download certificate), yerelde dene, `server/src/infrastructure/db/supabase-ca.crt` olarak ekle. Dosya gelince doğrulama kendiliğinden açılır (README "Veritabanı sertifikası").
 
 ---
 

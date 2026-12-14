@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { DomainError } from '../../domain/errors.js';
 
-export const makeAuthRoutes = ({ useCases, requireAuth, appleConfig, limit = (_q, _s, n) => n(), loginEmail = (_q, _s, n) => n() }) => {
+export const makeAuthRoutes = ({ useCases, requireAuth, appleConfig, limit = (_q, _s, n) => n(), loginEmail = (_q, _s, n) => n(), logoutLimit = (_q, _s, n) => n() }) => {
   const r = Router();
 
   // Istemcinin Apple penceresini acmasi icin gereken herkese acik ayarlar
@@ -12,6 +12,11 @@ export const makeAuthRoutes = ({ useCases, requireAuth, appleConfig, limit = (_q
 
   r.post('/register', limit, async (req, res) => res.status(201).json(await useCases.register(req.body)));
   r.post('/login', limit, loginEmail, async (req, res) => res.json(await useCases.login(req.body)));
+  // Cikis: sunucuda oturum kapanir (oturum surumu artar). Istemci anahtari ayrica kendisi siler.
+  r.post('/logout', requireAuth, logoutLimit, async (req, res) => {
+    await useCases.logout(req.userId);
+    res.sendStatus(204);
+  });
   r.get('/me', requireAuth, async (req, res) => res.json({ user: await useCases.getCurrentUser(req.userId) }));
 
   // Cevap, hesap olsun olmasin hemen ve ayni sekilde doner: sure farkindan hesap varligi anlasilmasin

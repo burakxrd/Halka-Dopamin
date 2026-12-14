@@ -11,7 +11,7 @@ const ME = 'u1';
 const FRIEND = 'u2';
 const LAZY = 'u3';
 
-const setup = async () => {
+const setup = async ({ paused = [] } = {}) => {
   const habits = makeHabits();
   const today = todayIn(TZ);
   const a = await habits.create(ME, Habit.validate({ name: 'Oku', icon: 'book', color: 'blue' }));
@@ -25,7 +25,7 @@ const setup = async () => {
     const orig = habits[k].bind(habits);
     habits[k] = (...args) => (perMember[k]++, orig(...args));
   }
-  const members = [ME, FRIEND, LAZY].map((userId) => ({ userId, name: `${userId} Soyad`, avatarKey: userId === FRIEND ? 'k2' : null, paused: false, notifyStruggle: true }));
+  const members = [ME, FRIEND, LAZY].map((userId) => ({ userId, name: `${userId} Soyad`, avatarKey: userId === FRIEND ? 'k2' : null, paused: paused.includes(userId), notifyStruggle: true }));
   const avatars = { [FRIEND]: 'data:image/jpeg;base64,AAAA' };
   const membership = { circleId: 'c1', name: 'Ev', paused: false, notifyStruggle: true, shareHabits: true };
   const circles = {
@@ -69,6 +69,16 @@ test('arkadaslar: uye basina sorgu atilmaz, durumlar dogru', async () => {
   assert.equal(by[FRIEND].avatarKey, 'k2');
   assert.equal(by[ME].avatarKey, null);
   assert.equal('avatar' in by[FRIEND], false);
+});
+
+test('arkadaslar: ara veren uyenin bugun halkasini kapatip kapatmadigi gonderilmez', async () => {
+  const { circle } = await setup({ paused: [ME] });
+  const { circle: c } = await circle.get(FRIEND);
+  const by = Object.fromEntries(c.members.map((m) => [m.id, m]));
+  assert.equal(by[ME].status.kind, 'paused');
+  assert.equal('closedToday' in by[ME], false); // isleri kapatmis olsa da cevapta yok
+  assert.equal(c.closedCount, 0); // sayiya da girmez
+  assert.equal(by[LAZY].closedToday, false); // ara vermeyenlerde alan durur
 });
 
 test('arkadaslar: grupta degilse bos doner', async () => {

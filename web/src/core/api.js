@@ -198,6 +198,7 @@ export const authApi = {
   login: (body) => post('/auth/login', body),
   register: (body) => post('/auth/register', body),
   me: () => request('/auth/me'),
+  logout: () => post('/auth/logout'),
   forgotPassword: (body) => post('/auth/forgot-password', body),
   resetPassword: (body) => post('/auth/reset-password', body),
   appleConfig: () => request('/auth/apple/config'),

@@ -32,6 +32,7 @@ import { makeClassUseCases } from './application/circle/classUseCases.js';
 import { makePackageUseCases } from './application/packages/packageUseCases.js';
 import { makeRegister } from './application/auth/register.js';
 import { makeAuthenticate } from './application/auth/authenticate.js';
+import { makeLogout } from './application/auth/logout.js';
 import { makeLogin } from './application/auth/login.js';
 import { makeGetCurrentUser } from './application/auth/getCurrentUser.js';
 import { makeRequestPasswordReset, makeResetPassword } from './application/auth/passwordReset.js';
@@ -71,6 +72,7 @@ const deps = {
 const packageUseCases = makePackageUseCases(deps);
 const useCases = {
   authenticate: makeAuthenticate(deps),
+  logout: makeLogout(deps),
   register: makeRegister(deps),
   login: makeLogin(deps),
   getCurrentUser: makeGetCurrentUser(deps),

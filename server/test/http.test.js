@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { createHash } from 'node:crypto';
 import { createApp } from '../src/presentation/http/app.js';
 import { makeJwtTokenService } from '../src/infrastructure/security/jwtTokenService.js';
 import { ValidationError } from '../src/domain/errors.js';
@@ -13,7 +14,9 @@ const USER = '11111111-1111-1111-1111-111111111111';
 const auth = { Authorization: `Bearer ${tokens.sign(USER, 0)}` };
 
 const staticDir = mkdtempSync(join(tmpdir(), 'halka-web-'));
-writeFileSync(join(staticDir, 'index.html'), '<!doctype html><title>halka</title>');
+const INLINE = "document.documentElement.dataset.theme = 'light';";
+writeFileSync(join(staticDir, 'index.html'), `<!doctype html><title>halka</title><script>${INLINE}</script><script type="module" src="/a.js"></script>`);
+const loggedOut = [];
 
 const useCases = {
   authenticate: async (t) => tokens.verify(t)?.userId ?? null,
@@ -22,6 +25,7 @@ const useCases = {
     return { token: 't', user: { id: USER } };
   },
   getCurrentUser: async (id) => ({ id }),
+  logout: async (id) => void loggedOut.push(id),
   habits: {
     create: async () => {
       throw Object.assign(new Error('fk'), { code: '23503', constraint: 'habits_user_id_fkey' });
@@ -137,4 +141,25 @@ test('sifre degistirme yeni oturum anahtarini dondurur', async () => {
   const r = await call('/api/profile/password', { method: 'POST', headers: auth, body: JSON.stringify({ current: 'a', next: 'b' }) });
   assert.equal(r.status, 200);
   assert.equal(r.body.token, `yeni:${USER}`);
+});
+
+test('cikis: oturumlu istek sunucuda oturumu kapatir, oturumsuz istek 401', async () => {
+  assert.equal((await call('/api/auth/logout', { method: 'POST' })).status, 401);
+  const r = await call('/api/auth/logout', { method: 'POST', headers: auth });
+  assert.equal(r.status, 204);
+  assert.deepEqual(loggedOut, [USER]);
+});
+
+test('guvenlik basliklari: CSP satir ici tema betigine yalnizca ozetiyle izin verir, HSTS var', async () => {
+  const page = await call('/giris');
+  const csp = page.headers.get('content-security-policy');
+  const hash = createHash('sha256').update(INLINE).digest('base64');
+  assert.ok(csp.includes(`script-src 'self' 'sha256-${hash}'`), csp);
+  assert.equal(csp.includes("'unsafe-inline' https://appleid") || /script-src[^;]*'unsafe-inline'/.test(csp), false);
+  for (const d of ["default-src 'self'", "object-src 'none'", "frame-ancestors 'none'", "base-uri 'self'"]) assert.ok(csp.includes(d), d);
+  assert.match(page.headers.get('strict-transport-security'), /^max-age=\d+/);
+  // API cevaplarinda da ayni basliklar
+  const api = await call('/api/health');
+  assert.ok(api.headers.get('content-security-policy'));
+  assert.ok(api.headers.get('strict-transport-security'));
 });

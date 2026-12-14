@@ -18,6 +18,7 @@ import { makeRequireAuth } from './requireAuth.js';
 import { makeRateLimit, makeUserRateLimit } from './rateLimit.js';
 import { LOGIN_EMAIL_LIMIT, USER_RATE_LIMITS } from '../../domain/RateLimits.js';
 import { errorHandler } from './errorHandler.js';
+import { makeSecurityHeaders } from './securityHeaders.js';
 
 /**
  * @param {object} o
@@ -36,10 +37,7 @@ export const createApp = ({ useCases, appleConfig = {}, ping, staticDir, trustPr
   app.disable('x-powered-by');
   if (trustProxy !== undefined && trustProxy !== false) app.set('trust proxy', trustProxy);
 
-  app.use((_req, res, next) => {
-    res.set({ 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'same-origin', 'X-Frame-Options': 'DENY' });
-    next();
-  });
+  app.use(makeSecurityHeaders({ staticDir })); // CSP, HSTS ve digerleri (bkz. securityHeaders.js)
   // Profil fotografi istemcide kucultulur; yalnizca bu adres icin daha buyuk govde kabul edilir
   app.use('/api/profile/avatar', express.json({ limit: '256kb' }));
   // Ortak proje paylasimi (yeni ya da duzenleme) fotografla gelebilir
@@ -108,11 +106,12 @@ export const createApp = ({ useCases, appleConfig = {}, ping, staticDir, trustPr
     gameMove: userLimit('gameMove'),
     pushSubscribe: userLimit('pushSubscribe'),
     passwordConfirm: userLimit('passwordConfirm'),
+    logout: userLimit('logout'),
     profileEdit: userLimit('profileEdit'),
   };
   // Giris: IP sinirinin yaninda ayni e-postaya gelen denemeler de sayilir (dagitik sifre tahmini)
   const loginEmail = makeRateLimit({ ...LOGIN_EMAIL_LIMIT, key: (req) => String(req.body.email ?? '').trim().toLowerCase() });
-  app.use('/api/auth', makeAuthRoutes({ useCases, requireAuth, appleConfig, limit, loginEmail }));
+  app.use('/api/auth', makeAuthRoutes({ useCases, requireAuth, appleConfig, limit, loginEmail, logoutLimit: limits.logout }));
   app.use('/api/cravings', requireAuth, makeCravingRoutes({ useCases, limits }));
   app.use('/api/focus', requireAuth, makeFocusRoutes({ useCases, limits }));
   app.use('/api/focus-tests', requireAuth, makeFocusTestRoutes({ useCases, limits }));

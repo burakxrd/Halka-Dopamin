@@ -5,6 +5,8 @@ import assert from 'node:assert/strict';
 import { makeRegister } from '../src/application/auth/register.js';
 import { makeLogin } from '../src/application/auth/login.js';
 import { makeAuthenticate } from '../src/application/auth/authenticate.js';
+import { makeLogout } from '../src/application/auth/logout.js';
+import { makeConsoleMailer } from '../src/infrastructure/mail/mailer.js';
 import { makeRequestPasswordReset, makeResetPassword, RESET_MAX_PER_HOUR } from '../src/application/auth/passwordReset.js';
 import { makeProfileUseCases } from '../src/application/profile/profileUseCases.js';
 import { makeCircleUseCases } from '../src/application/circle/circleUseCases.js';
@@ -206,4 +208,43 @@ test('bildirim adresi: yalnizca bilinen push servisleri', () => {
     'nonsense',
     null,
   ]) assert.equal(isAllowedPushEndpoint(bad), false, String(bad));
+});
+
+test('cikis: sunucu oturumu kapatir, eski anahtar bir daha kabul edilmez', async () => {
+  const { d, authenticate } = setup();
+  const { user, token } = await makeRegister(d)({ name: 'Ece', email: 'ece@ornek.com', password: 'gizli-sifre' });
+  assert.equal(await authenticate(token), user.id);
+  await makeLogout(d)(user.id);
+  assert.equal(await authenticate(token), null);
+  // Yeniden giris yeni surumle imzalanir ve calisir
+  const again = await makeLogin(d)({ email: 'ece@ornek.com', password: 'gizli-sifre' });
+  assert.equal(await authenticate(again.token), user.id);
+});
+
+test('e-posta: uretimde SMTP yoksa baglanti ve kod loglara yazilmaz', async () => {
+  const logs = [];
+  const orig = { log: console.log, warn: console.warn, error: console.error };
+  for (const k of Object.keys(orig)) console[k] = (...a) => logs.push(a.join(' '));
+  try {
+    const mailer = makeConsoleMailer({ production: true });
+    await mailer.sendPasswordReset('ece@ornek.com', 'http://app/sifre-yenile?token=GIZLI-TOKEN');
+    await assert.rejects(mailer.sendCode('ece@ornek.com', '123456', 'delete'));
+  } finally {
+    Object.assign(console, orig);
+  }
+  const all = logs.join('\n');
+  for (const secret of ['GIZLI-TOKEN', '123456', 'ece@ornek.com']) assert.equal(all.includes(secret), false, secret);
+  assert.ok(logs.length > 0); // SMTP'nin eksik oldugu yine de soylenir
+});
+
+test('e-posta: gelistirmede SMTP yoksa baglanti konsola yazilir', async () => {
+  const logs = [];
+  const orig = console.log;
+  console.log = (...a) => logs.push(a.join(' '));
+  try {
+    await makeConsoleMailer({ production: false }).sendPasswordReset('ece@ornek.com', 'http://app/x?token=T1');
+  } finally {
+    console.log = orig;
+  }
+  assert.ok(logs.join('\n').includes('token=T1'));
 });

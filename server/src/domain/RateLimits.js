@@ -25,6 +25,7 @@ export const USER_RATE_LIMITS = Object.freeze({
   focusWrite: { windowMs: HOUR, max: 60 },
   focusTestWrite: { windowMs: HOUR, max: 10 },
   passwordConfirm: { windowMs: HOUR, max: 5 },
+  logout: { windowMs: HOUR, max: 30 }, // cikis: oturum surumunu artirir
   profileEdit: { windowMs: HOUR, max: 30 }, // ad ve fotograf
 });
 
