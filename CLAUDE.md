@@ -83,6 +83,14 @@ Each rule below comes from a real bug in this repo. Check the ones your change t
 - Use the right error type from `domain/errors.js`: already exists → `ConflictError`, too many → `TooManyRequestsError`. `ValidationError` is only for bad input. Not found or not yours needs a 404/403 type; add one there if it is missing, do not reuse `ValidationError`.
 - Every new limit or rule gets a use-case test that covers the edge (N and N+1) and the repeated request.
 
+## Testing on the live site
+
+When a change has to be checked on the live site (halka.aegis.net.tr), use the shared test account; never a team member's own account. README "Canlıda test hesabı" explains it.
+- Log in with `scripts/canli-giris.sh`. It needs the developer's age key (`~/.config/age/halka.key`). If the key is missing, tell the user how to get access (README) and stop; do not look for another way in.
+- Use the token only as `$(cat ~/.cache/halka/canli-token)` inside a command. Never print the token, the password or the TOTP secret, and never decrypt `secrets/` to a file or to the screen.
+- Only create and delete the test account's own data. Do not join other people's groups, poke, invite, send email or push to anyone. Clean up what you created when the check is done.
+- Do not change the test account's password, 2FA or email.
+
 ## Who changes these rules
 
 Only Burak (`burakxrd`) edits `CLAUDE.md`, `.claude/` and `.github/`.

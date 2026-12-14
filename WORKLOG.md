@@ -25,6 +25,12 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-14 Pazartesi
 
+**Burak — Canlıda test hesabı**
+
+- Canlı sitede değişiklikleri denemek için ortak bir test hesabı açıldı. Hesap herkes gibi şifre ve doğrulama uygulaması koduyla giriyor; iki adımlı girişi atlayan bir yol eklenmedi.
+- Hesap bilgileri repoda şifreli duruyor; yalnızca anahtarı listede olanlar açabiliyor. Tek komutla giriş yapılıyor (README > Canlıda test hesabı).
+- Sıradakine not: canlıda deneme yapacaksan Burak'a age açık anahtarını gönder.
+
 **Burak — Teslimlere dosya ekleme**
 
 - Gruplarda teslim ve paylaşımlara dosya eklenebiliyor: PDF, Word, Excel, PowerPoint ya da resim; paylaşım başına en fazla 3 dosya, her biri 10 MB.
