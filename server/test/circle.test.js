@@ -240,3 +240,15 @@ test('durtme ve destek: ortak grubu olmayan kisiye gitmez', async () => {
   await assert.rejects(circle.support(ME, { to: 'yabanci', circleId: 'c1' }), groupCode('VALIDATION'));
   assert.equal(pokeCount(), 0);
 });
+
+test('arkadas grubu: adi uyeler degistirir; bos ya da uzun ad ve baska grup reddedilir', async () => {
+  const { circle, circles } = await setup();
+  const renamed = [];
+  circles.rename = async (id, name) => renamed.push([id, name]);
+  await circle.rename(ME, { circleId: 'c1', name: '  Koşu   ekibi ' });
+  await assert.rejects(circle.rename(ME, { circleId: 'c1' }), groupCode('VALIDATION'));
+  await assert.rejects(circle.rename(ME, { circleId: 'c1', name: ' ' }), groupCode('VALIDATION'));
+  await assert.rejects(circle.rename(ME, { circleId: 'c1', name: 'a'.repeat(CIRCLE_NAME_MAX + 1) }), groupCode('VALIDATION'));
+  await assert.rejects(circle.rename(ME, { circleId: 'baska', name: 'Ele geçir' }), groupCode('NOT_FOUND'));
+  assert.deepEqual(renamed, [['c1', 'Koşu ekibi']]);
+});

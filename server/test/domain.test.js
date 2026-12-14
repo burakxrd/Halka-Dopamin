@@ -167,6 +167,10 @@ test('Prefs: Bugun duzeni (todayLayout)', () => {
   assert.deepEqual(Prefs.validatePatch(duzen), duzen);
   rejects(() => Prefs.validatePatch({ todayLayout: [proje, proje] }));
   rejects(() => Prefs.validatePatch({ todayLayout: ['project:1'] }));
+  // Gruplar da tek tek eklenir: group:<grup kimligi>
+  const grup = proje.replace('project:', 'group:');
+  assert.deepEqual(Prefs.validatePatch({ todayLayout: ['ring', grup] }).todayLayout, ['ring', grup]);
+  rejects(() => Prefs.validatePatch({ todayLayout: ['group:1'] }));
   rejects(() => Prefs.validatePatch({ todayLayout: [`${proje}x`] }));
   rejects(() => Prefs.validatePatch({ todaySizes: { [proje]: 'tall' } }));
   const cok = Array.from({ length: 61 }, (_, i) => `project:1e7c27da-3756-437e-ad23-${String(i).padStart(12, '0')}`);

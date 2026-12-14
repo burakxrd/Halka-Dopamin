@@ -71,6 +71,7 @@ export const circleApi = {
   groups: () => request('/circle/groups'),
   get: (id) => request(inCircle('/circle', id)),
   create: (name) => post('/circle', { name }),
+  rename: (circleId, name) => request('/circle', { method: 'PATCH', body: { circleId, name } }),
   newInvite: (circleId) => post('/circle/invites', { circleId }),
   invite: (code) => request(`/circle/invites/${encodeURIComponent(code)}`),
   join: (code) => post('/circle/join', { code }),

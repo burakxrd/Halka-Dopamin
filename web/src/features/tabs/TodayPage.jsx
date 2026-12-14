@@ -1,6 +1,8 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
-import { activityApi, dayApi, focusTestApi, habitApi } from '../../core/api.js';
+import { activityApi, circleApi, classApi, dayApi, focusTestApi, habitApi } from '../../core/api.js';
+import { wordsFor } from '../classes/groupTypes.js';
+import { ClassTile, FriendTile } from '../friends/GroupTiles.jsx';
 import { useQuery } from '../../core/useQuery.js';
 import { play } from '../../core/sound.js';
 import { usePrefs } from '../../core/PrefsContext.jsx';
@@ -10,7 +12,7 @@ import { Sf } from '../../ui/sf.jsx';
 import { ICONS, dayTitle, isCounter, isShield, isSuccess, stepOf, todaySubtitle, unitOf } from '../habits/habitMeta.js';
 import { PROGRAM_DAYS, programState } from '../calm/programData.js';
 import PageHeader from './PageHeader.jsx';
-import { AddSheet, DEFAULT_LAYOUT, EditControls, TodayGrid, WIDGETS, move, resizable, projectIdOf, projectWidget, sizeOf, widgetOf, widgetOn } from './todayLayout.jsx';
+import { AddSheet, DEFAULT_LAYOUT, EditControls, TodayGrid, WIDGETS, move, resizable, groupIdOf, groupWidget, projectIdOf, projectWidget, sizeOf, widgetOf, widgetOn } from './todayLayout.jsx';
 import {
   CravingBlock,
   FriendsBlock,
@@ -373,6 +375,9 @@ export default function TodayPage() {
   // Eklenebilecek ve eklenmis ortak projeler (Arkadaslar modulu kapaliysa istek gitmez)
   const friendsOn = p.modFriends !== false;
   const { data: projectData, error: projectError } = useQuery(friendsOn ? 'activities' : 'activities:off', () => (friendsOn ? activityApi.list() : Promise.resolve({ activities: [] })));
+  // Eklenebilecek ve eklenmis gruplar; arkadas gruplari istegi Cember kutusuyla ortaktir
+  const { data: circleData, error: circleError } = useQuery(friendsOn ? 'groups' : 'groups:off', () => (friendsOn ? circleApi.groups() : Promise.resolve({ groups: [] })));
+  const { data: classData, error: classError } = useQuery(friendsOn ? 'classes' : 'classes:off', () => (friendsOn ? classApi.list() : Promise.resolve({ classes: [] })));
   const news = useOutletContext(); // arkadaslardan gelenler (TabsLayout)
   // "Bugun'u duzenle" ayari ve modul birlikte acik olmali
   const prefs = {
@@ -537,17 +542,24 @@ export default function TodayPage() {
   const ids = custom ? saved.layout : DEFAULT_LAYOUT;
   const projects = projectData?.activities ?? [];
   const projectOf = (id) => projects.find((a) => a.id === projectIdOf(id));
-  const titleOf = (id) => projectOf(id)?.title ?? widgetOf(id).title;
+  const circleOf = (id) => circleData?.groups.find((g) => g.id === groupIdOf(id));
+  const classOf = (id) => classData?.classes.find((c) => c.id === groupIdOf(id));
+  const groupsLoaded = Boolean(circleData && classData);
+  const titleOf = (id) => projectOf(id)?.title ?? circleOf(id)?.name ?? classOf(id)?.name ?? widgetOf(id).title;
   // Proje karti: liste inene kadar yer tutar; proje bittiyse ya da liste alinamadiysa (or. gruptan ayrilinca) gizlenir
   const shown = (id) => {
     if (!widgetOn(p, id)) return false;
+    if (groupIdOf(id)) return Boolean(circleOf(id) || classOf(id)) || (!groupsLoaded && !circleError && !classError);
     if (!projectIdOf(id)) return true;
     return projectData ? projectOf(id)?.status === 'active' : !projectError;
   };
   const layout = ids.filter(shown);
   // Gosterilmeyen kutular duzende saklanir: modul acilinca ya da proje yeniden acilinca donerler.
   // Kaldirilmis kutular ve silinmis projeler bir sonraki kayitta duzenden duser.
-  const gone = (id) => !widgetOf(id) || (friendsOn && projectData && projectIdOf(id) && !projectOf(id));
+  const gone = (id) =>
+    !widgetOf(id) ||
+    (friendsOn && projectData && projectIdOf(id) && !projectOf(id)) ||
+    (friendsOn && groupsLoaded && groupIdOf(id) && !circleOf(id) && !classOf(id));
   const hidden = custom ? ids.filter((id) => !shown(id) && !gone(id)) : [];
   const editItems = layout;
   // Gunu degerlendir aksam cikar; bugun zaten kaydedildiyse kalir. Duzenlerken hep gorunur ki tasinabilsin.
@@ -559,8 +571,8 @@ export default function TodayPage() {
   const saveLayout = (next) => updatePrefs({ todayLayout: [...next, ...hidden] });
   const resize = (id) => {
     if (!resizable(id)) return;
-    // Duzende olmayan projelerin boyutu birikmesin
-    const kept = Object.entries(sizes ?? {}).filter(([x]) => !projectIdOf(x) || ids.includes(x));
+    // Duzende olmayan projelerin ve gruplarin boyutu birikmesin
+    const kept = Object.entries(sizes ?? {}).filter(([x]) => !(projectIdOf(x) || groupIdOf(x)) || ids.includes(x));
     updatePrefs({ todaySizes: { ...Object.fromEntries(kept), [id]: sizeOf(sizes, id) === 'small' ? 'wide' : 'small' } });
     play('tap');
   };
@@ -583,6 +595,13 @@ export default function TodayPage() {
   };
   const addable = [
     ...Object.keys(WIDGETS).map((id) => ({ id, ...WIDGETS[id] })),
+    ...(circleData?.groups ?? []).map((g) => ({
+      ...widgetOf(groupWidget(g.id)),
+      id: groupWidget(g.id),
+      title: g.name ?? 'Arkadaş grubu',
+      desc: g.name ? 'Arkadaş grubu' : g.members.filter((m) => !m.me).map((m) => m.name).join(', ') || 'Henüz kimse yok',
+    })),
+    ...(classData?.classes ?? []).map((c) => ({ ...widgetOf(groupWidget(c.id)), id: groupWidget(c.id), title: c.name, desc: wordsFor(c.type).label })),
     ...projects.filter((a) => a.status === 'active').map((a) => ({ ...widgetOf(projectWidget(a.id)), id: projectWidget(a.id), title: a.title })),
   ].filter((w) => widgetOn(p, w.id) && !editItems.includes(w.id));
   const canAdd = addable.length > 0;
@@ -832,7 +851,11 @@ export default function TodayPage() {
             items={editing ? editItems : visibleItems}
             editing={editing}
             titleOf={titleOf}
-            renderBlock={(id, wide) => (projectIdOf(id) ? <ProjectBlock a={projectOf(id)} /> : typeof blocks[id] === 'function' ? blocks[id](wide) : blocks[id])}
+            renderBlock={(id, wide) => {
+              if (projectIdOf(id)) return <ProjectBlock a={projectOf(id)} />;
+              if (groupIdOf(id)) return circleOf(id) ? <FriendTile g={circleOf(id)} /> : classOf(id) ? <ClassTile c={classOf(id)} /> : <GlassCard className="blk" />;
+              return typeof blocks[id] === 'function' ? blocks[id](wide) : blocks[id];
+            }}
             onStartEdit={() => setEditing(true)}
             sizes={sizes}
             onChange={saveLayout}

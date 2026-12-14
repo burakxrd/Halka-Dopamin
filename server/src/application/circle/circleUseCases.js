@@ -152,6 +152,13 @@ export const makeCircleUseCases = ({ circles, habits, cravings, prefs, push, tim
       return { id: circleId, ...(await createInvite(circleId, userId)) };
     },
 
+    // Grubun adini gruptaki herkes degistirebilir (grubun yoneticisi yok)
+    async rename(userId, { circleId, name } = {}) {
+      const clean = Circle.validateName(name ?? '');
+      const m = await requireMembership(userId, circleId);
+      await circles.rename(m.circleId, clean);
+    },
+
     async newInvite(userId, { circleId } = {}) {
       const m = await requireMembership(userId, circleId);
       if ((await circles.countMembers(m.circleId)) >= CIRCLE_MAX_MEMBERS) throw ValidationError('Grup dolu. En fazla 6 kişi olabilir.');

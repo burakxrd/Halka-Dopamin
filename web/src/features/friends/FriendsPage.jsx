@@ -13,6 +13,7 @@ import WordStartSheet, { PlayLabel } from '../games/WordStart.jsx';
 import { ICONS } from '../habits/habitMeta.js';
 import PageHeader from '../tabs/PageHeader.jsx';
 import Workspace from '../workspace/Workspace.jsx';
+import { CIRCLE_NAME_MAX, NameSheet } from './AddGroupSheet.jsx';
 import { useAvatar } from './useAvatar.js';
 
 export const MEMBER_COLORS = ['#ff375f', '#5e5ce6', '#20b8a0', '#ff9f0a', '#30b0c7', '#bf5af2'];
@@ -227,7 +228,7 @@ function FriendGroup({ id }) {
   const [error, setError] = useState('');
   // Grup yeni kurulduysa davet kodu gelir: pencere hemen acilir
   const [invite, setInvite] = useState(location.state?.invite ?? null);
-  const [sheet, setSheet] = useState(invite ? 'invite' : null); // 'invite' | 'privacy' | 'leave' | oyun turu
+  const [sheet, setSheet] = useState(invite ? 'invite' : null); // 'invite' | 'rename' | 'privacy' | 'leave' | oyun turu
   const [toast, toastView] = useToast();
   const { prefs, update: updatePrefs } = usePrefs();
   const gamesOn = useModule('modGames');
@@ -285,9 +286,14 @@ function FriendGroup({ id }) {
         title={c?.name ?? 'Arkadaş grubu'}
         actions={
           c && (
-            <button className="avatar" aria-label="Gizlilik" onClick={() => setSheet('privacy')}>
-              <Sf name="lock" size={19} stroke={2} />
-            </button>
+            <>
+              <button className="avatar" aria-label="Grubun adını düzenle" onClick={() => setSheet('rename')}>
+                <Sf name="pencil" size={18} stroke={2} />
+              </button>
+              <button className="avatar" aria-label="Gizlilik" onClick={() => setSheet('privacy')}>
+                <Sf name="lock" size={19} stroke={2} />
+              </button>
+            </>
           )
         }
       />
@@ -461,6 +467,23 @@ function FriendGroup({ id }) {
             </>
           )}
         </Sheet>
+      )}
+      {sheet === 'rename' && c && (
+        <NameSheet
+          title="Grubun Adı"
+          text="Yeni adı gruptaki herkes görür."
+          sample="Örneğin: Ev arkadaşları"
+          max={CIRCLE_NAME_MAX}
+          initial={c.name ?? ''}
+          button="Kaydet"
+          onClose={() => setSheet(null)}
+          onSave={async (name) => {
+            await circleApi.rename(id, name);
+            await load();
+            setSheet(null);
+            toast('Grubun adı değişti');
+          }}
+        />
       )}
       {sheet === 'privacy' && c && (
         <Sheet title="Gizlilik" onClose={() => setSheet(null)}>

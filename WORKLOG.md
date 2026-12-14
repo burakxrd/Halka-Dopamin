@@ -28,7 +28,8 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 - Artık birden fazla arkadaş grubunda olunabiliyor (en fazla 5). Yeni kurulan gruba ad veriliyor. Dürtme, ortak projeler, oyunlar ve gizlilik ayarı her grupta ayrı.
 - Yeni grup, "+" işaretli "Grup ekle" kutusundan kuruluyor. Arkadaş grubu herkese açık; Sınıf, İş ekibi, Kurs ve Topluluk kilitli görünüyor ve Grup Paketi istiyor.
 - Paketsiz 1 ücretsiz sınıf/ekip kurma hakkı kalktı. Daha önce ücretsiz kurulmuş gruplar açık kalıyor, kodla katılmak da ücretsiz.
-- Bugün'deki Çember kutusu bütün arkadaş gruplarını birlikte gösteriyor.
+- Bugün'deki Çember kutusu bütün arkadaş gruplarını birlikte gösteriyor. İstersen her grubu Bugün ekranına ayrı bir kutu olarak da ekleyebiliyorsun: "Düzenle"ye, sonra artıya bas.
+- Arkadaş grubunun adını gruptaki herkes, grup ekranındaki kalem düğmesinden değiştirebiliyor. Sınıf, ekip, kurs ve toplulukta adı yöneticiler Ayarlar'dan değiştiriyor.
 
 ## 2026-12-14 Pazartesi — Yiğit (Gruplar)
 
