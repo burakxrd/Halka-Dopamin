@@ -25,6 +25,12 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-14 Pazartesi
 
+**Burak — Ödev takibi**
+
+- Grup yöneticisi, üye listesinde her üyenin özetini görüyor: kaç görevden kaçını teslim etti, kaçı geç, kaçını kaçırdı.
+- Teslim günü geçtikten sonra yapılan teslimler "geç" olarak işaretleniyor; üye de kendi teslimini "Teslim ettin (geç)" olarak görüyor.
+- Yönetici, teslim listesinden henüz teslim etmeyenlere tek dokunuşla hatırlatma gönderebiliyor. Aynı görev için günde bir kez gidiyor; teslim edenlere gitmiyor.
+
 **Burak — Canlıda test hesabı**
 
 - Canlı sitede değişiklikleri denemek için ortak bir test hesabı açıldı. Hesap herkes gibi şifre ve doğrulama uygulaması koduyla giriyor; iki adımlı girişi atlayan bir yol eklenmedi.

@@ -170,10 +170,31 @@ export const makeActivityRepository = (pool) => ({
   // Hangi ogrenci hangi odevi teslim etti (en fazla 30 odev x 40 ogrenci)
   async submissions(activityId) {
     const { rows } = await pool.query(
-      'select todo_id, user_id from circle_activity_reports where activity_id = $1 and todo_id is not null limit 2000',
+      `select todo_id, user_id, to_char(day, 'YYYY-MM-DD') as day
+         from circle_activity_reports where activity_id = $1 and todo_id is not null limit 2000`,
       [activityId],
     );
-    return rows.map((r) => ({ todoId: r.todo_id, userId: r.user_id }));
+    return rows.map((r) => ({ todoId: r.todo_id, userId: r.user_id, day: r.day }));
+  },
+
+  // Gorev hatirlatmasi: ayni gorev icin gunde bir kez (birincil anahtar). Ilk kayitta true.
+  async remindOnce(todoId, day, sentBy) {
+    if (!okId(todoId)) return false;
+    const { rowCount } = await pool.query(
+      'insert into todo_reminders (todo_id, day, sent_by) values ($1, $2, $3) on conflict (todo_id, day) do nothing',
+      [todoId, day, sentBy],
+    );
+    return rowCount === 1;
+  },
+
+  // Projenin bugun hatirlatilmis gorevleri
+  async remindedOn(activityId, day) {
+    const { rows } = await pool.query(
+      `select r.todo_id from todo_reminders r join circle_activity_todos t on t.id = r.todo_id
+        where t.activity_id = $1 and r.day = $2 limit 200`,
+      [activityId, day],
+    );
+    return rows.map((r) => r.todo_id);
   },
 
   // Acik yapilacaklar, eklenme sirasiyla (sayisi TODO_MAX_OPEN ile sinirli)
@@ -200,9 +221,12 @@ export const makeActivityRepository = (pool) => ({
   },
   async getTodo(id) {
     if (!okId(id)) return null;
-    const { rows } = await pool.query('select id, activity_id, user_id, text, assignee_id from circle_activity_todos where id = $1', [id]);
+    const { rows } = await pool.query(
+      `select id, activity_id, user_id, text, assignee_id, to_char(due_on, 'YYYY-MM-DD') as due_on from circle_activity_todos where id = $1`,
+      [id],
+    );
     const r = rows[0];
-    return r ? { id: r.id, activityId: r.activity_id, userId: r.user_id, text: r.text, assigneeId: r.assignee_id } : null;
+    return r ? { id: r.id, activityId: r.activity_id, userId: r.user_id, text: r.text, assigneeId: r.assignee_id, dueOn: r.due_on } : null;
   },
   // Sahibi hala from ise to yapar; bu arada degistiyse (ya da madde silindiyse) false
   async assignTodo(id, from, to) {

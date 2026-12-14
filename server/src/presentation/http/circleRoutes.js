@@ -35,6 +35,7 @@ export const makeCircleRoutes = ({ circle, activities, limit, limits }) => {
   r.put('/activities/:id/todos/:tid/assignee', limits.projectAssign, async (req, res) =>
     ok(res, await act.assignTodo(req.userId, req.params.id, req.params.tid, req.body)),
   );
+  r.post('/activities/:id/todos/:tid/remind', limits.remind, async (req, res) => res.json(await act.remind(req.userId, req.params.id, req.params.tid)));
   r.delete('/activities/:id/todos/:tid', limits.circleWrite, async (req, res) => ok(res, await act.removeTodo(req.userId, req.params.id, req.params.tid)));
   r.post('/activities/:id/reports', limits.reportCreate, async (req, res) => res.status(201).json(await act.report(req.userId, req.params.id, req.body)));
   r.patch('/activities/:id/reports/:rid', limits.reportCreate, async (req, res) => ok(res, await act.editReport(req.userId, req.params.id, req.params.rid, req.body)));

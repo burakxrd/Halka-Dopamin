@@ -24,7 +24,7 @@ export const dueLabel = (dueOn, today) => {
 };
 
 // Grup projesinin gorevleri (sinifta odev). Yonetici gorev verir ve kimin teslim ettigini gorur; uye teslim eder.
-export default function Homework({ a, onAdd, onSubmit, onRemove }) {
+export default function Homework({ a, onAdd, onSubmit, onRemove, onRemind }) {
   const teacher = a.role === 'teacher';
   const w = wordsFor(a.type);
   const active = a.status === 'active' && !a.locked; // salt okunur grupta gorev verilmez, teslim edilmez
@@ -64,6 +64,7 @@ export default function Homework({ a, onAdd, onSubmit, onRemove }) {
                     {teacher && (
                       <button className="nav-btn" aria-haspopup="dialog" onClick={() => setWho(t)}>
                         {t.submittedBy.length}/{students.length} teslim
+                        {t.lateBy?.length > 0 && <span style={{ color: 'var(--red)' }}> · {t.lateBy.length} geç</span>}
                       </button>
                     )}
                     {!teacher &&
@@ -78,7 +79,7 @@ export default function Homework({ a, onAdd, onSubmit, onRemove }) {
                           }}
                         >
                           <Sf name="checkmark" size={14} stroke={2.6} />
-                          Teslim ettin
+                          {t.late ? 'Teslim ettin (geç)' : 'Teslim ettin'}
                         </span>
                       ) : (
                         active && (
@@ -106,7 +107,15 @@ export default function Homework({ a, onAdd, onSubmit, onRemove }) {
       )}
       {teacher && active && <AddHomework word={w.task} today={a.progress.today} onAdd={onAdd} />}
 
-      {who && <Submissions todo={who} students={students} onClose={() => setWho(null)} />}
+      {who && (
+        <Submissions
+          todo={a.todos.find((t) => t.id === who.id) ?? who}
+          students={students}
+          canRemind={active}
+          onRemind={onRemind}
+          onClose={() => setWho(null)}
+        />
+      )}
     </div>
   );
 }
@@ -150,10 +159,12 @@ function AddHomework({ word, today, onAdd }) {
   );
 }
 
-// Yonetici: bu gorevi kim teslim etti, kim etmedi
-function Submissions({ todo, students, onClose }) {
+// Yonetici: bu gorevi kim teslim etti (gec teslimler isaretli), kim etmedi; etmeyenlere hatirlatma
+function Submissions({ todo, students, canRemind, onRemind, onClose }) {
   const done = students.filter((p) => todo.submittedBy.includes(p.id));
   const waiting = students.filter((p) => !todo.submittedBy.includes(p.id));
+  const [busy, setBusy] = useState(false);
+  const isLate = (p) => todo.lateBy?.includes(p.id);
   const list = (people, empty) =>
     people.length === 0 ? (
       <div className="small">{empty}</div>
@@ -161,11 +172,17 @@ function Submissions({ todo, students, onClose }) {
       <div className="list-card" style={{ maxHeight: 240, overflowY: 'auto' }}>
         {people.map((p) => (
           <div key={p.id} className="list-row">
-            {p.name}
+            <span style={{ flex: 1 }}>{p.name}</span>
+            {isLate(p) && <span className="small" style={{ color: 'var(--red)' }}>geç teslim</span>}
           </div>
         ))}
       </div>
     );
+  const remind = async () => {
+    setBusy(true);
+    await onRemind(todo);
+    setBusy(false);
+  };
   return (
     <Sheet title={`${done.length}/${students.length} teslim`} onClose={onClose}>
       <div className="sub" style={{ fontSize: 15, overflowWrap: 'anywhere' }}>
@@ -175,6 +192,16 @@ function Submissions({ todo, students, onClose }) {
       {list(done, 'Henüz kimse teslim etmedi.')}
       <div className="section-label">HENÜZ ETMEYENLER</div>
       {list(waiting, 'Herkes teslim etti.')}
+      {canRemind && waiting.length > 0 && (
+        <>
+          <button className="btn btn-primary" disabled={busy || todo.remindedToday} onClick={remind}>
+            {todo.remindedToday ? 'Bugün hatırlatıldı' : busy ? 'Gönderiliyor…' : `${waiting.length} kişiye hatırlat`}
+          </button>
+          <div className="small" style={{ marginTop: -6 }}>
+            Yalnızca henüz teslim etmeyenlere bildirim gider. Aynı görev için günde bir kez gönderilebilir.
+          </div>
+        </>
+      )}
     </Sheet>
   );
 }

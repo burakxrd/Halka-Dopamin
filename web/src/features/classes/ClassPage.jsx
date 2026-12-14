@@ -61,6 +61,11 @@ export default function ClassPage() {
   // Uye listesi yoneticilere hep, uyelere grup paylasimliysa gorunur
   const showMembers = manager || c?.shareReports;
   const badge = (m) => (m.owner ? 'Kurucu' : m.role === 'teacher' ? w.manager : null);
+  // Yoneticiye uyenin gorev ozeti: "4/6 teslim · 1 geç · 1 kaçırdı" (kacirilan: teslim gunu gecip yapilmayan)
+  const progressText = (p) =>
+    p && p.total > 0
+      ? [`${p.submitted}/${p.total} teslim`, p.late > 0 && `${p.late} geç`, p.missed > 0 && `${p.missed} kaçırdı`].filter(Boolean).join(' · ')
+      : null;
 
   return (
     <Screen>
@@ -133,6 +138,11 @@ export default function ClassPage() {
                         <span style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>
                           {m.name}
                           {badge(m) && <span className="small"> · {badge(m)}</span>}
+                          {progressText(m.progress) && (
+                            <span className="small" style={{ display: 'block', color: m.progress.missed > 0 ? 'var(--red)' : undefined }}>
+                              {progressText(m.progress)}
+                            </span>
+                          )}
                         </span>
                         {canAct && (
                           <button className="nav-btn" style={{ color: 'var(--sub)' }} aria-label={`Seçenekler: ${m.name}`} onClick={() => setSheet({ member: m })}>

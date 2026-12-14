@@ -22,6 +22,7 @@ function makeActivities() {
   const reports = [];
   const roles = [];
   const todos = [];
+  const reminders = [];
   let n = 0;
   return {
     acts,
@@ -75,7 +76,14 @@ function makeActivities() {
       reports.push({ id: rid, activityId: id, userId, todoId, ...r });
       return { result: 'ok', id: rid };
     },
-    submissions: async (id) => reports.filter((r) => r.activityId === id && r.todoId).map((r) => ({ todoId: r.todoId, userId: r.userId })),
+    submissions: async (id) => reports.filter((r) => r.activityId === id && r.todoId).map((r) => ({ todoId: r.todoId, userId: r.userId, day: r.day })),
+    // Hatirlatma: ayni odev icin gunde bir kez (veritabaninda birincil anahtar)
+    remindOnce: async (todoId, day) => {
+      if (reminders.some((x) => x.todoId === todoId && x.day === day)) return false;
+      reminders.push({ todoId, day });
+      return true;
+    },
+    remindedOn: async (id, day) => reminders.filter((x) => x.day === day && todos.some((t) => t.id === x.todoId && t.activityId === id)).map((x) => x.todoId),
     addReport: async (id, userId, r) => {
       let todoText = null;
       if (r.todoId) {
@@ -850,4 +858,57 @@ test('dosya: gizli sinifta ogrenci baska ogrencinin teslim dosyasini acamaz, ogr
   assert.equal((await uc.get('s2', id)).reports.length, 0);
   assert.match((await uc.fileUrl('t', id, rid, f.id)).url, /odev\.pdf/);
   await assert.rejects(uc.fileUrl('z', id, rid, f.id), bad); // baska sinifin ogretmeni
+});
+
+// ---- Odev takibi: gec teslim ve hatirlatma ----
+
+test('odev takibi: teslim gunu gectikten sonraki teslim "gec" sayilir', async () => {
+  const { uc, activities } = classroom();
+  const { id } = await uc.create('t', { classId: 'k1', title: 'Kesirler', description: DESC });
+  const { id: tid } = await uc.addTodo('t', id, { text: 'Sayfa 12', dueOn: todayIn(TZ) });
+  await uc.report('s1', id, { note: 'Zamanında yaptım', todoId: tid });
+  await uc.report('s2', id, { note: 'Geç kaldım', todoId: tid });
+  // Teslim gunu 1 Ocak; s1 tam o gun, s2 bugun (sonra) teslim etmis gibi
+  (await activities.getTodo(tid)).dueOn = '2000-01-01';
+  activities.allReports.find((r) => r.userId === 's1').day = '2000-01-01';
+
+  const t = (await uc.get('t', id)).todos[0];
+  assert.deepEqual(t.submittedBy.sort(), ['s1', 's2']);
+  assert.deepEqual(t.lateBy, ['s2']);
+  assert.equal((await uc.get('s2', id)).todos[0].late, true);
+  assert.equal((await uc.get('s1', id)).todos[0].late, false);
+  assert.equal((await uc.get('s1', id)).todos[0].lateBy, undefined); // ogrenci baskasini gormez
+});
+
+test('odev takibi: yonetici yalnizca teslim etmeyenlere hatirlatir; ayni odev gunde bir kez', async () => {
+  const sent = [];
+  const { uc } = classroom({ push: { send: async (to, p) => sent.push({ to, ...p }) } });
+  const { id } = await uc.create('t', { classId: 'k1', title: 'Kesirler', description: DESC });
+  const { id: tid } = await uc.addTodo('t', id, { text: 'Sayfa 12', dueOn: todayIn(TZ) });
+  await uc.report('s1', id, { note: 'Yaptım', todoId: tid });
+  sent.length = 0; // teslim bildirimi ogretmene gitti; hatirlatmalari say
+
+  await assert.rejects(uc.remind('s2', id, tid), code('FORBIDDEN'));
+  assert.deepEqual(await uc.remind('t', id, tid), { count: 1 });
+  await flush();
+  assert.deepEqual(sent.map((x) => x.to), ['s2']);
+  assert.match(sent[0].title, /Sayfa 12|hatırlat/i);
+  assert.equal((await uc.get('t', id)).todos[0].remindedToday, true);
+
+  await assert.rejects(uc.remind('t', id, tid), code('CONFLICT')); // ayni gun ikinci kez
+  await assert.rejects(uc.remind('t', id, 'yok'), code('NOT_FOUND'));
+  await assert.rejects(uc.remind('z', id, tid), bad); // baska sinifin ogretmeni
+});
+
+test('odev takibi: herkes teslim ettiyse hatirlatma bildirimsiz biter', async () => {
+  const sent = [];
+  const { uc } = classroom({ push: { send: async (to, p) => sent.push({ to, ...p }) } });
+  const { id } = await uc.create('t', { classId: 'k1', title: 'Kesirler', description: DESC });
+  const { id: tid } = await uc.addTodo('t', id, { text: 'Sayfa 12' });
+  await uc.report('s1', id, { note: 'Yaptım', todoId: tid });
+  await uc.report('s2', id, { note: 'Ben de', todoId: tid });
+  sent.length = 0;
+  await assert.rejects(uc.remind('t', id, tid), bad);
+  await flush();
+  assert.equal(sent.length, 0);
 });
