@@ -8,6 +8,8 @@ import { Sf } from '../../ui/sf.jsx';
 import { PhotoViewer, shrinkImage } from '../../ui/photo.jsx';
 import { MEMBER_COLORS } from '../friends/FriendsPage.jsx';
 import { useAvatar } from '../friends/useAvatar.js';
+import Homework from '../classes/Homework.jsx';
+import LockedBanner from '../classes/LockedBanner.jsx';
 import { DESCRIPTION_MAX, DESCRIPTION_MIN, ROLE_MAX, TODO_MAX, dayLabel, endsLabel, progressText } from './activityMeta.js';
 
 const initial = (name) => name.charAt(0).toLocaleUpperCase('tr-TR');
@@ -88,6 +90,9 @@ export default function ActivityPage() {
     });
 
   const active = a?.status === 'active';
+  // Sinif dersi: roller ve is atama yok; yapilacaklar odevdir, dersi ogretmen yonetir
+  const isClass = Boolean(a?.isClass);
+  const back = isClass ? `/siniflar/${a.classId}` : '/arkadaslar';
   const colorOf = (userId) => MEMBER_COLORS[Math.max(0, a.tasks.findIndex((t) => t.id === userId)) % MEMBER_COLORS.length];
   // Gruptan ayrilan kisi rol listesinde yoktur: fotografi istenmez, bas harfi gorunur
   const avatarKeyOf = (userId) => a.tasks.find((t) => t.id === userId)?.avatarKey;
@@ -95,8 +100,8 @@ export default function ActivityPage() {
   return (
     <Screen>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <BackLink to="/arkadaslar">Arkadaşlar</BackLink>
-        {a && (
+        <BackLink to={back}>{isClass ? 'Sınıf' : 'Arkadaşlar'}</BackLink>
+        {a && (!isClass || a.canManage) && (
           <button className="nav-btn" onClick={() => setSheet('manage')}>
             Düzenle
           </button>
@@ -107,10 +112,12 @@ export default function ActivityPage() {
       {a && (
         <>
           <div>
-            <div className="eyebrow">{active ? 'ORTAK PROJE' : 'BİTEN PROJE'}</div>
+            <div className="eyebrow">{isClass ? (active ? 'DERS' : 'BİTEN DERS') : active ? 'ORTAK PROJE' : 'BİTEN PROJE'}</div>
             <h1 className="h1">{a.title}</h1>
             {endsLabel(a.endsOn) && active && <div className="sub">{endsLabel(a.endsOn)}</div>}
           </div>
+
+          {a.locked && <LockedBanner teacher={a.role === 'teacher'} onRenew={() => navigate('/paketler')} />}
 
           <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             {a.description ? (
@@ -121,62 +128,78 @@ export default function ActivityPage() {
               </div>
             )}
             <div className="small">{progressText(a.progress)}</div>
-            {active && (
+            {active && !a.locked && (
               <button className="btn btn-primary" onClick={() => setSheet('report')}>
-                Yaptığımı Paylaş
+                {isClass && a.role === 'teacher' ? 'Sınıfa Duyuru Yaz' : isClass ? 'Öğretmene Not Yaz' : 'Yaptığımı Paylaş'}
               </button>
             )}
           </div>
 
-          <div className="section-label">PAYLAŞIM SAYISI</div>
-          <ShareChart members={a.tasks} />
-
-          <div className="section-label">ROLLER</div>
-          <div className="list-card">
-            {a.tasks.map((t, i) => (
-              <div key={t.id} className="list-row feed-row">
-                <MemberAvatar id={t.id} avatarKey={t.avatarKey} name={t.name} color={MEMBER_COLORS[i % MEMBER_COLORS.length]} />
-                <span style={{ flex: 1, minWidth: 0 }}>
-                  <b style={{ display: 'block' }}>{t.me ? 'Sen' : t.name}</b>
-                  <span className="small" style={{ display: 'block', overflowWrap: 'anywhere' }}>
-                    {t.role ?? (t.me ? 'Projedeki rolünü yaz' : 'Henüz rolü yok')}
-                  </span>
-                  {t.count > 0 && <span className="small">{t.count} paylaşım</span>}
-                </span>
-                {active && (
-                  <button
-                    className="nav-btn"
-                    style={{ fontSize: 15, minHeight: 32 }}
-                    aria-label={t.role ? `${t.me ? 'Rolünü' : `${t.name}, rolünü`} değiştir` : undefined}
-                    onClick={() => setSheet({ role: t })}
-                  >
-                    {t.role ? 'Değiştir' : t.me ? 'Rol Al' : 'Rol Ver'}
-                  </button>
-                )}
-              </div>
-            ))}
-          </div>
-
-          {(active || a.todos.length > 0) && (
+          {isClass && (
             <>
-              <div className="section-label">YAPILACAKLAR{a.todos.length > 0 && ` · ${a.todos.length}`}</div>
-              <TodoList
-                todos={a.todos}
-                active={active}
-                avatar={(p) => <MemberAvatar id={p.id} avatarKey={avatarKeyOf(p.id)} name={p.name} color={colorOf(p.id)} />}
-                onAdd={(text) => act(() => activityApi.addTodo(a.id, text), { sound: 'tap', close: false })}
-                onDone={(t) => setSheet({ todo: t })}
-                onTake={(t) => assign(t, a.tasks.find((p) => p.me))}
-                onAssign={(t) => setSheet({ assign: t })}
+              <div className="section-label">ÖDEVLER{a.todos.length > 0 && ` · ${a.todos.length}`}</div>
+              <Homework
+                a={a}
+                onAdd={(text, dueOn) => act(() => activityApi.addTodo(a.id, text, dueOn), { msg: 'Ödev verildi', sound: 'tap', close: false })}
+                onSubmit={(t) => setSheet({ submit: t })}
                 onRemove={(t) => setSheet({ removeTodo: t })}
               />
             </>
           )}
 
-          <div className="section-label">YAPILANLAR</div>
+          {!isClass && (
+            <>
+              <div className="section-label">PAYLAŞIM SAYISI</div>
+              <ShareChart members={a.tasks} />
+
+              <div className="section-label">ROLLER</div>
+              <div className="list-card">
+                {a.tasks.map((t, i) => (
+                  <div key={t.id} className="list-row feed-row">
+                    <MemberAvatar id={t.id} avatarKey={t.avatarKey} name={t.name} color={MEMBER_COLORS[i % MEMBER_COLORS.length]} />
+                    <span style={{ flex: 1, minWidth: 0 }}>
+                      <b style={{ display: 'block' }}>{t.me ? 'Sen' : t.name}</b>
+                      <span className="small" style={{ display: 'block', overflowWrap: 'anywhere' }}>
+                        {t.role ?? (t.me ? 'Projedeki rolünü yaz' : 'Henüz rolü yok')}
+                      </span>
+                      {t.count > 0 && <span className="small">{t.count} paylaşım</span>}
+                    </span>
+                    {active && (
+                      <button
+                        className="nav-btn"
+                        style={{ fontSize: 15, minHeight: 32 }}
+                        aria-label={t.role ? `${t.me ? 'Rolünü' : `${t.name}, rolünü`} değiştir` : undefined}
+                        onClick={() => setSheet({ role: t })}
+                      >
+                        {t.role ? 'Değiştir' : t.me ? 'Rol Al' : 'Rol Ver'}
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+
+              {(active || a.todos.length > 0) && (
+                <>
+                  <div className="section-label">YAPILACAKLAR{a.todos.length > 0 && ` · ${a.todos.length}`}</div>
+                  <TodoList
+                    todos={a.todos}
+                    active={active}
+                    avatar={(p) => <MemberAvatar id={p.id} avatarKey={avatarKeyOf(p.id)} name={p.name} color={colorOf(p.id)} />}
+                    onAdd={(text) => act(() => activityApi.addTodo(a.id, text), { sound: 'tap', close: false })}
+                    onDone={(t) => setSheet({ todo: t })}
+                    onTake={(t) => assign(t, a.tasks.find((p) => p.me))}
+                    onAssign={(t) => setSheet({ assign: t })}
+                    onRemove={(t) => setSheet({ removeTodo: t })}
+                  />
+                </>
+              )}
+            </>
+          )}
+
+          <div className="section-label">{isClass ? (a.role === 'teacher' ? 'TESLİMLER VE DUYURULAR' : 'TESLİMLERİN VE DUYURULAR') : 'YAPILANLAR'}</div>
           {a.reports.length === 0 ? (
             <div className="card sub" style={{ fontSize: 15 }}>
-              Henüz yapılan bir şey yok. Projede ne yaptığını ilk sen yaz.
+              {isClass ? 'Henüz teslim ya da duyuru yok.' : 'Henüz yapılan bir şey yok. Projede ne yaptığını ilk sen yaz.'}
             </div>
           ) : (
             <div className="list-card">
@@ -185,6 +208,11 @@ export default function ActivityPage() {
                   <MemberAvatar id={r.userId} avatarKey={avatarKeyOf(r.userId)} name={r.name} color={colorOf(r.userId)} />
                   <span style={{ flex: 1, minWidth: 0 }}>
                     <b style={{ display: 'block' }}>{r.me ? 'Sen' : r.name}</b>
+                    {r.todoId && a.todos.some((t) => t.id === r.todoId) && (
+                      <span className="small" style={{ display: 'block', overflowWrap: 'anywhere' }}>
+                        Ödev: {a.todos.find((t) => t.id === r.todoId).text}
+                      </span>
+                    )}
                     {r.note && <span style={{ display: 'block', fontSize: 16, overflowWrap: 'anywhere', whiteSpace: 'pre-line' }}>{r.note}</span>}
                     {r.hasPhoto && <ReportPhoto activityId={a.id} report={r} />}
                     <span className="small">
@@ -214,6 +242,15 @@ export default function ActivityPage() {
           onSave={(d) => act(() => activityApi.report(a.id, { ...d, todoId: sheet.todo.id }), { msg: 'Yapılanlara geçti', sound: 'done' })}
         />
       )}
+      {sheet?.submit && (
+        <ReportSheet
+          title="Ödevi teslim et"
+          submitLabel="Teslim Et"
+          busyLabel="Teslim ediliyor…"
+          onClose={() => setSheet(null)}
+          onSave={(d) => act(() => activityApi.report(a.id, { ...d, todoId: sheet.submit.id }), { msg: 'Ödevin teslim edildi', sound: 'done' })}
+        />
+      )}
       {sheet?.more && (
         <Sheet title="Paylaşımın" action="Vazgeç" onClose={() => setSheet(null)}>
           <div className="list-card">
@@ -241,10 +278,14 @@ export default function ActivityPage() {
         />
       )}
       {sheet?.removeTodo && (
-        <Sheet title="Yapılacak silinsin mi?" action="Vazgeç" onClose={() => setSheet(null)}>
-          <div className="sub">“{sheet.removeTodo.text}” listeden kalkar. Yapıldıysa silme, yanındaki daireye dokun.</div>
+        <Sheet title={isClass ? 'Ödev silinsin mi?' : 'Yapılacak silinsin mi?'} action="Vazgeç" onClose={() => setSheet(null)}>
+          <div className="sub">
+            {isClass
+              ? `“${sheet.removeTodo.text}” öğrencilerin listesinden kalkar. Yapılan teslimler silinmez ama bu ödevle bağı kopar.`
+              : `“${sheet.removeTodo.text}” listeden kalkar. Yapıldıysa silme, yanındaki daireye dokun.`}
+          </div>
           <button className="btn" style={{ background: 'var(--red)', color: '#fff' }} onClick={() => act(() => activityApi.removeTodo(a.id, sheet.removeTodo.id), { sound: 'undo' })}>
-            Yapılacağı Sil
+            {isClass ? 'Ödevi Sil' : 'Yapılacağı Sil'}
           </button>
         </Sheet>
       )}
@@ -297,7 +338,7 @@ export default function ActivityPage() {
           onClose={() => setSheet(null)}
           onSave={(patch, msg) => act(() => activityApi.update(a.id, patch), { msg })}
           onDelete={async () => {
-            if (await act(() => activityApi.remove(a.id))) navigate('/arkadaslar', { replace: true });
+            if (await act(() => activityApi.remove(a.id))) navigate(back, { replace: true });
           }}
         />
       )}
@@ -564,10 +605,12 @@ function ManageSheet({ a, onSave, onDelete, onClose }) {
   const descOk = (!a.description && !description.trim()) || description.trim().length >= DESCRIPTION_MIN;
   if (confirm) {
     return (
-      <Sheet title="Proje silinsin mi?" action="Vazgeç" onClose={onClose}>
-        <div className="sub">Roller, yapılacaklar ve yapılanlar da silinir. Bu geri alınamaz.</div>
+      <Sheet title={a.isClass ? 'Ders silinsin mi?' : 'Proje silinsin mi?'} action="Vazgeç" onClose={onClose}>
+        <div className="sub">
+          {a.isClass ? 'Ödevler, öğrencilerin teslimleri ve duyurular da silinir. Bu geri alınamaz.' : 'Roller, yapılacaklar ve yapılanlar da silinir. Bu geri alınamaz.'}
+        </div>
         <button className="btn" style={{ background: 'var(--red)', color: '#fff' }} onClick={onDelete}>
-          Projeyi Sil
+          {a.isClass ? 'Dersi Sil' : 'Projeyi Sil'}
         </button>
       </Sheet>
     );

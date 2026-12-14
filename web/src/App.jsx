@@ -53,6 +53,8 @@ const FriendsPage = lazyPage(() => import('./features/friends/FriendsPage.jsx'))
 const InvitePage = lazyPage(() => import('./features/friends/InvitePage.jsx'));
 const GamePage = lazyPage(() => import('./features/games/GamePage.jsx'));
 const ActivityPage = lazyPage(() => import('./features/workspace/ActivityPage.jsx'));
+const ClassPage = lazyPage(() => import('./features/classes/ClassPage.jsx'));
+const PackagesPage = lazyPage(() => import('./features/packages/PackagesPage.jsx'));
 const OnboardingPage = lazyPage(() => import('./features/onboarding/OnboardingPage.jsx'));
 const ChainPage = lazyPage(() => import('./features/progress/ChainPage.jsx'));
 const WidgetPage = lazyPage(() => import('./features/profile/WidgetPage.jsx'));
@@ -147,6 +149,8 @@ export default function App() {
         <Route path="/arkadaslar/davet/:code" element={<InvitePage />} />
         <Route path="/oyun/:id" element={<GamePage />} />
         <Route path="/arkadaslar/aktivite/:id" element={<ActivityPage />} />
+        <Route path="/siniflar/:id" element={<ClassPage />} />
+        <Route path="/paketler" element={<PackagesPage />} />
         <Route path="/baslangic" element={<OnboardingPage />} />
         <Route path="/bahce" element={<ChainPage />} />
         <Route path="/widget" element={<WidgetPage />} />

@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate, useOutletContext } from 'react-router-dom';
-import { circleApi, gameApi } from '../../core/api.js';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
+import { circleApi, classApi, gameApi } from '../../core/api.js';
 import { useModule, usePrefs } from '../../core/PrefsContext.jsx';
 import { enablePush, pushPermission } from '../../core/push.js';
 import { usePoll } from '../../core/usePoll.js';
@@ -14,6 +14,10 @@ import { ICONS } from '../habits/habitMeta.js';
 import PageHeader from '../tabs/PageHeader.jsx';
 import Workspace from '../workspace/Workspace.jsx';
 import { useAvatar } from './useAvatar.js';
+
+// Siniflar ayri dosyada: yalnizca "Sınıflarım" acilinca iner
+const Classes = lazy(() => import('../classes/Classes.jsx'));
+const TAB_KEY = 'halka.friendsTab';
 
 export const MEMBER_COLORS = ['#ff375f', '#5e5ce6', '#20b8a0', '#ff9f0a', '#30b0c7', '#bf5af2'];
 const STATUS_COLOR = { good: 'var(--green)', hard: '#F4A06B', quiet: 'var(--sub2)', paused: 'var(--sub2)' };
@@ -272,7 +276,47 @@ function Friend({ m, color, onPoke, onMessage, onSupport }) {
   );
 }
 
+// Ust kisimdaki secim: arkadas grubu ya da siniflar. Secim bu oturum boyunca hatirlanir (?sekme=siniflar ile de acilir).
+// Sinif Paketi yoksa ve hicbir sinifta degilse "Sınıflarım" kilitli gorunur; dokununca paketi anlatan sayfa acilir.
 export default function FriendsPage() {
+  const [params] = useSearchParams();
+  const [tab, setTab] = useState(() => (params.get('sekme') === 'siniflar' ? 'classes' : (sessionStorage.getItem(TAB_KEY) ?? 'friends')));
+  const [locked, setLocked] = useState(false);
+  const pick = (t) => {
+    sessionStorage.setItem(TAB_KEY, t);
+    setTab(t);
+  };
+  // Tek istek, yalnizca sayfa acilinca (kilit simgesi icin); sinif listesinin kendisi Classes'ta yenilenir
+  useEffect(() => {
+    classApi
+      .list()
+      .then((d) => setLocked(!d.canCreate && d.classes.length === 0))
+      .catch(() => {}); // kilit simgesi yalnizca bir ipucu: alinamazsa sekme kilitsiz gorunur, Classes kendi hatasini gosterir
+  }, []);
+  const seg = (
+    <div className="segmented" role="group" aria-label="Arkadaşlar ya da sınıflar">
+      <button aria-pressed={tab === 'friends'} onClick={() => pick('friends')}>
+        Arkadaşlarım
+      </button>
+      <button aria-pressed={tab === 'classes'} onClick={() => pick('classes')}>
+        {locked && <Sf name="lock" size={14} stroke={2.2} style={{ marginRight: 4, verticalAlign: -2 }} />}
+        Sınıflarım
+      </button>
+    </div>
+  );
+  if (tab !== 'classes') return <FriendsTab seg={seg} />;
+  return (
+    <Screen className="with-tabs">
+      <PageHeader title="Arkadaşlar" />
+      {seg}
+      <Suspense fallback={<Skeleton height={96} count={2} />}>
+        <Classes onChange={(d) => setLocked(!d.canCreate && d.classes.length === 0)} />
+      </Suspense>
+    </Screen>
+  );
+}
+
+function FriendsTab({ seg }) {
   const navigate = useNavigate();
   const { refresh: refreshNews } = useOutletContext();
   const [c, setCircle] = useState(undefined); // undefined: yukleniyor, null: grup yok
@@ -338,6 +382,7 @@ export default function FriendsPage() {
           )
         }
       />
+      {seg}
       <Alert>{error}</Alert>
       {c === undefined && !error && <Skeleton height={110} count={3} />}
       {c === null && (

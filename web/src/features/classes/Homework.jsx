@@ -1,0 +1,178 @@
+import { useState } from 'react';
+import { Sheet } from '../../ui/components.jsx';
+import { Sf } from '../../ui/sf.jsx';
+import { TODO_MAX } from '../workspace/activityMeta.js';
+
+// Odevler en fazla bu kadar gorunur, gerisi "+N daha" ile acilir
+const PREVIEW = 8;
+
+const dayNum = (d) => Date.parse(`${d}T00:00:00Z`) / 86_400_000;
+// Teslim gunu, sunucunun "bugun"une gore (cihaz saatine bakilmaz)
+export const dueLabel = (dueOn, today) => {
+  if (!dueOn) return null;
+  const left = dayNum(dueOn) - dayNum(today);
+  if (left < 0) return { text: 'Teslim günü geçti', late: true };
+  if (left === 0) return { text: 'Bugün teslim' };
+  if (left === 1) return { text: 'Yarın teslim' };
+  const date = new Date(`${dueOn}T12:00:00Z`).toLocaleDateString('tr-TR', {
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'UTC',
+  });
+  return { text: `Teslim: ${date} (${left} gün)` };
+};
+
+// Dersin odevleri. Ogretmen odev verir ve kimin teslim ettigini gorur; ogrenci teslim eder.
+export default function Homework({ a, onAdd, onSubmit, onRemove }) {
+  const teacher = a.role === 'teacher';
+  const active = a.status === 'active' && !a.locked; // paketi biten sinifta odev verilmez, teslim edilmez
+  const [all, setAll] = useState(false);
+  const [who, setWho] = useState(null); // teslim listesi acik olan odev
+  const shown = all ? a.todos : a.todos.slice(0, PREVIEW);
+  const students = a.tasks.filter((p) => p.classRole === 'student');
+
+  return (
+    <div className="todo-block">
+      {a.todos.length === 0 ? (
+        <div className="card sub" style={{ fontSize: 15 }}>
+          {teacher ? 'Henüz ödev yok. Aşağıdan ödev ver; istersen teslim günü seç.' : 'Bu derste henüz ödev yok.'}
+        </div>
+      ) : (
+        <div className="list-card">
+          {shown.map((t) => {
+            const due = dueLabel(t.dueOn, a.progress.today);
+            return (
+              <div key={t.id} className="list-row todo-row">
+                <span style={{ flex: 1, minWidth: 0, paddingLeft: 8 }}>
+                  <span
+                    style={{
+                      display: 'block',
+                      fontSize: 16,
+                      overflowWrap: 'anywhere',
+                    }}
+                  >
+                    {t.text}
+                  </span>
+                  {due && (
+                    <span className="small" style={due.late && !t.submitted ? { color: 'var(--red)' } : undefined}>
+                      {due.text}
+                    </span>
+                  )}
+                  <span className="todo-actions">
+                    {teacher && (
+                      <button className="nav-btn" aria-haspopup="dialog" onClick={() => setWho(t)}>
+                        {t.submittedBy.length}/{students.length} teslim
+                      </button>
+                    )}
+                    {!teacher &&
+                      (t.submitted ? (
+                        <span
+                          className="small"
+                          style={{
+                            color: 'var(--green)',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: 4,
+                          }}
+                        >
+                          <Sf name="checkmark" size={14} stroke={2.6} />
+                          Teslim ettin
+                        </span>
+                      ) : (
+                        active && (
+                          <button className="nav-btn" aria-label={`Teslim et: ${t.text}`} onClick={() => onSubmit(t)}>
+                            Teslim Et
+                          </button>
+                        )
+                      ))}
+                    {t.canRemove && (
+                      <button className="nav-btn" style={{ color: 'var(--sub)' }} aria-label={`Sil: ${t.text}`} onClick={() => onRemove(t)}>
+                        Sil
+                      </button>
+                    )}
+                  </span>
+                </span>
+              </div>
+            );
+          })}
+          {a.todos.length > PREVIEW && (
+            <button className="nav-btn" style={{ fontSize: 15, padding: '0 16px' }} onClick={() => setAll((v) => !v)}>
+              {all ? 'Daha az göster' : `+${a.todos.length - PREVIEW} daha`}
+            </button>
+          )}
+        </div>
+      )}
+      {teacher && active && <AddHomework today={a.progress.today} onAdd={onAdd} />}
+
+      {who && <Submissions todo={who} students={students} onClose={() => setWho(null)} />}
+    </div>
+  );
+}
+
+function AddHomework({ today, onAdd }) {
+  const [text, setText] = useState('');
+  const [dueOn, setDueOn] = useState('');
+  const [busy, setBusy] = useState(false);
+  const ready = text.trim().length >= 2 && !busy;
+  const add = async (e) => {
+    e.preventDefault();
+    if (!ready) return;
+    setBusy(true);
+    if (await onAdd(text, dueOn || null)) {
+      setText('');
+      setDueOn('');
+    }
+    setBusy(false);
+  };
+  return (
+    <form style={{ display: 'flex', flexDirection: 'column', gap: 8 }} onSubmit={add}>
+      <div className="todo-add">
+        <input
+          className="input-plain"
+          aria-label="Ödev"
+          placeholder="Ödevi yaz"
+          maxLength={TODO_MAX}
+          enterKeyHint="done"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+        />
+        <button type="submit" className="btn btn-primary" disabled={!ready}>
+          Ver
+        </button>
+      </div>
+      <label className="setting-row" style={{ padding: 0, borderBottom: 0 }}>
+        <span className="small">Teslim günü (isteğe bağlı)</span>
+        <input type="date" className="time-input" value={dueOn} min={today} onChange={(e) => setDueOn(e.target.value)} />
+      </label>
+    </form>
+  );
+}
+
+// Ogretmen: bu odevi kim teslim etti, kim etmedi
+function Submissions({ todo, students, onClose }) {
+  const done = students.filter((p) => todo.submittedBy.includes(p.id));
+  const waiting = students.filter((p) => !todo.submittedBy.includes(p.id));
+  const list = (people, empty) =>
+    people.length === 0 ? (
+      <div className="small">{empty}</div>
+    ) : (
+      <div className="list-card" style={{ maxHeight: 240, overflowY: 'auto' }}>
+        {people.map((p) => (
+          <div key={p.id} className="list-row">
+            {p.name}
+          </div>
+        ))}
+      </div>
+    );
+  return (
+    <Sheet title={`${done.length}/${students.length} teslim`} onClose={onClose}>
+      <div className="sub" style={{ fontSize: 15, overflowWrap: 'anywhere' }}>
+        {todo.text}
+      </div>
+      <div className="section-label">TESLİM EDENLER</div>
+      {list(done, 'Henüz kimse teslim etmedi.')}
+      <div className="section-label">HENÜZ ETMEYENLER</div>
+      {list(waiting, 'Herkes teslim etti.')}
+    </Sheet>
+  );
+}

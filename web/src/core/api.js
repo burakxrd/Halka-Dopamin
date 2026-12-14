@@ -83,13 +83,15 @@ export const circleApi = {
 // Grubun ortak calisma alani
 const A = (id = '') => `/circle/activities${id && `/${encodeURIComponent(id)}`}`;
 export const activityApi = {
-  list: () => request(A()),
+  // classId verilirse sinifin dersleri
+  list: (classId) => request(classId ? `${A()}?classId=${encodeURIComponent(classId)}` : A()),
   create: (data) => post(A(), data),
   get: (id) => request(A(id)),
   update: (id, patch) => request(A(id), { method: 'PATCH', body: patch }),
   remove: (id) => request(A(id), { method: 'DELETE' }),
   setRole: (id, uid, role) => request(`${A(id)}/roles/${encodeURIComponent(uid)}`, { method: 'PUT', body: { role } }),
-  addTodo: (id, text) => post(`${A(id)}/todos`, { text }),
+  // dueOn: odevin teslim gunu (yalnizca sinifta)
+  addTodo: (id, text, dueOn = null) => post(`${A(id)}/todos`, { text, dueOn }),
   // from: ekranda gorunen sahip (bosta ise null); to: yeni sahip, null bosa cikarir
   assignTodo: (id, tid, from, to) => request(`${A(id)}/todos/${encodeURIComponent(tid)}/assignee`, { method: 'PUT', body: { from, to } }),
   removeTodo: (id, tid) => request(`${A(id)}/todos/${encodeURIComponent(tid)}`, { method: 'DELETE' }),
@@ -97,6 +99,25 @@ export const activityApi = {
   editReport: (id, rid, data) => request(`${A(id)}/reports/${encodeURIComponent(rid)}`, { method: 'PATCH', body: data }),
   removeReport: (id, rid) => request(`${A(id)}/reports/${encodeURIComponent(rid)}`, { method: 'DELETE' }),
   reportPhoto: (id, rid) => request(`${A(id)}/reports/${encodeURIComponent(rid)}/photo`),
+};
+
+// Siniflar: ogretmen kurar, ogrenciler kodla katilir. Dersleri activityApi (classId ile) kullanir.
+const K = (id = '') => `/classes${id && `/${encodeURIComponent(id)}`}`;
+export const classApi = {
+  list: () => request(K()),
+  create: (name) => post(K(), { name }),
+  get: (id) => request(K(id)),
+  join: (code) => post(`${K()}/join`, { code }),
+  renewCode: (id) => post(`${K(id)}/code`),
+  removeStudent: (id, uid) => request(`${K(id)}/students/${encodeURIComponent(uid)}`, { method: 'DELETE' }),
+  leave: (id) => request(`${K(id)}/me`, { method: 'DELETE' }),
+  remove: (id) => request(K(id), { method: 'DELETE' }),
+};
+
+// Ek paketler (or. Sinif Paketi): durum ve lisans koduyla acma
+export const packageApi = {
+  status: () => request('/packages'),
+  redeem: (code) => post('/packages/redeem', { code }),
 };
 
 export const gameApi = {
