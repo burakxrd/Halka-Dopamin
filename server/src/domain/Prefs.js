@@ -60,9 +60,10 @@ export const TODAY_WIDGETS = [
   'streak', 'next', 'heatmap',
   'breath', 'quote', 'projects', // kaldirildi; kayitli duzenlerde ve eski surumlerde durdugu icin kabul edilir
 ];
-// Ortak proje kartlari tek tek eklenir: project:<proje kimligi>. Projenin gorunurlugunu proje listesi belirler, burada yalnizca bicim denetlenir.
-const PROJECT_WIDGET = /^project:[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
-const isWidget = (id) => TODAY_WIDGETS.includes(id) || PROJECT_WIDGET.test(id);
+// Ortak projeler ve gruplar tek tek eklenir: project:<proje kimligi>, group:<grup kimligi>.
+// Gorunurlugu proje ve grup listeleri belirler, burada yalnizca bicim denetlenir.
+const ITEM_WIDGET = /^(project|group):[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+const isWidget = (id) => TODAY_WIDGETS.includes(id) || ITEM_WIDGET.test(id);
 const TODAY_MAX = 60; // duzende ve boyutlarda en fazla kayit
 export const GLOW_PALETTES = ['aurora', 'sunset', 'forest', 'ocean', 'lavender', 'firefly', 'custom'];
 const isInt = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;

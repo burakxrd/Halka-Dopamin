@@ -29,7 +29,11 @@ export const DEFAULT_LAYOUT = ['ring', 'streak', 'next', 'habits', 'craving', 'f
 const PROJECT = { title: 'Ortak proje', desc: 'Ortak proje', icon: 'lightbulb', color: '#ffa057', mod: 'modFriends', size: 'small' };
 export const projectWidget = (projectId) => `project:${projectId}`;
 export const projectIdOf = (id) => (id.startsWith('project:') ? id.slice(8) : null);
-export const widgetOf = (id) => WIDGETS[id] ?? (projectIdOf(id) ? PROJECT : undefined);
+// Gruplar da (arkadas grubu, sinif, ekip...) tek tek eklenir: group:<grup kimligi>
+const GROUP = { title: 'Grup', desc: 'Grup', icon: 'person.2', color: '#2fa8ff', mod: 'modFriends', size: 'small' };
+export const groupWidget = (groupId) => `group:${groupId}`;
+export const groupIdOf = (id) => (id.startsWith('group:') ? id.slice(6) : null);
+export const widgetOf = (id) => WIDGETS[id] ?? (projectIdOf(id) ? PROJECT : groupIdOf(id) ? GROUP : undefined);
 
 // Kaldirilan kutular (Nefes, Gunun sozu) kayitli duzende dursa da widgetOf onlari tanimaz: gosterilmez
 export const widgetOn = (prefs, id) => {

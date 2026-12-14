@@ -5,6 +5,7 @@ import { play } from '../../core/sound.js';
 import { usePoll } from '../../core/usePoll.js';
 import { Alert, BackLink, Screen, Sheet, Skeleton, Switch, useToast } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
+import { CLASS_NAME_MAX, NameSheet } from '../friends/AddGroupSheet.jsx';
 import Workspace from '../workspace/Workspace.jsx';
 import LockedBanner from './LockedBanner.jsx';
 import { lower, upper, wordsFor } from './groupTypes.js';
@@ -19,7 +20,7 @@ export default function ClassPage() {
   const navigate = useNavigate();
   const [c, setC] = useState(null);
   const [error, setError] = useState('');
-  // 'renew' | 'delete' | 'leave' | { member } | { remove: uye }
+  // 'rename' | 'renew' | 'delete' | 'leave' | { member } | { remove: uye }
   const [sheet, setSheet] = useState(null);
   const [allMembers, setAllMembers] = useState(false);
   const [toast, toastView] = useToast();
@@ -89,6 +90,13 @@ export default function ClassPage() {
             <>
               <div className="section-label">AYARLAR</div>
               <div className="list-card">
+                <button className="list-row" onClick={() => setSheet('rename')}>
+                  <span style={{ flex: 1, minWidth: 0 }}>
+                    <span style={{ display: 'block' }}>Grubun adı</span>
+                    <span className="small" style={{ overflowWrap: 'anywhere' }}>{c.name}</span>
+                  </span>
+                  <Sf name="pencil" size={17} stroke={2} style={{ color: 'var(--sub2)' }} />
+                </button>
                 <div className="list-row" style={{ paddingTop: 12, paddingBottom: 12 }}>
                   <span style={{ flex: 1, minWidth: 0 }}>
                     <span style={{ display: 'block' }}>Üyeler birbirini görsün</span>
@@ -177,6 +185,23 @@ export default function ClassPage() {
             Gruptan Çıkar
           </button>
         </Sheet>
+      )}
+      {sheet === 'rename' && (
+        <NameSheet
+          title="Grubun Adı"
+          text="Yeni adı gruptaki herkes görür."
+          sample={w.sample}
+          max={CLASS_NAME_MAX}
+          initial={c.name}
+          button="Kaydet"
+          onClose={() => setSheet(null)}
+          onSave={async (name) => {
+            await classApi.update(c.id, { name });
+            await load();
+            setSheet(null);
+            toast('Grubun adı değişti');
+          }}
+        />
       )}
       {sheet === 'renew' && (
         <Confirm

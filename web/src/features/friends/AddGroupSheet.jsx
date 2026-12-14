@@ -8,8 +8,8 @@ import { GROUP_TYPES, lower, TYPE_KEYS, wordsFor } from '../classes/groupTypes.j
 import { PACKAGE_INFO } from '../packages/packageMeta.js';
 import RedeemSheet from '../packages/RedeemSheet.jsx';
 
-const CLASS_NAME_MAX = 60;
-const CIRCLE_NAME_MAX = 30; // sunucudaki CIRCLE_NAME_MAX ile ayni
+export const CLASS_NAME_MAX = 60;
+export const CIRCLE_NAME_MAX = 30; // sunucudaki CIRCLE_NAME_MAX ile ayni
 
 // "Grup ekle": once tur secilir. Arkadas grubu herkese acik; digerleri Grup Paketi ister (kilitli gorunur).
 // Kodla katilmak her turde ucretsiz.
@@ -147,8 +147,8 @@ const useSubmit = (onSave) => {
   return { busy, submit, errorView };
 };
 
-function NameSheet({ title, text, sample, max, onSave, onClose }) {
-  const [name, setName] = useState('');
+export function NameSheet({ title, text, sample, max, initial = '', button = 'Grubu Kur', onSave, onClose }) {
+  const [name, setName] = useState(initial);
   const { busy, submit, errorView } = useSubmit(onSave);
   const ready = name.trim().length >= 2 && !busy;
   return (
@@ -160,9 +160,11 @@ function NameSheet({ title, text, sample, max, onSave, onClose }) {
           if (ready) submit(name);
         }}
       >
-        <div className="sub" style={{ fontSize: 15 }}>
-          {text}
-        </div>
+        {text && (
+          <div className="sub" style={{ fontSize: 15 }}>
+            {text}
+          </div>
+        )}
         <input
           className="input-plain"
           aria-label="Grubun adı"
@@ -175,7 +177,7 @@ function NameSheet({ title, text, sample, max, onSave, onClose }) {
         />
         {errorView}
         <button type="submit" className="btn btn-primary" disabled={!ready}>
-          Grubu Kur
+          {button}
         </button>
       </form>
     </Sheet>

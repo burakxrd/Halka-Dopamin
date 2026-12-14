@@ -176,6 +176,9 @@ export const makeCircleRepository = (pool) => ({
     const { rows } = await pool.query('select count(*)::int as n from circle_members where circle_id = $1', [circleId]);
     return rows[0].n;
   },
+  async rename(circleId, name) {
+    await pool.query(`update circles set name = $2 where id = $1 and kind = 'friends'`, [circleId, name]);
+  },
   async setMemberFlags(circleId, userId, { paused, notifyStruggle, shareHabits }) {
     await pool.query(
       `update circle_members set paused = coalesce($3, paused), notify_struggle = coalesce($4, notify_struggle),
