@@ -1,7 +1,7 @@
 import { Router } from 'express';
 
 // Profil: ozet, ad, sifre, veri indirme, hesap silme (oturum ister)
-export const makeProfileRoutes = ({ profile, limit = (_q, _s, n) => n(), limits }) => {
+export const makeProfileRoutes = ({ profile, twoFactor, limit = (_q, _s, n) => n(), limits }) => {
   const r = Router();
   r.get('/summary', async (req, res) => res.json(await profile.summary(req.userId)));
   r.patch('/', limits.profileEdit, async (req, res) => res.json({ user: await profile.rename(req.userId, req.body) }));
@@ -16,6 +16,13 @@ export const makeProfileRoutes = ({ profile, limit = (_q, _s, n) => n(), limits 
     const { token } = await profile.changePassword(req.userId, req.body);
     res.json({ ok: true, token });
   });
+  // Dogrulama uygulamasi (iki adimli giris). Kaldirmak e-postaya gelen kodla (amac totp-off) onaylanir.
+  if (twoFactor) {
+    r.get('/2fa', async (req, res) => res.json(await twoFactor.status(req.userId)));
+    r.post('/2fa/totp', limits.twoFactor, async (req, res) => res.json(await twoFactor.startTotp(req.userId)));
+    r.post('/2fa/totp/confirm', limits.twoFactor, async (req, res) => res.json(await twoFactor.confirmTotp(req.userId, req.body)));
+    r.delete('/2fa/totp', limit, limits.twoFactor, async (req, res) => res.json(await twoFactor.removeTotp(req.userId, req.body)));
+  }
   r.get('/export', limits.export, async (req, res) => {
     res.setHeader('Content-Disposition', 'attachment; filename="halka-verilerim.json"');
     res.json(await profile.exportData(req.userId));

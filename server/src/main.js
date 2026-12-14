@@ -4,6 +4,10 @@ import { pool, warmUp } from './infrastructure/db/pool.js';
 import { makeUserRepository } from './infrastructure/repositories/PgUserRepository.js';
 import { makePasswordResetRepository } from './infrastructure/repositories/PgPasswordResetRepository.js';
 import { makeEmailCodeRepository } from './infrastructure/repositories/PgEmailCodeRepository.js';
+import { makeTwoFactorRepository } from './infrastructure/repositories/PgTwoFactorRepository.js';
+import { makeSecretBox } from './infrastructure/security/secretBox.js';
+import { makeEmailCodeService } from './application/auth/emailCodes.js';
+import { makeTwoFactor } from './application/auth/twoFactor.js';
 import { bcryptHasher } from './infrastructure/security/bcryptHasher.js';
 import { makeJwtTokenService } from './infrastructure/security/jwtTokenService.js';
 import { makeMailer } from './infrastructure/mail/mailer.js';
@@ -48,6 +52,8 @@ const deps = {
   users: makeUserRepository(pool),
   resets: makePasswordResetRepository(pool),
   emailCodes: makeEmailCodeRepository(pool),
+  totpState: makeTwoFactorRepository(pool),
+  secretBox: makeSecretBox(config.totpKey),
   cravings: makeCravingRepository(pool, { timezone: config.timezone }),
   focus: makeFocusRepository(pool, { timezone: config.timezone }),
   focusTests: makeFocusTestRepository(pool),
@@ -64,10 +70,14 @@ const deps = {
   codeSecret: config.codeSecret,
   hasher: bcryptHasher,
   tokens: makeJwtTokenService({ secret: config.jwtSecret, expiresIn: config.jwtExpiresIn }),
+  tickets: makeJwtTokenService({ secret: config.ticketSecret, expiresIn: '10m' }), // ikinci adim bileti
   mailer: makeMailer(config.smtp),
   apple: makeAppleIdentityVerifier({ clientId: config.apple.clientId }),
   appUrl: config.appUrl,
 };
+
+deps.emailCodeService = makeEmailCodeService(deps);
+deps.twoFactor = makeTwoFactor(deps);
 
 const packageUseCases = makePackageUseCases(deps);
 const useCases = {
@@ -79,6 +89,7 @@ const useCases = {
   requestPasswordReset: makeRequestPasswordReset(deps),
   resetPassword: makeResetPassword(deps),
   appleSignIn: makeAppleSignIn(deps),
+  twoFactor: deps.twoFactor,
   logCraving: makeLogCraving(deps),
   getCravingSummary: makeGetCravingSummary(deps),
   saveCravingNote: makeSaveCravingNote(deps),

@@ -8,12 +8,12 @@ import { makeHabitUseCases } from '../src/application/habits/habitUseCases.js';
 import { makeProfileUseCases } from '../src/application/profile/profileUseCases.js';
 import { DomainError } from '../src/domain/errors.js';
 import { addDays, todayIn } from '../src/domain/dates.js';
-import { TZ, fakeHasher, fakeTokens, makeHabits, makeMailer, makePrefs, makeResets, makeUsers } from './fakes.js';
+import { TZ, fakeHasher, fakeTokens, makeEmailCodes, makeHabits, makeMailer, makePrefs, makeResets, makeUsers, signIn, withTwoFactor } from './fakes.js';
 
 const code = (c) => (err) => err instanceof DomainError && err.code === c;
 
 function authDeps() {
-  return { users: makeUsers(), resets: makeResets(), mailer: makeMailer(), hasher: fakeHasher, tokens: fakeTokens, appUrl: 'http://app' };
+  return withTwoFactor({ users: makeUsers(), resets: makeResets(), emailCodes: makeEmailCodes(), mailer: makeMailer(), hasher: fakeHasher, tokens: fakeTokens, appUrl: 'http://app' });
 }
 
 test('kayit + giris', async () => {
@@ -29,7 +29,7 @@ test('kayit + giris', async () => {
   await assert.rejects(register({ name: 'B', email: 'ayse@ornek.com', password: 'gizli-sifre' }), code('CONFLICT'));
   await assert.rejects(register({ name: 'B', email: 'b@ornek.com', password: 'kisa' }), code('VALIDATION'));
 
-  assert.equal((await login({ email: 'AYSE@ornek.com', password: 'gizli-sifre' })).user.id, r.user.id);
+  assert.equal((await signIn(d, 'AYSE@ornek.com', 'gizli-sifre')).user.id, r.user.id);
   await assert.rejects(login({ email: 'ayse@ornek.com', password: 'yanlis-sifre' }), code('UNAUTHORIZED'));
   await assert.rejects(login({ email: 'yok@ornek.com', password: 'gizli-sifre' }), code('UNAUTHORIZED'));
 });
@@ -50,7 +50,7 @@ test('sifre sifirlama: tek kullanimlik baglanti, hesap varligini sizdirmaz', asy
 
   await reset({ token, password: 'yeni-sifre1' });
   await assert.rejects(reset({ token, password: 'yeni-sifre2' }), code('VALIDATION')); // ikinci kez olmaz
-  await makeLogin(d)({ email: 'ali@ornek.com', password: 'yeni-sifre1' });
+  await signIn(d, 'ali@ornek.com', 'yeni-sifre1');
 });
 
 test('Apple ile giris: yapilandirma yoksa, dogrulama basarisizsa, e-postayla esleme', async () => {

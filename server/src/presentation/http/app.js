@@ -113,6 +113,7 @@ export const createApp = ({ useCases, appleConfig = {}, ping, staticDir, trustPr
     passwordConfirm: userLimit('passwordConfirm'),
     logout: userLimit('logout'),
     profileEdit: userLimit('profileEdit'),
+    twoFactor: userLimit('twoFactor'),
   };
   // Giris: IP sinirinin yaninda ayni e-postaya gelen denemeler de sayilir (dagitik sifre tahmini)
   const loginEmail = makeRateLimit({ ...LOGIN_EMAIL_LIMIT, key: (req) => String(req.body.email ?? '').trim().toLowerCase() });
@@ -124,7 +125,7 @@ export const createApp = ({ useCases, appleConfig = {}, ping, staticDir, trustPr
   if (useCases.packages) app.use('/api/packages', requireAuth, makePackageRoutes({ packages: useCases.packages, limit, limits }));
   if (useCases.classes) app.use('/api/classes', requireAuth, makeClassRoutes({ classes: useCases.classes, limit, limits }));
   app.use('/api/games', requireAuth, makeGameRoutes({ games: useCases.games, limits }));
-  app.use('/api/profile', requireAuth, makeProfileRoutes({ profile: useCases.profile, limit, limits }));
+  app.use('/api/profile', requireAuth, makeProfileRoutes({ profile: useCases.profile, twoFactor: useCases.twoFactor, limit, limits }));
   if (push && pushSubscriptions) app.use('/api/push', requireAuth, makePushRoutes({ push, subscriptions: pushSubscriptions, limits }));
   app.use('/api/reminders', requireAuth, makeReminderRoutes({ reminders: useCases.reminders, limits }));
   app.use('/api/progress', requireAuth, makeProgressRoutes({ progress: useCases.progress }));

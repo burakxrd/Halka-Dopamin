@@ -42,7 +42,13 @@ export function AuthProvider({ children }) {
   const value = {
     user,
     ready,
-    login: async (body) => start(await authApi.login(body)),
+    // Sifre dogruysa ikinci adim bilgisi doner (ekran kod sorar); oturum verify2fa ile acilir
+    login: async (body) => {
+      const r = await authApi.login(body);
+      if (r.twoFactor) return r.twoFactor;
+      start(r);
+    },
+    verify2fa: async (body) => start(await authApi.verify2fa(body)),
     register: async (body) => start(await authApi.register(body)),
     appleSignIn: async () => {
       const credential = await getAppleCredential();
