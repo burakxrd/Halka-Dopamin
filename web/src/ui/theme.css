@@ -15,6 +15,9 @@
   --acc: #007aff;
   --green: #248a3d;
   --red: #ff3b30;
+  /* Kucuk yazi icin koyu tonlar: acik cam zeminde 4.5:1 kontrast (--red yalnizca 3:1) */
+  --red-text: #d70015;
+  --late-text: #a35200;
   --field: rgba(118, 118, 128, 0.08);
   --edge: rgba(255, 255, 255, 0.95);
   --glass2: rgba(118, 118, 128, 0.12);
@@ -67,6 +70,8 @@
   --acc: #0a84ff;
   --green: #30d158;
   --red: #ff453a;
+  --red-text: #ff453a;
+  --late-text: #ffb340;
   --field: rgba(255, 255, 255, 0.07);
   --edge: rgba(255, 255, 255, 0.13);
   --glass2: rgba(255, 255, 255, 0.13);
@@ -277,7 +282,7 @@ a:active, button:active:not(:disabled) { transform: scale(0.96); opacity: 0.85; 
 .play-btn { width: 92px; height: 92px; border-radius: 50%; border: 0; background: radial-gradient(circle at 35% 30%, #7b7bff, #4f46e5); color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 12px 30px rgba(79, 70, 229, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
 
 /* ---- Bildirim (Geri Al) ---- */
-.toast { position: fixed; left: 50%; transform: translateX(-50%); width: min(398px, calc(100% - 32px)); bottom: calc(104px + env(safe-area-inset-bottom)); min-height: 54px; border-radius: 27px; background: #2c2c2e; color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 6px 0 20px; font-size: 15px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); animation: hfade 0.3s ease both; z-index: 15; }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); width: min(398px, calc(100% - 32px)); bottom: calc(104px + env(safe-area-inset-bottom)); min-height: 54px; border-radius: 27px; background: #2c2c2e; color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 6px 10px 20px; font-size: 15px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); animation: hfade 0.3s ease both; z-index: 25; }
 .toast.low { bottom: calc(32px + env(safe-area-inset-bottom)); }
 .toast button { height: 44px; padding: 0 14px; border: 0; background: transparent; color: #0a84ff; font-size: 15px; font-weight: 600; }
 
@@ -550,7 +555,10 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .todo-who > span > svg:first-child { margin-left: 4px; }
 .todo-who b { min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .todo-who .row-icon { width: 22px; height: 22px; font-size: 12px; }
-.todo-actions .nav-btn { font-size: 14px; min-height: 36px; padding: 0; }
+.todo-actions .nav-btn { font-size: 14px; min-height: 44px; min-width: 44px; padding: 0 4px; }
+/* Sil sagda, digerlerinden ayri: yanlislikla basilmasin */
+.todo-actions .todo-remove { margin-left: auto; }
+.todo-actions:has(.todo-remove) { flex: 1; }
 .todo-check { width: 44px; height: 44px; flex: none; display: flex; align-items: center; justify-content: center; border: 0; padding: 0; background: none; }
 .todo-check i { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--sub2); }
 .todo-check:active i { border-color: var(--green); background: var(--green); }
@@ -639,11 +647,13 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .report-photo-wait { display: block; height: 160px; background: var(--field); animation: pulse 1.2s ease-in-out infinite alternate; }
 .report-photo-preview { position: relative; border-radius: 14px; overflow: hidden; }
 .report-files { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 4px; max-width: 360px; }
-.report-file { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border: 0; border-radius: 12px; background: var(--field); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.report-file { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 9px 12px; border: 0; border-radius: 12px; background: var(--field); color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .report-file:disabled { opacity: .6; cursor: progress; }
 .report-file-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
 .report-photo-preview img { display: block; width: 100%; max-height: 260px; object-fit: cover; }
 .photo-remove { position: absolute; top: 8px; right: 8px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(0,0,0,.6); color: #fff; font-size: 22px; line-height: 1; }
+.late-text { color: var(--late-text); }
+.miss-text { color: var(--red-text); }
 .photo-pick.file-pick { flex: none; } /* tek basina duran dosya dugmesi: sutunda sikismasin */
 .photo-pick { flex: 1; height: 46px; display: flex; align-items: center; justify-content: center; gap: 6px; background: var(--field); color: var(--acc); font-size: 15px; font-weight: 600; }
 @keyframes pulse { from { opacity: .55; } to { opacity: 1; } }

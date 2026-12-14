@@ -89,15 +89,15 @@ export default function ActivityPage() {
   // icin hata olursa pencere yine kapanir (tekrar basilip ikinci paylasim acilmasin); eksik dosya sonra eklenir.
   const sendFiles = async (rid, { files = [], removed = [] }) => {
     const failed = [];
-    for (const fid of removed) await activityApi.removeFile(a.id, rid, fid).catch(() => failed.push('kaldırma'));
+    for (const fid of removed) await activityApi.removeFile(a.id, rid, fid).catch(() => failed.push('Bir dosya kaldırılamadı.'));
     for (const f of files) {
       try {
         await activityApi.addFile(a.id, rid, f);
       } catch (e) {
-        failed.push(`“${f.name}”: ${e.message}`);
+        failed.push(`“${f.name}” eklenmedi: ${e.message.split('. ')[0].replace(/\.$/, '').toLocaleLowerCase('tr')}.`); // ilk cumle yeter
       }
     }
-    return failed.length ? `Kaydedildi ama dosya işlenemedi. ${failed.join(' ')} Düzenleyerek tekrar ekleyebilirsin.` : undefined;
+    return failed.length ? `${failed.join(' ')} Paylaşım kaydedildi.` : undefined;
   };
   const saveReport = (d, extra, msg) =>
     act(
@@ -568,7 +568,7 @@ function ReportFiles({ activityId, report, onError }) {
   return (
     <span className="report-files">
       {report.files.map((f) => (
-        <button key={f.id} className="report-file" disabled={busy === f.id} onClick={() => open(f)} aria-label={`${f.name} dosyasını indir`}>
+        <button key={f.id} className="report-file" title={f.name} disabled={busy === f.id} onClick={() => open(f)} aria-label={`${f.name} dosyasını indir`}>
           <Sf name="paperclip" size={16} />
           <span className="report-file-name">{f.name}</span>
           <span className="small">{busy === f.id ? 'Açılıyor…' : sizeText(f.size)}</span>
@@ -608,7 +608,10 @@ function ReportSheet({
     const big = chosen.find((f) => f.size > FILE_MAX_BYTES);
     if (big) return setFileError(`“${big.name}” çok büyük. Dosya en fazla 10 MB olabilir.`);
     const room = FILE_MAX_PER_REPORT - kept.length - files.length;
-    if (chosen.length > room) setFileError(`Bir paylaşıma en fazla ${FILE_MAX_PER_REPORT} dosya eklenebilir.`);
+    if (chosen.length > room) {
+      const left = chosen.slice(Math.max(0, room)).map((f) => `“${f.name}”`).join(', ');
+      setFileError(`${left} eklenmedi: bir paylaşıma en fazla ${FILE_MAX_PER_REPORT} dosya eklenebilir.`);
+    }
     setFiles([...files, ...chosen.slice(0, Math.max(0, room))]);
   };
   const [photo, setPhoto] = useState(undefined); // undefined: dokunulmadi, null: kaldirildi
@@ -684,18 +687,35 @@ function ReportSheet({
       )}
       {filesEnabled && (
         <>
-          {(kept.length > 0 || files.length > 0) && (
+          {((report?.files ?? []).length > 0 || files.length > 0) && (
             <div className="list-card">
-              {[...kept.map((f) => ({ key: f.id, name: f.name, size: f.size, drop: () => setRemoved([...removed, f.id]) })),
-                ...files.map((f, i) => ({ key: `n${i}`, name: f.name, size: f.size, drop: () => setFiles(files.filter((_, j) => j !== i)) }))].map((f) => (
+              {/* Kayitli dosya hemen gitmez: "Kaydedince silinecek" diye isaretlenir, Geri Al ile kalir */}
+              {[
+                ...(report?.files ?? []).map((f) => ({
+                  key: f.id,
+                  name: f.name,
+                  size: f.size,
+                  gone: removed.includes(f.id),
+                  drop: () => setRemoved([...removed, f.id]),
+                  undo: () => setRemoved(removed.filter((x) => x !== f.id)),
+                })),
+                ...files.map((f, i) => ({ key: `n${i}`, name: f.name, size: f.size, drop: () => setFiles(files.filter((_, j) => j !== i)) })),
+              ].map((f) => (
                 <div key={f.key} className="list-row">
                   <Sf name="paperclip" size={18} />
                   <span style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>
-                    {f.name} <span className="small">{sizeText(f.size)}</span>
+                    <span style={f.gone ? { textDecoration: 'line-through', color: 'var(--sub)' } : undefined}>{f.name}</span>{' '}
+                    {f.gone ? <span className="small miss-text">Kaydedince silinecek</span> : <span className="small">{sizeText(f.size)}</span>}
                   </span>
-                  <button className="report-more" aria-label={`${f.name} dosyasını kaldır`} onClick={f.drop}>
-                    <span aria-hidden="true">×</span>
-                  </button>
+                  {f.gone ? (
+                    <button className="nav-btn" style={{ minHeight: 44 }} aria-label={`${f.name} dosyasını silme`} onClick={f.undo}>
+                      Geri Al
+                    </button>
+                  ) : (
+                    <button className="report-more" aria-label={`${f.name} dosyasını kaldır`} onClick={f.drop}>
+                      <span aria-hidden="true">×</span>
+                    </button>
+                  )}
                 </div>
               ))}
             </div>
@@ -708,7 +728,7 @@ function ReportSheet({
           )}
           <input ref={filePicker} type="file" accept={FILE_ACCEPT} multiple hidden onChange={pickFiles} />
           {fileError && (
-            <div className="small" role="alert" style={{ color: 'var(--red)' }}>
+            <div className="small miss-text" role="alert">
               {fileError}
             </div>
           )}

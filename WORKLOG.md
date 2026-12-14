@@ -25,6 +25,14 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-14 Pazartesi
 
+**Burak — Güvenlik ve UI/UX testi**
+
+- Son değişiklikler (iki adımlı giriş, dosya ekleme, ödev takibi) iki ayrı testle denendi; ciddi güvenlik açığı çıkmadı.
+- Dosya ekleme sıkılaştı: Word, Excel, PowerPoint dosyasının içi gerçekten kontrol ediliyor; dosya adındaki yanıltıcı görünmez karakterler siliniyor; bitmiş projeye dosya eklenmiyor.
+- Paylaşımdaki dosyayı kaldırmak artık "Kaydedince silinecek" diye işaretleniyor ve geri alınabiliyor; eklenmeyen dosyanın adı mesajda yazıyor.
+- Ödev ekranında "Sil" ve teslim düğmeleri daha kolay dokunuluyor; "geç" turuncu, "kaçırdı" kırmızı ve daha okunur; bildirimler açık pencerenin üstünde görünüyor. Gruba sonradan katılan üyeye eski ödevler "kaçırdı" sayılmıyor.
+- Testten kalan maddeler TODO'ya yazıldı.
+
 **Burak — Ödev takibi**
 
 - Grup yöneticisi, üye listesinde her üyenin özetini görüyor: kaç görevden kaçını teslim etti, kaçı geç, kaçını kaçırdı.

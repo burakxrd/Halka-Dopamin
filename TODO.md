@@ -24,10 +24,12 @@ Numaralar 2026-12-07 kod taramasından (4 ajan, sayfa sayfa). Küçük numara da
 - [ ] **Yiğit:** Mobilde "Uygulamayı indir" bandı. Tarifi aşağıda (1).
 - [ ] **Yiğit:** Dürtme bildirimi büyük ölçüde yapıldı (service worker, abonelik, gönderim). Tarifteki (2) adımlarla karşılaştır, eksik kalanı tamamla ya da bu satırı sil.
 - [ ] **Kaan:** Kayıt ekranındaki "Kullanım Koşulları" ve "Gizlilik" yazıları gerçek sayfalara bağlansın (App Store için de gerekli).
+- [ ] **Yiğit:** Pencerelerin üst sağ düğmesi üç ayrı adla çıkıyor: "Bitti" (Teslimler), "Kapat" (iki adımlı giriş), "Vazgeç" (teslim formu). Tek bir kurala bağla (UI/UX testi, 2026-12-14).
+- [ ] **Yiğit:** Ödev takibinde uzun ad ve uzun ödev metniyle taşma denenemedi (adlar ilk isme kısalıyor, ödev metni 120 karakterle sınırlı). 120 karakterlik ödev metni ve uzun ilk isimle (ör. "Muhammedemirhan") telefon boyutunda ödev satırını, Teslimler penceresini ve üye listesini kontrol et (UI/UX testi, 2026-12-14).
 
 ## Backend (Muhammet, Caner)
 
-- [ ] **Muhammet:** **#14** Yanlış hata türleri: bulunamadı / senin değil için `NotFoundError` (404) kullan (alışkanlık, oyun, proje, odak seansı); zaten var için `ConflictError` (odak testi). (Alışkanlık, proje, kategori sınırları 2026-12-07'de `TooManyRequestsError` oldu.)
+- [ ] **Muhammet:** **#14** Yanlış hata türleri: bulunamadı / senin değil için `NotFoundError` (404) kullan (alışkanlık, oyun, odak seansı; proje ve paylaşım 2026-12-14'te yapıldı); zaten var için `ConflictError` (odak testi). (Alışkanlık, proje, kategori sınırları 2026-12-07'de `TooManyRequestsError` oldu.)
 - [ ] **Muhammet:** **#19** Profil özeti her açılışta tüm geçmişi JS'e çekip sayıyor (`habits.logs` 2000'den beri, `cravings.listAll`, `focus.listAll`). Sayıları SQL'de hesapla; `findById` yerine gereken kolonları oku.
 - [ ] **Muhammet:** **#20** Gelişim ve arşiv 400–1100 günlük kaydı JS'e çekiyor; arşivdeki alışkanlıklar da her gün için tek tek dolaşılıyor. Günlük toplamları SQL'de al, arşiv listesini sayfala, `HabitsPage` yalnızca arşiv sayısını istesin.
 - [ ] **Caner:** **#22** Index kullanamayan sorgular: "o gün" filtreleri `(created_at at time zone ...)::date` (kriz, odak) ve `gamesWaiting` (her 30 sn çalışıyor). Tarih aralığına çevir; `games(turn) where status = 'active'` index'i ekle.
@@ -35,11 +37,15 @@ Numaralar 2026-12-07 kod taramasından (4 ajan, sayfa sayfa). Küçük numara da
 - [ ] **Muhammet:** Şemaya `CHECK` kısıtları (kind, measure, frequency, status, outcome, kriz türü, odak dakikası, test puanı) ve eksik indeksler (`games.circle_id`, `circle_invites.circle_id`, `habits.category_id`) ekle.
 - [ ] **Caner:** Arkadaş grubu, kriz ve odak use case'lerine test yaz: üye sınırı, davet süresi, dürtme sınırı, ayrılınca temizlik, seans doğrulama.
 - [ ] **Muhammet:** Bugün panosu için verisi olmayan kutular: Su (günlük ml + hedef), Ruh hali (günde bir, 5 seçenek), Adım ve Uyku (telefondan izinle; web'de yok), Ekran süresi özeti. Her biri için tablo/uç nokta ve günlük sınır; kutular `web/src/features/tabs/todayBlocks.jsx`'e eklenecek (Yiğit'ten, 2026-12-09).
+- [ ] **Caner:** Grubu olmayan kullanıcı Bugün sayfasını açınca `GET /api/circle/activities` 400 dönüyor ("Henüz bir arkadaş grubunda değilsin."), konsolda hata görünüyor. Boş liste dönsün (UI/UX testi, 2026-12-14).
+- [ ] **Caner:** Ödev hatırlatmasında "günde bir kez" kuralı görev başına. Yönetici çok görev açıp her birine hatırlatarak bir öğrenciye saatte 20 bildirim gönderebilir. Öğrenci başına günlük hatırlatma sınırı ekle (ör. günde 3), veritabanında say (güvenlik testi, 2026-12-14).
 - [ ] **Caner:** `/circle` cevabına bugün sana destek olan arkadaşların adı eklensin (Bugün'deki Çember kutusu "Ece yanında 💛" yazabilsin; şimdilik yalnızca sayı var).
 
 ## DevSecOps (Burak)
 
 - [ ] **Burak:** **#17** (kalan) Oturum anahtarı 30 gün geçerli ve `localStorage`'da. Süreyi kısaltmayı ya da yenileme anahtarına geçmeyi düşün. (Çıkışta sunucuda iptal, CSP/HSTS ve canlıda e-posta loglarının kapanması 2026-12-13'te yapıldı.)
+- [ ] **Burak:** Dosya eklerinde PDF/JPEG ile HTML karışımı (polyglot) dosya kabul ediliyor; dosya Supabase adresinden `download=` ile ek olarak iniyor. Canlı Supabase'in `X-Content-Type-Options: nosniff` gönderip göndermediğini ve `download` parametresi silinince dosyayı nasıl sunduğunu kendi test dosyanla kontrol et (güvenlik testi, 2026-12-14, doğrulanmadı).
+- [ ] **Burak:** İki adımlı girişin dışında kalan yollar: Apple ile giriş aynı e-postalı hesaba 2FA sormadan giriyor; kayıt e-posta doğrulamadan oturum veriyor ve "bu e-posta ile hesap var" diyerek hesabın varlığını ele veriyor. Kabul mü, kapatılsın mı karar ver (güvenlik testi, 2026-12-14).
 - [ ] **Burak:** **#18** (kalan) Doğrulama kodu hazır. Supabase CA sertifikasını indir (Project Settings > Database > SSL Configuration > Download certificate), yerelde dene, `server/src/infrastructure/db/supabase-ca.crt` olarak ekle. Dosya gelince doğrulama kendiliğinden açılır (README "Veritabanı sertifikası").
 
 ---

@@ -119,7 +119,7 @@ export default function TwoFactorSheet({ totp, onClose, onChanged }) {
     setMode(null);
   };
   return (
-    <Sheet title="İki adımlı giriş" action="Kapat" onClose={onClose}>
+    <Sheet title="İki adımlı giriş" action={mode ? 'Geri' : 'Kapat'} onAction={mode ? () => setMode(null) : undefined} onClose={onClose}>
       {mode === 'setup' && <Setup onDone={done} />}
       {mode === 'remove' && <Remove onDone={done} />}
       {!mode && (

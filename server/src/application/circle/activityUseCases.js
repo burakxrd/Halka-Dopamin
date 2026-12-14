@@ -42,7 +42,7 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
       const role = classes ? await classes.roleIn(a.circleId, userId) : null;
       if (role) return { s: { circleId: a.circleId, isClass: true, role }, a };
     }
-    throw ValidationError('Proje bulunamadı.');
+    throw NotFoundError('Proje bulunamadı.');
   };
 
   // Paylasimi gorebilir mi: grup uyeleri gorur. Gizli grupta uye yalnizca kendininkini ve yoneticilerinkini.
@@ -50,14 +50,14 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
   const visibleReport = async (userId, id, reportId) => {
     const { s, a } = await load(userId, id);
     const r = await activities.getReport(reportId);
-    if (!r || r.activityId !== a.id) throw ValidationError('Paylaşım bulunamadı.');
+    if (!r || r.activityId !== a.id) throw NotFoundError('Paylaşım bulunamadı.');
     if (
       isStudent(s) &&
       r.userId !== userId &&
       !(await classes.get(s.circleId))?.shareReports &&
       (await classes.roleIn(s.circleId, r.userId)) !== 'teacher'
     ) {
-      throw ValidationError('Paylaşım bulunamadı.');
+      throw NotFoundError('Paylaşım bulunamadı.');
     }
     return { s, a, r };
   };
@@ -454,8 +454,9 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
     // Once kayit (sinirlar kilit altinda), sonra depolamaya yukleme; yukleme olmazsa kayit geri alinir.
     async addFile(userId, id, reportId, { name, bytes } = {}) {
       if (!reportFiles || !storage?.enabled) throw ValidationError('Dosya yükleme şu an kapalı.');
-      const { s, r } = await ownReport(userId, id, reportId);
+      const { s, a, r } = await ownReport(userId, id, reportId);
       await requireOpen(s);
+      requireActive(a); // bitmis projeye yeni dosya eklenmez (yeni paylasim gibi)
       const f = ReportFile.inspect(bytes, name);
       const saved = await reportFiles.add({ reportId: r.id, circleId: s.circleId, userId, name: f.name, mime: f.mime, size: f.size });
       if (saved.result === 'missing') throw NotFoundError('Paylaşım bulunamadı.');
@@ -494,7 +495,7 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
     async removeReport(userId, id, reportId) {
       const { a } = await load(userId, id);
       const r = await activities.getReport(reportId);
-      if (!r || r.activityId !== a.id || r.userId !== userId) throw ValidationError('Paylaşım bulunamadı.');
+      if (!r || r.activityId !== a.id || r.userId !== userId) throw NotFoundError('Paylaşım bulunamadı.');
       await activities.removeReport(r.id);
     },
   };

@@ -32,18 +32,20 @@ export const makeClassRepository = (pool) => ({
   // Once kuran, sonra yoneticiler, sonra katilma sirasi. Grup en fazla 101 kisi (GROUP_MAX_MEMBERS + kuran).
   // Gorev takibi: grubun son 180 gundeki (ve acik) projelerinin gorevleri uzerinden uye basina ozet.
   // total: gorev sayisi, submitted: teslim, late: teslim gunu gectikten sonra teslim,
-  // missed: teslim gunu gecmis ve teslim edilmemis. Sayim SQL'de; gorev ve uye sayilari sinirli.
+  // missed: teslim gunu gecmis ve teslim edilmemis; uye gruba teslim gununden sonra katildiysa sayilmaz.
+  // Sayim SQL'de; en yeni 500 gorev, uye sayisi sinirli.
   async taskProgress(circleId, today) {
     const { rows } = await pool.query(
       `with t as (
          select t.id, t.due_on from circle_activity_todos t join circle_activities a on a.id = t.activity_id
           where a.circle_id = $1 and (a.status = 'active' or a.created_at > now() - interval '180 days')
+          order by t.created_at desc
           limit 500)
        select m.user_id,
               count(*)::int as total,
               count(r.id)::int as submitted,
               count(r.id) filter (where t.due_on is not null and r.day > t.due_on)::int as late,
-              count(*) filter (where r.id is null and t.due_on < $2::date)::int as missed
+              count(*) filter (where r.id is null and t.due_on < $2::date and t.due_on >= m.joined_at::date)::int as missed
          from class_members m cross join t
          left join circle_activity_reports r on r.todo_id = t.id and r.user_id = m.user_id
         where m.circle_id = $1 and m.role = 'student'

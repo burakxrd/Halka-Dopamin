@@ -6,7 +6,34 @@ import { makeSupabaseStorage } from '../src/infrastructure/storage/supabaseStora
 import { makeReportFiles, makeStorage } from './fakes.js';
 
 const bytes = (...xs) => Buffer.from(xs.flat());
-const zip = (inner = '[Content_Types].xml') => Buffer.concat([bytes(0x50, 0x4b, 0x03, 0x04), Buffer.from(`....${inner}....`)]);
+// Gercek zip yapisi: yerel basliklar, merkezi dizin, dizin sonu kaydi (icerik bos, sikistirma yok)
+const zip = (names = ['[Content_Types].xml', 'ppt/presentation.xml']) => {
+  const local = [];
+  const central = [];
+  let offset = 0;
+  for (const n of names) {
+    const name = Buffer.from(n);
+    const h = Buffer.alloc(30);
+    h.writeUInt32LE(0x04034b50, 0);
+    h.writeUInt16LE(name.length, 26);
+    const c = Buffer.alloc(46);
+    c.writeUInt32LE(0x02014b50, 0);
+    c.writeUInt16LE(name.length, 28);
+    c.writeUInt32LE(offset, 42);
+    local.push(h, name);
+    central.push(c, name);
+    offset += 30 + name.length;
+  }
+  const dir = Buffer.concat(central);
+  const end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0);
+  end.writeUInt16LE(names.length, 8);
+  end.writeUInt16LE(names.length, 10);
+  end.writeUInt32LE(dir.length, 12);
+  end.writeUInt32LE(offset, 16);
+  return Buffer.concat([...local, dir, end]);
+};
+const docx = () => zip(['[Content_Types].xml', '_rels/.rels', 'word/document.xml']);
 const ole = () => bytes(0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1, 0, 0);
 
 test('dosya turu icerikten bulunur, uzanti ona gore duzeltilir', () => {
@@ -17,6 +44,8 @@ test('dosya turu icerikten bulunur, uzanti ona gore duzeltilir', () => {
   assert.equal(ReportFile.inspect(bytes(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a), 'a.png').ext, 'png');
   assert.equal(ReportFile.inspect(Buffer.from('RIFF....WEBPVP8 '), 'a.webp').ext, 'webp');
   assert.equal(ReportFile.inspect(zip(), 'sunum.pptx').ext, 'pptx');
+  assert.equal(ReportFile.inspect(docx(), 'odev.docx').ext, 'docx');
+  assert.equal(ReportFile.inspect(zip(['[Content_Types].xml', 'xl/workbook.xml']), 'tablo.xlsx').ext, 'xlsx');
   assert.equal(ReportFile.inspect(ole(), 'eski.doc').ext, 'doc');
 });
 
@@ -25,7 +54,12 @@ test('izin verilmeyen turler reddedilir', () => {
   no(Buffer.from('<html><script>alert(1)</script>'), 'a.html');
   no(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"><script/></svg>'), 'a.svg');
   no(bytes(0x4d, 0x5a, 0x90, 0x00), 'oyun.exe');
-  no(zip('virus.js'), 'sunum.docx'); // Office olmayan zip
+  no(zip(['virus.js']), 'sunum.docx'); // Office olmayan zip
+  no(zip(['[Content_Types].xml', 'word/document.xml']), 'tablo.xlsx'); // ici Word, adi Excel
+  no(zip(['[Content_Types].xml', 'word/document.xml', 'word/ek.exe']), 'odev.docx'); // icinde calistirilabilir dosya
+  // Office'in tur listesi yalnizca metin olarak geciyor, dizinde yok
+  no(Buffer.concat([bytes(0x50, 0x4b, 0x03, 0x04), Buffer.from('evil.exe MZ [Content_Types].xml word/')]), 'rapor.docx');
+  no(docx().subarray(0, 40), 'yarim.docx'); // dizini olmayan, kesilmis zip
   no(zip(), 'arsiv.zip'); // zip uzantisi kabul edilmez
   no(ole(), 'eski.msi');
   assert.throws(() => ReportFile.inspect(Buffer.alloc(0), 'a.pdf'), /boş/);
@@ -36,6 +70,9 @@ test('dosya adi temizlenir ve kisaltilir, uzanti korunur', () => {
   const pdf = Buffer.from('%PDF-1.4');
   assert.equal(ReportFile.inspect(pdf, '../../etc/x\u0000\u0007"y".pdf').name, 'xy.pdf');
   assert.equal(ReportFile.inspect(pdf, '').name, 'dosya.pdf');
+  // Yon degistiren ve gorunmez karakterler atilir: "odev<RLO>fdp.exe" ters okunup yaniltmasin
+  assert.equal(ReportFile.inspect(pdf, 'odev\u202efdp.exe').name, 'odevfdp.exe.pdf');
+  assert.equal(ReportFile.inspect(pdf, 'a\u200bb\u2066c\u200fd.pdf').name, 'abcd.pdf');
   const long = ReportFile.inspect(pdf, `${'ç'.repeat(300)}.pdf`).name;
   assert.equal(long.length, 120);
   assert.match(long, /\.pdf$/);
