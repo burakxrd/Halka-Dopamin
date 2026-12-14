@@ -1,7 +1,8 @@
 import { User } from '../../domain/User.js';
 import { UnauthorizedError } from '../../domain/errors.js';
 
-export const makeLogin = ({ users, hasher, tokens }) => {
+// Sifre dogruysa oturum degil ikinci adim bileti doner (bkz. twoFactor.js)
+export const makeLogin = ({ users, hasher, twoFactor }) => {
   // Hesap yoksa ya da sifresi yoksa (yalnizca Apple ile acilmis) da ayni pahali karsilastirma yapilir:
   // cevap suresi e-postanin kayitli olup olmadigini ele vermesin. Sahte ozet acilista bir kez uretilir.
   const dummy = hasher.hash('halka-sahte-sifre-ozeti');
@@ -11,6 +12,6 @@ export const makeLogin = ({ users, hasher, tokens }) => {
     const hash = user?.passwordHash ?? (await dummy);
     const match = await hasher.compare(String(password ?? ''), hash);
     if (!match || !user?.passwordHash) throw UnauthorizedError('E-posta ya da şifre hatalı.');
-    return { token: tokens.sign(user.id, user.tokenVersion), user: user.toPublic() };
+    return twoFactor.begin(user);
   };
 };

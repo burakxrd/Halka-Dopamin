@@ -149,6 +149,11 @@ export const profileApi = {
   exportData: () => request('/profile/export'),
   // Sifresi olmayan (yalnizca Apple) hesap: silme ya da ilk sifre icin e-postaya onay kodu
   sendCode: (purpose) => post('/profile/code', { purpose }),
+  // Dogrulama uygulamasi (iki adimli giris)
+  twoFactor: () => request('/profile/2fa'),
+  startTotp: () => post('/profile/2fa/totp'),
+  confirmTotp: (code) => post('/profile/2fa/totp/confirm', { code }),
+  removeTotp: (code) => request('/profile/2fa/totp', { method: 'DELETE', body: { code } }),
   // Sifresi olan hesap sifresiyle, yalnizca Apple hesabi e-postaya gelen kodla onaylar
   remove: ({ password, code }) => request('/profile', { method: 'DELETE', body: { password, code } }),
 };
@@ -195,7 +200,10 @@ export const cravingApi = {
 };
 
 export const authApi = {
+  // Sifre dogruysa { twoFactor: { ticket, methods, email } } doner; oturum verify2fa ile acilir
   login: (body) => post('/auth/login', body),
+  verify2fa: (body) => post('/auth/2fa', body),
+  send2faEmail: (ticket) => post('/auth/2fa/email', { ticket }),
   register: (body) => post('/auth/register', body),
   me: () => request('/auth/me'),
   logout: () => post('/auth/logout'),

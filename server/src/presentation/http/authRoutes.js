@@ -11,7 +11,13 @@ export const makeAuthRoutes = ({ useCases, requireAuth, appleConfig, limit = (_q
   r.post('/apple', limit, async (req, res) => res.json(await useCases.appleSignIn(req.body)));
 
   r.post('/register', limit, async (req, res) => res.status(201).json(await useCases.register(req.body)));
+  // Sifre dogruysa oturum degil ikinci adim bileti doner; oturum /2fa ile acilir
   r.post('/login', limit, loginEmail, async (req, res) => res.json(await useCases.login(req.body)));
+  r.post('/2fa', limit, async (req, res) => res.json(await useCases.twoFactor.verify(req.body)));
+  r.post('/2fa/email', limit, async (req, res) => {
+    await useCases.twoFactor.sendEmail(req.body);
+    res.json({ ok: true });
+  });
   // Cikis: sunucuda oturum kapanir (oturum surumu artar). Istemci anahtari ayrica kendisi siler.
   r.post('/logout', requireAuth, logoutLimit, async (req, res) => {
     await useCases.logout(req.userId);

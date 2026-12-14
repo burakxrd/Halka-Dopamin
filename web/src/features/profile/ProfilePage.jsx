@@ -9,6 +9,8 @@ import { play } from '../../core/sound.js';
 import { Sf } from '../../ui/sf.jsx';
 import { PhotoCropper, PhotoViewer } from '../../ui/photo.jsx';
 import PaletteSheet, { paletteLabel } from '../appearance/PaletteSheet.jsx';
+import { EmailCodeField, codeReady } from './EmailCodeField.jsx';
+import TwoFactorSheet from './TwoFactorSheet.jsx';
 
 const THEMES = [
   { id: 'system', label: 'Sistemle aynı' },
@@ -116,33 +118,6 @@ function NameSheet({ onClose, onSaved }) {
   );
 }
 
-// Yalnizca Apple ile acilan hesap: e-postaya onay kodu gonderir ve kodu alir
-function EmailCodeField({ purpose, value, onChange, onError }) {
-  const [sent, setSent] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const send = async () => {
-    setBusy(true);
-    onError('');
-    try {
-      await profileApi.sendCode(purpose);
-      setSent(true);
-    } catch (e) {
-      onError(e.message);
-    }
-    setBusy(false);
-  };
-  return (
-    <>
-      <div className="sub">{sent ? 'E-postana 6 haneli bir kod gönderdik. Kod 10 dakika geçerli.' : 'Onaylamak için e-postana bir kod göndereceğiz.'}</div>
-      {sent && <Field label="E-postadaki kod" inputMode="numeric" autoComplete="one-time-code" maxLength={7} value={value} onChange={onChange} />}
-      <button type="button" className="btn" disabled={busy} onClick={send}>
-        {busy ? 'Gönderiliyor…' : sent ? 'Kodu yeniden gönder' : 'Kodu gönder'}
-      </button>
-    </>
-  );
-}
-
-const codeReady = (v) => /^\d{6}$/.test(v.replace(/\s+/g, ''));
 
 // Geri alinamaz: sunucu sifreyi (yalnizca Apple hesabinda e-postaya gelen kodu) kontrol eder
 function DeleteSheet({ hasPassword, onClose, onDeleted }) {
@@ -211,12 +186,18 @@ export default function ProfilePage() {
   const { user, logout, updateUser } = useAuth();
   const { prefs, update } = usePrefs();
   const [s, setS] = useState(null);
+  const [totp, setTotp] = useState(null); // dogrulama uygulamasi bagli mi (null: bilinmiyor)
   const [theme, setTheme] = useState(getThemePref);
   const [sheet, setSheet] = useState(null);
   const [toast, toastView] = useToast({ low: true });
 
   useEffect(() => {
     profileApi.summary().then(setS).catch(() => {});
+    // Hata olursa satir "—" gosterir; sheet acilinca durum yine dogru yazar
+    profileApi
+      .twoFactor()
+      .then((r) => setTotp(r.totp))
+      .catch(() => {});
   }, []);
 
   const download = async () => {
@@ -269,6 +250,7 @@ export default function ProfilePage() {
         <Row icon="person" label="Ad" value={user.name} onClick={() => setSheet('name')} />
         <Row icon="envelope" label="E-posta" value={user.email} onClick={() => toast('E-posta değişikliği yakında')} />
         <Row icon="lock" label="Şifre" value={s?.hasPassword === false ? 'Yok' : '••••••••'} onClick={() => setSheet('password')} />
+        <Row icon="shield" label="İki adımlı giriş" value={totp == null ? '—' : totp ? 'E-posta + uygulama' : 'E-posta'} onClick={() => setSheet('2fa')} />
         <Row icon="link" label="Bağlı hesaplar" value={s?.appleLinked ? 'Apple' : 'Yok'} onClick={() => toast(s?.appleLinked ? 'Apple ile bağlı' : 'Bağlı hesap yok')} />
       </div>
 
@@ -350,6 +332,16 @@ export default function ProfilePage() {
             setSheet(null);
             setS((x) => ({ ...x, hasPassword: true }));
             toast('Şifren güncellendi');
+          }}
+        />
+      )}
+      {sheet === '2fa' && (
+        <TwoFactorSheet
+          totp={Boolean(totp)}
+          onClose={() => setSheet(null)}
+          onChanged={(on) => {
+            setTotp(on);
+            toast(on ? 'Doğrulama uygulaması bağlandı' : 'Doğrulama uygulaması kaldırıldı');
           }}
         />
       )}

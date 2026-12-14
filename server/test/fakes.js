@@ -1,5 +1,9 @@
 // Testler icin bellekte calisan port uygulamalari (veritabani gerekmez)
 import { randomUUID } from 'node:crypto';
+import { makeEmailCodeService } from '../src/application/auth/emailCodes.js';
+import { makeTwoFactor } from '../src/application/auth/twoFactor.js';
+import { makeLogin } from '../src/application/auth/login.js';
+import { makeSecretBox } from '../src/infrastructure/security/secretBox.js';
 import { Habit } from '../src/domain/Habit.js';
 import { User } from '../src/domain/User.js';
 import { todayIn } from '../src/domain/dates.js';
@@ -362,4 +366,69 @@ export function makePackages(owners = []) {
       return { result: 'ok', pkg: c.pkg, expiresAt: next };
     },
   };
+}
+
+// Ikinci adim bileti: oturum anahtarindan farkli bicimde (fakeTokens.verify bileti reddeder)
+export const fakeTickets = {
+  sign: (id, v = 0) => `ticket:${id}:${v}`,
+  verify: (t) => {
+    const [kind, userId, v] = String(t ?? '').split(':');
+    return kind === 'ticket' && userId ? { userId, version: Number(v) } : null;
+  },
+};
+
+// PgTwoFactorRepository ile ayni kurallar (users tablosundaki totp_* kolonlari)
+export function makeTotpState() {
+  const rows = new Map();
+  const row = (id) => {
+    if (!rows.has(id)) rows.set(id, { secret: null, pending: null, lastStep: null, failures: 0 });
+    return rows.get(id);
+  };
+  return {
+    rows,
+    async get(id) {
+      return { ...row(id) };
+    },
+    async setPending(id, sealed) {
+      row(id).pending = sealed;
+    },
+    async activate(id, step) {
+      const r = row(id);
+      if (!r.pending) return;
+      Object.assign(r, { secret: r.pending, pending: null, lastStep: step, failures: 0 });
+    },
+    async remove(id) {
+      Object.assign(row(id), { secret: null, pending: null, lastStep: null, failures: 0 });
+    },
+    async useStep(id, step) {
+      const r = row(id);
+      if (r.lastStep !== null && r.lastStep >= step) return false;
+      Object.assign(r, { lastStep: step, failures: 0 });
+      return true;
+    },
+    async recordFailure(id) {
+      return ++row(id).failures;
+    },
+    async resetFailures(id) {
+      row(id).failures = 0;
+    },
+  };
+}
+
+// Giris ve profil icin iki adimli giris bagimliliklari (e-posta kodu servisi, TOTP durumu, bilet, sifreleme)
+export function withTwoFactor(d, { now } = {}) {
+  d.codeSecret ??= 'test-kod-anahtari';
+  d.emailCodeService = makeEmailCodeService(d);
+  d.totpState ??= makeTotpState();
+  d.tickets ??= fakeTickets;
+  d.secretBox ??= makeSecretBox('test-totp');
+  d.twoFactor = makeTwoFactor({ ...d, ...(now && { now }) });
+  return d;
+}
+
+// Sifre + e-postaya gelen kodla tam giris (testlerde): { token, user }
+export async function signIn(d, email, password) {
+  const { twoFactor } = await makeLogin(d)({ email, password });
+  const sent = d.mailer.codes.filter((c) => c.purpose === 'login').at(-1);
+  return d.twoFactor.verify({ ticket: twoFactor.ticket, method: 'email', code: sent.code });
 }

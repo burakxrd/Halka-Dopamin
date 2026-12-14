@@ -22,6 +22,13 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 
 ---
 
+## 2026-12-14 Pazartesi — Burak (İki adımlı giriş)
+
+- Şifreyle her girişte e-postaya 6 haneli bir kod gidiyor; kod girilmeden oturum açılmıyor. Şifre çalınsa bile hesaba girilemiyor.
+- Profil > İki adımlı giriş'ten isteyen bir doğrulama uygulaması (Google Authenticator, 2FAS) bağlayabiliyor. Telefonda "uygulamada aç" düğmesi, bilgisayarda QR kodu var. E-posta yolu her zaman açık.
+- Apple ile girişte kod sorulmuyor. Şifre sıfırlama kodu atlatmıyor.
+- Sıradakine not: giriş ve profil ekranları değişti (`TwoFactorStep.jsx`, `TwoFactorSheet.jsx`).
+
 ## 2026-12-14 Pazartesi — Yiğit (Birden fazla grup)
 
 - Alttaki "Arkadaşlar" sekmesinin adı "Gruplar" oldu. Her grup, Bugün ekranındaki gibi ayrı bir kutu; kutuya dokununca o grubun ekranı açılıyor.

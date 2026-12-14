@@ -90,9 +90,12 @@ Yanlış şifre cevabı değişmiyor; hesap varlığı yine ele verilmiyor. İki
 
 - Giriş: şifreden sonra kod adımı. TOTP varsa "Doğrulama uygulamasındaki kod" ve altında "Kodu e-postama
   gönder". Yoksa "<maskeli e-posta> adresine kod gönderdik" ve "Yeniden gönder" (60 sn sayaçlı).
-- Profil > Güvenlik: "Doğrulama uygulaması: Kapalı/Açık". Bağla → QR + metin anahtarı + kod kutusu.
+- Profil > "İki adımlı giriş": e-posta kodu (her zaman açık) ve doğrulama uygulaması (bağlı/yok).
+  Bağla → "Doğrulama uygulamasında aç" (`otpauth://` bağlantısı) + dokununca kopyalanan anahtar + kod kutusu.
   Kaldır → e-postaya gelen kodla onaylanır.
-- QR için web'e `qrcode` bağımlılığı eklenir. QR'ı elle çizmek yüzlerce satır olurdu.
+- Telefonda kimse kendi ekranındaki QR'ı okuyamaz (Burak): QR yalnızca bilgisayarda gösterilir
+  (Capacitor uygulaması ya da dokunmatik birincil ekran `(pointer: coarse)` değilse).
+- QR için web'e sıfır bağımlılıklı `qrcode-generator` eklenir, yalnızca gerekince yüklenir (ayrı parça).
 - Ekran değişiklikleri Yiğit ve Kaan'ın alanında; PR'da belirtilir.
 
 ## Yayına alma

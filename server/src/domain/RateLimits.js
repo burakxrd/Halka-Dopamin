@@ -27,6 +27,7 @@ export const USER_RATE_LIMITS = Object.freeze({
   passwordConfirm: { windowMs: HOUR, max: 5 },
   logout: { windowMs: HOUR, max: 30 }, // cikis: oturum surumunu artirir
   profileEdit: { windowMs: HOUR, max: 30 }, // ad ve fotograf
+  twoFactor: { windowMs: HOUR, max: 10 }, // dogrulama uygulamasi bagla/onayla/kaldir
 });
 
 // Giris: ayni e-postaya, IP'den bagimsiz, 15 dakikada en fazla bu kadar deneme

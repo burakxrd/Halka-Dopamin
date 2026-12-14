@@ -510,3 +510,14 @@ alter table public.user_packages enable row level security;
 
 -- Yapilacaklardan bitirilen isin metni: paylasimda alinti olarak gorunur (eski ve serbest paylasimlarda bos)
 alter table public.circle_activity_reports add column if not exists todo_text text check (char_length(todo_text) <= 120); -- TODO_MAX
+
+-- Iki adimli giris (2FA). Sifreyle giriste e-posta kodu (amac 'login') her zaman sorulur;
+-- dogrulama uygulamasi (TOTP) isteyene ek yoldur. Anahtarlar sunucu anahtariyla sifreli saklanir (secretBox).
+alter table public.users add column if not exists totp_secret text;     -- etkin anahtar (sifreli)
+alter table public.users add column if not exists totp_pending text;    -- bagla dendi, kodla onaylanmadi (sifreli)
+alter table public.users add column if not exists totp_last_step bigint; -- son kullanilan 30 sn'lik adim: kod tekrar kullanilamaz
+alter table public.users add column if not exists totp_failures smallint not null default 0; -- TOTP_MAX_FAILURES'ta uygulama yolu kapanir
+-- E-posta kodu amaclarina giris ve uygulamayi kaldirma eklenir (EMAIL_CODE_PURPOSES). Veri degismez; kisit yenilenir.
+alter table public.email_codes drop constraint if exists email_codes_purpose_check;
+alter table public.email_codes add constraint email_codes_purpose_check
+  check (purpose in ('delete', 'set-password', 'login', 'totp-off'));

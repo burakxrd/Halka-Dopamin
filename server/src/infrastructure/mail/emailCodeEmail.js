@@ -1,5 +1,12 @@
 // Onay kodu e-postasi (duz metin + HTML)
-const ACTIONS = { delete: 'hesabını silmek', 'set-password': 'hesabına şifre belirlemek' };
+const ACTIONS = {
+  delete: 'hesabını silmek',
+  'set-password': 'hesabına şifre belirlemek',
+  login: 'giriş yapmak',
+  'totp-off': 'doğrulama uygulamasını kaldırmak',
+};
+// Giris kodunu sen istemediysen biri sifreni biliyor demektir
+const WARNINGS = { login: 'Giriş yapmaya çalışan sen değilsen biri şifreni biliyor: hemen şifreni değiştir.' };
 
 export const emailCodeEmail = (code, purpose) => {
   const action = ACTIONS[purpose] ?? 'işlemini onaylamak';
@@ -12,7 +19,7 @@ export const emailCodeEmail = (code, purpose) => {
     code,
     '',
     'Kod 10 dakika geçerlidir.',
-    'Bu isteği sen yapmadıysan bu e-postayı yok say ve şifreni ya da Apple hesabını kontrol et.',
+    WARNINGS[purpose] ?? 'Bu isteği sen yapmadıysan bu e-postayı yok say ve şifreni ya da Apple hesabını kontrol et.',
     '',
     'Halka',
   ].join('\n');
@@ -24,7 +31,7 @@ export const emailCodeEmail = (code, purpose) => {
     <p style="margin:0 0 16px">Halka'da ${action} için onay kodun:</p>
     <p style="margin:0 0 16px;font-size:32px;font-weight:700;letter-spacing:8px">${code}</p>
     <p style="margin:0 0 8px;color:#52525b">Kod 10 dakika geçerlidir.</p>
-    <p style="margin:0;color:#52525b">Bu isteği sen yapmadıysan bu e-postayı yok say ve şifreni ya da Apple hesabını kontrol et.</p>
+    <p style="margin:0;color:#52525b">${WARNINGS[purpose] ?? 'Bu isteği sen yapmadıysan bu e-postayı yok say ve şifreni ya da Apple hesabını kontrol et.'}</p>
   </div>
 </body></html>`;
   return { subject, text, html };
