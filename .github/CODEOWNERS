@@ -15,3 +15,7 @@
 /server/src/presentation/http/requireAuth.js    @burakxrd
 /server/src/presentation/http/rateLimit.js      @burakxrd
 /server/src/presentation/http/authRoutes.js     @burakxrd
+
+# Canli test hesabi (sifreli) ve onu acan betikler
+/secrets/                                       @burakxrd
+/scripts/canli-*                                @burakxrd

@@ -64,6 +64,27 @@ npm run install:all && npm run build && npm start
 
 `main`'e sitede çalışan kodu (`server/`, `web/`, `Dockerfile`) değiştiren bir push gelince GitHub Actions testleri çalıştırır, `Dockerfile` ile tek imaj derler ve `ghcr.io/burakxrd/halka-dopamin:latest` olarak yayınlar. Sunucudaki watchtower yeni imajı bir dakika içinde çekip konteyneri yeniler. Konteyner her açılışta önce `db:migrate` çalıştırır (şema tekrar çalıştırmaya dayanıklı), sonra sunucuyu başlatır.
 
+## Canlıda test hesabı
+
+Canlı sitede bir değişikliği denemek için ortak bir test hesabı var: `claude-test@halka.test`. Hesap herkes gibi iki adımla girer (şifre + doğrulama uygulaması kodu); 2FA'yı atlayan bir yol yok. Şifre ve uygulama anahtarı `secrets/canli-test-hesabi.json.age` dosyasında, [age](https://age-encryption.org) ile şifreli durur. Dosyayı yalnızca `secrets/alicilar.txt` içindeki anahtarların sahipleri açabilir.
+
+Erişim almak (bir kez):
+
+1. `age` kur (`pacman -S age`, `brew install age`, `apt install age`).
+2. Anahtar üret: `age-keygen -o ~/.config/age/halka.key` (bu dosya sende kalır, kimseyle paylaşma).
+3. Ekrana yazılan açık anahtarı (`age1...`) Burak'a gönder. Burak onu `secrets/alicilar.txt` dosyasına ekler, `scripts/canli-alicilar.sh` ile dosyayı yeniden şifreler ve PR açar.
+
+Giriş:
+
+```bash
+scripts/canli-giris.sh
+curl -H "Authorization: Bearer $(cat ~/.cache/halka/canli-token)" https://halka.aegis.net.tr/api/auth/me
+```
+
+Betik oturum anahtarını `~/.cache/halka/canli-token` dosyasına yazar (30 gün geçerli) ve şifreyi ya da anahtarı ekrana basmaz. Tarayıcıda denemek için anahtarı sitede `localStorage` içindeki `halka.token` değerine koy. Aynı 30 saniye içinde ikinci girişte betik bir sonraki kodu bekler.
+
+Kurallar: Hesapla yalnızca kendi verisini oluşturup sil; başkalarının grubuna katılma, kimseye dürtme ya da davet gönderme. Hesabın şifresini, 2FA'sını ya da e-postasını değiştirme. Ekip ayrılırsa ya da bir anahtar sızarsa Burak hesabı yeniden kurar ve dosyayı yeniden şifreler.
+
 ## Telefon uygulamaları (Capacitor)
 
 ```bash
