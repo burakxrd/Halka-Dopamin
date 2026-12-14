@@ -69,14 +69,14 @@ export const makeActivityUseCases = ({ circles, activities, prefs, push, timezon
   };
   const logPushError = (err) => console.error('Proje bildirimi:', err.message);
 
-  const summarize = (a, { stats, todos }, members, userId) => ({
+  const summarize = (a, stats, members, userId) => ({
     id: a.id,
     title: a.title,
     description: a.description,
     endsOn: a.endsOn,
     status: a.status,
     canManage: canManage(a, userId, members),
-    progress: Activity.progress(todos, stats.reduce((s, x) => s + x.count, 0)),
+    progress: Activity.progress(stats, today()),
   });
 
   return {
@@ -85,11 +85,9 @@ export const makeActivityUseCases = ({ circles, activities, prefs, push, timezon
       const m = await requireMembership(userId);
       const [list, members] = await Promise.all([activities.list(m.circleId), circles.members(m.circleId)]);
       const ids = list.map((a) => a.id);
-      const [stats, todos] = ids.length ? await Promise.all([activities.stats(ids), activities.todoCounts(ids)]) : [[], []];
+      const stats = ids.length ? await activities.stats(ids) : [];
       return {
-        activities: list.map((a) =>
-          summarize(a, { stats: stats.filter((s) => s.activityId === a.id), todos: todos.find((t) => t.activityId === a.id) }, members, userId),
-        ),
+        activities: list.map((a) => summarize(a, stats.filter((s) => s.activityId === a.id), members, userId)),
         maxActive: ACTIVITY_MAX_ACTIVE,
       };
     },
@@ -105,18 +103,17 @@ export const makeActivityUseCases = ({ circles, activities, prefs, push, timezon
     // Proje sayfasi: tanim, roller, yapilacaklar, paylasimlar
     async get(userId, id) {
       const { m, a } = await load(userId, id);
-      const [members, stats, roles, reports, todos, counts] = await Promise.all([
+      const [members, stats, roles, reports, todos] = await Promise.all([
         circles.members(m.circleId),
         activities.stats([a.id]),
         activities.roles(a.id),
         activities.reports(a.id),
         activities.todos(a.id),
-        activities.todoCounts([a.id]),
       ]);
       const names = new Map(members.map((p) => [p.userId, firstName(p.name)]));
       const manages = canManage(a, userId, members);
       return {
-        ...summarize(a, { stats, todos: counts[0] }, members, userId),
+        ...summarize(a, stats, members, userId),
         // Uyeler ve rolleri. Alanin adi eski: guncelleme aninda acik kalan sayfalar bozulmasin
         tasks: members.map((p) => {
           const s = stats.find((x) => x.userId === p.userId);

@@ -24,6 +24,7 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 
 ## 2026-12-14 Pazartesi — Yiğit
 
+- Ortak projelerde ilerleme çubuğu ve "0 / 1 iş bitti" yazısı kalktı. Yerine tek satırlık özet geldi: "19 paylaşım · Son paylaşım: Bugün". Bugün ve Arkadaşlar ekranındaki proje kartlarında da aynısı yazıyor. Açık iş sayısı artık Yapılacaklar başlığının yanında.
 - Ortak projede bir işi kimin yapacağını artık isim rozetine dokunarak seçiyorsun; "Değiştir" yazısı kalktı. Boştaki işte rozet "Ata" yazıyor, "Üstlen" yanında duruyor.
 - Ortak projede kendi paylaşımındaki "Düzenle" ve "Sil" artık "⋯" düğmesinin altında. Yeni fikir yazma kutusu da Yapılacaklar listesinden ayrıldı; liste boşsa bunu söylüyor.
 - Sayılı alışkanlıklarda (tekrar, dakika gibi) hedef dolduktan sonra da saymaya devam edebiliyorsun: 30 / 20, 35 / 20 gibi. Önceden tekrar dokununca sıfırlanıyordu. Ertesi gün yine 0'dan başlıyor. Yanlış dokunduysan "Geri al", sıfırlamak için alışkanlığa uzun basıp "Sıfırla". Uzun basınca artık bütün seçenekler açılıyor, miktarı elle yazmak da orada.
