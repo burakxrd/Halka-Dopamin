@@ -52,7 +52,11 @@ npm run install:all && npm run build && npm start
 
 `.env` içinde şunları ayarla:
 - `APP_URL`: sitenin gerçek adresi (şifre sıfırlama e-postasındaki bağlantı için).
-- `TRUST_PROXY=1`: Render, Railway, Fly ya da Nginx gibi bir vekilin arkasındaysan. Böylece giriş denemesi sınırlaması gerçek IP'yi görür.
+- `TRUST_PROXY`: sunucunun önündeki vekil sayısı. Giriş, kayıt ve kod denemesi sınırları `req.ip`'ye dayanır; yanlış ayarda ya herkes tek kişi sayılır (biri herkesin girişini kilitler) ya da sahte `X-Forwarded-For` ile sınır aşılır.
+  - Render, Railway, Fly ya da tek Nginx: `1`.
+  - Cloudflare → Nginx → uygulama: Nginx'te `set_real_ip_from <Cloudflare IP aralıkları>; real_ip_header CF-Connecting-IP;` ve `proxy_set_header X-Forwarded-For $remote_addr;` (ekleme değil, üzerine yazma), uygulamada `1`. Sunucu Cloudflare'i atlayarak doğrudan erişilebiliyorsa bu ayar şarttır; yoksa başlık taklit edilir.
+  - `true` kullanma: en soldaki, istemcinin yazdığı adrese güvenir.
+  - Vekilden gelen istek yerel bir IP ile görünürse sunucu loglara `UYARI: vekilden gelen istegin IP'si ...` yazar.
 - `SMTP_*`: boşsa geliştirmede şifre sıfırlama bağlantısı ve onay kodları sunucu konsoluna yazılır. Canlıda (`NODE_ENV=production`) yazılmaz, e-posta hiç gitmez; canlıda SMTP gerekir.
 - Veritabanı sertifikası: Supabase > Project Settings > Database > SSL Configuration > **Download certificate** ile indirilen dosya `server/src/infrastructure/db/supabase-ca.crt` adıyla konunca (herkese açık bir sertifika, gizli değil) bağlantının sertifikası doğrulanır. Dosya yoksa bağlantı şifreli ama doğrulanmaz, açılışta uyarı çıkar. Dosyayı eklemeden önce yerelde `npm run dev:server` ile `/api/health?db=1` cevabının `"db":true` olduğunu dene. `.env`'de `DB_SSL_CA` ile de verilebilir (dosya yolu ya da sertifikanın kendisi).
 
