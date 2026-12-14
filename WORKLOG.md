@@ -22,6 +22,11 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 
 ---
 
+## 2026-12-14 Pazartesi — Yiğit
+
+- Sayılı alışkanlıklarda (tekrar, dakika gibi) hedef dolduktan sonra da saymaya devam edebiliyorsun: 30 / 20, 35 / 20 gibi. Önceden tekrar dokununca sıfırlanıyordu. Ertesi gün yine 0'dan başlıyor. Yanlış dokunduysan "Geri al", sıfırlamak için alışkanlığa uzun basıp "Sıfırla". Uzun basınca artık bütün seçenekler açılıyor, miktarı elle yazmak da orada.
+- Alışkanlık seçenekleri artık ekranın altından açılıyor. Önceden alttaki kutuların arkasında kalabiliyordu, "Sıfırla" ve "Arşivle"ye basılamıyordu.
+
 ## 2026-12-12 Cumartesi — Yiğit
 
 - Arkadaşların profil fotoğrafları artık Bugün ekranındaki Çember kutusunda ve ortak proje ekranında da (herkesin görevi ve paylaşımlar) görünüyor. Fotoğrafı olmayanlarda eskisi gibi baş harf çıkıyor.
