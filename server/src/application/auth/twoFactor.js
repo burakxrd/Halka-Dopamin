@@ -66,7 +66,7 @@ export const makeTwoFactor = ({ users, totpState, emailCodeService, tickets, tok
           throw ValidationError('Kod hatalı. Uygulamadaki güncel kodu yaz.');
         }
       } else if (method === 'email') {
-        if (!(await emailCodeService.consume(user.id, 'login', code))) throw ValidationError('Kod hatalı ya da süresi dolmuş. Yeni kod iste.');
+        if (!(await emailCodeService.consume(user.id, 'login', code))) throw ValidationError('Kod hatalı ya da süresi dolmuş. Tekrar dene ya da yeni kod iste.');
         await totpState.resetFailures(user.id); // sahibi girdi: uygulama yolu yeniden acilir
       } else {
         throw ValidationError('Geçersiz istek.');

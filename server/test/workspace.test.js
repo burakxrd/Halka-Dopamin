@@ -279,8 +279,8 @@ test('yapilacaklar: baska grup dokunamaz, yalnizca ekleyen ya da yoneten siler, 
   const { id: other } = await uc.create('a', { title: 'Başka proje', description: DESC });
   const { id: t1 } = await uc.addTodo('b', id, { text: 'Afiş tasarla' });
   const { id: t2 } = await uc.addTodo('b', id, { text: 'Yer bul' });
-  await assert.rejects(uc.addTodo('x', id, { text: 'Sızma' }), bad);
-  await assert.rejects(uc.removeTodo('x', id, t1), bad);
+  await assert.rejects(uc.addTodo('x', id, { text: 'Sızma' }), code('NOT_FOUND'));
+  await assert.rejects(uc.removeTodo('x', id, t1), code('NOT_FOUND'));
   await assert.rejects(uc.removeTodo('c', id, t1), bad);
   await assert.rejects(uc.removeTodo('b', other, t1), code('NOT_FOUND')); // madde bu projenin degil
   await assert.rejects(uc.report('b', other, { note: 'Tamam', todoId: t1 }), code('NOT_FOUND'));
@@ -312,7 +312,7 @@ test('roller: herkes baskasina rol verebilir; verilen kisiye bir kez bildirilir'
   assert.equal((await uc.get('a', id)).tasks.find((t) => t.id === 'c').role, null);
 
   await assert.rejects(uc.setRole('a', id, 'x', { role: 'Tasarım' }), bad); // grupta degil
-  await assert.rejects(uc.setRole('x', id, 'a', { role: 'Tasarım' }), bad);
+  await assert.rejects(uc.setRole('x', id, 'a', { role: 'Tasarım' }), code('NOT_FOUND'));
   await uc.update('a', id, { status: 'done' });
   await assert.rejects(uc.setRole('a', id, 'a', { role: 'Tasarım' }), bad);
 });
@@ -355,7 +355,7 @@ test('yapilacaklar: atama yetkisi, ayrilan kisi ve kapali bildirim', async () =>
   const { id } = await uc.create('a', { title: 'Geri dönüşüm haritası', description: DESC });
   const { id: other } = await uc.create('a', { title: 'Başka proje', description: DESC });
   const { id: tid } = await uc.addTodo('a', id, { text: 'Afiş tasarla' });
-  await assert.rejects(uc.assignTodo('x', id, tid, { from: null, to: 'a' }), bad);
+  await assert.rejects(uc.assignTodo('x', id, tid, { from: null, to: 'a' }), code('NOT_FOUND'));
   await assert.rejects(uc.assignTodo('a', id, tid, { from: null, to: 'x' }), bad);
   await assert.rejects(uc.assignTodo('a', id, tid, {}), bad); // kime verildigi belli degil
   await assert.rejects(uc.assignTodo('a', other, tid, { from: null, to: 'b' }), code('NOT_FOUND'));
@@ -422,12 +422,12 @@ test('ortak proje: bildirim hatasi paylasimi ve diger uyelerin bildirimini bozma
 test('ortak proje: baska grup goremez, yalnizca acan yonetir, kendi paylasimini siler', async () => {
   const { uc, activities } = workspace();
   const { id } = await uc.create('a', { title: 'Taşınma hazırlığı', description: 'Ayın sonunda taşınıyoruz; kutuları, nakliyeyi ve temizliği paylaşalım.' });
-  await assert.rejects(uc.get('x', id), bad);
-  await assert.rejects(uc.report('x', id, { note: 'Kutuları topladım' }), bad);
-  await assert.rejects(uc.remove('x', id), bad);
+  await assert.rejects(uc.get('x', id), code('NOT_FOUND'));
+  await assert.rejects(uc.report('x', id, { note: 'Kutuları topladım' }), code('NOT_FOUND'));
+  await assert.rejects(uc.remove('x', id), code('NOT_FOUND'));
 
   const { id: rid } = await uc.report('b', id, { note: 'Kutuları topladım' });
-  await assert.rejects(uc.removeReport('c', id, rid), bad); // baskasinin paylasimi
+  await assert.rejects(uc.removeReport('c', id, rid), code('NOT_FOUND')); // baskasinin paylasimi
   await uc.removeReport('b', id, rid);
   assert.equal(activities.allReports.length, 0);
 
@@ -539,8 +539,8 @@ test('ortak proje: paylasima istege bagli fotograf', async () => {
   assert.deepEqual(d.reports.map((r) => r.hasPhoto).sort(), [false, true]);
   assert.equal(d.reports.some((r) => 'photo' in r), false); // fotograf listeyle gelmez, ayri yuklenir
   assert.equal((await uc.photo('c', id, rid)).photo, PHOTO);
-  await assert.rejects(uc.photo('x', id, rid), bad); // grupta olmayan goremez
-  await assert.rejects(uc.photo('c', id, 'yok'), bad);
+  await assert.rejects(uc.photo('x', id, rid), code('NOT_FOUND')); // grupta olmayan goremez
+  await assert.rejects(uc.photo('c', id, 'yok'), code('NOT_FOUND'));
 });
 
 test('ortak proje: paylasimi yalnizca sahibi duzenler; fotograf verilmezse oldugu gibi kalir', async () => {
@@ -560,7 +560,7 @@ test('ortak proje: paylasimi yalnizca sahibi duzenler; fotograf verilmezse oldug
   await assert.rejects(uc.editReport('b', id, rid, { note: 'Tamam', photo: 'https://ornek.com/a.jpg' }), bad);
   await assert.rejects(uc.editReport('a', id, rid, { note: 'Başkası' }), code('NOT_FOUND')); // projeyi acan bile duzenleyemez
   await assert.rejects(uc.editReport('b', other, rid, { note: 'Başka proje' }), code('NOT_FOUND'));
-  await assert.rejects(uc.editReport('x', id, rid, { note: 'Sızma' }), bad);
+  await assert.rejects(uc.editReport('x', id, rid, { note: 'Sızma' }), code('NOT_FOUND'));
   assert.equal((await uc.get('a', id)).reports[0].note, 'Fideleri diktim');
 
   await uc.update('a', id, { status: 'done' }); // biten projede de yazim hatasi duzeltilebilir (silme gibi)
@@ -590,7 +590,7 @@ test('ortak proje: bilgilerini herkes duzenler; bitirme, yeniden acma ve silme a
   assert.deepEqual([d.title, d.description], ['Pil haritası', yeni]);
 
   await assert.rejects(uc.update('b', id, { description: 'kısa' }), bad);
-  await assert.rejects(uc.update('x', id, { title: 'Sızma' }), bad); // baska grup
+  await assert.rejects(uc.update('x', id, { title: 'Sızma' }), code('NOT_FOUND')); // baska grup
   await assert.rejects(uc.update('b', id, { title: 'Araya sızan', status: 'done' }), bad); // durumla gelirse hicbiri yazilmaz
   await assert.rejects(uc.remove('b', id), bad);
   d = await uc.get('a', id);
@@ -642,7 +642,7 @@ test('sinif dersi: yalnizca ogretmen acar; ogrenci kendi sinifinin derslerini go
   assert.equal((await uc.list('t', { classId: 'k1' })).activities[0].canManage, true);
   assert.equal((await uc.list('s1')).activities.length, 0); // arkadas grubunun projeleri ayri
   await assert.rejects(uc.list('z', { classId: 'k1' }), code('NOT_FOUND'));
-  await assert.rejects(uc.get('z', id), bad); // baska sinifin dersi "yok" sayilir
+  await assert.rejects(uc.get('z', id), code('NOT_FOUND')); // baska sinifin dersi "yok" sayilir
   assert.equal((await uc.get('s1', id)).isClass, true);
   assert.equal((await uc.get('s1', id)).classId, 'k1'); // ders sayfasindan sinifa donus
 
@@ -707,7 +707,7 @@ test('odev: ogrenci yalnizca kendi ve ogretmenin paylasimlarini gorur', async ()
   assert.deepEqual((await uc.get('s2', id)).tasks.map((x) => x.id).sort(), ['s2', 't']);
 
   // Baska ogrencinin fotografi acilmaz; ogretmen acar
-  await assert.rejects(uc.photo('s2', id, r1), bad);
+  await assert.rejects(uc.photo('s2', id, r1), code('NOT_FOUND'));
   assert.equal((await uc.photo('t', id, r1)).photo, PHOTO);
   assert.equal((await uc.photo('s1', id, r1)).photo, PHOTO);
 });
@@ -753,7 +753,7 @@ test('grup gizliligi: ekipte (shareReports acik) uye herkesin teslimini ve fotog
   assert.equal(d.shareReports, false);
   assert.deepEqual(d.reports.map((r) => r.userId), []);
   assert.deepEqual(d.tasks.map((x) => x.id).sort(), ['s1', 't']);
-  await assert.rejects(uc.photo('s1', id, rid), code('VALIDATION'));
+  await assert.rejects(uc.photo('s1', id, rid), code('NOT_FOUND'));
 
   classes.allClasses[0].shareReports = true;
   d = await uc.get('s1', id);
@@ -806,7 +806,7 @@ test('dosya: kendi paylasimina eklenir, gruptaki herkes indirir, baskasi goremez
   const { url } = await uc.fileUrl('a', id, rid, f.id);
   assert.match(url, /download=harita\.pdf$/);
 
-  await assert.rejects(uc.fileUrl('x', id, rid, f.id), bad); // baska grubun uyesi
+  await assert.rejects(uc.fileUrl('x', id, rid, f.id), code('NOT_FOUND')); // baska grubun uyesi
   await assert.rejects(uc.addFile('a', id, rid, { name: 'x.pdf', bytes: PDF() }), code('NOT_FOUND')); // baskasinin paylasimi
   await assert.rejects(uc.removeFile('a', id, rid, f.id), code('NOT_FOUND'));
   await assert.rejects(uc.addFile('b', id, rid, { name: 'site.html', bytes: Buffer.from('<html><script>') }), bad);
@@ -854,10 +854,10 @@ test('dosya: gizli sinifta ogrenci baska ogrencinin teslim dosyasini acamaz, ogr
   const { id: tid } = await uc.addTodo('t', id, { text: 'Sayfa 12' });
   const { id: rid } = await uc.report('s1', id, { note: 'Ödevim ekte', todoId: tid });
   const f = await uc.addFile('s1', id, rid, { name: 'odev.pdf', bytes: PDF() });
-  await assert.rejects(uc.fileUrl('s2', id, rid, f.id), bad);
+  await assert.rejects(uc.fileUrl('s2', id, rid, f.id), code('NOT_FOUND'));
   assert.equal((await uc.get('s2', id)).reports.length, 0);
   assert.match((await uc.fileUrl('t', id, rid, f.id)).url, /odev\.pdf/);
-  await assert.rejects(uc.fileUrl('z', id, rid, f.id), bad); // baska sinifin ogretmeni
+  await assert.rejects(uc.fileUrl('z', id, rid, f.id), code('NOT_FOUND')); // baska sinifin ogretmeni
 });
 
 // ---- Odev takibi: gec teslim ve hatirlatma ----
@@ -897,7 +897,7 @@ test('odev takibi: yonetici yalnizca teslim etmeyenlere hatirlatir; ayni odev gu
 
   await assert.rejects(uc.remind('t', id, tid), code('CONFLICT')); // ayni gun ikinci kez
   await assert.rejects(uc.remind('t', id, 'yok'), code('NOT_FOUND'));
-  await assert.rejects(uc.remind('z', id, tid), bad); // baska sinifin ogretmeni
+  await assert.rejects(uc.remind('z', id, tid), code('NOT_FOUND')); // baska sinifin ogretmeni
 });
 
 test('odev takibi: herkes teslim ettiyse hatirlatma bildirimsiz biter', async () => {

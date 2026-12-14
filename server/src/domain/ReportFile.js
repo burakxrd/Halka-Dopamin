@@ -30,7 +30,8 @@ const UNSUPPORTED = 'Bu dosya türü desteklenmiyor. PDF, fotoğraf ya da Word, 
 
 // Ad: yol ve kontrol karakterleri atilir, uzunluk sinirlanir; bossa "dosya"
 // eslint-disable-next-line no-control-regex -- kontrol karakterlerini atmak icin bilerek
-const BAD_CHARS = /[\u0000-\u001f\u007f"<>|*?:]/g;
+// Yon degistiren ve gorunmez Unicode karakterleri de (U+200B-200F, U+202A-202E, U+2066-2069): ad ters okunup yaniltmasin
+const BAD_CHARS = /[\u0000-\u001f\u007f"<>|*?:\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g;
 const cleanName = (name) => {
   const base = String(name ?? '')
     .split(/[\\/]/)
@@ -45,6 +46,44 @@ const cleanName = (name) => {
 const fit = (name, ext) => {
   const stem = name.slice(0, name.length - (extOf(name) ? extOf(name).length + 1 : 0)) || 'dosya';
   return `${stem.slice(0, FILE_NAME_MAX - ext.length - 1).trim()}.${ext}`;
+};
+
+// Zip'in merkezi dizinindeki dosya adlari; dizin okunamazsa null. Dizin sonu kaydi dosyanin son 64 KB'indadir.
+const zipNames = (b) => {
+  const from = Math.max(0, b.length - 22 - 0xffff);
+  let end = -1;
+  for (let i = b.length - 22; i >= from; i--) {
+    if (b.readUInt32LE(i) === 0x06054b50) {
+      end = i;
+      break;
+    }
+  }
+  if (end < 0) return null;
+  const count = b.readUInt16LE(end + 10);
+  let p = b.readUInt32LE(end + 16);
+  const names = [];
+  for (let k = 0; k < count; k++) {
+    if (p + 46 > end || b.readUInt32LE(p) !== 0x02014b50) return null;
+    const len = b.readUInt16LE(p + 28);
+    const skip = 46 + len + b.readUInt16LE(p + 30) + b.readUInt16LE(p + 32);
+    if (p + skip > end) return null;
+    names.push(b.toString('utf8', p + 46, p + 46 + len));
+    p += skip;
+  }
+  return names;
+};
+
+// Office belgesi: tur listesi var, belgenin kendi klasoru var, icinde calistirilabilir dosya yok
+const OFFICE_DIR = { docx: 'word/', xlsx: 'xl/', pptx: 'ppt/' };
+const RUNNABLE = /\.(exe|dll|com|scr|bat|cmd|ps1|vbs|vbe|js|jse|wsf|hta|msi|jar|sh|lnk|app)$/i;
+const isOffice = (b, ext) => {
+  const names = zipNames(b);
+  return Boolean(
+    names &&
+      names.includes('[Content_Types].xml') &&
+      names.some((n) => n.startsWith(OFFICE_DIR[ext])) &&
+      !names.some((n) => RUNNABLE.test(n)),
+  );
 };
 
 export const ReportFile = {
@@ -62,7 +101,7 @@ export const ReportFile = {
     else if (starts(bytes, [0x52, 0x49, 0x46, 0x46]) && starts(bytes, [0x57, 0x45, 0x42, 0x50], 8)) ext = 'webp';
     else if (starts(bytes, [0x50, 0x4b, 0x03, 0x04])) {
       // docx/xlsx/pptx birer zip; icinde Office'in tur listesi olmayan zip kabul edilmez
-      if (['docx', 'xlsx', 'pptx'].includes(given) && bytes.includes('[Content_Types].xml')) ext = given;
+      if (['docx', 'xlsx', 'pptx'].includes(given) && isOffice(bytes, given)) ext = given;
     } else if (starts(bytes, [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1])) {
       if (['doc', 'xls', 'ppt'].includes(given)) ext = given;
     }

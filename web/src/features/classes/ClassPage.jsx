@@ -62,10 +62,15 @@ export default function ClassPage() {
   const showMembers = manager || c?.shareReports;
   const badge = (m) => (m.owner ? 'Kurucu' : m.role === 'teacher' ? w.manager : null);
   // Yoneticiye uyenin gorev ozeti: "4/6 teslim · 1 geç · 1 kaçırdı" (kacirilan: teslim gunu gecip yapilmayan)
+  // Gec amber, kacirilan kirmizi; teslim sayisi notr kalir
   const progressText = (p) =>
-    p && p.total > 0
-      ? [`${p.submitted}/${p.total} teslim`, p.late > 0 && `${p.late} geç`, p.missed > 0 && `${p.missed} kaçırdı`].filter(Boolean).join(' · ')
-      : null;
+    p && p.total > 0 ? (
+      <>
+        {p.submitted}/{p.total} teslim
+        {p.late > 0 && <span className="late-text"> · {p.late} geç</span>}
+        {p.missed > 0 && <span className="miss-text"> · {p.missed} kaçırdı</span>}
+      </>
+    ) : null;
 
   return (
     <Screen>
@@ -139,7 +144,7 @@ export default function ClassPage() {
                           {m.name}
                           {badge(m) && <span className="small"> · {badge(m)}</span>}
                           {progressText(m.progress) && (
-                            <span className="small" style={{ display: 'block', color: m.progress.missed > 0 ? 'var(--red)' : undefined }}>
+                            <span className="small" style={{ display: 'block' }}>
                               {progressText(m.progress)}
                             </span>
                           )}

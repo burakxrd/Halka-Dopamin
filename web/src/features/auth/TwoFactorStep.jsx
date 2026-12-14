@@ -76,7 +76,7 @@ export default function TwoFactorStep({ step, onBack }) {
           {wait > 0 ? `Kodu yeniden gönder (${wait} sn)` : 'Kodu yeniden gönder'}
         </button>
       )}
-      <button type="button" className="link" style={{ minHeight: 36 }} onClick={onBack}>
+      <button type="button" className="link" style={{ minHeight: 44 }} onClick={onBack}>
         Başka bir hesapla giriş yap
       </button>
     </form>

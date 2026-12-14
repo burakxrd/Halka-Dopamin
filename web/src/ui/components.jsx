@@ -141,7 +141,8 @@ export const Skeleton = ({ height = 72, count = 1 }) =>
 // Sayfanin en ust katmaninda cizilir (portal): cam kartlar kendi katmanini olusturdugu icin
 // kartin icinde acilan pencere alt menunun ya da baska kartlarin altinda kalmasin.
 // dim={false}: arka karartilmaz ve sayfa kullanilabilir kalir (degisiklik ustte canli gorulsun)
-export function Sheet({ title, action = 'Bitti', onClose, children, dim = true }) {
+// onAction: ust sagdaki dugme kapatmak yerine baska is yapacaksa (or. "Geri"); arka plana dokunmak yine kapatir
+export function Sheet({ title, action = 'Bitti', onClose, onAction, children, dim = true }) {
   return createPortal(
     <div className={`sheet-layer ${dim ? '' : 'no-dim'}`}>
       {dim && <button className="sheet-scrim" aria-label="Kapat" onClick={onClose} />}
@@ -149,7 +150,7 @@ export function Sheet({ title, action = 'Bitti', onClose, children, dim = true }
         <div className="grabber" />
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{ fontSize: 20, fontWeight: 600 }}>{title}</div>
-          <button className="nav-btn" style={{ fontWeight: 600 }} onClick={onClose}>
+          <button className="nav-btn" style={{ fontWeight: 600 }} onClick={onAction ?? onClose}>
             {action}
           </button>
         </div>

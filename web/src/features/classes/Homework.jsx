@@ -64,7 +64,7 @@ export default function Homework({ a, onAdd, onSubmit, onRemove, onRemind }) {
                     {teacher && (
                       <button className="nav-btn" aria-haspopup="dialog" onClick={() => setWho(t)}>
                         {t.submittedBy.length}/{students.length} teslim
-                        {t.lateBy?.length > 0 && <span style={{ color: 'var(--red)' }}> · {t.lateBy.length} geç</span>}
+                        {t.lateBy?.length > 0 && <span className="late-text"> · {t.lateBy.length} geç</span>}
                       </button>
                     )}
                     {!teacher &&
@@ -79,7 +79,8 @@ export default function Homework({ a, onAdd, onSubmit, onRemove, onRemind }) {
                           }}
                         >
                           <Sf name="checkmark" size={14} stroke={2.6} />
-                          {t.late ? 'Teslim ettin (geç)' : 'Teslim ettin'}
+                          Teslim ettin
+                          {t.late && <span className="late-text">· geç teslim</span>}
                         </span>
                       ) : (
                         active && (
@@ -89,7 +90,7 @@ export default function Homework({ a, onAdd, onSubmit, onRemove, onRemind }) {
                         )
                       ))}
                     {t.canRemove && (
-                      <button className="nav-btn" style={{ color: 'var(--sub)' }} aria-label={`Sil: ${t.text}`} onClick={() => onRemove(t)}>
+                      <button className="nav-btn todo-remove" style={{ color: 'var(--sub)' }} aria-label={`Sil: ${t.text}`} onClick={() => onRemove(t)}>
                         Sil
                       </button>
                     )}
@@ -173,7 +174,7 @@ function Submissions({ todo, students, canRemind, onRemind, onClose }) {
         {people.map((p) => (
           <div key={p.id} className="list-row">
             <span style={{ flex: 1 }}>{p.name}</span>
-            {isLate(p) && <span className="small" style={{ color: 'var(--red)' }}>geç teslim</span>}
+            {isLate(p) && <span className="small late-text">geç teslim</span>}
           </div>
         ))}
       </div>
