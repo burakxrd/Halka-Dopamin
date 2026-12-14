@@ -563,3 +563,14 @@ end $$;
 drop trigger if exists circle_report_files_trash on public.circle_report_files;
 create trigger circle_report_files_trash after delete on public.circle_report_files
   for each row execute function public.queue_report_file_removal();
+
+-- Gorev hatirlatmalari: yonetici teslim etmeyenlere hatirlatir; ayni gorev icin gunde bir kez (birincil anahtar).
+create table if not exists public.todo_reminders (
+  todo_id    uuid not null references public.circle_activity_todos(id) on delete cascade,
+  day        date not null,
+  sent_by    uuid references public.users(id) on delete set null,
+  created_at timestamptz not null default now(),
+  primary key (todo_id, day)
+);
+create index if not exists todo_reminders_sent_by_idx on public.todo_reminders(sent_by);
+alter table public.todo_reminders enable row level security;

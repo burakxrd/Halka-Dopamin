@@ -103,6 +103,8 @@ export const activityApi = {
   addTodo: (id, text, dueOn = null) => post(`${A(id)}/todos`, { text, dueOn }),
   // from: ekranda gorunen sahip (bosta ise null); to: yeni sahip, null bosa cikarir
   assignTodo: (id, tid, from, to) => request(`${A(id)}/todos/${encodeURIComponent(tid)}/assignee`, { method: 'PUT', body: { from, to } }),
+  // Yonetici: gorevi teslim etmeyenlere hatirlatma (ayni gorev icin gunde bir kez)
+  remind: (id, tid) => post(`${A(id)}/todos/${encodeURIComponent(tid)}/remind`),
   removeTodo: (id, tid) => request(`${A(id)}/todos/${encodeURIComponent(tid)}`, { method: 'DELETE' }),
   report: (id, data) => post(`${A(id)}/reports`, data),
   editReport: (id, rid, data) => request(`${A(id)}/reports/${encodeURIComponent(rid)}`, { method: 'PATCH', body: data }),

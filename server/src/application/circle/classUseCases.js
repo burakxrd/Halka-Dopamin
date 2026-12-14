@@ -10,6 +10,7 @@ import {
   OWNER_MAX_GROUPS,
 } from '../../domain/Classroom.js';
 import { ConflictError, ForbiddenError, NotFoundError, TooManyRequestsError, ValidationError } from '../../domain/errors.js';
+import { todayIn } from '../../domain/dates.js';
 
 const firstName = (name) => String(name).trim().split(/\s+/)[0];
 const notFound = () => NotFoundError('Grup bulunamadı.');
@@ -24,7 +25,7 @@ const planOf = (paid) =>
 // Gruplar (sinif, is ekibi, kurs, topluluk): Grup Paketi olan kurar, digerleri kodla katilir.
 // Kuran kisi grubun sahibidir; uyeleri yonetici yapabilir. Yoneticiler grubu yonetir, yalnizca kuran siler.
 // Uyelik arkadas grubundan ayri tutulur: durtme, destek, oyun ve kisisel aliskanliklar gruba hic girmez.
-export const makeClassUseCases = ({ classes, packages }) => {
+export const makeClassUseCases = ({ classes, packages, timezone }) => {
   const requireOpen = async (id) => {
     if (!(await classes.isOpen(id))) throw ForbiddenError(CLASS_LOCKED);
   };
@@ -100,6 +101,9 @@ export const makeClassUseCases = ({ classes, packages }) => {
       const [c, members] = await Promise.all([classes.get(id), classes.members(id)]);
       if (!c) throw notFound();
       const manager = role === 'teacher';
+      // Yoneticiye uye basina gorev ozeti: kac gorev, kaci teslim, kaci gec, teslim gunu gecip yapilmayan
+      const progress = manager ? new Map((await classes.taskProgress(id, todayIn(timezone))).map((r) => [r.userId, r])) : new Map();
+      const summary = (r) => r && { total: r.total, submitted: r.submitted, late: r.late, missed: r.missed };
       return {
         id: c.id,
         name: c.name,
@@ -113,7 +117,14 @@ export const makeClassUseCases = ({ classes, packages }) => {
         ...(manager && { code: c.code }),
         members: members
           .filter((m) => manager || c.shareReports || m.role === 'teacher' || m.userId === userId)
-          .map((m) => ({ id: m.userId, name: firstName(m.name), role: m.role, owner: m.userId === c.ownerId, me: m.userId === userId })),
+          .map((m) => ({
+            id: m.userId,
+            name: firstName(m.name),
+            role: m.role,
+            owner: m.userId === c.ownerId,
+            me: m.userId === userId,
+            ...(manager && m.role === 'student' && progress.has(m.userId) && { progress: summary(progress.get(m.userId)) }),
+          })),
       };
     },
 

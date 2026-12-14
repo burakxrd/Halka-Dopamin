@@ -170,6 +170,18 @@ export default function ActivityPage() {
                 onAdd={(text, dueOn) => act(() => activityApi.addTodo(a.id, text, dueOn), { msg: `${w.task} verildi`, sound: 'tap', close: false })}
                 onSubmit={(t) => setSheet({ submit: t })}
                 onRemove={(t) => setSheet({ removeTodo: t })}
+                onRemind={async (t) => {
+                  try {
+                    const { count } = await activityApi.remind(a.id, t.id);
+                    play('tap');
+                    toast(`${count} kişiye hatırlatma gönderildi`);
+                    await load();
+                    return true;
+                  } catch (e) {
+                    toast(e.message);
+                    return false;
+                  }
+                }}
               />
             </>
           )}

@@ -273,11 +273,14 @@ export function makeClasses(names = {}, closed = new Set(), paid = new Set()) {
   const open = (c) =>
     !closed.has(c.id) && (paid.has(c.ownerId) || (owned(c.ownerId) <= FREE_MAX_GROUPS && memberCount(c) <= FREE_MAX_MEMBERS));
   const byId = (id) => classes.find((x) => x.id === id);
-  return {
+  const store = {
     allClasses: classes,
     allMembers: members,
     closed,
     paid,
+    // Odev takibi ozeti (PgClassRepository.taskProgress); testler satirlari dogrudan verir
+    progressRows: [],
+    taskProgress: async () => store.progressRows,
     isOpen: async (circleId) => Boolean(byId(circleId)) && open(byId(circleId)),
     roleIn: async (circleId, userId) => members.find((m) => m.circleId === circleId && m.userId === userId)?.role ?? null,
     members: async (circleId) =>
@@ -341,6 +344,7 @@ export function makeClasses(names = {}, closed = new Set(), paid = new Set()) {
       for (let i = members.length - 1; i >= 0; i--) if (members[i].circleId === circleId) members.splice(i, 1);
     },
   };
+  return store;
 }
 
 // Bellekte calisan paket deposu (PgPackageRepository ile ayni sozlesme).

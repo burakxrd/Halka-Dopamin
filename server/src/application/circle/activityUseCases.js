@@ -140,6 +140,25 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
   };
   const logPushError = (err) => console.error('Proje bildirimi:', err.message);
 
+  // Teslim etmeyenlere hatirlatma. Alicilar sirayla gezilir (havuz dolmasin); biri gitmezse digerlerine devam.
+  const notifyReminder = async (a, t, people) => {
+    if (!push) return;
+    for (const { userId: uid } of people) {
+      try {
+        const p = prefs ? Prefs.withDefaults(await prefs.get(uid)) : PREF_DEFAULTS;
+        if (!p.notifCircle) continue;
+        await push.send(uid, {
+          title: `Hatırlatma: ${t.text}`,
+          body: t.dueOn ? `${a.title} · teslim günü ${t.dueOn.split('-').reverse().join('.')}` : `${a.title} · henüz teslim etmedin`,
+          url: `/arkadaslar/aktivite/${a.id}`,
+          tag: `remind-${t.id}`,
+        });
+      } catch (err) {
+        logPushError(err);
+      }
+    }
+  };
+
   const summarize = (s, a, stats, members, userId) => ({
     id: a.id,
     title: a.title,
@@ -209,6 +228,9 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
         activities.todos(a.id),
         s.isClass ? activities.submissions(a.id) : [],
       ]);
+      const reminded = isTeacher(s) ? await activities.remindedOn(a.id, today()) : [];
+      // Teslim gunu gectikten sonra yapilan teslim gec sayilir (gun, sunucunun "bugun"uyle yazilir)
+      const late = (t, x) => Boolean(t.dueOn && x.day && x.day > t.dueOn);
       const files = reportFiles && reports.length ? await reportFiles.forReports(reports.map((r) => r.id)) : [];
       const names = new Map(members.map((p) => [p.userId, firstName(p.name)]));
       const manages = canManage(s, a, userId, members);
@@ -250,8 +272,15 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
           // Isi ustlenen; gruptan ayrildiysa is bosta sayilir. Sinifta odev herkese verilir, ustlenen olmaz.
           assignee: !s.isClass && names.has(t.assigneeId) ? { id: t.assigneeId, name: names.get(t.assigneeId), me: t.assigneeId === userId } : null,
           ...(s.isClass && { dueOn: t.dueOn ?? null }),
-          ...(student && { submitted: subs.some((x) => x.todoId === t.id && x.userId === userId) }),
-          ...(isTeacher(s) && { submittedBy: subs.filter((x) => x.todoId === t.id).map((x) => x.userId) }),
+          ...(student && {
+            submitted: subs.some((x) => x.todoId === t.id && x.userId === userId),
+            late: subs.some((x) => x.todoId === t.id && x.userId === userId && late(t, x)),
+          }),
+          ...(isTeacher(s) && {
+            submittedBy: subs.filter((x) => x.todoId === t.id).map((x) => x.userId),
+            lateBy: subs.filter((x) => x.todoId === t.id && late(t, x)).map((x) => x.userId),
+            remindedToday: reminded.includes(t.id), // bugun hatirlatildiysa dugme kapali
+          }),
         })),
         reports: reports.map((r) => ({
           id: r.id,
@@ -399,6 +428,26 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
       if (!r || r.activityId !== a.id || r.userId !== userId) throw NotFoundError('Paylaşım bulunamadı.');
       const data = Activity.validateReport({ note, photo }, { quoted: Boolean(r.todoText) });
       await activities.updateReport(r.id, photo === undefined ? { note: data.note } : data);
+    },
+
+    // Yonetici, gorevi henuz teslim etmeyen uyelere hatirlatma gonderir. Ayni gorev icin gunde bir kez
+    // (veritabaninda birincil anahtar); herkes teslim ettiyse gonderilmez. Doner: kac kisiye gittigi.
+    async remind(userId, id, todoId) {
+      const { s, a } = await load(userId, id);
+      if (!isTeacher(s)) throw ForbiddenError('Hatırlatmayı yalnızca grubun yöneticileri gönderebilir.');
+      await requireOpen(s);
+      requireActive(a);
+      const t = typeof todoId === 'string' ? await activities.getTodo(todoId) : null;
+      if (!t || t.activityId !== a.id) throw NotFoundError('Bu görev artık listede yok.');
+      const [members, subs] = await Promise.all([membersOf(s), activities.submissions(a.id)]);
+      const done = new Set(subs.filter((x) => x.todoId === t.id).map((x) => x.userId));
+      const waiting = members.filter((p) => p.role === 'student' && !done.has(p.userId));
+      if (!waiting.length) throw ValidationError('Herkes teslim etti; hatırlatacak kimse yok.');
+      if (!(await activities.remindOnce(t.id, today(), userId))) {
+        throw ConflictError('Bu görev için bugün zaten hatırlattın. Yarın yeniden gönderebilirsin.');
+      }
+      notifyReminder(a, t, waiting).catch(logPushError);
+      return { count: waiting.length };
     },
 
     // Kendi paylasimina dosya ekler. bytes: Buffer (istek govdesi). Tur dosyanin iceriginden bulunur.

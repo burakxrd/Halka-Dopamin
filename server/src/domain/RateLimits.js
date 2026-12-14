@@ -17,6 +17,7 @@ export const USER_RATE_LIMITS = Object.freeze({
   // Ortak proje: ac/duzenle/sil, paylasim silme; grup kurma ve grup ayarlari
   circleWrite: { windowMs: HOUR, max: 60 },
   projectAssign: { windowMs: HOUR, max: 60, perTarget: 20 }, // rol verme ve is atama: ayni kisiye bildirim yagmasin
+  remind: { windowMs: HOUR, max: 20 }, // gorev hatirlatmasi; ayni gorev icin gunde bir kez ayrica veritabaninda
   fileUpload: { windowMs: HOUR, max: 30 }, // paylasima dosya (10 MB'a kadar); kota ayrica kisi ve grup basina
   fileOpen: { windowMs: HOUR, max: 300 }, // indirme baglantisi (her biri depolamaya bir imza istegi)
   reportCreate: { windowMs: HOUR, max: 30 }, // paylasim (fotograf tasiyabilir); gunluk sinir yok, seri istegi bu durdurur

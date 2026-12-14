@@ -232,3 +232,15 @@ test('grup paketi biterse: ucretsiz siniri asan gruplar salt okunur; sinira inin
   assert.equal((await uc.get('t', a.id)).locked, false); // artik 1 grup: ucretsiz plana sigdi
   await uc.join('s2', { code: a.code });
 });
+
+test('odev takibi: uye ozeti (teslim, gec, kacirilan) yalnizca yoneticiye gorunur', async () => {
+  const { uc, classes } = setup();
+  const { id, code: c } = await uc.create('t', { name: '9-A Matematik', type: 'class' });
+  await uc.join('s1', { code: c });
+  classes.progressRows = [{ userId: 's1', total: 5, submitted: 3, late: 1, missed: 2 }];
+  const asOwner = await uc.get('t', id);
+  assert.equal(asOwner.members.find((m) => m.id === 's1').progress.missed, 2);
+  assert.deepEqual(asOwner.members.find((m) => m.id === 's1').progress, { total: 5, submitted: 3, late: 1, missed: 2 });
+  assert.equal(asOwner.members.find((m) => m.id === 't').progress, undefined); // yonetici ozet almaz
+  assert.equal((await uc.get('s1', id)).members.find((m) => m.id === 's1').progress, undefined);
+});
