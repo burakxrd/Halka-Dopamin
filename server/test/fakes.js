@@ -249,3 +249,63 @@ export function makeHabits() {
     },
   };
 }
+
+// Bellekte calisan sinif deposu (PgClassRepository ile ayni sozlesme)
+export function makeClasses(names = {}) {
+  const classes = []; // { id, name, code }
+  const members = []; // { circleId, userId, role }
+  let n = 0;
+  const count = (f) => members.filter(f).length;
+  return {
+    allClasses: classes,
+    allMembers: members,
+    roleIn: async (circleId, userId) => members.find((m) => m.circleId === circleId && m.userId === userId)?.role ?? null,
+    members: async (circleId) =>
+      members
+        .filter((m) => m.circleId === circleId)
+        .sort((a, b) => (a.role === b.role ? 0 : a.role === 'teacher' ? -1 : 1))
+        .map((m) => ({ userId: m.userId, name: names[m.userId] ?? m.userId, role: m.role })),
+    get: async (circleId) => {
+      const c = classes.find((x) => x.id === circleId);
+      return c ? { ...c, students: count((m) => m.circleId === c.id && m.role === 'student') } : null;
+    },
+    listFor: async (userId) =>
+      members
+        .filter((m) => m.userId === userId)
+        .map((m) => {
+          const c = classes.find((x) => x.id === m.circleId);
+          return { id: c.id, name: c.name, code: c.code, role: m.role, students: count((x) => x.circleId === c.id && x.role === 'student') };
+        }),
+    create: async (userId, { name, code }, maxClasses) => {
+      if (classes.some((c) => c.code === code)) throw Object.assign(new Error('dup'), { code: '23505' });
+      if (count((m) => m.userId === userId && m.role === 'teacher') >= maxClasses) return null;
+      const id = `k${++n}`;
+      classes.push({ id, name, code });
+      members.push({ circleId: id, userId, role: 'teacher' });
+      return id;
+    },
+    join: async (code, userId, { maxStudents, maxClasses }) => {
+      const c = classes.find((x) => x.code === code);
+      if (!c) return { result: 'invalid' };
+      if (members.some((m) => m.circleId === c.id && m.userId === userId)) return { result: 'member' };
+      if (count((m) => m.circleId === c.id && m.role === 'student') >= maxStudents) return { result: 'full' };
+      if (count((m) => m.userId === userId && m.role === 'student') >= maxClasses) return { result: 'limit' };
+      members.push({ circleId: c.id, userId, role: 'student' });
+      return { result: 'ok', id: c.id, name: c.name };
+    },
+    setCode: async (circleId, code) => {
+      if (classes.some((c) => c.code === code)) throw Object.assign(new Error('dup'), { code: '23505' });
+      classes.find((c) => c.id === circleId).code = code;
+    },
+    removeStudent: async (circleId, userId) => {
+      const i = members.findIndex((m) => m.circleId === circleId && m.userId === userId && m.role === 'student');
+      if (i < 0) return false;
+      members.splice(i, 1);
+      return true;
+    },
+    remove: async (circleId) => {
+      classes.splice(classes.findIndex((c) => c.id === circleId), 1);
+      for (let i = members.length - 1; i >= 0; i--) if (members[i].circleId === circleId) members.splice(i, 1);
+    },
+  };
+}

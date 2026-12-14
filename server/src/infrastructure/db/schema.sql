@@ -433,3 +433,28 @@ alter table public.circle_activity_roles enable row level security;
 alter table public.circle_activity_todos add column if not exists assignee_id uuid references public.users(id) on delete set null;
 create index if not exists circle_activity_todos_assignee_idx on public.circle_activity_todos(assignee_id);
 alter table public.circle_activity_reports add column if not exists from_todo boolean not null default false;
+
+-- Siniflar: ayni circles tablosu, kind = 'class'. Uyelik arkadas grubundan ayri tabloda (class_members):
+-- arkadas grubu "kisi basina tek grup" kalir, sinifa durtme/destek/oyun/aliskanlik hic girmez.
+alter table public.circles add column if not exists kind text not null default 'friends' check (kind in ('friends', 'class'));
+alter table public.circles add column if not exists name text check (char_length(name) between 2 and 60); -- CLASS_NAME_MIN/MAX
+alter table public.circles add column if not exists join_code text; -- yalnizca siniflarda; ogretmen yeniler
+create unique index if not exists circles_join_code_key on public.circles(join_code) where join_code is not null;
+
+create table if not exists public.class_members (
+  circle_id uuid not null references public.circles(id) on delete cascade,
+  user_id   uuid not null references public.users(id) on delete cascade,
+  role      text not null check (role in ('teacher', 'student')), -- CLASS_ROLES
+  joined_at timestamptz not null default now(),
+  primary key (circle_id, user_id)
+);
+create index if not exists class_members_user_idx on public.class_members(user_id, role);
+-- Sinifin tek ogretmeni olur
+create unique index if not exists class_members_one_teacher on public.class_members(circle_id) where role = 'teacher';
+alter table public.class_members enable row level security;
+
+-- Odevin teslim gunu ve teslimin hangi odeve ait oldugu (odev silinirse teslim kalir, bagi kopar)
+alter table public.circle_activity_todos add column if not exists due_on date;
+alter table public.circle_activity_reports add column if not exists todo_id uuid references public.circle_activity_todos(id) on delete set null;
+-- Bir ogrenci bir odevi bir kez teslim eder
+create unique index if not exists circle_activity_reports_todo_user_key on public.circle_activity_reports(todo_id, user_id) where todo_id is not null;

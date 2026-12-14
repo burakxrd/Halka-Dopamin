@@ -21,7 +21,8 @@ export const makeCircleRoutes = ({ circle, activities, limit, limits }) => {
   r.post('/pokes/seen', async (req, res) => ok(res, await circle.seePokes(req.userId)));
   // Ortak calisma alani
   const act = activities;
-  r.get('/activities', async (req, res) => res.json(await act.list(req.userId)));
+  // ?classId=... ile sinifin dersleri
+  r.get('/activities', async (req, res) => res.json(await act.list(req.userId, { classId: req.query.classId ?? null })));
   r.post('/activities', limits.circleWrite, async (req, res) => res.status(201).json(await act.create(req.userId, req.body)));
   r.get('/activities/:id', async (req, res) => res.json(await act.get(req.userId, req.params.id)));
   r.patch('/activities/:id', limits.circleWrite, async (req, res) => ok(res, await act.update(req.userId, req.params.id, req.body)));

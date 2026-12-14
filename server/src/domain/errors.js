@@ -10,4 +10,6 @@ export const ValidationError = (message) => new DomainError('VALIDATION', messag
 export const ConflictError = (message) => new DomainError('CONFLICT', message);
 export const UnauthorizedError = (message) => new DomainError('UNAUTHORIZED', message);
 export const NotFoundError = (message) => new DomainError('NOT_FOUND', message);
+// Kayit var ama bu kisinin yetkisi yok (or. ogrencinin ogretmen islemi denemesi)
+export const ForbiddenError = (message) => new DomainError('FORBIDDEN', message);
 export const TooManyRequestsError = (message) => new DomainError('TOO_MANY', message);

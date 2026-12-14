@@ -1,13 +1,15 @@
 import { Activity, ACTIVITY_MAX_ACTIVE, TODO_MAX_OPEN } from '../../domain/Activity.js';
-import { ConflictError, NotFoundError, TooManyRequestsError, ValidationError } from '../../domain/errors.js';
+import { Classroom, CLASS_MAX_ACTIVE } from '../../domain/Classroom.js';
+import { ConflictError, ForbiddenError, NotFoundError, TooManyRequestsError, ValidationError } from '../../domain/errors.js';
 import { PREF_DEFAULTS, Prefs } from '../../domain/Prefs.js';
 import { todayIn } from '../../domain/dates.js';
 
 const firstName = (name) => String(name).trim().split(/\s+/)[0];
 
 // Grubun ortak projeleri: proje, uyelerin rolleri, yapilacaklar ve paylasimlar.
-// Her islem once "bu kisi bu grupta mi, proje bu grubun mu" diye bakar.
-export const makeActivityUseCases = ({ circles, activities, prefs, push, timezone }) => {
+// Ayni yapi siniflarda da calisir: proje = ders, yapilacak = odev, paylasim = teslim.
+// Her islem once "bu kisi bu grupta/sinifta mi, proje oranin mi" diye bakar.
+export const makeActivityUseCases = ({ circles, classes = null, activities, prefs, push, timezone }) => {
   const today = () => todayIn(timezone);
 
   const requireMembership = async (userId) => {
@@ -16,39 +18,74 @@ export const makeActivityUseCases = ({ circles, activities, prefs, push, timezon
     return m;
   };
 
-  // Proje yalnizca kendi grubundan gorulur; baska grubun projesi "yok" sayilir
-  const load = async (userId, id) => {
-    const m = await requireMembership(userId);
-    const a = await activities.get(id);
-    if (!a || a.circleId !== m.circleId) throw ValidationError('Proje bulunamadı.');
-    return { m, a };
+  // Baglam (s): { circleId, isClass, role }. role: 'member' (arkadas grubu), 'teacher' ya da 'student'
+  const scopeFor = async (userId, classId) => {
+    if (classId == null) {
+      const m = await requireMembership(userId);
+      return { circleId: m.circleId, isClass: false, role: 'member' };
+    }
+    const role = classes && typeof classId === 'string' ? await classes.roleIn(classId, userId) : null;
+    if (!role) throw NotFoundError('Sınıf bulunamadı.');
+    return { circleId: classId, isClass: true, role };
   };
 
-  // Acan kisi yonetir (bitirir, siler); o gruptan ayrildiysa gruptaki herkes yonetebilir
-  const canManage = (a, userId, members) => a.createdBy === userId || !members.some((p) => p.userId === a.createdBy);
+  // Proje yalnizca kendi grubundan ya da sinifindan gorulur; baskasinin projesi "yok" sayilir
+  const load = async (userId, id) => {
+    const a = await activities.get(id);
+    if (a) {
+      const m = await circles.membershipOf(userId);
+      if (m && m.circleId === a.circleId) return { s: { circleId: a.circleId, isClass: false, role: 'member' }, a };
+      const role = classes ? await classes.roleIn(a.circleId, userId) : null;
+      if (role) return { s: { circleId: a.circleId, isClass: true, role }, a };
+    }
+    throw ValidationError('Proje bulunamadı.');
+  };
+
+  const membersOf = (s) => (s.isClass ? classes.members(s.circleId) : circles.members(s.circleId));
+  const isTeacher = (s) => s.isClass && s.role === 'teacher';
+  const isStudent = (s) => s.isClass && s.role === 'student';
+  // Sinifta dersi, odevleri ve rolleri yalnizca ogretmen yonetir
+  const teacherOnly = (s) => {
+    if (isStudent(s)) throw ForbiddenError('Bunu yalnızca öğretmen yapabilir.');
+  };
+
+  // Arkadas grubunda acan kisi yonetir (bitirir, siler); o gruptan ayrildiysa gruptaki herkes yonetebilir.
+  // Sinifta ogretmen yonetir.
+  const canManage = (s, a, userId, members) =>
+    s.isClass ? s.role === 'teacher' : a.createdBy === userId || !members.some((p) => p.userId === a.createdBy);
   const requireManager = async (userId, id) => {
-    const { m, a } = await load(userId, id);
-    if (!canManage(a, userId, await circles.members(m.circleId))) throw ValidationError('Bunu yalnızca projeyi açan kişi yapabilir.');
-    return a;
+    const { s, a } = await load(userId, id);
+    teacherOnly(s);
+    if (!s.isClass && !canManage(s, a, userId, await circles.members(s.circleId))) {
+      throw ValidationError('Bunu yalnızca projeyi açan kişi yapabilir.');
+    }
+    return { s, a };
   };
   const requireActive = (a) => {
     if (a.status !== 'active') throw ValidationError('Bu proje bitti. Önce yeniden aç.');
   };
-  const limitError = () => TooManyRequestsError(`Grupta aynı anda en fazla ${ACTIVITY_MAX_ACTIVE} proje açık olabilir. Yenisi için birini bitir.`);
+  const maxActive = (s) => (s.isClass ? CLASS_MAX_ACTIVE : ACTIVITY_MAX_ACTIVE);
+  const limitError = (s) =>
+    TooManyRequestsError(
+      s.isClass
+        ? `Sınıfta aynı anda en fazla ${CLASS_MAX_ACTIVE} ders açık olabilir. Yenisi için birini bitir.`
+        : `Grupta aynı anda en fazla ${ACTIVITY_MAX_ACTIVE} proje açık olabilir. Yenisi için birini bitir.`,
+    );
 
-  // Paylasimi grubun diger uyelerinin telefonuna bildir. Beklenmez: gonderim hatasi paylasimi bozmaz.
-  // Uyeler sirayla gezilir (en fazla 5 kisi): arka plan isi veritabani havuzunu doldurmasin.
-  const notifyReport = async (a, userId, note) => {
-    if (!push) return;
-    const members = await circles.members(a.circleId);
+  // Paylasimi bildirir. Beklenmez: gonderim hatasi paylasimi bozmaz.
+  // Arkadas grubunda diger uyelere (en fazla 5 kisi), sinifta yalnizca ogrencinin paylasimi ogretmene gider:
+  // 40 ogrenciye tek tek bildirim yollanmaz. Alicilar sirayla gezilir: arka plan isi veritabani havuzunu doldurmasin.
+  const notifyReport = async (s, a, userId, note) => {
+    if (!push || isTeacher(s)) return;
+    const members = await membersOf(s);
     const author = firstName(members.find((p) => p.userId === userId)?.name ?? 'Bir arkadaşın');
-    for (const { userId: to } of members) {
-      if (to === userId) continue;
+    const to = members.filter((p) => p.userId !== userId && (!s.isClass || p.role === 'teacher'));
+    for (const { userId: uid } of to) {
       try {
-        const p = prefs ? Prefs.withDefaults(await prefs.get(to)) : PREF_DEFAULTS;
+        const p = prefs ? Prefs.withDefaults(await prefs.get(uid)) : PREF_DEFAULTS;
         if (!p.notifCircle) continue;
-        await push.send(to, {
-          title: `${author} projeye ekleme yaptı`,
+        await push.send(uid, {
+          title: s.isClass ? `${author} derse teslim yaptı` : `${author} projeye ekleme yaptı`,
           body: `${a.title}: ${note}`,
           url: `/arkadaslar/aktivite/${a.id}`,
           tag: `project-${a.id}`, // ayni projenin yeni bildirimi eskisinin yerine gecer
@@ -69,61 +106,72 @@ export const makeActivityUseCases = ({ circles, activities, prefs, push, timezon
   };
   const logPushError = (err) => console.error('Proje bildirimi:', err.message);
 
-  const summarize = (a, stats, members, userId) => ({
+  const summarize = (s, a, stats, members, userId) => ({
     id: a.id,
     title: a.title,
     description: a.description,
     endsOn: a.endsOn,
     status: a.status,
-    canManage: canManage(a, userId, members),
+    canManage: canManage(s, a, userId, members),
     progress: Activity.progress(stats, today()),
   });
 
   return {
-    // Ortak projeler: once acik olanlar, sonra bitenler
-    async list(userId) {
-      const m = await requireMembership(userId);
-      const [list, members] = await Promise.all([activities.list(m.circleId), circles.members(m.circleId)]);
+    // Ortak projeler (classId verilirse o sinifin dersleri): once acik olanlar, sonra bitenler
+    async list(userId, { classId = null } = {}) {
+      const s = await scopeFor(userId, classId);
+      const [list, members] = await Promise.all([activities.list(s.circleId), membersOf(s)]);
       const ids = list.map((a) => a.id);
       const stats = ids.length ? await activities.stats(ids) : [];
       return {
-        activities: list.map((a) => summarize(a, stats.filter((s) => s.activityId === a.id), members, userId)),
-        maxActive: ACTIVITY_MAX_ACTIVE,
+        activities: list.map((a) => summarize(s, a, stats.filter((x) => x.activityId === a.id), members, userId)),
+        maxActive: maxActive(s),
       };
     },
 
-    async create(userId, input) {
-      const m = await requireMembership(userId);
+    // classId verilirse sinifa ders acar (yalnizca ogretmen)
+    async create(userId, input = {}) {
+      const s = await scopeFor(userId, input.classId ?? null);
+      teacherOnly(s);
       const data = Activity.validate(input, today());
-      const id = await activities.create(m.circleId, userId, data, ACTIVITY_MAX_ACTIVE); // sayim kilit altinda
-      if (!id) throw limitError();
+      const id = await activities.create(s.circleId, userId, data, maxActive(s)); // sayim kilit altinda
+      if (!id) throw limitError(s);
       return { id };
     },
 
-    // Proje sayfasi: tanim, roller, yapilacaklar, paylasimlar
+    // Proje sayfasi: tanim, roller, yapilacaklar, paylasimlar.
+    // Sinifta ogrenci yalnizca kendi ve ogretmenin paylasimlarini, odevlerde yalnizca kendi teslimini gorur.
     async get(userId, id) {
-      const { m, a } = await load(userId, id);
-      const [members, stats, roles, reports, todos] = await Promise.all([
-        circles.members(m.circleId),
+      const { s, a } = await load(userId, id);
+      const members = await membersOf(s);
+      const teacherIds = members.filter((p) => p.role === 'teacher').map((p) => p.userId);
+      const student = isStudent(s);
+      const [stats, roles, reports, todos, subs] = await Promise.all([
         activities.stats([a.id]),
         activities.roles(a.id),
-        activities.reports(a.id),
+        // Sinifta 40 kisinin teslimi 50'lik pencereye sigmaz; ogretmen daha fazlasini gorur
+        activities.reports(a.id, student ? { users: [userId, ...teacherIds] } : s.isClass ? { limit: 200 } : undefined),
         activities.todos(a.id),
+        s.isClass ? activities.submissions(a.id) : [],
       ]);
       const names = new Map(members.map((p) => [p.userId, firstName(p.name)]));
-      const manages = canManage(a, userId, members);
+      const manages = canManage(s, a, userId, members);
+      const visible = student ? members.filter((p) => p.role === 'teacher' || p.userId === userId) : members;
       return {
-        ...summarize(a, stats, members, userId),
+        ...summarize(s, a, stats, members, userId),
+        isClass: s.isClass,
+        ...(s.isClass && { role: s.role, students: members.filter((p) => p.role === 'student').length }),
         // Uyeler ve rolleri. Alanin adi eski: guncelleme aninda acik kalan sayfalar bozulmasin
-        tasks: members.map((p) => {
-          const s = stats.find((x) => x.userId === p.userId);
+        tasks: visible.map((p) => {
+          const x = stats.find((st) => st.userId === p.userId);
           return {
             id: p.userId,
             name: names.get(p.userId),
             avatarKey: p.avatarKey ?? null, // fotografin ozeti; kendisi /circle/avatars ucundan iner
             me: p.userId === userId,
-            role: roles.find((x) => x.userId === p.userId)?.role ?? null,
-            count: s?.count ?? 0,
+            role: roles.find((r) => r.userId === p.userId)?.role ?? null,
+            count: x?.count ?? 0,
+            ...(s.isClass && { classRole: p.role }),
           };
         }),
         // Yapilacaklar: ekleyen gruptan ayrildiysa adi gelmez
@@ -132,9 +180,12 @@ export const makeActivityUseCases = ({ circles, activities, prefs, push, timezon
           text: t.text,
           name: names.get(t.userId) ?? null,
           me: t.userId === userId,
-          canRemove: manages || t.userId === userId,
-          // Isi ustlenen; gruptan ayrildiysa is bosta sayilir
-          assignee: names.has(t.assigneeId) ? { id: t.assigneeId, name: names.get(t.assigneeId), me: t.assigneeId === userId } : null,
+          canRemove: s.isClass ? manages : manages || t.userId === userId,
+          // Isi ustlenen; gruptan ayrildiysa is bosta sayilir. Sinifta odev herkese verilir, ustlenen olmaz.
+          assignee: !s.isClass && names.has(t.assigneeId) ? { id: t.assigneeId, name: names.get(t.assigneeId), me: t.assigneeId === userId } : null,
+          ...(s.isClass && { dueOn: t.dueOn ?? null }),
+          ...(student && { submitted: subs.some((x) => x.todoId === t.id && x.userId === userId) }),
+          ...(isTeacher(s) && { submittedBy: subs.filter((x) => x.todoId === t.id).map((x) => x.userId) }),
         })),
         reports: reports.map((r) => ({
           id: r.id,
@@ -146,13 +197,16 @@ export const makeActivityUseCases = ({ circles, activities, prefs, push, timezon
           hasPhoto: Boolean(r.hasPhoto ?? r.photo), // fotograf ayri yuklenir (sayfa hizli acilsin)
           createdAt: r.createdAt,
           editedAt: r.editedAt ? new Date(r.editedAt).toISOString() : null, // istemci fotografi buna gore yeniler
+          ...(s.isClass && { todoId: r.todoId ?? null }),
         })),
       };
     },
 
-    // Konu, tanim ve bitis tarihini gruptaki herkes duzenler; durumu (bitir / yeniden ac) yalnizca yoneten degistirir
+    // Arkadas grubunda konu, tanim ve bitis tarihini herkes duzenler; durumu (bitir / yeniden ac) yalnizca yoneten
+    // degistirir. Sinifta hepsini ogretmen yapar.
     async update(userId, id, { title, description, endsOn, status } = {}) {
-      const a = status === undefined ? (await load(userId, id)).a : await requireManager(userId, id);
+      const { s, a } = status === undefined ? await load(userId, id) : await requireManager(userId, id);
+      teacherOnly(s);
       const patch = {};
       if (title !== undefined || description !== undefined || endsOn !== undefined) {
         // Eski bitis tarihi gecmiste kalmis olabilir; yalnizca yeni verilen tarih denetlenir.
@@ -170,21 +224,22 @@ export const makeActivityUseCases = ({ circles, activities, prefs, push, timezon
         if (!['active', 'done'].includes(status)) throw ValidationError('Geçersiz durum.');
         patch.status = status;
       }
-      if (!(await activities.update(a.id, patch, { maxActive: ACTIVITY_MAX_ACTIVE }))) throw limitError();
+      if (!(await activities.update(a.id, patch, { maxActive: maxActive(s) }))) throw limitError(s);
     },
 
     async remove(userId, id) {
-      const a = await requireManager(userId, id);
+      const { a } = await requireManager(userId, id);
       await activities.remove(a.id);
     },
 
-    // Rol: gruptaki herkes kendine ya da baskasina verir; bos rol kaldirir
+    // Rol: gruptaki herkes kendine ya da baskasina verir; bos rol kaldirir. Sinifta yalnizca ogretmen verir.
     async setRole(userId, id, to, input) {
-      const { m, a } = await load(userId, id);
+      const { s, a } = await load(userId, id);
+      teacherOnly(s);
       requireActive(a);
       const role = Activity.validateRole(input);
-      const members = await circles.members(m.circleId);
-      if (!members.some((p) => p.userId === to)) throw ValidationError('Bu kişi arkadaş grubunda değil.');
+      const members = await membersOf(s);
+      if (!members.some((p) => p.userId === to)) throw ValidationError(s.isClass ? 'Bu kişi sınıfta değil.' : 'Bu kişi arkadaş grubunda değil.');
       const changed = await activities.setRole(a.id, to, role);
       if (changed && role) notifyAssigned(a, userId, to, members, { what: 'rol', text: role, tag: `role-${a.id}` }).catch(logPushError);
     },
@@ -192,10 +247,11 @@ export const makeActivityUseCases = ({ circles, activities, prefs, push, timezon
     // Yapilacagi birine verir (to: kendisi = ustlenme, null = bosa cikarma). Gruptaki herkes yapabilir.
     // from: istemcinin gordugu sahip. Bu arada degistiyse islem yapilmaz, baskasinin ustlendigi is sessizce alinmaz.
     async assignTodo(userId, id, todoId, { from = null, to } = {}) {
-      const { m, a } = await load(userId, id);
+      const { s, a } = await load(userId, id);
+      if (s.isClass) throw ValidationError('Sınıfta ödev bütün öğrencilere verilir.');
       requireActive(a);
       if (to !== null && typeof to !== 'string') throw ValidationError('İşin kime verileceğini seç.');
-      const members = await circles.members(m.circleId);
+      const members = await circles.members(s.circleId);
       const isMember = (x) => members.some((p) => p.userId === x);
       if (to !== null && !isMember(to)) throw ValidationError('Bu kişi arkadaş grubunda değil.');
       const t = await activities.getTodo(todoId);
@@ -207,44 +263,62 @@ export const makeActivityUseCases = ({ circles, activities, prefs, push, timezon
       if (to !== null && to !== seen) notifyAssigned(a, userId, to, members, { what: 'iş', text: t.text, tag: `todo-${t.id}` }).catch(logPushError);
     },
 
-    // Yapilacaklar listesine fikir ekler: gruptaki herkes ekleyebilir
-    async addTodo(userId, id, input) {
-      const { a } = await load(userId, id);
+    // Yapilacaklar listesine fikir ekler: gruptaki herkes ekleyebilir. Sinifta yalnizca ogretmen odev verir;
+    // odevin istege bagli teslim gunu olur.
+    async addTodo(userId, id, input = {}) {
+      const { s, a } = await load(userId, id);
+      teacherOnly(s);
       requireActive(a);
-      const tid = await activities.addTodo(a.id, userId, Activity.validateTodo(input), TODO_MAX_OPEN); // sayim kilit altinda
+      const text = Activity.validateTodo(input);
+      const dueOn = s.isClass ? Classroom.validateDue(input.dueOn, today()) : null;
+      const tid = await activities.addTodo(a.id, userId, text, TODO_MAX_OPEN, dueOn); // sayim kilit altinda
       if (!tid) throw TooManyRequestsError(`Yapılacaklar listesinde en fazla ${TODO_MAX_OPEN} madde olabilir. Önce birini yap ya da sil.`);
       return { id: tid };
     },
 
-    // Maddeyi ekleyen ya da projeyi yoneten siler
+    // Maddeyi ekleyen ya da projeyi yoneten siler (sinifta ogretmen)
     async removeTodo(userId, id, todoId) {
-      const { m, a } = await load(userId, id);
+      const { s, a } = await load(userId, id);
+      teacherOnly(s);
       const t = await activities.getTodo(todoId);
       if (!t || t.activityId !== a.id) throw NotFoundError('Bu madde listede yok.');
-      if (t.userId !== userId && !canManage(a, userId, await circles.members(m.circleId))) {
+      if (!s.isClass && t.userId !== userId && !canManage(s, a, userId, await circles.members(s.circleId))) {
         throw ValidationError('Bunu yalnızca ekleyen ya da projeyi açan kişi silebilir.');
       }
       await activities.removeTodo(t.id);
     },
 
     // Yaptigini paylasir. todoId verilirse o madde ayni islemde yapilacaklardan cikar (yapilanlara gecer).
-    async report(userId, id, input) {
-      const { a } = await load(userId, id);
+    // Sinifta todoId odev teslimidir: odev listede kalir, her ogrenci bir kez teslim eder (sonra duzenler).
+    async report(userId, id, input = {}) {
+      const { s, a } = await load(userId, id);
       requireActive(a);
       const data = Activity.validateReport(input);
       const todoId = input.todoId ?? null;
       if (todoId !== null && typeof todoId !== 'string') throw ValidationError('Geçersiz değer.');
-      const rid = await activities.addReport(a.id, userId, { ...data, day: today(), todoId });
-      if (!rid) throw NotFoundError('Bu madde artık listede yok. Başka biri yapmış ya da silmiş olabilir.');
-      notifyReport(a, userId, data.note).catch((err) => console.error('Proje bildirimi:', err.message));
+      let rid;
+      if (s.isClass && todoId) {
+        if (isTeacher(s)) throw ForbiddenError('Ödevi öğrenciler teslim eder.');
+        const r = await activities.submit(a.id, userId, todoId, { ...data, day: today() });
+        if (r.result === 'missing') throw NotFoundError('Bu ödev artık listede yok.');
+        if (r.result === 'duplicate') throw ConflictError('Bu ödevi zaten teslim ettin. Teslimini düzenleyebilirsin.');
+        rid = r.id;
+      } else {
+        rid = await activities.addReport(a.id, userId, { ...data, day: today(), todoId: s.isClass ? null : todoId });
+        if (!rid) throw NotFoundError('Bu madde artık listede yok. Başka biri yapmış ya da silmiş olabilir.');
+      }
+      notifyReport(s, a, userId, data.note).catch((err) => console.error('Proje bildirimi:', err.message));
       return { id: rid };
     },
 
-    // Paylasimin fotografi: yalnizca grup uyeleri gorur
+    // Paylasimin fotografi: yalnizca grup uyeleri gorur. Sinifta ogrenci yalnizca kendininkini ve ogretmeninkini.
     async photo(userId, id, reportId) {
-      const { a } = await load(userId, id);
+      const { s, a } = await load(userId, id);
       const r = await activities.getReport(reportId);
       if (!r || r.activityId !== a.id) throw ValidationError('Paylaşım bulunamadı.');
+      if (isStudent(s) && r.userId !== userId && (await classes.roleIn(s.circleId, r.userId)) !== 'teacher') {
+        throw ValidationError('Paylaşım bulunamadı.');
+      }
       const photo = await activities.reportPhoto(r.id);
       if (!photo) throw ValidationError('Bu paylaşımda fotoğraf yok.');
       return { photo };

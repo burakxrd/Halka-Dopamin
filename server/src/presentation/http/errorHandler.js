@@ -1,6 +1,6 @@
 import { DomainError } from '../../domain/errors.js';
 
-const STATUS = { VALIDATION: 400, UNAUTHORIZED: 401, NOT_FOUND: 404, CONFLICT: 409, TOO_MANY: 429 };
+const STATUS = { VALIDATION: 400, UNAUTHORIZED: 401, FORBIDDEN: 403, NOT_FOUND: 404, CONFLICT: 409, TOO_MANY: 429 };
 
 // Postgres hata kodlari: kullanicinin gonderdigi bozuk veri ya da es zamanli istek; sunucu hatasi degil
 const PG_STATUS = {
