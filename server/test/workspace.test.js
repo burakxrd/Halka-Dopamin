@@ -604,6 +604,7 @@ test('sinif dersi: yalnizca ogretmen acar; ogrenci kendi sinifinin derslerini go
   await assert.rejects(uc.list('z', { classId: 'k1' }), code('NOT_FOUND'));
   await assert.rejects(uc.get('z', id), bad); // baska sinifin dersi "yok" sayilir
   assert.equal((await uc.get('s1', id)).isClass, true);
+  assert.equal((await uc.get('s1', id)).classId, 'k1'); // ders sayfasindan sinifa donus
 
   // Ogrenci dersi duzenleyemez, bitiremez, silemez
   await assert.rejects(uc.update('s1', id, { title: 'Başka' }), code('FORBIDDEN'));

@@ -160,7 +160,7 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
       return {
         ...summarize(s, a, stats, members, userId),
         isClass: s.isClass,
-        ...(s.isClass && { role: s.role, students: members.filter((p) => p.role === 'student').length }),
+        ...(s.isClass && { classId: a.circleId, role: s.role, students: members.filter((p) => p.role === 'student').length }),
         // Uyeler ve rolleri. Alanin adi eski: guncelleme aninda acik kalan sayfalar bozulmasin
         tasks: visible.map((p) => {
           const x = stats.find((st) => st.userId === p.userId);
