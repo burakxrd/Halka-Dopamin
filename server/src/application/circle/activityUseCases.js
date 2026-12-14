@@ -92,7 +92,7 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
         if (!p.notifCircle) continue;
         await push.send(uid, {
           title: s.isClass ? `${author} teslim yaptı` : `${author} projeye ekleme yaptı`,
-          body: `${a.title}: ${note}`,
+          body: s.isClass ? `${a.title}: ${note}` : a.title, // arkadas grubunda kisa: not ve alinti yazilmaz
           url: `/arkadaslar/aktivite/${a.id}`,
           tag: `project-${a.id}`, // ayni projenin yeni bildirimi eskisinin yerine gecer
         });
@@ -331,8 +331,7 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
         saved = await activities.addReport(a.id, userId, { ...data, day: today(), todoId: s.isClass ? null : todoId });
         if (!saved) throw NotFoundError('Bu madde artık listede yok. Başka biri yapmış ya da silmiş olabilir.');
       }
-      const text = [saved.todoText && `“${saved.todoText}”`, data.note].filter(Boolean).join(' ');
-      notifyReport(s, a, userId, text).catch((err) => console.error('Proje bildirimi:', err.message));
+      notifyReport(s, a, userId, data.note).catch((err) => console.error('Proje bildirimi:', err.message));
       return { id: saved.id };
     },
 

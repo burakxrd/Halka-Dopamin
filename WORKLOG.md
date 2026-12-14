@@ -40,7 +40,7 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni kayı
 
 ## 2026-12-14 Pazartesi — Yiğit
 
-- Ortak projede yapılacak bir işi bitirince işin metni artık paylaşımda alıntı olarak duruyor; altına kendi notunu ("sorun çözüldü" gibi) yazıyorsun. Metni silip baştan yazmak gerekmiyor, not boş da bırakılabiliyor. Eski paylaşımlar olduğu gibi kaldı.
+- Ortak projede yapılacak bir işi bitirince işin metni artık paylaşımda alıntı olarak duruyor; altına kendi notunu ("sorun çözüldü" gibi) yazıyorsun. Metni silip baştan yazmak gerekmiyor, not boş da bırakılabiliyor. Paylaşım bildirimi de kısaldı: yalnızca kimin hangi projeye ekleme yaptığı yazıyor. Eski paylaşımlar olduğu gibi kaldı.
 - Ortak projelerde ilerleme çubuğu ve "0 / 1 iş bitti" yazısı kalktı. Yerine tek satırlık özet geldi: "19 paylaşım · Son paylaşım: Bugün". Bugün ve Arkadaşlar ekranındaki proje kartlarında da aynısı yazıyor. Açık iş sayısı artık Yapılacaklar başlığının yanında.
 - Ortak projede bir işi kimin yapacağını artık isim rozetine dokunarak seçiyorsun; "Değiştir" yazısı kalktı. Boştaki işte rozet "Ata" yazıyor, "Üstlen" yanında duruyor.
 - Ortak projede kendi paylaşımındaki "Düzenle" ve "Sil" artık "⋯" düğmesinin altında. Yeni fikir yazma kutusu da Yapılacaklar listesinden ayrıldı; liste boşsa bunu söylüyor.
