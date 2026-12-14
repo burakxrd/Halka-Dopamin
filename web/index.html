@@ -20,7 +20,7 @@
     <script>
       // Kayitli temayi ilk boyamadan once uygula (ayrintilar: src/core/theme.js)
       (function () {
-        var p = localStorage.getItem('halka.theme') || 'system';
+        var p = localStorage.getItem('halka.theme') || 'light'; // varsayilan: aydinlik (theme.js DEFAULT_THEME)
         var dark = p === 'dark' || (p === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
         document.documentElement.dataset.theme = dark ? 'dark' : 'light';
       })();
