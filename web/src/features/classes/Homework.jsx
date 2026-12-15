@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Sheet } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
 import { TODO_MAX } from '../workspace/activityMeta.js';
+import DateSelect from '../../ui/DateSelect.jsx';
 import { lower, wordsFor } from './groupTypes.js';
 
 // Odevler en fazla bu kadar gorunur, gerisi "+N daha" ile acilir
@@ -152,10 +153,10 @@ function AddHomework({ word, today, onAdd }) {
           Ver
         </button>
       </div>
-      <label className="setting-row" style={{ padding: 0, borderBottom: 0 }}>
+      <div className="setting-row" style={{ padding: 0, borderBottom: 0, flexWrap: 'wrap', gap: 8 }}>
         <span className="small">Teslim günü (isteğe bağlı)</span>
-        <input type="date" className="time-input" value={dueOn} min={today} onChange={(e) => setDueOn(e.target.value)} />
-      </label>
+        <DateSelect label="Teslim günü" optional min={today} value={dueOn} onChange={setDueOn} />
+      </div>
     </form>
   );
 }

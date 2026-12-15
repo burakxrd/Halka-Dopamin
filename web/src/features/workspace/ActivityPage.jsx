@@ -11,6 +11,7 @@ import { useAvatar } from '../friends/useAvatar.js';
 import Homework from '../classes/Homework.jsx';
 import LockedBanner from '../classes/LockedBanner.jsx';
 import { upper, wordsFor } from '../classes/groupTypes.js';
+import DateSelect from '../../ui/DateSelect.jsx';
 import { DESCRIPTION_MAX, DESCRIPTION_MIN, ROLE_MAX, TODO_MAX, dayLabel, endsLabel, progressText } from './activityMeta.js';
 
 // Yapilanlar once bu kadar gorunur, "Daha fazla goster" her basista bu kadar acar.
@@ -861,10 +862,10 @@ function ManageSheet({ a, onSave, onDelete, onClose }) {
         value={description}
         onChange={(e) => setDescription(e.target.value)}
       />
-      <label className="setting-row" style={{ padding: 0, borderBottom: 0 }}>
+      <div className="setting-row" style={{ padding: 0, borderBottom: 0, flexWrap: 'wrap', gap: 8 }}>
         <span>Bitiş tarihi</span>
-        <input type="date" className="time-input" value={endsOn} onChange={(e) => setEndsOn(e.target.value)} />
-      </label>
+        <DateSelect label="Bitiş tarihi" optional value={endsOn} onChange={setEndsOn} />
+      </div>
       <button
         className="btn btn-primary"
         disabled={title.trim().length < 3 || !descOk}
