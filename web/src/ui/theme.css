@@ -756,6 +756,8 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .today-edit { align-self: center; justify-content: center; margin-top: 8px; }
 .today-hello { flex: 1; min-width: 0; }
 .today-hello h1 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.6px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.today-hello h1.long { font-size: 17.5px; letter-spacing: -0.4px; line-height: 1.5; }
+@media (max-width: 350px) { .today-hello h1 { font-size: 19px; } .today-hello h1.long { font-size: 14px; } }
 /* Gun seridi: yedi esit hap, secili gun alt menudeki secili sekmeyle ayni renkte. Cam efekti yok (Android'de kaydirma). */
 .day-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin: 4px 0; }
 .day-pill { min-height: 64px; padding: 0; border: 0; border-radius: 24px; background: var(--glass-fill); color: var(--text); font: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
