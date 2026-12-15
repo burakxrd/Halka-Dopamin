@@ -25,6 +25,11 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-15 Salı
 
+**Yiğit — Her gün tekrarlayan hatırlatıcı**
+- Hatırlatıcıya "Her gün tekrarla" seçeneği geldi: saat seçilir, sen silene kadar her gün o saatte hatırlatır.
+- Her gün tekrarlayanda telefona günde tek bildirim gider (bir gün ve bir saat öncesi bildirimi yok).
+- Çıkan pencereyi kapatınca hatırlatıcı silinmez, ertesi güne geçer.
+
 **Yiğit — Alt menü her ekranda**
 - Alt menünün en sağına Profil geldi; artık dört sekme var ve yazılar simgelerin altında.
 - Alt menü ilk kurulum ve odak testinin ölçüm anı dışında her ekranda görünüyor. Alt ekranlarda hangi sekmede olduğun da belli oluyor.

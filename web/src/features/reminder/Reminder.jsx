@@ -7,11 +7,11 @@ import { enablePush, PUSH_HINT, pushPermission } from '../../core/push.js';
 import { play } from '../../core/sound.js';
 import { useAction } from '../../core/useAction.js';
 import { useQuery } from '../../core/useQuery.js';
-import { Sheet } from '../../ui/components.jsx';
+import { Sheet, Switch } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
 import TimeSelect from '../../ui/TimeSelect.jsx';
 import DateSelect from '../../ui/DateSelect.jsx';
-import { inputToIso, quickTimes, toInput, tomorrowSameTime, whenText } from './reminderTime.js';
+import { inputToIso, nextDaily, quickTimes, reminderText, toInput, tomorrowSameTime } from './reminderTime.js';
 
 // Hatirlat: kullanici notu ve zamanini secer, birden fazla olabilir. Vakti yaklastikca sunucu telefona bildirim
 // gonderir; vakti gelince uygulama aciksa (ya da sonraki acilista) not ekranin ortasinda cikar.
@@ -72,7 +72,7 @@ export function ReminderBlock({ toast }) {
           {list.map((r) => (
             <button key={r.id} className="reminder-note reminder-row" onClick={() => setOpen(r)}>
               <span style={{ display: 'block' }}>{r.text}</span>
-              <span className="small">{whenText(r.remindAt)}</span>
+              <span className="small">{reminderText(r)}</span>
             </button>
           ))}
         </div>
@@ -92,18 +92,19 @@ function ReminderSheet({ item, toast, onClose }) {
   const [quick] = useState(() => quickTimes());
   const [text, setText] = useState(item?.text ?? '');
   const [when, setWhen] = useState(() => (item ? toInput(new Date(item.remindAt)) : quick[0].value));
+  const [daily, setDaily] = useState(item?.daily ?? false);
   const [confirm, setConfirm] = useState(false);
   const [perm, setPerm] = useState(pushPermission);
   const { prefs } = usePrefs();
 
   const save = useAction(async () => {
-    const body = { text, remindAt: inputToIso(when) };
+    const body = { text, daily, remindAt: daily ? nextDaily(when.slice(11, 16)) : inputToIso(when) };
     // Izin istegi dokunusla ayni anda olmali (iPhone baska turlu sormaz); kayit izni beklemez
     if (perm === 'default') enablePush().then(setPerm).catch((e) => console.error('Bildirim izni:', e.message));
     await (item ? remindersApi.update(item.id, body) : remindersApi.create(body));
     notifyChanged();
     play('done');
-    toast?.(`${whenText(body.remindAt)} hatırlatacağım`);
+    toast?.(`${reminderText(body)} hatırlatacağım`);
     onClose();
   });
   const remove = useAction(async () => {
@@ -117,7 +118,7 @@ function ReminderSheet({ item, toast, onClose }) {
   if (confirm)
     return (
       <Sheet title="Hatırlatıcı silinsin mi?" action="Vazgeç" onClose={() => setConfirm(false)}>
-        <div className="sub">“{item.text}” silinecek ve bildirimi gelmeyecek. Bu geri alınamaz.</div>
+        <div className="sub">“{item.text}” silinecek ve {item.daily ? 'artık her gün hatırlatılmayacak' : 'bildirimi gelmeyecek'}. Bu geri alınamaz.</div>
         <ErrorText>{remove.error}</ErrorText>
         <button className="btn btn-primary" style={{ background: 'var(--red)' }} disabled={remove.busy} onClick={remove.run}>
           Sil
@@ -136,21 +137,30 @@ function ReminderSheet({ item, toast, onClose }) {
         value={text}
         onChange={(e) => setText(e.target.value)}
       />
-      <div className="chips">
-        {quick.map((q) => (
-          <button key={q.label} className="chip" aria-pressed={when === q.value} onClick={() => setWhen(q.value)}>
-            {q.label}
-          </button>
-        ))}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+        <span>
+          <span style={{ display: 'block', fontSize: 17 }}>Her gün tekrarla</span>
+          <span className="small">Sen silene kadar her gün aynı saatte</span>
+        </span>
+        <Switch checked={daily} onChange={setDaily} label="Her gün tekrarla" />
       </div>
+      {!daily && (
+        <div className="chips">
+          {quick.map((q) => (
+            <button key={q.label} className="chip" aria-pressed={when === q.value} onClick={() => setWhen(q.value)}>
+              {q.label}
+            </button>
+          ))}
+        </div>
+      )}
       {/* Tarih gg.aa.yyyy, saat 24 saatlik: tarayici alanlari cihaz diline gore aa/gg ve AM/PM gosterebiliyor */}
       <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-        <DateSelect label="Hatırlatma tarihi" value={when.slice(0, 10)} onChange={(d) => setWhen(`${d}T${when.slice(11, 16)}`)} />
+        {!daily && <DateSelect label="Hatırlatma tarihi" value={when.slice(0, 10)} onChange={(d) => setWhen(`${d}T${when.slice(11, 16)}`)} />}
         <TimeSelect label="Hatırlatma saati" value={when.slice(11, 16)} onChange={(t) => setWhen(`${when.slice(0, 10)}T${t}`)} />
       </div>
       {prefs.notifReminder === false && <div className="small">Hatırlatıcı bildirimlerini kapattın; not yalnızca uygulama açıkken çıkar. Profil → Bildirimler’den açabilirsin.</div>}
       <div className="small">
-        {PUSH_HINT[perm] ? PUSH_HINT[perm]() : 'Telefonuna 1 gün önce, 1 saat önce ve tam vaktinde bildirim gelir.'}
+        {PUSH_HINT[perm] ? PUSH_HINT[perm]() : daily ? 'Telefonuna her gün tam bu saatte bildirim gelir.' : 'Telefonuna 1 gün önce, 1 saat önce ve tam vaktinde bildirim gelir.'}
       </div>
       <ErrorText>{save.error}</ErrorText>
       <button className="btn btn-primary" disabled={!text.trim() || !when || save.busy} onClick={save.run}>
@@ -205,7 +215,8 @@ export function ReminderPopup() {
     if (remindAt) {
       const body = { text: due.text, remindAt };
       await (due.id ? remindersApi.update(due.id, body) : remindersApi.create(body));
-    } else if (due.id) await remindersApi.remove(due.id);
+    } else if (due.daily) await remindersApi.seen(due.id, due.remindAt); // silinmez, siradaki gune gecer
+    else if (due.id) await remindersApi.remove(due.id);
     if (!due.id) await update({ reminder: '', reminderAt: '', reminderAfter: '' });
     notifyChanged();
   });
@@ -225,19 +236,24 @@ export function ReminderPopup() {
         <div id="hatirlat-not" className="reminder-pop-text">
           {due.text}
         </div>
-        {due.remindAt && <div className="small">{whenText(due.remindAt)}</div>}
+        {due.remindAt && <div className="small">{reminderText(due)}</div>}
         <ErrorText>{finish.error}</ErrorText>
         <button className="btn btn-primary reminder-close" autoFocus disabled={finish.busy} onClick={() => finish.run()}>
           Kapat
         </button>
-        <div style={{ display: 'flex', gap: 18, justifyContent: 'center' }}>
-          <button className="nav-btn" disabled={finish.busy} onClick={() => finish.run(new Date(Date.now() + 3_600_000).toISOString())}>
-            1 saat sonra
-          </button>
-          <button className="nav-btn" disabled={finish.busy} onClick={() => finish.run(tomorrowSameTime())}>
-            Yarın bu saatte
-          </button>
-        </div>
+        {/* Her gun tekrarlananda erteleme yok: saatini kalici degistirirdi */}
+        {due.daily ? (
+          <div className="small">Her gün bu saatte hatırlatmaya devam edeceğim.</div>
+        ) : (
+          <div style={{ display: 'flex', gap: 18, justifyContent: 'center' }}>
+            <button className="nav-btn" disabled={finish.busy} onClick={() => finish.run(new Date(Date.now() + 3_600_000).toISOString())}>
+              1 saat sonra
+            </button>
+            <button className="nav-btn" disabled={finish.busy} onClick={() => finish.run(tomorrowSameTime())}>
+              Yarın bu saatte
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );
