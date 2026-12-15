@@ -25,6 +25,9 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-15 Salı
 
+**Yiğit — Günün halkasında tamamlanan sayısı**
+- Bugün ekranındaki halkanın içinde yüzde yerine kaç alışkanlığın bittiği yazıyor (örneğin 2/4). Çember eskisi gibi ilerlemeye göre doluyor; yarım kalan işler de çemberi ilerletiyor.
+
 **Yiğit — Projede yapılacakları herkes silebiliyor**
 - Arkadaş grubundaki projelerde bir yapılacağı kimin eklediği fark etmeden gruptaki herkes silebiliyor. Silmeden önce onay soruluyor.
 - Metni düzenlemek eskisi gibi ekleyende ve projeyi açanda.

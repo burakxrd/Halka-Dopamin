@@ -25,14 +25,15 @@ const Label = ({ children, right }) => (
   </div>
 );
 
-// ---- Gunun halkasi: tum aliskanliklarin ortalama ilerlemesi ----
+// ---- Gunun halkasi: cember ortalama ilerleme kadar dolar (yarim kalan isler dahil), icinde tamamlanan sayisi yazar ----
 export function RingBlock({ habits, wide }) {
   const value = habits.length ? habits.reduce((t, h) => t + progressOf(h), 0) / habits.length : 0;
-  const left = habits.filter((h) => !isSuccess(h.log)).length;
+  const done = habits.filter((h) => isSuccess(h.log)).length;
+  const left = habits.length - done;
   return (
-    <GlassCard className={`blk blk-ring ${wide ? 'wide' : ''}`} aria-label={`Günün halkası yüzde ${pct(value)}, ${left} alışkanlık kaldı.`}>
+    <GlassCard className={`blk blk-ring ${wide ? 'wide' : ''}`} aria-label={`Günün halkası: ${habits.length} alışkanlıktan ${done} tamamlandı, yüzde ${pct(value)} dolu.`}>
       <ProgressRing value={value} size={84} stroke={11}>
-        <span className="ring-pct">%{pct(value)}</span>
+        <span className="ring-pct" style={habits.length > 9 ? { fontSize: 17 } : undefined}>{habits.length ? `${done}/${habits.length}` : 0}</span>
       </ProgressRing>
       <span className="blk-ring-txt">
         <span className="blk-sub">Günün halkası</span>
