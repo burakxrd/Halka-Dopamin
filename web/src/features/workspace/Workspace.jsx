@@ -6,6 +6,7 @@ import { usePoll } from '../../core/usePoll.js';
 import { Alert, Sheet, Skeleton } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
 import { DESCRIPTION_MAX, DESCRIPTION_MIN, IDEAS, endsLabel, progressText } from './activityMeta.js';
+import DateSelect from '../../ui/DateSelect.jsx';
 import { lower, upper, wordsFor } from '../classes/groupTypes.js';
 
 // Arkadas grubu sayfasindaki "Ortak Projeler" (circleId): grubun birlikte calistigi konular.
@@ -189,10 +190,10 @@ function NewProjectSheet({ classId = null, circleId = null, w, onClose, onCreate
           </div>
         </>
       )}
-      <label className="setting-row" style={{ padding: 0, borderBottom: 0 }}>
+      <div className="setting-row" style={{ padding: 0, borderBottom: 0, flexWrap: 'wrap', gap: 8 }}>
         <span>Bitiş tarihi (isteğe bağlı)</span>
-        <input type="date" className="time-input" value={endsOn} min={new Date().toLocaleDateString('sv')} onChange={(e) => setEndsOn(e.target.value)} />
-      </label>
+        <DateSelect label="Bitiş tarihi" optional value={endsOn} onChange={setEndsOn} />
+      </div>
       {error && (
         <div className="small" role="alert" style={{ color: 'var(--red)' }}>
           {error}
