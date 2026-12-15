@@ -62,6 +62,25 @@ test('aliskanliklar: varsayilan kategoriler bir kez eklenir', async () => {
   assert.equal((await uc.categories(user)).length, 5);
 });
 
+test('kategori silme: aliskanliklar kalir, baskasininki silinmez, ikinci istek 404', async () => {
+  const { uc, user } = habitSetup();
+  const c = await uc.createCategory(user, { name: 'Spor' });
+  const { id } = await uc.create(user, { name: 'Koşu', categoryId: c.id });
+  await assert.rejects(uc.removeCategory('u2', c.id), code('NOT_FOUND'));
+  await uc.removeCategory(user, c.id);
+  const { habits, categories } = await uc.list(user);
+  assert.ok(!categories.some((x) => x.id === c.id));
+  assert.equal(habits.find((h) => h.id === id).categoryId, null);
+  await assert.rejects(uc.removeCategory(user, c.id), code('NOT_FOUND'));
+});
+
+test('kategori silme: hepsi silinince varsayilanlar geri gelmez', async () => {
+  const { uc, habits, user } = habitSetup();
+  const c = await habits.createCategory(user, 'Eski'); // varsayilanlar eklenmeden once acilmis hesap
+  await uc.removeCategory(user, c.id);
+  assert.deepEqual(await uc.categories(user), []);
+});
+
 test('aliskanliklar: olustur, isaretle, bugun ekrani ve seri', async () => {
   const { uc, habits, user, today } = habitSetup();
   const { id } = await uc.create(user, { name: 'Kitap', measure: 'count', target: 10, unit: 'sayfa' });

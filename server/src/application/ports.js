@@ -24,7 +24,7 @@
  *
  * @typedef {Object} HabitRepository  Aliskanliklar, kategoriler, gunluk kayitlar ve gun notlari
  *   (ayrintili imzalar: infrastructure/repositories/PgHabitRepository.js)
- * @property {Function} listCategories @property {Function} createCategory @property {Function} categoryExists
+ * @property {Function} listCategories @property {Function} createCategory @property {Function} removeCategory @property {Function} categoryExists
  * @property {Function} list @property {Function} get @property {Function} create @property {Function} update
  * @property {Function} setArchived @property {Function} remove
  * @property {Function} logs @property {Function} upsertLog @property {Function} successLogs

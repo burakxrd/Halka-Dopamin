@@ -23,6 +23,7 @@ export const makeHabitRoutes = ({ habits, limits }) => {
 
   r.get('/categories', async (req, res) => res.json(await habits.categories(req.userId)));
   r.post('/categories', limits.habitWrite, async (req, res) => res.status(201).json(await habits.createCategory(req.userId, req.body)));
+  r.delete('/categories/:id', limits.habitWrite, async (req, res) => ok(res, await habits.removeCategory(req.userId, req.params.id)));
 
   // Gunler ve seri
   r.get('/days/week', async (req, res) => res.json(await habits.week(req.userId)));
