@@ -14,7 +14,6 @@ export const WIDGETS = {
   next: { title: 'Sıradaki', desc: 'Henüz yapmadığın ilk alışkanlık', icon: 'chevron.right', color: '#c47be0', size: 'wide' },
   habits: { title: 'Alışkanlıklar', desc: 'Her gün işaretlediğin alışkanlıkların', icon: 'checkmark', color: '#22c38e', size: 'tall' },
   craving: { title: 'Dürtü', desc: 'Aklın telefona kayınca 90 saniyelik nefes', icon: 'water.waves', color: '#ff6680', mod: 'modCraving', size: 'small' },
-  friends: { title: 'Arkadaşlar', desc: 'Arkadaşların ve dürtmeler', icon: 'person.2', color: '#2fa8ff', mod: 'modFriends', size: 'small' },
   heatmap: { title: 'Son 4 hafta', desc: 'Halkanı doldurduğun günler', icon: 'calendar', color: '#7c6cff', size: 'wide' },
   focus: { title: 'Odak seansı', desc: 'Süre tut ve çalış', icon: 'timer', color: '#7c6cff', mod: 'modFocus', size: 'small' },
   program: { title: '21 günlük program', desc: 'Telefonu azaltmak için günün görevi', icon: 'iphone.slash', color: '#ffa057', mod: 'modPrograms', size: 'small' },
@@ -22,7 +21,7 @@ export const WIDGETS = {
   reminder: { title: 'Hatırlat', desc: 'Zamanı gelince telefonuna bildirim gönderen notlar', icon: 'bell', color: '#ffa057', size: 'wide', fixed: true },
 };
 
-// Hic duzenlenmemis hesaplarin Bugun'u (Odak varsayilanda kapali)
+// Hic duzenlenmemis hesaplarin Bugun'u (Odak varsayilanda kapali). 'friends' kutu degil, arkadas gruplarinin yeri (withGroups)
 export const DEFAULT_LAYOUT = ['ring', 'streak', 'next', 'habits', 'craving', 'friends', 'heatmap'];
 
 // Ortak projeler tek tek eklenir; her kartin kimligi project:<proje kimligi>. Yeni proje kendiliginden gelmez.
@@ -33,6 +32,15 @@ export const projectIdOf = (id) => (id.startsWith('project:') ? id.slice(8) : nu
 const GROUP = { title: 'Grup', desc: 'Grup', icon: 'person.2', color: '#2fa8ff', mod: 'modFriends', size: 'small' };
 export const groupWidget = (groupId) => `group:${groupId}`;
 export const groupIdOf = (id) => (id.startsWith('group:') ? id.slice(6) : null);
+// Eskiden butun arkadas gruplari tek 'friends' kutusundaydi. Duzendeki yerine her grubun kendi kutusu gelir.
+// Gruplar inene kadar ya da hic grup yokken yerini GROUPS_SLOT tutar; kaydederken yeniden 'friends' olur.
+export const GROUPS_SLOT = groupWidget('bekliyor');
+export const withGroups = (ids, groups) =>
+  ids.flatMap((id) => {
+    if (id !== 'friends') return [id];
+    return groups?.length ? groups.map((g) => groupWidget(g.id)).filter((x) => !ids.includes(x)) : [GROUPS_SLOT];
+  });
+export const toSaved = (ids) => ids.map((id) => (id === GROUPS_SLOT ? 'friends' : id));
 export const widgetOf = (id) => WIDGETS[id] ?? (projectIdOf(id) ? PROJECT : groupIdOf(id) ? GROUP : undefined);
 
 // Kaldirilan kutular (Nefes, Gunun sozu) kayitli duzende dursa da widgetOf onlari tanimaz: gosterilmez
@@ -87,7 +95,8 @@ export const resizable = (id) => {
 };
 
 // Kutunun boyutu: kullanicinin sectigi, yoksa varsayilan. Degistirilemeyen kutu hep varsayilaninda.
-export const sizeOf = (sizes, id) => (resizable(id) ? (sizes?.[id] ?? widgetOf(id).size) : (widgetOf(id)?.size ?? 'wide'));
+// Boyutu secilmemis grup, eski Arkadaslar kutusunun boyutunu alir.
+export const sizeOf = (sizes, id) => (resizable(id) ? (sizes?.[id] ?? (groupIdOf(id) ? sizes?.friends : null) ?? widgetOf(id).size) : (widgetOf(id)?.size ?? 'wide'));
 
 // Her blok tam genislikte mi? Kucuk blok her zaman yarim genislikte kalir (yaninda kutu yoksa yer bos kalir):
 // boyut dugmesi gorunenle tutarli olur ve surukleme sirasinda kutular genisleyip daralarak ziplamaz.

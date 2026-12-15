@@ -1,12 +1,9 @@
-import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { circleApi, cravingApi, progressApi } from '../../core/api.js';
+import { cravingApi, progressApi } from '../../core/api.js';
 import { useQuery } from '../../core/useQuery.js';
 import { GlassCard, ProgressRing } from '../../ui/glass.jsx';
 import { Sf } from '../../ui/sf.jsx';
 import { ICONS, isCounter, isSuccess, unitOf } from '../habits/habitMeta.js';
-import { NEWS_EVENT } from '../../core/events.js';
-import { accusative } from '../friends/names.js';
 import { useAvatar } from '../friends/useAvatar.js';
 import { endsLabel, progressText } from '../workspace/activityMeta.js';
 
@@ -146,51 +143,6 @@ export const AVATAR_COLORS = ['#ffa057', '#22c38e', '#7c6cff', '#2fa8ff', '#ff66
 export function CircleAvatar({ m, color }) {
   const src = useAvatar(m.id, m.avatarKey);
   return <span style={{ background: color }}>{src ? <img src={src} alt="" /> : m.name.charAt(0).toLocaleUpperCase('tr-TR')}</span>;
-}
-
-// ---- Arkadaslar: gruplar, durtmeler, destek ----
-export function FriendsBlock({ pokes, wide }) {
-  // Butun arkadas gruplari tek kutuda: iki grupta da olan kisi bir kez sayilir
-  const { data, reload } = useQuery('groups', circleApi.groups);
-  // Dürtü bildiriminde geri dürtülünce "✓ ... dürttün" hemen gorunsun
-  useEffect(() => {
-    window.addEventListener(NEWS_EVENT, reload);
-    return () => window.removeEventListener(NEWS_EVENT, reload);
-  }, [reload]);
-  const groups = data?.groups ?? [];
-  const people = [...new Map(groups.flatMap((g) => g.members).map((m) => [m.id, m])).values()];
-  const others = people.filter((m) => !m.me);
-  const poked = others.filter((m) => m.pokedByMe).map((m) => m.name);
-  const text = pokes.length
-    ? `${pokes.join(', ')} seni dürttü`
-    : !groups.length
-      ? 'Arkadaşlarını davet et'
-      : data.supportReceived
-        ? `${data.supportReceived} arkadaşın yanında 💛`
-        : `${people.filter((m) => m.closedToday).length} / ${people.length} bugün halkasını kapattı`;
-  const to = groups.length === 1 ? `/arkadaslar/grup/${groups[0].id}` : '/arkadaslar';
-  return (
-    <GlassCard as={Link} to={to} className={`blk ${wide ? 'blk-friends-wide' : ''}`} aria-label={`Arkadaşlar: ${text}`}>
-      <Label>Arkadaşlar</Label>
-      <div className="avatars-row" aria-hidden="true">
-        {others.slice(0, 4).map((m, i) => (
-          <CircleAvatar key={m.id} m={m} color={AVATAR_COLORS[i % AVATAR_COLORS.length]} />
-        ))}
-        {!others.length && (
-          <span className="empty">
-            <Sf name="plus" size={18} stroke={2.4} />
-          </span>
-        )}
-      </div>
-      <span className="blk-strong">{text}</span>
-      {poked.length > 0 && (
-        <span className="poked-pill">
-          <Sf name="checkmark" size={13} stroke={3} />
-          {poked.length === 1 ? accusative(poked[0]) : `${poked.length} kişiyi`} dürttün
-        </span>
-      )}
-    </GlassCard>
-  );
 }
 
 // ---- Ortak proje: kullanicinin ekledigi tek proje; a yoksa liste henuz inmemistir ----
