@@ -163,7 +163,7 @@ a:active, button:active:not(:disabled) { transform: scale(0.96); opacity: 0.85; 
 .icon-btn { width: 40px; height: 40px; margin-right: -8px; border: 0; background: transparent; color: var(--sub); display: flex; align-items: center; justify-content: center; }
 .rule { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--sub); margin-top: -4px; transition: color 0.2s; }
 .rule.ok { color: var(--green); }
-.alert { font-size: 15px; color: var(--red); line-height: 1.4; animation: tin 0.3s ease both; }
+.alert { font-size: 15px; color: var(--red-text); line-height: 1.4; animation: tin 0.3s ease both; }
 
 /* ---- Butonlar ---- */
 .btn { height: 54px; border-radius: 27px; border: 0; font-size: 17px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; }
@@ -405,7 +405,7 @@ a:active, button:active:not(:disabled) { transform: scale(0.96); opacity: 0.85; 
 .list-row[aria-pressed="true"] > .check { opacity: 1; }
 
 /* ---- Duraklama onizlemesi ---- */
-.pause-screen { max-width: 430px; min-height: 100dvh; margin: 0 auto; padding: 58px 24px 40px; display: flex; flex-direction: column; gap: 24px; background: radial-gradient(circle at 50% 30%, color-mix(in srgb, #5e5ce6 22%, var(--bg)), var(--bg) 70%); animation: hfade 0.3s ease both; }
+.pause-screen { max-width: 430px; min-height: 100dvh; margin: 0 auto; padding: max(58px, calc(env(safe-area-inset-top) + 14px)) 24px calc(40px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 24px; background: radial-gradient(circle at 50% 30%, color-mix(in srgb, #5e5ce6 22%, var(--bg)), var(--bg) 70%); animation: hfade 0.3s ease both; }
 .pause-app { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .pause-app span { font-size: 14px; color: var(--sub); }
 .pause-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; }
@@ -425,6 +425,7 @@ a:active, button:active:not(:disabled) { transform: scale(0.96); opacity: 0.85; 
 .steps span.on { background: var(--acc); }
 .goal-tile { border: 2px solid transparent; }
 .goal-tile[aria-pressed="true"] { border-color: var(--acc); }
+.goal-tile:disabled { opacity: .45; }
 .checkbox { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--sub2); color: transparent; display: flex; align-items: center; justify-content: center; flex: none; transition: background 0.2s; }
 .checkbox.on { background: var(--acc); border-color: var(--acc); color: #fff; }
 
@@ -579,7 +580,7 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .report-more { width: 44px; height: 44px; flex: none; margin: -10px -12px -10px -6px; display: flex; align-items: center; justify-content: center; border: 0; padding: 0; background: none; color: var(--sub); }
 
 /* Oyun skorlari */
-.score-row { display: grid; grid-template-columns: 22px 1fr 28px 28px 28px 44px; align-items: center; gap: 6px; min-height: 46px; padding: 0 16px; border-bottom: 1px solid var(--line); font-size: 16px; text-align: center; font-variant-numeric: tabular-nums; }
+.score-row { display: grid; grid-template-columns: 22px minmax(0, 1fr) 28px 28px 28px 44px; align-items: center; gap: 6px; min-height: 46px; padding: 0 16px; border-bottom: 1px solid var(--line); font-size: 16px; text-align: center; font-variant-numeric: tabular-nums; }
 .score-row:last-child { border-bottom: 0; }
 .score-row.head { min-height: 36px; color: var(--sub); font-size: 13px; font-weight: 600; }
 .score-row.me { color: var(--acc); }

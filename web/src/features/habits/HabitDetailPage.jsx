@@ -76,7 +76,7 @@ export default function HabitDetailPage() {
           <Sf name={ICONS[h.icon]} size={26} />
         </span>
         <div style={{ minWidth: 0 }}>
-          <h1 className="h1" style={{ fontSize: 28 }}>
+          <h1 className="h1" style={{ fontSize: 28, overflowWrap: 'anywhere' }}>
             {h.name}
           </h1>
           <div className="sub">{listSubtitle(h)}</div>

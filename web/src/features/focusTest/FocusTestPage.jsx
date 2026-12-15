@@ -178,7 +178,7 @@ function Run({ duration, onDone, onAbort, onExit }) {
       {/* Yarida cikis: sonuc kaydedilmez, test gun bitene kadar tekrar yapilabilir. Dokunus olcume sayilmaz. */}
       <button
         className="nav-btn"
-        style={{ alignSelf: 'flex-start', minHeight: 32 }}
+        style={{ alignSelf: 'flex-start' }}
         onPointerDown={(e) => e.stopPropagation()}
         onClick={() => {
           s.current.over = true;
@@ -232,7 +232,7 @@ function Result({ status, baseline }) {
       <div className="stat3">
         <div className="mini-stat">
           <b>{r.medianRt} ms</b>
-          <span>ortalama tepki</span>
+          <span>ortanca tepki</span>
         </div>
         <div className="mini-stat">
           <b>{r.lapses}</b>

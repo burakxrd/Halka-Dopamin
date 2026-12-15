@@ -402,7 +402,7 @@ export default function TodayPage() {
       .streak()
       .then((s) => {
         localStorage.setItem(STREAK_SEEN, today);
-        if (s.broken) navigate('/seri');
+        if (s.broken) navigate('/seri', { replace: true });
       })
       .catch(() => {});
   }, [pastDay, navigate]);
@@ -490,8 +490,12 @@ export default function TodayPage() {
       await habitApi.archive(h.id);
       setData((d) => ({ ...d, habits: d.habits.filter((x) => x.id !== h.id) }));
       toast(`${h.name} arşivlendi`, async () => {
-        await habitApi.restore(h.id);
-        load();
+        try {
+          await habitApi.restore(h.id);
+          load();
+        } catch (e) {
+          toast(e.message || 'Geri alınamadı. Arşivden geri getirebilirsin.');
+        }
       });
     } catch (e) {
       toast(e.message);
@@ -904,7 +908,7 @@ export default function TodayPage() {
             setData((d) => ({ ...d, dayNote: note }));
             setSheet(null);
             // Ilk degerlendirmede kutlama; sonraki degisikliklerde yalnizca kisa bir bildirim
-            if (first) navigate(`/kutlama?seri=${data.streak}`);
+            if (first) navigate(`/kutlama?seri=${data.streak}`, { replace: true });
             else toast('Güncellendi');
           }}
         />

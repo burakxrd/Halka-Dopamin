@@ -48,7 +48,7 @@ export default function CelebrationPage() {
         <div className="sub" style={{ fontSize: 17, textAlign: 'center', maxWidth: 300 }}>
           {m.text}
         </div>
-        <Link to="/" className="btn btn-primary" style={{ marginTop: 16, height: 56, borderRadius: 28 }}>
+        <Link to="/" replace className="btn btn-primary" style={{ marginTop: 16, height: 56, borderRadius: 28 }}>
           {m.button}
         </Link>
       </div>

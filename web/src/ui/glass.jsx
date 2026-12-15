@@ -70,10 +70,11 @@ export function GlassTabBar({ items, label = 'Sekmeler' }) {
   return (
     <nav className="glass glass-tabbar no-pad" aria-label={label}>
       {items.map(({ to, label: text, Icon, dot, end }) => (
-        <NavLink key={to} to={to} end={end} className={({ isActive }) => (isActive ? 'active' : undefined)}>
+        <NavLink key={to} to={to} end={end} aria-label={dot ? `${text}, yeni` : text} className={({ isActive }) => (isActive ? 'active' : undefined)}>
           <Icon />
           <span>{text}</span>
-          {dot && <i className="tab-dot" aria-label="yeni" />}
+          {/* Kucuk ekranda yazi gizlenir; ad ve "yeni" bilgisi NavLink etiketinde */}
+          {dot && <i className="tab-dot" aria-hidden="true" />}
         </NavLink>
       ))}
     </nav>
