@@ -467,6 +467,18 @@ test('ortak proje: arkadas bildirimini kapatana gitmez; reddedilen paylasim bild
   assert.deepEqual(sent, ['c']);
 });
 
+test('bildirim izinleri ayri: projeye eklemeyi kapatan, verilen isin bildirimini yine alir', async () => {
+  const { uc, sent } = withPush({ prefs: { get: async () => ({ notifProject: false }) } });
+  const { id } = await uc.create('a', { title: 'Geri dönüşüm haritası', description: DESC });
+  await uc.report('a', id, { note: 'Adım' });
+  await flush();
+  assert.deepEqual(sent, []);
+  const { id: tid } = await uc.addTodo('a', id, { text: 'Afiş tasarla' });
+  await uc.assignTodo('a', id, tid, { from: null, to: 'b' });
+  await flush();
+  assert.equal(sent.length, 1);
+});
+
 test('ortak proje: bildirim hatasi paylasimi ve diger uyelerin bildirimini bozmaz', async (t) => {
   t.mock.method(console, 'error', () => {});
   const sent = [];

@@ -262,3 +262,14 @@ test('arkadas grubu: adi uyeler degistirir; bos ya da uzun ad ve baska grup redd
   await assert.rejects(circle.rename(ME, { circleId: 'baska', name: 'Ele geçir' }), groupCode('NOT_FOUND'));
   assert.deepEqual(renamed, [['c1', 'Koşu ekibi']]);
 });
+
+test('zil: son 7 gunun dürtmeleri, en fazla 20 kayit, yalnizca ilk adla', async () => {
+  const { circle, circles } = await setup();
+  let asked;
+  circles.pokesSince = async (userId, since, limit) => {
+    asked = { userId, days: Math.round((Date.now() - since) / 86_400_000), limit };
+    return [{ id: 'p1', circleId: 'c1', name: 'Ece Ak', at: new Date('2026-12-15T10:00:00Z'), reply: false }];
+  };
+  assert.deepEqual(await circle.recentPokes(ME), { pokes: [{ id: 'p1', circleId: 'c1', name: 'Ece', at: '2026-12-15T10:00:00.000Z', reply: false }] });
+  assert.deepEqual(asked, { userId: ME, days: 7, limit: 20 });
+});

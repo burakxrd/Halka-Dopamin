@@ -102,6 +102,10 @@ test('Prefs: varsayilanlar ve yama dogrulama', () => {
   assert.equal(p.notifMorning, PREF_DEFAULTS.notifMorning);
   assert.ok(!('gizli' in p));
   assert.deepEqual(Prefs.validatePatch({ pauseWait: 10, hardHour: 'night' }), { pauseWait: 10, hardHour: 'night' });
+  // Her bildirimin kendi izni var; eski ortak ayari kapatan kisi yenileri tek tek acana kadar bildirim almaz
+  assert.equal(Prefs.withDefaults({}).notifPoke, true);
+  const eski = Prefs.withDefaults({ notifCircle: false, notifPoke: true });
+  assert.deepEqual([eski.notifPoke, eski.notifProject, eski.notifAssigned, eski.notifSubmission, eski.notifHomework, eski.notifReminder], [true, false, false, false, false, true]);
   rejects(() => Prefs.validatePatch({ bilinmeyen: true }));
   rejects(() => Prefs.validatePatch({ showCraving: 'evet' }));
   rejects(() => Prefs.validatePatch({ pauseWait: 7 }));

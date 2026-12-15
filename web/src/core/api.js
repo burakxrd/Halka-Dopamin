@@ -84,6 +84,7 @@ export const circleApi = {
   news: () => request('/circle/news'),
   avatar: (id) => request(`/circle/avatars/${encodeURIComponent(id)}`),
   poke: (to, message, circleId) => post('/circle/poke', { to, message, circleId }),
+  pokes: () => request('/circle/pokes'),
   seePokes: () => post('/circle/pokes/seen'),
   support: (to, on, circleId) => post('/circle/support', { to, on, circleId }),
   updateMe: (circleId, patch) => request('/circle/me', { method: 'PATCH', body: { ...patch, circleId } }),

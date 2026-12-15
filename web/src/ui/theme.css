@@ -397,8 +397,6 @@ a:active, button:active:not(:disabled) { transform: scale(0.96); opacity: 0.85; 
 
 /* ---- Profil, bildirimler, moduller ---- */
 .profile-avatar { width: 88px; height: 88px; border-radius: 50%; background: linear-gradient(135deg, #8b5cf6, #ff5f8f); color: #fff; font-size: 38px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
-.notif-preview { display: flex; gap: 10px; align-items: flex-start; background: var(--field); border-radius: 16px; padding: 10px 12px; }
-.notif-icon { width: 34px; height: 34px; border-radius: 9px; background: var(--card); display: flex; align-items: center; justify-content: center; flex: none; }
 .mod-preview { background: var(--field); border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
 .mod-preview > div:not(.mod-tabs) { background: var(--card); border-radius: 8px; padding: 6px 10px; }
 .mod-tabs { display: flex; justify-content: space-around; background: var(--card); border-radius: 14px; padding: 6px; font-size: 12px; font-weight: 600; }
@@ -737,7 +735,7 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 
 /* ---- Cam Bugun panosu ---- */
 .today-glass { gap: 12px; }
-.today-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 18px; }
+.today-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; }
 .today-date { border: 0; background: none; padding: 0; min-height: 28px; color: var(--sub); font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; gap: 4px; }
 .today-title { display: flex; align-items: center; gap: 0.28em; font-size: 36px; font-weight: 800; letter-spacing: -1.2px; line-height: 1.05; margin: 0; }
 /* Uygulama ikonu gibi kutu: iki temada da cam; logo aydinlikta koyu, koyuda beyaz. Ince cizgi kutuyu arka plandan ayirir. Boyu yaziyla birlikte kuculur. */
@@ -748,8 +746,21 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 @media (max-width: 350px) { .today-title { font-size: 28px; } }
 .today-actions { display: flex; align-items: center; gap: 8px; flex: none; }
 .icon-pill { width: 44px; padding: 0; justify-content: center; }
-.today-avatar { overflow: hidden; font-weight: 800; }
-.today-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.today-photo { flex: none; width: 52px; height: 52px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--glass-fill); border: 1px solid var(--glass-border); color: var(--text); font-size: 20px; font-weight: 800; }
+.today-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.today-bell { position: relative; flex: none; }
+.today-edit { align-self: center; justify-content: center; margin-top: 8px; }
+.today-hello { flex: 1; min-width: 0; }
+.today-hello h1 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.6px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Gun seridi: yedi esit hap, secili gun alt menudeki secili sekmeyle ayni renkte. Cam efekti yok (Android'de kaydirma). */
+.day-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin: 4px 0; }
+.day-pill { min-height: 64px; padding: 0; border: 0; border-radius: 24px; background: var(--glass-fill); color: var(--text); font: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.day-pill span { font-size: 13px; font-weight: 500; color: var(--sub); }
+.day-pill b { font-size: 18px; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.day-pill.is-today { box-shadow: inset 0 0 0 1.5px var(--tab-on-bg); }
+.day-pill:disabled { opacity: 0.55; cursor: default; }
+.day-pill[aria-current] { background: var(--tab-on-bg); color: var(--tab-on-fg); }
+.day-pill[aria-current] span { color: inherit; }
 .today-tip { margin: -2px 0 0; font-size: 14px; color: var(--sub); }
 .today-glass .today-grid { gap: 12px; }
 .today-glass .block-body > .glass { flex: 1; }

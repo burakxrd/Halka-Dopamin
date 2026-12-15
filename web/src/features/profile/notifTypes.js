@@ -1,0 +1,31 @@
+// Bildirim turleri; anahtarlar sunucudaki domain/Prefs.js ile ayni. Her birinin izni ayridir.
+export const NOTIF_GROUPS = [
+  {
+    title: 'ARKADAŞLAR VE PROJELER',
+    items: [
+      ['notifPoke', 'Dürtmeler', 'Bir arkadaşın seni dürttüğünde'],
+      ['notifProject', 'Projeye ekleme', 'Arkadaş grubunda biri ortak projeye ekleme yaptığında'],
+      ['notifAssigned', 'Sana verilen işler', 'Bir projede sana iş ya da rol verildiğinde'],
+    ],
+  },
+  {
+    title: 'SINIF VE EKİPLER',
+    items: [
+      ['notifHomework', 'Ödev hatırlatması', 'Yönetici, teslim etmediğin ödevi hatırlattığında'],
+      ['notifSubmission', 'Gelen teslimler', 'Yönettiğin grupta biri teslim yaptığında'],
+    ],
+  },
+  {
+    title: 'KENDİ HATIRLATICILARIN',
+    items: [['notifReminder', 'Hatırlatıcılar', 'Kurduğun hatırlatıcının zamanı yaklaştığında ve geldiğinde']],
+  },
+];
+
+// Henuz gonderilmiyor; secim kaydedilir
+export const NOTIF_SOON = [
+  ['notifMorning', 'Sabah hatırlatması', 'Her gün 08:00'],
+  ['notifStreak', 'Seri hatırlatması', '20:00 · o gün hiçbir alışkanlık yapmadıysan'],
+  ['notifEvening', 'Günü değerlendir', 'Her gün 21:30'],
+];
+
+export const NOTIF_KEYS = NOTIF_GROUPS.flatMap((g) => g.items.map(([key]) => key));

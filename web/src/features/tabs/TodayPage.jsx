@@ -7,11 +7,12 @@ import { useQuery } from '../../core/useQuery.js';
 import { play } from '../../core/sound.js';
 import { usePrefs } from '../../core/PrefsContext.jsx';
 import { useAuth } from '../../core/AuthContext.jsx';
-import { LogoMark, Screen, Sheet, Skeleton, useToast } from '../../ui/components.jsx';
+import { Screen, Sheet, Skeleton, useToast } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
-import { ICONS, dayTitle, isCounter, isShield, isSuccess, stepOf, todaySubtitle, unitOf } from '../habits/habitMeta.js';
+import { ICONS, isCounter, isShield, isSuccess, stepOf, todaySubtitle, unitOf } from '../habits/habitMeta.js';
 import { PROGRAM_DAYS, programState } from '../calm/programData.js';
-import PageHeader from './PageHeader.jsx';
+import NewsSheet from './NewsSheet.jsx';
+import { DayStrip, TodayHead } from './TodayHead.jsx';
 import { AddSheet, DEFAULT_LAYOUT, EditControls, TodayGrid, WIDGETS, move, resizable, groupIdOf, groupWidget, projectIdOf, projectWidget, sizeOf, widgetOf, widgetOn } from './todayLayout.jsx';
 import {
   CravingBlock,
@@ -346,11 +347,15 @@ export default function TodayPage() {
       document.removeEventListener('visibilitychange', refresh);
     };
   }, [pastDay, load]);
+  // Baska gune gecerken veri bir an bosalir; serit kaybolmasin diye sunucunun son soyledigi bugun tutulur
+  const [today, setToday] = useState(null);
+  if (data && data.today !== today) setToday(data.today);
+  const dayStrip = <DayStrip today={today} selected={pastDay ?? today} onPick={(day) => setParams(day ? { gun: day } : {})} onWeek={() => setSheet('week')} />;
   const [menu, setMenu] = useState(null);
   const [valueFor, setValueFor] = useState(null); // deger girilen sayili aliskanlik
   const [blockMenu, setBlockMenu] = useState(null); // duzenleme modunda dokunulan kutu (erisilebilir tasima menusu)
   const [closed, setClosed] = useState({});
-  const [sheet, setSheet] = useState(null); // 'close' | 'week' | 'category' | 'add'
+  const [sheet, setSheet] = useState(null); // 'close' | 'news' | 'week' | 'category' | 'add'
   const [editing, setEditing] = useState(false); // Bugun'u duzenle: bloklari sirala, kaldir
   useEffect(() => {
     if (!editing) return;
@@ -379,6 +384,7 @@ export default function TodayPage() {
   const { data: circleData, error: circleError } = useQuery(friendsOn ? 'groups' : 'groups:off', () => (friendsOn ? circleApi.groups() : Promise.resolve({ groups: [] })));
   const { data: classData, error: classError } = useQuery(friendsOn ? 'classes' : 'classes:off', () => (friendsOn ? classApi.list() : Promise.resolve({ classes: [] })));
   const news = useOutletContext(); // arkadaslardan gelenler (TabsLayout)
+  const newsCount = news.pokes.length + (p.modGames !== false ? news.turns : 0); // alt menudeki noktayla ayni kural
   // "Bugun'u duzenle" ayari ve modul birlikte acik olmali
   const prefs = {
     ...p,
@@ -504,8 +510,9 @@ export default function TodayPage() {
 
   if (!data) {
     return (
-      <Screen className="with-tabs">
-        <PageHeader title="Bugün" />
+      <Screen className="with-tabs today-glass">
+        <TodayHead day={pastDay ?? today} />
+        {dayStrip}
         {!error && <Skeleton height={250} />}
         {!error && <Skeleton height={72} count={3} />}
         {error && (
@@ -787,54 +794,40 @@ export default function TodayPage() {
 
   return (
     <Screen className="with-tabs today-glass">
-      <div className="today-head">
-        <div style={{ minWidth: 0 }}>
-          <button className="today-date" onClick={() => setSheet('week')}>
-            {dayTitle(data.day)}
-            <Sf name="chevron.down" size={13} stroke={2.6} />
-          </button>
-          <h1 className="today-title">
-            {!editing && isToday && (
-              <span className="logo-tile">
-                <LogoMark label="" />
-              </span>
+      {editing ? (
+        <div className="today-head">
+          <h1 className="today-title">Düzenle</h1>
+          <div className="today-actions">
+            {canAdd && (
+              <button className="glass-pill icon-pill" aria-label="Kutu ekle" onClick={() => setSheet('add')}>
+                <Sf name="plus" size={20} stroke={2.4} />
+              </button>
             )}
-            {editing ? 'Düzenle' : isToday ? 'Bugün' : 'Geçmiş gün'}
-          </h1>
+            <button className="glass-pill icon-pill palette-btn" aria-label="Arka plan paleti" aria-pressed={sheet === 'palette'} onClick={() => setSheet(sheet === 'palette' ? null : 'palette')}>
+              <Sf name="paintpalette" size={20} stroke={2} />
+            </button>
+            <button
+              className="grad-btn"
+              onClick={() => {
+                setEditing(false);
+                if (sheet === 'palette') setSheet(null); // palet acikken Bitti onu da kapatir
+              }}
+            >
+              Bitti
+            </button>
+          </div>
         </div>
-        <div className="today-actions">
-          {editing ? (
-            <>
-              {canAdd && (
-                <button className="glass-pill icon-pill" aria-label="Kutu ekle" onClick={() => setSheet('add')}>
-                  <Sf name="plus" size={20} stroke={2.4} />
-                </button>
-              )}
-              <button className="glass-pill icon-pill palette-btn" aria-label="Arka plan paleti" aria-pressed={sheet === 'palette'} onClick={() => setSheet(sheet === 'palette' ? null : 'palette')}>
-                <Sf name="paintpalette" size={20} stroke={2} />
-              </button>
-              <button
-                className="grad-btn"
-                onClick={() => {
-                  setEditing(false);
-                  if (sheet === 'palette') setSheet(null); // palet acikken Bitti onu da kapatir
-                }}
-              >
-                Bitti
-              </button>
-            </>
-          ) : (
-            <>
-              <button className="glass-pill" onClick={() => setEditing(true)}>
-                Düzenle
-              </button>
-              <Link to="/profil" className="glass-pill icon-pill today-avatar" aria-label="Profil">
-                {user.avatar ? <img src={user.avatar} alt="" /> : user.name.charAt(0).toLocaleUpperCase('tr-TR')}
-              </Link>
-            </>
-          )}
-        </div>
-      </div>
+      ) : (
+        <>
+          <TodayHead day={data.day} onDate={() => setSheet('week')}>
+            <button className="glass-pill icon-pill today-bell" aria-label={newsCount ? 'Bildirimler, yeni var' : 'Bildirimler'} onClick={() => setSheet('news')}>
+              <Sf name="bell" size={20} stroke={2} />
+              {newsCount > 0 && <i className="tab-dot" />}
+            </button>
+          </TodayHead>
+          {dayStrip}
+        </>
+      )}
       {!editing && !custom && !sizes && <p className="today-tip">İpucu: bir kutuya basılı tut, istediğin yere sürükle.</p>}
 
       {!isToday && (
@@ -876,7 +869,11 @@ export default function TodayPage() {
               onShowCompleted={(v) => updatePrefs({ showCompleted: v })}
               onReset={() => setSheet('reset')}
             />
-          ) : null}
+          ) : (
+            <button className="glass-pill today-edit" onClick={() => setEditing(true)}>
+              Düzenle
+            </button>
+          )}
         </>
       ) : (
         <button className="today-add" onClick={() => setSheet('add')}>
@@ -913,6 +910,7 @@ export default function TodayPage() {
           }}
         />
       )}
+      {sheet === 'news' && <NewsSheet onClose={() => setSheet(null)} />}
       {sheet === 'week' && (
         <WeekSheet
           onClose={() => setSheet(null)}

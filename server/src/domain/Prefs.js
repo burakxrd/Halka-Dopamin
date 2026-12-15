@@ -23,7 +23,13 @@ export const PREF_DEFAULTS = {
   notifWarning: true,
   notifStreak: true,
   notifEvening: true,
-  notifCircle: true,
+  notifPoke: true, // biri dürttü
+  notifProject: true, // arkadas grubunda ortak projeye ekleme
+  notifAssigned: true, // projede is ya da rol verildi
+  notifSubmission: true, // yonettigin grupta teslim yapildi
+  notifHomework: true, // teslim etmedigin odev icin hatirlatma
+  notifReminder: true, // kendi kurdugun hatirlaticilar
+  notifCircle: true, // eski ortak ayar: yalnizca asagidaki CIRCLE_NOTIFS icin okunur
   // Moduller (Profil > Uygulamani duzenle). Kapatilan modul her yerden kalkar, verisi silinmez.
   modCraving: true,
   modPause: true,
@@ -52,6 +58,9 @@ export const PREF_DEFAULTS = {
   nightLock: true,
   focusMute: false,
 };
+
+// Eskiden hepsi tek ayara (notifCircle) bagliydi. Onu kapatmis kisiye, yeni ayarlari kendisi acana kadar bildirim gitmez.
+const CIRCLE_NOTIFS = ['notifPoke', 'notifProject', 'notifAssigned', 'notifSubmission', 'notifHomework'];
 
 // Bugun ekranina eklenebilen bloklar
 // Kimlikler web/src/features/tabs/todayLayout.jsx'teki WIDGETS ile ayni olmali (kaldirilanlar haric)
@@ -101,6 +110,7 @@ export const Prefs = {
   withDefaults: (data) => {
     const out = { ...PREF_DEFAULTS };
     for (const k of Object.keys(PREF_DEFAULTS)) if (k in (data ?? {})) out[k] = data[k];
+    if (out.notifCircle === false) for (const k of CIRCLE_NOTIFS) if (!(k in data)) out[k] = false;
     return out;
   },
 

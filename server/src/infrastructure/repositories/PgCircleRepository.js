@@ -292,6 +292,14 @@ export const makeCircleRepository = (pool) => ({
     );
     return rows.map((r) => ({ userId: r.from_user, name: r.name, avatarKey: r.avatar_key, at: r.at, reply: r.reply }));
   },
+  async pokesSince(userId, since, limit) {
+    const { rows } = await pool.query(
+      `select p.id, p.circle_id, u.name, p.created_at, p.is_reply from circle_pokes p join users u on u.id = p.from_user
+        where p.to_user = $1 and p.created_at >= $2 order by p.created_at desc limit $3`,
+      [userId, since, limit],
+    );
+    return rows.map((r) => ({ id: r.id, circleId: r.circle_id, name: r.name, at: r.created_at, reply: r.is_reply }));
+  },
   async recentlyPoked(userId) {
     const { rows } = await pool.query(
       `select distinct to_user from circle_pokes where from_user = $1 and created_at > now() - interval '30 minutes'`,
