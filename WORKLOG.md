@@ -23,6 +23,14 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ---
 
+## 2026-12-15 Salı
+
+**Burak — Apple ile giriş kaldırıldı**
+
+- Giriş ve kayıt ekranlarındaki "Apple ile Devam Et" düğmesi kaldırıldı; hiç açılmamıştı ve basınca "kullanılamıyor" diyordu. Kayıt ekranı doğrudan e-posta formuyla açılıyor.
+- Profildeki "Bağlı hesaplar" satırı da kalktı.
+- Sunucudaki Apple giriş kodu silindi. Böylece Apple açılsaydı ortaya çıkacak hesap ele geçirme açığı da tamamen kapandı.
+
 ## 2026-12-14 Pazartesi
 
 **Burak — Güvenlik ve UI/UX testi**

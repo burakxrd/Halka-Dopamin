@@ -1,13 +1,12 @@
 // Site Cloudflare Access olmadan herkese acildiginda gereken sertlestirmeler:
 // veritabani saglik denemesine sinir, istemci IP'si uyarisi,
-// JWT algoritmasinin sabitlenmesi ve Apple anahtar listesinin istekle zorla cekilememesi
+// ve JWT algoritmasinin sabitlenmesi
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import jwt from 'jsonwebtoken';
 import { createApp } from '../src/presentation/http/app.js';
 import { isLocalAddress } from '../src/presentation/http/clientIp.js';
 import { makeJwtTokenService } from '../src/infrastructure/security/jwtTokenService.js';
-import { makeAppleIdentityVerifier } from '../src/infrastructure/security/appleIdentityVerifier.js';
 
 const SECRET = 'test-secret-'.padEnd(40, 'x');
 const warnings = [];
@@ -55,50 +54,4 @@ test('JWT: yalnizca HS256 kabul edilir', () => {
   assert.equal(svc.verify(svc.sign('u1', 0))?.userId, 'u1');
   const hs512 = jwt.sign({ v: 0 }, SECRET, { subject: 'u1', algorithm: 'HS512' });
   assert.equal(svc.verify(hs512), null);
-});
-
-test('Apple: bilinmeyen anahtar kimligi her istekte Apple a yeniden istek attirmaz', async () => {
-  const realFetch = globalThis.fetch;
-  let fetches = 0;
-  globalThis.fetch = async () => {
-    fetches++;
-    return { ok: true, json: async () => ({ keys: [] }) };
-  };
-  try {
-    let t = 0;
-    const apple = makeAppleIdentityVerifier({ clientId: 'app', now: () => t });
-    const fake = (kid) => jwt.sign({}, 'x', { header: { kid, alg: 'HS256' } });
-    await assert.rejects(apple.verify(fake('k1'), 'n'));
-    await assert.rejects(apple.verify(fake('k2'), 'n'));
-    await assert.rejects(apple.verify(fake('k3'), 'n'));
-    assert.equal(fetches, 1);
-    t += 61_000; // bir dakika sonra yeni anahtar yayinlanmis olabilir: tekrar bakilir
-    await assert.rejects(apple.verify(fake('k4'), 'n'));
-    assert.equal(fetches, 2);
-  } finally {
-    globalThis.fetch = realFetch;
-  }
-});
-
-test('Apple: anahtar listesi cekilirken gelen istekler ayni cekimi bekler', async () => {
-  const realFetch = globalThis.fetch;
-  const { generateKeyPairSync } = await import('node:crypto');
-  const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
-  const jwk = { ...publicKey.export({ format: 'jwk' }), kid: 'k1', alg: 'RS256' };
-  let fetches = 0;
-  globalThis.fetch = async () => {
-    fetches++;
-    await new Promise((r) => setTimeout(r, 20)); // yavas cevap
-    return { ok: true, json: async () => ({ keys: [jwk] }) };
-  };
-  try {
-    const apple = makeAppleIdentityVerifier({ clientId: 'app' });
-    const token = jwt.sign({ nonce: 'n', sub: 's1' }, privateKey, { algorithm: 'RS256', keyid: 'k1', issuer: 'https://appleid.apple.com', audience: 'app' });
-    const [a, b] = await Promise.all([apple.verify(token, 'n'), apple.verify(token, 'n')]);
-    assert.equal(a.sub, 's1');
-    assert.equal(b.sub, 's1');
-    assert.equal(fetches, 1);
-  } finally {
-    globalThis.fetch = realFetch;
-  }
 });

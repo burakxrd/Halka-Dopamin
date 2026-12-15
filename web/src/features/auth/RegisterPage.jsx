@@ -2,13 +2,12 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../core/AuthContext.jsx';
 import { useAction } from '../../core/useAction.js';
-import { Alert, AppleButton, BackLink, Divider, Field, PasswordField, PasswordRule, Screen, passwordReady } from '../../ui/components.jsx';
+import { Alert, BackLink, Field, PasswordField, PasswordRule, Screen, passwordReady } from '../../ui/components.jsx';
 
 export default function RegisterPage() {
-  const { register, appleSignIn } = useAuth();
+  const { register } = useAuth();
   const [form, setForm] = useState({ name: '', email: '', password: '', confirm: '' });
   const { run, busy, error } = useAction(() => register({ name: form.name, email: form.email, password: form.password }));
-  const apple = useAction(appleSignIn);
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
   const filled = form.name.trim() && form.email.includes('@') && passwordReady(form.password, form.confirm);
 
@@ -19,12 +18,6 @@ export default function RegisterPage() {
         <h1 className="h1">Hesap Oluştur</h1>
         <div className="sub">Ücretsiz. Birkaç saniye sürer.</div>
       </div>
-
-      <div style={{ marginTop: 6 }}>
-        <AppleButton busy={apple.busy} onClick={() => apple.run()} />
-      </div>
-      <Alert>{apple.error}</Alert>
-      <Divider>ya da e-posta ile</Divider>
 
       <form
         style={{ display: 'flex', flexDirection: 'column', gap: 14 }}

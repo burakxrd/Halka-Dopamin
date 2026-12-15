@@ -38,9 +38,6 @@ export function makeUsers() {
     async sessionVersion(id) {
       return rows.get(id)?.tokenVersion ?? null;
     },
-    async findByAppleSub(sub) {
-      return [...rows.values()].find((u) => u.appleSub === sub) ?? null;
-    },
     async create({ name, email, passwordHash = null, appleSub = null }) {
       const u = new User({ id: randomUUID(), name, email, passwordHash, appleSub, createdAt: new Date() });
       rows.set(u.id, u);
@@ -63,9 +60,6 @@ export function makeUsers() {
     },
     async remove(id) {
       rows.delete(id);
-    },
-    async linkApple(id, sub) {
-      rows.get(id).appleSub = sub;
     },
   };
 }

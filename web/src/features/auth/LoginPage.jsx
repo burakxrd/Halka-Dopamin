@@ -2,19 +2,18 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../core/AuthContext.jsx';
 import { useAction } from '../../core/useAction.js';
-import { Alert, AppleButton, Field, LogoMark, PasswordField, Screen } from '../../ui/components.jsx';
+import { Alert, Field, LogoMark, PasswordField, Screen } from '../../ui/components.jsx';
 import { EnvelopeIcon } from '../../ui/icons.jsx';
 import TwoFactorStep from './TwoFactorStep.jsx';
 
 export default function LoginPage() {
-  const { login, appleSignIn } = useAuth();
+  const { login } = useAuth();
   const [form, setForm] = useState({ email: '', password: '' });
   const [step, setStep] = useState(null); // sifre dogruysa ikinci adim (kod)
   const { run, busy, error } = useAction(async () => {
     const next = await login(form);
     if (next) setStep(next);
   });
-  const apple = useAction(appleSignIn);
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
 
   return (
@@ -61,11 +60,10 @@ export default function LoginPage() {
             Şifremi Unuttum
           </Link>
 
-          <Alert>{error || apple.error}</Alert>
+          <Alert>{error}</Alert>
           <button className="btn btn-primary" disabled={busy}>
             {busy ? 'Giriş yapılıyor…' : 'Giriş Yap'}
           </button>
-          <AppleButton busy={apple.busy} onClick={() => apple.run()} />
           <Link to="/kayit" className="btn btn-soft">
             Hesabın yok mu? <span style={{ color: 'var(--acc)' }}>Kayıt Ol</span>
           </Link>

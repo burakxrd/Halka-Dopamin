@@ -251,7 +251,6 @@ export default function ProfilePage() {
         <Row icon="envelope" label="E-posta" value={user.email} onClick={() => toast('E-posta değişikliği yakında')} />
         <Row icon="lock" label="Şifre" value={s?.hasPassword === false ? 'Yok' : '••••••••'} onClick={() => setSheet('password')} />
         <Row icon="shield" label="İki adımlı giriş" value={totp == null ? '—' : totp ? 'E-posta + uygulama' : 'E-posta'} onClick={() => setSheet('2fa')} />
-        <Row icon="link" label="Bağlı hesaplar" value={s?.appleLinked ? 'Apple' : 'Yok'} onClick={() => toast(s?.appleLinked ? 'Apple ile bağlı' : 'Bağlı hesap yok')} />
       </div>
 
       <div className="section-label">TERCİHLER</div>

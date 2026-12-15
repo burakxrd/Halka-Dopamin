@@ -24,7 +24,6 @@ import { makeSecurityHeaders } from './securityHeaders.js';
 /**
  * @param {object} o
  * @param {object} o.useCases
- * @param {object} [o.appleConfig]
  * @param {() => Promise<void>} [o.ping]  Veritabani erisilebilir mi (saglik kontrolu icin)
  * @param {string} [o.staticDir]  Derlenmis web arayuzu (web/dist); varsa ayni sunucudan sunulur
  * @param {boolean|number|string} [o.trustProxy]  Sunucu bir vekilin (Render, Railway, Nginx) arkasindaysa
@@ -34,7 +33,7 @@ import { makeSecurityHeaders } from './securityHeaders.js';
  * @param {object} [o.userLimits]  Kullanici basina sinirlar (varsayilan: domain/RateLimits.js)
  * @param {(msg: string) => void} [o.warn]  Yapilandirma uyarilari (varsayilan: console.warn)
  */
-export const createApp = ({ useCases, appleConfig = {}, ping, staticDir, trustProxy, push, pushSubscriptions, authLimit = { windowMs: 15 * 60_000, max: 20 }, userLimits = USER_RATE_LIMITS, warn }) => {
+export const createApp = ({ useCases, ping, staticDir, trustProxy, push, pushSubscriptions, authLimit = { windowMs: 15 * 60_000, max: 20 }, userLimits = USER_RATE_LIMITS, warn }) => {
   const app = express();
   app.disable('x-powered-by');
   if (trustProxy !== undefined && trustProxy !== false) app.set('trust proxy', trustProxy);
@@ -120,7 +119,7 @@ export const createApp = ({ useCases, appleConfig = {}, ping, staticDir, trustPr
   };
   // Giris: IP sinirinin yaninda ayni e-postaya gelen denemeler de sayilir (dagitik sifre tahmini)
   const loginEmail = makeRateLimit({ ...LOGIN_EMAIL_LIMIT, key: (req) => String(req.body.email ?? '').trim().toLowerCase() });
-  app.use('/api/auth', makeAuthRoutes({ useCases, requireAuth, appleConfig, limit, loginEmail, logoutLimit: limits.logout }));
+  app.use('/api/auth', makeAuthRoutes({ useCases, requireAuth, limit, loginEmail, logoutLimit: limits.logout }));
   app.use('/api/cravings', requireAuth, makeCravingRoutes({ useCases, limits }));
   app.use('/api/focus', requireAuth, makeFocusRoutes({ useCases, limits }));
   app.use('/api/focus-tests', requireAuth, makeFocusTestRoutes({ useCases, limits }));
