@@ -25,6 +25,10 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-16 Çarşamba
 
+**Yiğit — Alışkanlıklar listesi yenilendi**
+- Bugün ekranındaki listede her alışkanlık artık kendi ince çerçevesinde. Simgeler, halka ve onay işareti tek renk.
+- Biten alışkanlığın üstü çizilmiyor; kartı soluklaşıyor ve işareti doluyor.
+
 **Yiğit — Bugün ekranında her grup ayrı kutu**
 - Bütün arkadaş gruplarını tek kutuda toplayan "Arkadaşlar" kutusu kalktı. Yerine her grubun kendi kutusu geliyor; kutuyu eklemiş olanlarda kendiliğinden değişiyor.
 - "Ekle" listesinde de artık yalnızca gruplar tek tek görünüyor.

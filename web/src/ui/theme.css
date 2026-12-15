@@ -814,24 +814,35 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .blk-row { min-height: 0; flex-direction: row; align-items: center; gap: 14px; }
 .project-name { font-size: 17px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
 .project-foot { margin-top: auto; display: flex; flex-direction: column; gap: 4px; }
-/* Aliskanliklar listesi */
-.blk-habits { padding-top: 14px; padding-bottom: 6px; display: flex; flex-direction: column; }
+/* Aliskanliklar listesi: her aliskanlik ince cam cercevede, tek renk. Biten kart duz ve soluk, isareti dolu. */
+.blk-habits { padding-top: 14px; padding-bottom: 16px; display: flex; flex-direction: column; }
 .habits-head { display: flex; align-items: center; gap: 14px; padding-bottom: 8px; }
 .habits-head h2 { flex: 1; font-size: 19px; font-weight: 800; margin: 0; }
 .habits-link { font-size: 15px; font-weight: 700; min-height: 36px; display: flex; align-items: center; color: var(--sub); }
-.ghabit-list { display: flex; flex-direction: column; }
-.ghabit { position: relative; display: flex; align-items: center; gap: 14px; min-height: 66px; padding: 8px 0; border-top: 1px solid var(--line); }
+.ghabit-list { display: flex; flex-direction: column; gap: 8px; }
+.ghabit { position: relative; display: flex; align-items: center; gap: 12px; min-height: 66px; padding: 9px 10px 9px 14px; border: 1px solid var(--glass-border); border-radius: 18px; background: var(--glass-fill-sm); box-shadow: var(--glass-hi); }
+.ghabit .ic-box { width: 26px; background: none; color: var(--text); }
+.ghabit .pring { border-radius: 50%; }
+.ghabit .pring-arc { stroke: var(--text); }
 .ghabit .txt { flex: 1; min-width: 0; background: none; border: 0; padding: 0; text-align: left; color: var(--text); cursor: pointer; }
 .ghabit .txt b { display: block; font-size: 16px; font-weight: 600; }
 .ghabit .txt span { display: block; font-size: 13px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ghabit .tap { width: 44px; height: 44px; border: 0; background: transparent; padding: 0; display: flex; align-items: center; justify-content: center; color: var(--text); flex: none; -webkit-touch-callout: none; user-select: none; }
-.ghabit.done { opacity: 0.7; }
-.ghabit.done .txt b { text-decoration: line-through; }
+.ghabit.done { background: var(--field); border-color: transparent; box-shadow: none; }
+.ghabit.done .txt b { color: var(--sub); }
+.ghabit.done .ic-box { opacity: 0.5; }
+.ghabit.done .pring { background: var(--tab-on-bg); }
+.ghabit.done .pring > svg { opacity: 0; }
+/* Duz kart uzerinde (Android, "seffafligi azalt") cam cerceve gorunmez: ince cizgi */
+.android .ghabit:not(.done) { background: none; border-color: color-mix(in srgb, var(--text) 14%, transparent); box-shadow: none; }
+@media (prefers-reduced-transparency: reduce) { .ghabit:not(.done) { background: none; border-color: color-mix(in srgb, var(--text) 14%, transparent); box-shadow: none; } }
 .ring-num { font-size: 10.5px; font-weight: 800; }
-.ring-tick { color: var(--grad-b); }
+.ring-tick { color: var(--tab-on-fg); }
 .blk-habits .group-head { margin-top: 6px; }
+.blk-habits .group-head .name { font-size: 14px; font-weight: 600; color: var(--sub); }
+.blk-habits .dashed-btn { color: var(--sub); }
 .blk-habits .empty { padding: 8px 0 12px; }
-.ghabit-list .chain-link { margin: -5px 0 -5px 18px; }
+.ghabit-list .chain-link { height: 8px; width: 3px; margin: -8px 0 -8px 26px; background: var(--sub2); }
 .today-block:focus-within { z-index: 4; } /* acik satir menusu sonraki kutularin altinda kalmasin */
 
 /* ---- Pano duzenleme: surukle-birak (3. adim) ---- */
