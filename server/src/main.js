@@ -11,8 +11,6 @@ import { makeTwoFactor } from './application/auth/twoFactor.js';
 import { bcryptHasher } from './infrastructure/security/bcryptHasher.js';
 import { makeJwtTokenService } from './infrastructure/security/jwtTokenService.js';
 import { makeMailer } from './infrastructure/mail/mailer.js';
-import { makeAppleIdentityVerifier } from './infrastructure/security/appleIdentityVerifier.js';
-import { makeAppleSignIn } from './application/auth/appleSignIn.js';
 import { makeCravingRepository } from './infrastructure/repositories/PgCravingRepository.js';
 import { makeGetCravingSummary, makeLogCraving, makeSaveCravingNote } from './application/cravings/cravingUseCases.js';
 import { makeFocusRepository } from './infrastructure/repositories/PgFocusRepository.js';
@@ -77,7 +75,6 @@ const deps = {
   tokens: makeJwtTokenService({ secret: config.jwtSecret, expiresIn: config.jwtExpiresIn }),
   tickets: makeJwtTokenService({ secret: config.ticketSecret, expiresIn: '10m' }), // ikinci adim bileti
   mailer: makeMailer(config.smtp),
-  apple: makeAppleIdentityVerifier({ clientId: config.apple.clientId }),
   appUrl: config.appUrl,
 };
 
@@ -93,7 +90,6 @@ const useCases = {
   getCurrentUser: makeGetCurrentUser(deps),
   requestPasswordReset: makeRequestPasswordReset(deps),
   resetPassword: makeResetPassword(deps),
-  appleSignIn: makeAppleSignIn(deps),
   twoFactor: deps.twoFactor,
   logCraving: makeLogCraving(deps),
   getCravingSummary: makeGetCravingSummary(deps),
@@ -118,7 +114,6 @@ const app = createApp({
   useCases,
   push: deps.push,
   pushSubscriptions,
-  appleConfig: config.apple,
   ping: () => pool.query('select 1').then(() => {}),
   staticDir: config.staticDir,
   trustProxy: config.trustProxy,

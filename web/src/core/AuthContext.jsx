@@ -1,6 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { SESSION_EXPIRED, authApi, tokenStore } from './api.js';
-import { getAppleCredential } from './appleAuth.js';
 import { clearQueryCache } from './useQuery.js';
 import { detachPush, syncPush } from './push.js';
 
@@ -50,10 +49,6 @@ export function AuthProvider({ children }) {
     },
     verify2fa: async (body) => start(await authApi.verify2fa(body)),
     register: async (body) => start(await authApi.register(body)),
-    appleSignIn: async () => {
-      const credential = await getAppleCredential();
-      if (credential) start(await authApi.appleSignIn(credential));
-    },
     updateUser: setUser,
     logout: async () => {
       await detachPush().catch(() => {}); // token silinmeden once

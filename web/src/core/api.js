@@ -220,6 +220,4 @@ export const authApi = {
   logout: () => post('/auth/logout'),
   forgotPassword: (body) => post('/auth/forgot-password', body),
   resetPassword: (body) => post('/auth/reset-password', body),
-  appleConfig: () => request('/auth/apple/config'),
-  appleSignIn: (body) => post('/auth/apple', body),
 };

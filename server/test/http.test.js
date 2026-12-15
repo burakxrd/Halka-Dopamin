@@ -155,7 +155,9 @@ test('guvenlik basliklari: CSP satir ici tema betigine yalnizca ozetiyle izin ve
   const csp = page.headers.get('content-security-policy');
   const hash = createHash('sha256').update(INLINE).digest('base64');
   assert.ok(csp.includes(`script-src 'self' 'sha256-${hash}'`), csp);
-  assert.equal(csp.includes("'unsafe-inline' https://appleid") || /script-src[^;]*'unsafe-inline'/.test(csp), false);
+  assert.equal(/script-src[^;]*'unsafe-inline'/.test(csp), false);
+  assert.equal(csp.includes('apple'), false); // Apple ile giris kaldirildi: dis kaynak yok
+  assert.ok(csp.includes("frame-src 'none'"), csp);
   for (const d of ["default-src 'self'", "object-src 'none'", "frame-ancestors 'none'", "base-uri 'self'"]) assert.ok(csp.includes(d), d);
   assert.match(page.headers.get('strict-transport-security'), /^max-age=\d+/);
   // API cevaplarinda da ayni basliklar

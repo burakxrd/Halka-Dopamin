@@ -29,10 +29,6 @@ export const makeUserRepository = (pool) => ({
     const { rows } = await pool.query('select token_version from users where id = $1', [id]);
     return rows[0]?.token_version ?? null;
   },
-  async findByAppleSub(sub) {
-    const { rows } = await pool.query('select * from users where apple_sub = $1', [sub]);
-    return toUser(rows[0]) ?? null;
-  },
   async create({ name, email, passwordHash = null, appleSub = null }) {
     const { rows } = await pool.query(
       'insert into users (name, email, password_hash, apple_sub) values ($1, $2, $3, $4) returning *',
@@ -68,8 +64,5 @@ export const makeUserRepository = (pool) => ({
       await client.query(`delete from circles where kind = 'class' and created_by = $1`, [id]);
       await client.query('delete from users where id = $1', [id]);
     });
-  },
-  async linkApple(id, appleSub) {
-    await pool.query('update users set apple_sub = $2 where id = $1', [id, appleSub]);
   },
 });

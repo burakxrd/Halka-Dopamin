@@ -35,7 +35,6 @@ export const makeProfileUseCases = ({ users, resets, emailCodeService, habits, c
       focusMinutes: focusList.reduce((s, f) => s + f.actual_minutes, 0),
       cravingsPassed: cravingList.filter((c) => c.outcome === 'passed').length,
       habitCount: active.length,
-      appleLinked: Boolean(user?.appleSub),
       hasPassword: Boolean(user?.passwordHash),
     };
   },

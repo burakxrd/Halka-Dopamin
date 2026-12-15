@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { makeRegister } from '../src/application/auth/register.js';
 import { makeLogin } from '../src/application/auth/login.js';
 import { makeRequestPasswordReset, makeResetPassword } from '../src/application/auth/passwordReset.js';
-import { makeAppleSignIn } from '../src/application/auth/appleSignIn.js';
 import { makeHabitUseCases } from '../src/application/habits/habitUseCases.js';
 import { makeProfileUseCases } from '../src/application/profile/profileUseCases.js';
 import { DomainError } from '../src/domain/errors.js';
@@ -51,24 +50,6 @@ test('sifre sifirlama: tek kullanimlik baglanti, hesap varligini sizdirmaz', asy
   await reset({ token, password: 'yeni-sifre1' });
   await assert.rejects(reset({ token, password: 'yeni-sifre2' }), code('VALIDATION')); // ikinci kez olmaz
   await signIn(d, 'ali@ornek.com', 'yeni-sifre1');
-});
-
-test('Apple ile giris: yapilandirma yoksa, dogrulama basarisizsa, e-postayla esleme', async () => {
-  const d = authDeps();
-  await assert.rejects(makeAppleSignIn({ ...d, apple: { enabled: false } })({}), code('VALIDATION'));
-
-  const failing = { enabled: true, verify: async () => Promise.reject(new Error('x')) };
-  await assert.rejects(makeAppleSignIn({ ...d, apple: failing })({ idToken: 'a', nonce: 'b' }), code('UNAUTHORIZED'));
-
-  const existing = (await makeRegister(d)({ name: 'Can', email: 'can@ornek.com', password: 'gizli-sifre' })).user;
-  const apple = { enabled: true, verify: async () => ({ sub: 'apple-1', email: 'can@ornek.com' }) };
-  const r = await makeAppleSignIn({ ...d, apple })({ idToken: 'a', nonce: 'b' });
-  assert.equal(r.user.id, existing.id); // ayni hesaba baglandi
-  assert.equal(d.users.rows.get(existing.id).appleSub, 'apple-1');
-
-  const fresh = { enabled: true, verify: async () => ({ sub: 'apple-2', email: 'yeni@ornek.com' }) };
-  const n = await makeAppleSignIn({ ...d, apple: fresh })({ idToken: 'a', nonce: 'b', name: 'Yeni Kişi' });
-  assert.equal(n.user.name, 'Yeni Kişi');
 });
 
 function habitSetup() {

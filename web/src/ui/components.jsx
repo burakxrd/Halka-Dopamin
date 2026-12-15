@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
-import { AppleLogo, CheckIcon, ChevronLeftIcon, EyeIcon, EyeSlashIcon, LockIcon } from './icons.jsx';
+import { CheckIcon, ChevronLeftIcon, EyeIcon, EyeSlashIcon, LockIcon } from './icons.jsx';
 import { GlowBackground } from './glass.jsx';
 
 export const PASSWORD_MIN = 8;
@@ -104,13 +104,6 @@ export const PasswordRule = ({ password, confirm }) => (
 
 // Yeni sifre belirlenen her formda: en az PASSWORD_MIN karakter ve iki alan ayni
 export const passwordReady = (password, confirm) => password.length >= PASSWORD_MIN && password === confirm;
-
-export const AppleButton = ({ busy, ...props }) => (
-  <button type="button" className="btn btn-strong" disabled={busy} {...props}>
-    <AppleLogo />
-    {busy ? 'Apple bekleniyor…' : 'Apple ile Devam Et'}
-  </button>
-);
 
 // Baglanti koparsa ustte sakin bir uyari
 export function OfflineBanner() {

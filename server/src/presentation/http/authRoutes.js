@@ -1,14 +1,8 @@
 import { Router } from 'express';
 import { DomainError } from '../../domain/errors.js';
 
-export const makeAuthRoutes = ({ useCases, requireAuth, appleConfig, limit = (_q, _s, n) => n(), loginEmail = (_q, _s, n) => n(), logoutLimit = (_q, _s, n) => n() }) => {
+export const makeAuthRoutes = ({ useCases, requireAuth, limit = (_q, _s, n) => n(), loginEmail = (_q, _s, n) => n(), logoutLimit = (_q, _s, n) => n() }) => {
   const r = Router();
-
-  // Istemcinin Apple penceresini acmasi icin gereken herkese acik ayarlar
-  r.get('/apple/config', (_req, res) =>
-    res.json(appleConfig.clientId ? { enabled: true, ...appleConfig } : { enabled: false }),
-  );
-  r.post('/apple', limit, async (req, res) => res.json(await useCases.appleSignIn(req.body)));
 
   r.post('/register', limit, async (req, res) => res.status(201).json(await useCases.register(req.body)));
   // Sifre dogruysa oturum degil ikinci adim bileti doner; oturum /2fa ile acilir

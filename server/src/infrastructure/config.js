@@ -46,11 +46,6 @@ export const config = {
   staticDir: process.env.STATIC_DIR || fileURLToPath(new URL('../../../web/dist', import.meta.url)),
   appUrl: (process.env.APP_URL || 'http://localhost:8080').replace(/\/$/, ''),
   timezone: process.env.APP_TIMEZONE || 'Europe/Istanbul', // "bu hafta" gibi hesaplar icin
-  // Apple ile giris (opsiyonel). Bos birakilirsa buton "yapilandirilmadi" mesaji gosterir.
-  apple: {
-    clientId: process.env.APPLE_CLIENT_ID || '', // Apple Developer > Services ID
-    redirectUri: process.env.APPLE_REDIRECT_URI || '', // Services ID'de kayitli HTTPS adres
-  },
   // Teslimlere dosya (Supabase Storage). Bos birakilirsa dosya eklenemez, uygulamanin geri kalani calisir.
   storage: {
     url: process.env.SUPABASE_URL || '',

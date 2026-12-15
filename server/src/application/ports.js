@@ -7,10 +7,8 @@
  * @typedef {Object} UserRepository
  * @property {(email: string) => Promise<User|null>} findByEmail
  * @property {(id: string) => Promise<User|null>} findById
- * @property {(sub: string) => Promise<User|null>} findByAppleSub
  * @property {(data: {name: string, email: string, passwordHash?: string|null, appleSub?: string|null}) => Promise<User>} create
  * @property {(id: string, passwordHash: string) => Promise<number>} updatePassword  Oturum surumunu de artirir, yenisini dondurur.
- * @property {(id: string, appleSub: string) => Promise<void>} linkApple
  * @property {(id: string) => Promise<void>} endSessions  Oturum surumunu artirir: butun oturumlar kapanir (cikis).
  *
  * @typedef {Object} CravingRepository
@@ -57,10 +55,6 @@
  * @typedef {Object} PrefsRepository
  * @property {(userId: string) => Promise<object>} get
  * @property {(userId: string, patch: object) => Promise<object>} merge  Alanlari birlestirir
- *
- * @typedef {Object} AppleIdentityVerifier
- * @property {boolean} enabled  Apple ayarlari yapilmis mi
- * @property {(idToken: string, nonce: string) => Promise<{sub: string, email: string|null}>} verify  Gecersizse hata firlatir.
  *
  * @typedef {Object} PasswordResetRepository
  * @property {(tokenHash: string) => Promise<{userId: string}|null>} consume  Gecerli ve kullanilmamis token'i tuketir.

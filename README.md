@@ -104,15 +104,13 @@ Sunucu, Capacitor kökenlerine (`https://localhost`, `capacitor://localhost`) CO
   3. `App/ReportContext.swift` dosyasının Target Membership ayarında **HalkaReport** kutusunu da işaretle.
   4. İki hedefte de Signing & Capabilities → **Family Controls** ekle. App Store dağıtımı için Apple'dan Family Controls (Distribution) izni istenmeli.
 
-**Apple ile giriş** şu an web üzerinden (Apple JS) çalışır. Telefon uygulamasında yerel Apple girişi için ayrı bir Capacitor eklentisi gerekir.
-
 ## Katmanlar (server/src)
 
 | Katman | Görevi |
 |---|---|
 | `domain/` | Varlıklar ve kurallar (User, Habit, Circle, Craving, FocusSession, Prefs, tarih hesapları). Hiçbir şeye bağımlı değil. |
 | `application/` | Use-case'ler (auth, habits, progress, circle, cravings, focus, profile) ve `ports.js` sözleşmeleri |
-| `infrastructure/` | Postgres repo'ları, bcrypt, JWT, Apple doğrulama, e-posta, config, şema |
+| `infrastructure/` | Postgres repo'ları, bcrypt, JWT, e-posta, config, şema |
 | `presentation/http/` | Express rotaları, auth middleware, hız sınırlama, hata eşleme |
 | `main.js` | Composition root: her şeyi birbirine bağlar |
 
@@ -123,7 +121,7 @@ Tüm uçlar `/api` altındadır. `auth` dışındaki her uç `Authorization: Bea
 | Alan | Uçlar |
 |---|---|
 | Sağlık | `GET /health` (`?db=1` veritabanını da dener) |
-| Auth | `POST /auth/register`, `POST /auth/login`, `GET /auth/me`, `POST /auth/forgot-password`, `POST /auth/reset-password`, `GET /auth/apple/config`, `POST /auth/apple` |
+| Auth | `POST /auth/register`, `POST /auth/login`, `GET /auth/me`, `POST /auth/forgot-password`, `POST /auth/reset-password` |
 | Bugün | `GET /habits/today?day=`, `PUT /habits/:id/log` |
 | Alışkanlıklar | `GET/POST /habits`, `POST /habits/bulk`, `GET /habits/archived`, `GET/PUT/DELETE /habits/:id`, `POST /habits/:id/archive`, `POST /habits/:id/restore`, `GET/POST /categories` |
 | Gün ve seri | `GET /days/week`, `PUT /days/close`, `GET /streak`, `POST /streak/repair`, `PUT /streak/reason` |
@@ -136,4 +134,4 @@ Tüm uçlar `/api` altındadır. `auth` dışındaki her uç `Authorization: Bea
 | Oyunlar | `GET/POST /games`, `GET /games/:id`, `POST /games/:id/move`, `POST /games/:id/resign` |
 | Profil | `GET /profile/summary`, `PATCH /profile`, `POST /profile/password`, `GET /profile/export`, `DELETE /profile` |
 
-Giriş, kayıt, şifre sıfırlama, Apple girişi, şifre değiştirme, hesap silme ve davet kodu uçları IP başına 15 dakikada 20 istekle sınırlıdır.
+Giriş, kayıt, şifre sıfırlama, şifre değiştirme, hesap silme ve davet kodu uçları IP başına 15 dakikada 20 istekle sınırlıdır.
