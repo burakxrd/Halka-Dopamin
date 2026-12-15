@@ -12,9 +12,14 @@ const at = (day, offset) => {
   return d;
 };
 
+// Selam telefonun saatine gore: 12:00'ye kadar Günaydın, 20:00'ye kadar Merhaba, sonra İyi Akşamlar.
+// Sayfa duzenli yenilendigi icin saat gelince kendiliginden degisir.
+const greeting = (hour = new Date().getHours()) => (hour < 12 ? 'Günaydın' : hour < 20 ? 'Merhaba' : 'İyi Akşamlar');
+
 // Bugun'un ust kismi: solda profil fotografi, yaninda tarih ve selam, sagda dugmeler
 export function TodayHead({ day, onDate, children }) {
   const { user } = useAuth();
+  const hello = `${greeting()}, ${user.name.trim().split(/\s+/)[0]}`;
   return (
     <div className="today-head">
       <Link to="/profil" className="today-photo" aria-label="Profil">
@@ -29,7 +34,7 @@ export function TodayHead({ day, onDate, children }) {
         ) : (
           <span className="today-date">&nbsp;</span>
         )}
-        <h1>Merhaba, {user.name.trim().split(/\s+/)[0]}</h1>
+        <h1 className={hello.length > 19 ? 'long' : ''}>{hello}</h1>
       </div>
       {children}
     </div>
