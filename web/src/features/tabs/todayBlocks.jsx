@@ -146,7 +146,7 @@ export function CircleAvatar({ m, color }) {
   return <span style={{ background: color }}>{src ? <img src={src} alt="" /> : m.name.charAt(0).toLocaleUpperCase('tr-TR')}</span>;
 }
 
-// ---- Cember: arkadaslar, durtmeler, destek ----
+// ---- Arkadaslar: gruplar, durtmeler, destek ----
 export function FriendsBlock({ pokes, wide }) {
   // Butun arkadas gruplari tek kutuda: iki grupta da olan kisi bir kez sayilir
   const { data, reload } = useQuery('groups', circleApi.groups);
@@ -168,8 +168,8 @@ export function FriendsBlock({ pokes, wide }) {
         : `${people.filter((m) => m.closedToday).length} / ${people.length} bugün halkasını kapattı`;
   const to = groups.length === 1 ? `/arkadaslar/grup/${groups[0].id}` : '/arkadaslar';
   return (
-    <GlassCard as={Link} to={to} className={`blk ${wide ? 'blk-friends-wide' : ''}`} aria-label={`Çember: ${text}`}>
-      <Label>Çember</Label>
+    <GlassCard as={Link} to={to} className={`blk ${wide ? 'blk-friends-wide' : ''}`} aria-label={`Arkadaşlar: ${text}`}>
+      <Label>Arkadaşlar</Label>
       <div className="avatars-row" aria-hidden="true">
         {others.slice(0, 4).map((m, i) => (
           <CircleAvatar key={m.id} m={m} color={AVATAR_COLORS[i % AVATAR_COLORS.length]} />
