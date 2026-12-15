@@ -25,6 +25,10 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-15 Salı
 
+**Burak — Yapılacakları düzenleme**
+- Proje sayfasındaki Yapılacaklar listesinde maddenin yanında "Düzenle" düğmesi var; yazılan fikir silmeden düzeltilebiliyor.
+- Düzenleme silmeyle aynı kurala bağlı: maddeyi ekleyen ya da projeyi yöneten düzenleyebiliyor, proje sürerken.
+
 **Burak — Alışkanlıkları topluca silme**
 - Alışkanlıklar ekranında "Düzenle"ye basınca her satırın yanında seçim dairesi çıkıyor; "Tümünü Seç" ile hepsi seçilebiliyor.
 - Seçilenler alttaki çubuktan tek seferde arşivlenebiliyor ya da kalıcı olarak silinebiliyor. Silmeden önce kaç alışkanlığın ve hangilerinin gideceği soruluyor.

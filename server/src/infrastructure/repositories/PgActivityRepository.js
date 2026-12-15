@@ -236,6 +236,11 @@ export const makeActivityRepository = (pool) => ({
     );
     return rowCount > 0;
   },
+  // Madde bu arada yapildi ya da silindiyse false
+  async updateTodoText(id, text) {
+    const { rowCount } = await pool.query('update circle_activity_todos set text = $2 where id = $1', [id, text]);
+    return rowCount > 0;
+  },
   async removeTodo(id) {
     await pool.query('delete from circle_activity_todos where id = $1', [id]);
   },

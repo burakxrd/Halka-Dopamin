@@ -111,6 +111,7 @@ function makeActivities() {
       return true;
     },
     removeTodo: async (tid) => todos.splice(todos.findIndex((t) => t.id === tid), 1),
+    updateTodoText: async (tid, text) => Object.assign(todos.find((t) => t.id === tid) ?? {}, { text }),
     reportPhoto: async (rid) => reports.find((r) => r.id === rid)?.photo ?? null,
     updateReport: async (rid, patch) => Object.assign(reports.find((r) => r.id === rid), patch, { editedAt: new Date('2026-01-02T10:00:00Z') }),
     removeReport: async (rid) => reports.splice(reports.findIndex((r) => r.id === rid), 1),
@@ -231,6 +232,26 @@ test('yapilacaklar: herkes ekler; yapilan madde listeden cikip yapilanlara gecer
   // Ayni madde ikinci kez yapilamaz, ikinci paylasim olusmaz
   await assert.rejects(uc.report('b', id, { note: 'Afiş tasarla', todoId: tid }), code('NOT_FOUND'));
   assert.equal((await uc.get('a', id)).reports.length, 1);
+});
+
+test('yapilacaklar: maddeyi ekleyen ya da projeyi yoneten metnini duzenler', async () => {
+  const { uc } = workspace();
+  const { id } = await uc.create('a', { title: 'Geri dönüşüm haritası', description: DESC });
+  const { id: tid } = await uc.addTodo('b', id, { text: 'Afiş tasarla' });
+
+  await uc.editTodo('b', id, tid, { text: '  Afişi   renkli tasarla ' }); // ekleyen
+  assert.equal((await uc.get('a', id)).todos[0].text, 'Afişi renkli tasarla');
+  await uc.editTodo('a', id, tid, { text: 'Afişi bas' }); // projeyi yoneten
+  await uc.editTodo('a', id, tid, { text: 'Afişi bas' }); // ayni istek tekrar gelirse sorun yok
+  assert.equal((await uc.get('b', id)).todos[0].text, 'Afişi bas');
+
+  await assert.rejects(uc.editTodo('c', id, tid, { text: 'Başka bir şey' }), code('FORBIDDEN')); // ne ekledi ne yonetiyor
+  await assert.rejects(uc.editTodo('b', id, tid, { text: 'x' }), bad);
+  await assert.rejects(uc.editTodo('b', id, 'yok', { text: 'Afiş' }), code('NOT_FOUND'));
+  assert.equal((await uc.get('a', id)).todos[0].text, 'Afişi bas');
+
+  await uc.report('c', id, { note: 'Bitti', todoId: tid }); // yapilan madde artik duzenlenemez
+  await assert.rejects(uc.editTodo('b', id, tid, { text: 'Afiş' }), code('NOT_FOUND'));
 });
 
 test('yapilacaklar: gecersiz paylasimda madde listede kalir', async () => {
