@@ -37,7 +37,7 @@ const LAYOUT_CACHE = 'halka.todayLayout'; // duzenin cihazdaki kopyasi (kullanic
 // ---- Aliskanlik satiri: ikon kutusu + ad + alt yazi + ilerleme halkasi ----
 // Halkaya dokun: adim kadar ilerle; sayili aliskanlik hedefi asinca da saymaya devam eder, digerleri
 // tamamsa sifirlanir ("Geri al" ile). Ada dokunmak ya da satira uzun basmak secenekleri acar.
-function HabitRow({ h, menuOpen, onMenu, onTap, onLong, onFull, onMini, onValue, onReset, onArchive, chainTo }) {
+function HabitRow({ h, menuOpen, onMenu, onTap, onLong, onFull, onMini, onValue, onReset, onArchive, chained }) {
   const done = isSuccess(h.log);
   const counter = isCounter(h);
   const value = progressOf(h);
@@ -75,7 +75,7 @@ function HabitRow({ h, menuOpen, onMenu, onTap, onLong, onFull, onMini, onValue,
   return (
     <>
       <div className={`ghabit ${done ? 'done' : ''}`}>
-        <span className="ic-box" style={{ '--c': h.color }}>
+        <span className="ic-box">
           <Sf name={ICONS[h.icon]} size={20} />
         </span>
         <button className="txt" onClick={click(onMenu)} {...pressProps} aria-label={`${h.name} seçenekleri`}>
@@ -119,7 +119,7 @@ function HabitRow({ h, menuOpen, onMenu, onTap, onLong, onFull, onMini, onValue,
           </div>
         </Sheet>
       )}
-      {chainTo && <div className="chain-link" aria-hidden="true" style={{ background: `linear-gradient(180deg, ${h.color}, ${chainTo})` }} />}
+      {chained && <div className="chain-link" aria-hidden="true" />}
     </>
   );
 }
@@ -779,7 +779,7 @@ export default function TodayPage() {
                         onReset={() => saveLog(h, { value: 0, status: null }, `${h.name} sıfırlandı`)}
                         onMini={() => saveLog(h, { value: h.log?.value ?? 0, status: 'mini' }, `${h.name}: kolay hali yapıldı`)}
                         onArchive={() => archive(h)}
-                        chainTo={g.chain && i < g.visible.length - 1 ? g.visible[i + 1].color : null}
+                        chained={g.chain && i < g.visible.length - 1}
                       />
                     ))}
                   </div>

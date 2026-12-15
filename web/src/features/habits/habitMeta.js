@@ -171,7 +171,7 @@ export function todaySubtitle(h, log) {
     return h.streak ? `Bırakıyorum · ${h.streak} gündür yapmadım` : 'Bırakıyorum';
   }
   const when = h.anchor ?? h.reminderTime;
-  return `${when ? when + ' · ' : ''}yapınca yuvarlağa dokun`;
+  return `${when ? when + ' · ' : ''}bekliyor`;
 }
 
 // Gun basligi: "Perşembe, 12 Kasım"
