@@ -48,7 +48,12 @@ export function AuthProvider({ children }) {
       start(r);
     },
     verify2fa: async (body) => start(await authApi.verify2fa(body)),
-    register: async (body) => start(await authApi.register(body)),
+    // Kayit da oturum vermez: e-postaya kod gider, oturum verify2fa ile acilir
+    register: async (body) => {
+      const r = await authApi.register(body);
+      if (r.twoFactor) return r.twoFactor;
+      start(r);
+    },
     updateUser: setUser,
     logout: async () => {
       await detachPush().catch(() => {}); // token silinmeden once

@@ -4,7 +4,8 @@ import { DomainError } from '../../domain/errors.js';
 export const makeAuthRoutes = ({ useCases, requireAuth, limit = (_q, _s, n) => n(), loginEmail = (_q, _s, n) => n(), logoutLimit = (_q, _s, n) => n() }) => {
   const r = Router();
 
-  r.post('/register', limit, async (req, res) => res.status(201).json(await useCases.register(req.body)));
+  // Kayitli e-posta + dogru sifreyle kayit giris gibi kod gonderir: giristeki e-posta sayaci burada da sayar
+  r.post('/register', limit, loginEmail, async (req, res) => res.status(201).json(await useCases.register(req.body)));
   // Sifre dogruysa oturum degil ikinci adim bileti doner; oturum /2fa ile acilir
   r.post('/login', limit, loginEmail, async (req, res) => res.json(await useCases.login(req.body)));
   r.post('/2fa', limit, async (req, res) => res.json(await useCases.twoFactor.verify(req.body)));

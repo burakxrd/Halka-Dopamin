@@ -219,6 +219,7 @@ export const authApi = {
   login: (body) => post('/auth/login', body),
   verify2fa: (body) => post('/auth/2fa', body),
   send2faEmail: (ticket) => post('/auth/2fa/email', { ticket }),
+  // Oturum degil { twoFactor } doner (girisle ayni ikinci adim)
   register: (body) => post('/auth/register', body),
   me: () => request('/auth/me'),
   logout: () => post('/auth/logout'),

@@ -2,7 +2,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Totp, TOTP_MAX_FAILURES, base32Decode, base32Encode, totpAt } from '../src/domain/Totp.js';
-import { makeRegister } from '../src/application/auth/register.js';
 import { makeLogin } from '../src/application/auth/login.js';
 import { makeAuthenticate } from '../src/application/auth/authenticate.js';
 import { makeRequestPasswordReset, makeResetPassword } from '../src/application/auth/passwordReset.js';
@@ -11,7 +10,7 @@ import { makeProfileUseCases } from '../src/application/profile/profileUseCases.
 import { makeSecretBox } from '../src/infrastructure/security/secretBox.js';
 import { createApp } from '../src/presentation/http/app.js';
 import { DomainError } from '../src/domain/errors.js';
-import { TZ, fakeHasher, fakeTokens, makeEmailCodes, makeHabits, makeMailer, makeResets, makeUsers, withTwoFactor } from './fakes.js';
+import { TZ, fakeHasher, fakeTokens, makeEmailCodes, makeHabits, makeMailer, makeResets, makeUsers, withTwoFactor, signUp } from './fakes.js';
 
 const code = (c) => (err) => err instanceof DomainError && err.code === c;
 const EMAIL = 'ece@ornek.com';
@@ -31,7 +30,7 @@ const appCode = (secret, ms) => totpAt(secret, Totp.stepAt(ms));
 
 // Kullaniciyi kaydedip dogrulama uygulamasini baglar; uygulamanin anahtarini doner
 async function withApp(s) {
-  const { user } = await makeRegister(s.d)({ name: 'Ece', email: EMAIL, password: PASS });
+  const { user } = await signUp(s.d, { name: 'Ece', email: EMAIL, password: PASS });
   const { secret, uri } = await s.d.twoFactor.startTotp(user.id);
   assert.match(uri, /^otpauth:\/\/totp\/Halka%3Aece%40ornek\.com\?secret=[A-Z2-7]+&issuer=Halka/);
   await s.d.twoFactor.confirmTotp(user.id, { code: appCode(secret, s.clock.t) });
@@ -61,7 +60,7 @@ test('TOTP: bir onceki/sonraki adim kabul, daha eskisi ve kullanilmis adim redde
 
 test('giris: dogru sifre oturum degil bilet verir, kod e-postaya gider, bilet oturum yerine gecmez', async () => {
   const s = setup();
-  const { user } = await makeRegister(s.d)({ name: 'Ece', email: EMAIL, password: PASS });
+  const { user } = await signUp(s.d, { name: 'Ece', email: EMAIL, password: PASS });
   const r = await s.login({ email: EMAIL, password: PASS });
   assert.equal(r.token, undefined);
   assert.deepEqual(r.twoFactor.methods, ['email']);
@@ -79,7 +78,7 @@ test('giris: dogru sifre oturum degil bilet verir, kod e-postaya gider, bilet ot
 
 test('giris: sifre bu arada degisirse bilet gecersiz; sifirlama ikinci adimi atlatmaz', async () => {
   const s = setup();
-  await makeRegister(s.d)({ name: 'Ece', email: EMAIL, password: PASS });
+  await signUp(s.d, { name: 'Ece', email: EMAIL, password: PASS });
   const { twoFactor } = await s.login({ email: EMAIL, password: PASS });
   await makeRequestPasswordReset(s.d)({ email: EMAIL });
   const link = new URL(s.d.mailer.sent[0].link).searchParams.get('token');
@@ -93,7 +92,7 @@ test('giris: sifre bu arada degisirse bilet gecersiz; sifirlama ikinci adimi atl
 
 test('giris kodu: yeniden gonderme dakikada bir; profil ekranindan giris kodu istenemez', async () => {
   const s = setup();
-  const { user } = await makeRegister(s.d)({ name: 'Ece', email: EMAIL, password: PASS });
+  const { user } = await signUp(s.d, { name: 'Ece', email: EMAIL, password: PASS });
   const { twoFactor } = await s.login({ email: EMAIL, password: PASS });
   await assert.rejects(s.d.twoFactor.sendEmail({ ticket: twoFactor.ticket }), code('TOO_MANY'));
   await assert.rejects(s.profile.sendCode(user.id, { purpose: 'login' }), code('VALIDATION'));
@@ -138,7 +137,7 @@ test('dogrulama uygulamasi: 10 yanlistan sonra yalnizca e-posta; e-postayla giri
 
 test('dogrulama uygulamasi: yanlis kodla baglanmaz; kaldirmak e-posta kodu ister', async () => {
   const s = setup();
-  const { user } = await makeRegister(s.d)({ name: 'Ece', email: EMAIL, password: PASS });
+  const { user } = await signUp(s.d, { name: 'Ece', email: EMAIL, password: PASS });
   await s.d.twoFactor.startTotp(user.id);
   await assert.rejects(s.d.twoFactor.confirmTotp(user.id, { code: '000000' }), code('VALIDATION'));
   assert.deepEqual(await s.d.twoFactor.status(user.id), { totp: false });

@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { makeEmailCodeService } from '../src/application/auth/emailCodes.js';
 import { makeTwoFactor } from '../src/application/auth/twoFactor.js';
 import { makeLogin } from '../src/application/auth/login.js';
+import { makeRegister } from '../src/application/auth/register.js';
 import { makeSecretBox } from '../src/infrastructure/security/secretBox.js';
 import { Habit } from '../src/domain/Habit.js';
 import { User } from '../src/domain/User.js';
@@ -426,8 +427,20 @@ export function withTwoFactor(d, { now } = {}) {
   d.totpState ??= makeTotpState();
   d.tickets ??= fakeTickets;
   d.secretBox ??= makeSecretBox('test-totp');
+  d.registerMinMs ??= 0; // testlerde kayit cevabi beklemez
   d.twoFactor = makeTwoFactor({ ...d, ...(now && { now }) });
   return d;
+}
+
+// Arka planda gonderilen e-postalar (kayit kodu) bitsin
+export const flushBackground = () => new Promise((resolve) => setImmediate(resolve));
+
+// Kayit + e-postaya gelen kodla dogrulama (testlerde): { token, user }
+export async function signUp(d, body) {
+  const { twoFactor } = await makeRegister(d)(body);
+  await flushBackground();
+  const sent = d.mailer.codes.filter((c) => c.purpose === 'login' && c.to === User.normalizeEmail(body.email)).at(-1);
+  return d.twoFactor.verify({ ticket: twoFactor.ticket, method: 'email', code: sent.code });
 }
 
 // Sifre + e-postaya gelen kodla tam giris (testlerde): { token, user }

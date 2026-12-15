@@ -2,7 +2,6 @@
 // grup uye siniri, sifre sifirlama sinirlamasi, bildirim adresi izin listesi
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { makeRegister } from '../src/application/auth/register.js';
 import { makeLogin } from '../src/application/auth/login.js';
 import { makeAuthenticate } from '../src/application/auth/authenticate.js';
 import { makeLogout } from '../src/application/auth/logout.js';
@@ -13,7 +12,7 @@ import { makeCircleUseCases } from '../src/application/circle/circleUseCases.js'
 import { isAllowedPushEndpoint } from '../src/domain/PushEndpoint.js';
 import { EMAIL_CODE_MAX_PER_DAY } from '../src/domain/EmailCode.js';
 import { DomainError } from '../src/domain/errors.js';
-import { TZ, fakeHasher, fakeTokens, signIn, withTwoFactor, makeEmailCodes, makeHabits, makeMailer, makeResets, makeUsers } from './fakes.js';
+import { TZ, fakeHasher, fakeTokens, signIn, withTwoFactor, makeEmailCodes, makeHabits, makeMailer, makeResets, makeUsers, signUp } from './fakes.js';
 
 const code = (c) => (err) => err instanceof DomainError && err.code === c;
 const noCircle = { membershipOf: async () => null, removeMember: async () => {} };
@@ -26,7 +25,7 @@ function setup() {
 
 test('sifre degisince diger oturumlar kapanir, degistiren cihaz yeni oturum alir', async () => {
   const { d, profile, authenticate } = setup();
-  const { user, token: old } = await makeRegister(d)({ name: 'Ece', email: 'ece@ornek.com', password: 'gizli-sifre' });
+  const { user, token: old } = await signUp(d, { name: 'Ece', email: 'ece@ornek.com', password: 'gizli-sifre' });
   assert.equal(await authenticate(old), user.id);
 
   const { token: fresh } = await profile.changePassword(user.id, { current: 'gizli-sifre', next: 'yeni-sifre1' });
@@ -42,7 +41,7 @@ test('sifre degisince diger oturumlar kapanir, degistiren cihaz yeni oturum alir
 
 test('giris: hesap olsun olmasin sifre karsilastirmasi calisir (sure hesabi ele vermez)', async () => {
   const { d } = setup();
-  await makeRegister(d)({ name: 'Ece', email: 'ece@ornek.com', password: 'gizli-sifre' });
+  await signUp(d, { name: 'Ece', email: 'ece@ornek.com', password: 'gizli-sifre' });
   const compares = [];
   const hasher = { ...d.hasher, compare: async (p, h) => (compares.push(h), d.hasher.compare(p, h)) };
   const login = makeLogin({ ...d, hasher });
@@ -56,14 +55,14 @@ test('giris: hesap olsun olmasin sifre karsilastirmasi calisir (sure hesabi ele 
 
 test('oturum kontrolu kullanicinin tum kaydini (fotograf dahil) okumaz', async () => {
   const { d, authenticate } = setup();
-  const { user, token } = await makeRegister(d)({ name: 'Ece', email: 'ece@ornek.com', password: 'gizli-sifre' });
+  const { user, token } = await signUp(d, { name: 'Ece', email: 'ece@ornek.com', password: 'gizli-sifre' });
   d.users.findById = async () => assert.fail('her istekte findById cagrilmamali');
   assert.equal(await authenticate(token), user.id);
 });
 
 test('silinmis hesabin oturumu gecersiz', async () => {
   const { d, profile, authenticate } = setup();
-  const { user, token } = await makeRegister(d)({ name: 'Ece', email: 'ece@ornek.com', password: 'gizli-sifre' });
+  const { user, token } = await signUp(d, { name: 'Ece', email: 'ece@ornek.com', password: 'gizli-sifre' });
   await profile.deleteAccount(user.id, { password: 'gizli-sifre' });
   assert.equal(await authenticate(token), null);
   assert.equal(await authenticate('bozuk'), null);
@@ -71,7 +70,7 @@ test('silinmis hesabin oturumu gecersiz', async () => {
 
 test('sifre sifirlaninca oturumlar ve diger sifirlama baglantilari gecersiz olur', async () => {
   const { d, authenticate } = setup();
-  const { user, token: old } = await makeRegister(d)({ name: 'Ali', email: 'ali@ornek.com', password: 'eski-sifre1' });
+  const { user, token: old } = await signUp(d, { name: 'Ali', email: 'ali@ornek.com', password: 'eski-sifre1' });
   const request = makeRequestPasswordReset(d);
   await request({ email: 'ali@ornek.com' });
   await request({ email: 'ali@ornek.com' });
@@ -85,7 +84,7 @@ test('sifre sifirlaninca oturumlar ve diger sifirlama baglantilari gecersiz olur
 
 test('sifre sifirlama: ayni hesaba saatte en fazla RESET_MAX_PER_HOUR e-posta', async () => {
   const { d } = setup();
-  await makeRegister(d)({ name: 'Ali', email: 'ali@ornek.com', password: 'eski-sifre1' });
+  await signUp(d, { name: 'Ali', email: 'ali@ornek.com', password: 'eski-sifre1' });
   const request = makeRequestPasswordReset(d);
   for (let i = 0; i < RESET_MAX_PER_HOUR + 2; i++) await request({ email: 'ali@ornek.com' });
   assert.equal(d.mailer.sent.length, RESET_MAX_PER_HOUR);
@@ -93,7 +92,7 @@ test('sifre sifirlama: ayni hesaba saatte en fazla RESET_MAX_PER_HOUR e-posta', 
 
 test('hesap silme: sifresi olan hesap sifre ister', async () => {
   const { d, profile } = setup();
-  const { user } = await makeRegister(d)({ name: 'Ece', email: 'ece@ornek.com', password: 'gizli-sifre' });
+  const { user } = await signUp(d, { name: 'Ece', email: 'ece@ornek.com', password: 'gizli-sifre' });
   await assert.rejects(profile.deleteAccount(user.id, {}), code('VALIDATION'));
   await assert.rejects(profile.deleteAccount(user.id, { confirm: true }), code('VALIDATION'));
   await assert.rejects(profile.deleteAccount(user.id, { password: 'yanlis' }), code('VALIDATION'));
@@ -212,7 +211,7 @@ test('bildirim adresi: yalnizca bilinen push servisleri', () => {
 
 test('cikis: sunucu oturumu kapatir, eski anahtar bir daha kabul edilmez', async () => {
   const { d, authenticate } = setup();
-  const { user, token } = await makeRegister(d)({ name: 'Ece', email: 'ece@ornek.com', password: 'gizli-sifre' });
+  const { user, token } = await signUp(d, { name: 'Ece', email: 'ece@ornek.com', password: 'gizli-sifre' });
   assert.equal(await authenticate(token), user.id);
   await makeLogout(d)(user.id);
   assert.equal(await authenticate(token), null);

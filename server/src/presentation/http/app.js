@@ -117,8 +117,9 @@ export const createApp = ({ useCases, ping, staticDir, trustProxy, push, pushSub
     profileEdit: userLimit('profileEdit'),
     twoFactor: userLimit('twoFactor'),
   };
-  // Giris: IP sinirinin yaninda ayni e-postaya gelen denemeler de sayilir (dagitik sifre tahmini)
-  const loginEmail = makeRateLimit({ ...LOGIN_EMAIL_LIMIT, key: (req) => String(req.body.email ?? '').trim().toLowerCase() });
+  // Giris ve kayit: IP sinirinin yaninda ayni e-postaya gelen sifre denemeleri de sayilir (dagitik sifre tahmini).
+  // Kayit da kayitli e-postada sifreyi karsilastirdigi icin iki rota tek sayac paylasir.
+  const loginEmail = makeRateLimit({ ...LOGIN_EMAIL_LIMIT, scope: 'password-by-email', key: (req) => String(req.body.email ?? '').trim().toLowerCase() });
   app.use('/api/auth', makeAuthRoutes({ useCases, requireAuth, limit, loginEmail, logoutLimit: limits.logout }));
   app.use('/api/cravings', requireAuth, makeCravingRoutes({ useCases, limits }));
   app.use('/api/focus', requireAuth, makeFocusRoutes({ useCases, limits }));
