@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { habitApi } from '../../core/api.js';
 import { Alert, Screen, Switch } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
+import TimeSelect from '../../ui/TimeSelect.jsx';
 import { ANCHORS, FREQUENCIES, ICONS, MEASURES, PICKER, WEEKDAYS_LONG, WEEKDAYS_SHORT, frequencyText, suggestStep } from './habitMeta.js';
 
 const TARGET_DEFAULT = { count: 20, duration: 25, max: 30, average: 7 };
@@ -346,7 +347,7 @@ export default function HabitFormPage() {
               <span className="form-label">Saat</span>
               <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 {f.reminderTime && (
-                  <input type="time" className="time-input" aria-label="Saat" value={f.reminderTime} onChange={(e) => set({ reminderTime: e.target.value || null })} />
+                  <TimeSelect value={f.reminderTime} onChange={(t) => set({ reminderTime: t })} />
                 )}
                 <Switch checked={Boolean(f.reminderTime)} onChange={toggleReminder} label="Saat" />
               </span>
