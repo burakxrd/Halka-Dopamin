@@ -25,6 +25,10 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-15 Salı
 
+**Yiğit — Projede yapılacakları herkes silebiliyor**
+- Arkadaş grubundaki projelerde bir yapılacağı kimin eklediği fark etmeden gruptaki herkes silebiliyor. Silmeden önce onay soruluyor.
+- Metni düzenlemek eskisi gibi ekleyende ve projeyi açanda.
+
 **Yiğit — Grupta görünen alışkanlıkları seçme**
 - Arkadaş grubunun Gizlilik bölümünde, o grupta hangi alışkanlıklarının görüneceğini tek tek seçebiliyorsun. Her grubun seçimi ayrı.
 - "Seçtiklerim" açıkken yeni eklediğin alışkanlık sen seçmeden görünmez. Seçim yapmayanlar için bir şey değişmedi.

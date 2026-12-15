@@ -399,7 +399,7 @@ export default function ActivityPage() {
           <div className="sub">
             {isClass
               ? `“${sheet.removeTodo.text}” herkesin listesinden kalkar. Yapılan teslimler silinmez ama bu maddeyle bağı kopar.`
-              : `“${sheet.removeTodo.text}” listeden kalkar. Yapıldıysa silme, yanındaki daireye dokun.`}
+              : `“${sheet.removeTodo.text}” herkesin listesinden kalkar. Yapıldıysa silme, yanındaki daireye dokun.`}
           </div>
           <button className="btn" style={{ background: 'var(--red)', color: '#fff' }} disabled={busy} onClick={() => act(() => activityApi.removeTodo(a.id, sheet.removeTodo.id), { sound: 'undo' })}>
             {isClass ? 'Sil' : 'Yapılacağı Sil'}
@@ -543,8 +543,8 @@ function TodoList({ todos, active, avatar, onAdd, onDone, onTake, onAssign, onEd
                         Üstlen
                       </button>
                     )}
-                    {/* Duzenleme silme ile ayni kurala bagli: ekleyen ya da projeyi yoneten; yalnizca suren projede */}
-                    {active && t.canRemove && (
+                    {/* Silmeyi herkes yapar; duzenlemeyi ekleyen ya da projeyi yoneten, yalnizca suren projede */}
+                    {active && t.canEdit && (
                       <button className="nav-btn" aria-haspopup="dialog" aria-label={`Düzenle: ${t.text}`} onClick={() => onEdit(t)}>
                         Düzenle
                       </button>
