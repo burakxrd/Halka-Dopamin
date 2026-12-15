@@ -251,24 +251,30 @@ export default function ActivityPage() {
             <div className="section-label">{isClass ? (a.role === 'teacher' || a.shareReports ? 'TESLİMLER VE DUYURULAR' : 'TESLİMLERİN VE DUYURULAR') : 'YAPILANLAR'}</div>
             {(a.reports.length > 0 || filterActive(filter)) && (
               <button className="nav-btn" style={{ fontSize: 15 }} aria-expanded={filterOpen} onClick={() => setFilterOpen((v) => !v)}>
-                <Sf name="magnifyingglass" size={15} stroke={2.2} /> {filterActive(filter) ? 'Süzgeç açık' : 'Süz'}
+                <Sf name="magnifyingglass" size={15} stroke={2.2} /> {filterActive(filter) ? 'Filtre açık' : 'Filtrele'}
               </button>
             )}
           </div>
-          {filterOpen && <ReportFilterBar filter={filter} onChange={setFilter} people={a.tasks} />}
+          {filterOpen && <ReportFilterBar
+              filter={filter}
+              onChange={setFilter}
+              people={a.tasks}
+              today={a.progress.today}
+              avatar={(p) => <MemberAvatar id={p.id} avatarKey={p.avatarKey} name={p.name} color={colorOf(p.id)} />}
+            />}
           {search?.error && (
             <div className="small" role="alert" style={{ color: 'var(--red)' }}>
               {search.error}
             </div>
           )}
           {(() => {
-            // Suzgec aciksa sunucudan gelen sonuc, degilse sayfadaki son kayitlar
+            // Filtre aciksa sunucudan gelen sonuc, degilse sayfadaki son kayitlar
             const list = search ? search.list : a.reports.slice(0, reportCount);
             if (search && !list) return <div className="card sub" style={{ fontSize: 15 }}>Aranıyor…</div>;
             if (!list.length)
               return (
                 <div className="card sub" style={{ fontSize: 15 }}>
-                  {search ? 'Bu süzgece uyan kayıt yok.' : isClass ? 'Henüz teslim ya da duyuru yok.' : 'Henüz yapılan bir şey yok. Projede ne yaptığını ilk sen yaz.'}
+                  {search ? 'Bu filtreye uyan kayıt yok.' : isClass ? 'Henüz teslim ya da duyuru yok.' : 'Henüz yapılan bir şey yok. Projede ne yaptığını ilk sen yaz.'}
                 </div>
               );
             return (
