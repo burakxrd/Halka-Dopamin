@@ -4,12 +4,13 @@ import { profileApi } from '../../core/api.js';
 import { useAuth } from '../../core/AuthContext.jsx';
 import { usePrefs } from '../../core/PrefsContext.jsx';
 import { getThemePref, setThemePref } from '../../core/theme.js';
-import { Alert, BackLink, Field, PasswordField, PasswordRule, Screen, Sheet, Switch, passwordReady, useToast } from '../../ui/components.jsx';
+import { Alert, Field, PasswordField, PasswordRule, Screen, Sheet, Switch, passwordReady, useToast } from '../../ui/components.jsx';
 import { play } from '../../core/sound.js';
 import { Sf } from '../../ui/sf.jsx';
 import { PhotoCropper, PhotoViewer } from '../../ui/photo.jsx';
 import PaletteSheet, { paletteLabel } from '../appearance/PaletteSheet.jsx';
 import { EmailCodeField, codeReady } from './EmailCodeField.jsx';
+import PageHeader from '../tabs/PageHeader.jsx';
 import { NOTIF_KEYS } from './notifTypes.js';
 import TwoFactorSheet from './TwoFactorSheet.jsx';
 
@@ -230,7 +231,7 @@ export default function ProfilePage() {
   const [totp, setTotp] = useState(null); // dogrulama uygulamasi bagli mi (null: bilinmiyor)
   const [theme, setTheme] = useState(getThemePref);
   const [sheet, setSheet] = useState(null);
-  const [toast, toastView] = useToast({ low: true });
+  const [toast, toastView] = useToast();
 
   useEffect(() => {
     profileApi.summary().then(setS).catch(() => {});
@@ -263,8 +264,7 @@ export default function ProfilePage() {
 
   return (
     <Screen>
-      <BackLink to="/">Bugün</BackLink>
-      <h1 className="h1">Profil</h1>
+      <PageHeader title="Profil" profile={false} />
 
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, margin: '6px 0' }}>
         <AvatarPicker user={user} onSaved={updateUser} toast={toast} />

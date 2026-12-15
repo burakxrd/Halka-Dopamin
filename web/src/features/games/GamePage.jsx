@@ -19,7 +19,7 @@ export default function GamePage() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [leaving, setLeaving] = useState(false);
-  const [toast, toastView] = useToast({ low: true });
+  const [toast, toastView] = useToast();
   const moves = useRef(0); // hamle sirasinda yola cikmis eski yanit tahtayi geri almasin
 
   const load = useCallback(() => {

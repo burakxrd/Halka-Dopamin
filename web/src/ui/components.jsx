@@ -155,7 +155,7 @@ export function Sheet({ title, action = 'Bitti', onClose, onAction, children, di
 }
 
 // 4 saniyelik bildirim; istenirse "Geri Al" dugmesiyle. Kullanim: const [toast, toastView] = useToast();
-export function useToast({ low = false } = {}) {
+export function useToast() {
   const [state, setState] = useState(null);
   const timer = useRef();
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -167,7 +167,7 @@ export function useToast({ low = false } = {}) {
   };
 
   const view = state && (
-    <div key={state.key} className={`toast ${low ? 'low' : ''}`} role="status">
+    <div key={state.key} className="toast" role="status">
       <span>{state.msg}</span>
       {state.undo && (
         <button

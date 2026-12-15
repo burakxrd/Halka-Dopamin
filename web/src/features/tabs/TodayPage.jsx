@@ -510,7 +510,7 @@ export default function TodayPage() {
 
   if (!data) {
     return (
-      <Screen className="with-tabs today-glass">
+      <Screen className="today-glass">
         <TodayHead day={pastDay ?? today} />
         {dayStrip}
         {!error && <Skeleton height={250} />}
@@ -793,7 +793,7 @@ export default function TodayPage() {
   };
 
   return (
-    <Screen className="with-tabs today-glass">
+    <Screen className="today-glass">
       {editing ? (
         <div className="today-head">
           <h1 className="today-title">Düzenle</h1>

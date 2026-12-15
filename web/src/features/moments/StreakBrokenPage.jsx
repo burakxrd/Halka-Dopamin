@@ -16,7 +16,7 @@ export default function StreakBrokenPage() {
   const [s, setS] = useState(null);
   const [repaired, setRepaired] = useState(null);
   const [reason, setReason] = useState(null);
-  const [toast, toastView] = useToast({ low: true });
+  const [toast, toastView] = useToast();
 
   useEffect(() => {
     dayApi

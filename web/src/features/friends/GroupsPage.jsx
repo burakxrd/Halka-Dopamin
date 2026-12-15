@@ -33,7 +33,7 @@ export default function GroupsPage() {
   const ready = circles.data && classes.data;
 
   return (
-    <Screen className="with-tabs">
+    <Screen>
       <PageHeader title="Gruplar" />
       <Alert>{error}</Alert>
       {!ready && !error && <Skeleton height={156} count={2} />}

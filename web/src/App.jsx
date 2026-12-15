@@ -144,6 +144,7 @@ export default function App() {
       <Route path="/sifre-yenile" element={<ResetPasswordPage />} />
 
       <Route element={<Private />}>
+        {/* Sekme cubugu her ekranda (odak testinin olcum ekrani kendisi ustunu kaplar) */}
         <Route element={<TabsLayout />}>
           <Route index element={<TodayPage />} />
           <Route path="/sakinles" element={<CalmPage />} />
@@ -151,32 +152,32 @@ export default function App() {
           <Route path="/arkadaslar" element={<GroupsPage />} />
           <Route path="/arkadaslar/grup/:id" element={<FriendsPage />} />
           <Route path="/gelisim" element={<ProgressPage />} />
+          <Route path="/canim-cekiyor" element={<CravingPage />} />
+          <Route path="/aliskanliklar" element={<HabitsPage />} />
+          <Route path="/aliskanliklar/arsiv" element={<ArchivePage />} />
+          <Route path="/aliskanlik/yeni" element={<HabitFormPage />} />
+          <Route path="/aliskanlik/:id" element={<HabitDetailPage />} />
+          <Route path="/aliskanlik/:id/duzenle" element={<HabitFormPage />} />
+          <Route path="/kutuphane" element={<LibraryPage />} />
+          <Route path="/kutlama" element={<CelebrationPage />} />
+          <Route path="/seri" element={<StreakBrokenPage />} />
+          <Route path="/profil" element={<ProfilePage />} />
+          <Route path="/bildirimler" element={<NotificationsPage />} />
+          <Route path="/moduller" element={<ModulesPage />} />
+          <Route path="/program" element={<ProgramPage />} />
+          <Route path="/ekran-suresi" element={<ScreenTimePage />} />
+          <Route path="/duraklama" element={<PausePreviewPage />} />
+          <Route path="/arkadaslar/davet/:code" element={<InvitePage />} />
+          <Route path="/oyun/:id" element={<GamePage />} />
+          <Route path="/arkadaslar/aktivite/:id" element={<ActivityPage />} />
+          <Route path="/siniflar/:id" element={<ClassPage />} />
+          <Route path="/paketler" element={<PackagesPage />} />
+          <Route path="/bahce" element={<ChainPage />} />
+          <Route path="/widget" element={<WidgetPage />} />
+          <Route path="/odak-testi" element={<FocusTestPage />} />
         </Route>
-        {/* Tam ekran akislar (sekme cubugu yok) */}
-        <Route path="/canim-cekiyor" element={<CravingPage />} />
-        <Route path="/aliskanliklar" element={<HabitsPage />} />
-        <Route path="/aliskanliklar/arsiv" element={<ArchivePage />} />
-        <Route path="/aliskanlik/yeni" element={<HabitFormPage />} />
-        <Route path="/aliskanlik/:id" element={<HabitDetailPage />} />
-        <Route path="/aliskanlik/:id/duzenle" element={<HabitFormPage />} />
-        <Route path="/kutuphane" element={<LibraryPage />} />
-        <Route path="/kutlama" element={<CelebrationPage />} />
-        <Route path="/seri" element={<StreakBrokenPage />} />
-        <Route path="/profil" element={<ProfilePage />} />
-        <Route path="/bildirimler" element={<NotificationsPage />} />
-        <Route path="/moduller" element={<ModulesPage />} />
-        <Route path="/program" element={<ProgramPage />} />
-        <Route path="/ekran-suresi" element={<ScreenTimePage />} />
-        <Route path="/duraklama" element={<PausePreviewPage />} />
-        <Route path="/arkadaslar/davet/:code" element={<InvitePage />} />
-        <Route path="/oyun/:id" element={<GamePage />} />
-        <Route path="/arkadaslar/aktivite/:id" element={<ActivityPage />} />
-        <Route path="/siniflar/:id" element={<ClassPage />} />
-        <Route path="/paketler" element={<PackagesPage />} />
+        {/* Ilk kurulum: sekme cubugu yok, bitmeden uygulamaya gecilmez */}
         <Route path="/baslangic" element={<OnboardingPage />} />
-        <Route path="/bahce" element={<ChainPage />} />
-        <Route path="/widget" element={<WidgetPage />} />
-        <Route path="/odak-testi" element={<FocusTestPage />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

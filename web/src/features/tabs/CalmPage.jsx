@@ -51,7 +51,7 @@ export default function CalmPage() {
   const openWord = () => (solo?.active ? navigate(`/oyun/${solo.active.id}`, { state: { from: '/sakinles' } }) : setWordSheet(true));
 
   return (
-    <Screen className="with-tabs">
+    <Screen>
       <PageHeader eyebrow="Sana yardım edecek bir araç seç" title="Sakinleş" />
 
       {tools.length > 0 && (
