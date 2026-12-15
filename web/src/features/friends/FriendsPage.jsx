@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useOutletContext, useParams } from 'react-router-dom';
-import { circleApi, gameApi } from '../../core/api.js';
+import { circleApi, gameApi, habitApi } from '../../core/api.js';
 import { useModule, usePrefs } from '../../core/PrefsContext.jsx';
 import { enablePush, pushPermission } from '../../core/push.js';
 import { usePoll } from '../../core/usePoll.js';
@@ -11,6 +11,7 @@ import { PhotoViewer } from '../../ui/photo.jsx';
 import { GAMES } from '../games/gameMeta.js';
 import WordStartSheet, { PlayLabel } from '../games/WordStart.jsx';
 import { ICONS } from '../habits/habitMeta.js';
+import { useQuery } from '../../core/useQuery.js';
 import PageHeader from '../tabs/PageHeader.jsx';
 import Workspace from '../workspace/Workspace.jsx';
 import { CIRCLE_NAME_MAX, NameSheet } from './AddGroupSheet.jsx';
@@ -97,6 +98,52 @@ function PokeSheet({ friend, onSend, onClose }) {
         Dürt
       </button>
     </Sheet>
+  );
+}
+
+// Gizlilik: bu grupta hangi aliskanliklar gorunsun. value null: hepsi, dizi: yalnizca secilenler.
+// Birakilan ve sinir konan aliskanliklar zaten hic gosterilmez, listede de yoklar.
+function SharedHabits({ value, onSave }) {
+  const { data, error } = useQuery('habits', habitApi.list);
+  const [busy, setBusy] = useState(false); // iki hizli dokunus birbirinin secimini ezmesin
+  const list = data?.habits.filter((h) => h.kind === 'build' && h.measure !== 'max');
+  const save = async (next) => {
+    setBusy(true);
+    await onSave(next);
+    setBusy(false);
+  };
+  if (!list) return error ? <Alert>{error}</Alert> : <Skeleton height={44} />;
+  const on = (id) => value.includes(id);
+  return (
+    <>
+      <div className="segmented" role="group" aria-label="Bu grupta görünen alışkanlıklar">
+        <button aria-pressed={!value} disabled={busy} onClick={() => value && save(null)}>
+          Hepsi
+        </button>
+        <button aria-pressed={Boolean(value)} disabled={busy} onClick={() => !value && save(list.map((h) => h.id))}>
+          Seçtiklerim
+        </button>
+      </div>
+      {value && (
+        <>
+          <div className="list-card" style={{ background: 'var(--field)' }}>
+            {list.map((h) => (
+              <div key={h.id} className="setting-row" style={{ padding: '10px 16px' }}>
+                <span style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                  <span className="row-icon" style={{ background: h.color }}>
+                    <Sf name={ICONS[h.icon]} size={17} />
+                  </span>
+                  <span style={{ minWidth: 0, overflowWrap: 'anywhere' }}>{h.name}</span>
+                </span>
+                <Switch checked={on(h.id)} label={`${h.name} bu grupta görünsün`} onChange={(v) => !busy && save(v ? [...value, h.id] : value.filter((x) => x !== h.id))} />
+              </div>
+            ))}
+            {!list.length && <div className="sub" style={{ padding: 16 }}>Gösterilebilecek alışkanlığın yok.</div>}
+          </div>
+          <div className="small">Yeni eklediğin alışkanlıklar, sen burada açmadan bu grupta görünmez.</div>
+        </>
+      )}
+    </>
   );
 }
 
@@ -505,6 +552,12 @@ function FriendGroup({ id }) {
               </div>
             ))}
           </div>
+          {c.shareHabits && (
+            <>
+              <div className="section-label">BU GRUPTA GÖRÜNEN ALIŞKANLIKLARIM</div>
+              <SharedHabits value={c.sharedHabits ?? null} onSave={(sharedHabits) => act(() => circleApi.updateMe(id, { sharedHabits }))} />
+            </>
+          )}
         </Sheet>
       )}
       {sheet === 'leave' && c && (

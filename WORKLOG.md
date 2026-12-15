@@ -25,6 +25,10 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-15 Salı
 
+**Yiğit — Grupta görünen alışkanlıkları seçme**
+- Arkadaş grubunun Gizlilik bölümünde, o grupta hangi alışkanlıklarının görüneceğini tek tek seçebiliyorsun. Her grubun seçimi ayrı.
+- "Seçtiklerim" açıkken yeni eklediğin alışkanlık sen seçmeden görünmez. Seçim yapmayanlar için bir şey değişmedi.
+
 **Yiğit — Hedefi basılı tutarak artırma**
 - Alışkanlık hedefinde artı ya da eksiye basılı tutunca sayı gittikçe hızlanarak ilerliyor, parmağını çekince duruyor. Tek dokunuş yine bir adım.
 
