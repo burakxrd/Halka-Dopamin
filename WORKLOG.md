@@ -25,6 +25,10 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-15 Salı
 
+**Burak — Veritabanı bağlantısı doğrulanıyor**
+- Sunucu artık veritabanına bağlanırken karşısındakinin gerçekten Supabase olduğunu sertifikayla doğruluyor. Araya giren biri şifreyi ve verileri okuyamaz.
+- Kullanıcı tarafında görünen bir değişiklik yok.
+
 **Burak — Yapılanlarda süzgeç ve zaman damgası**
 - Projedeki Yapılanlar listesine "Süz" düğmesi geldi: kişiye göre, yazılan metne göre ve tarih aralığına göre aranabiliyor. Arama yalnızca son kayıtlarda değil, projenin bütün geçmişinde yapılıyor.
 - Her kaydın altında artık tarih ve saat yazıyor ("Bugün 14:32", "12.12.2026 18:40"). Eski kayıtlarda da görünüyor.
