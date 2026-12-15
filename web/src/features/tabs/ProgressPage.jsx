@@ -349,6 +349,7 @@ export default function ProgressPage() {
   return (
     <Screen>
       <PageHeader
+        profile={false}
         title="Gelişim"
         actions={
           <>
