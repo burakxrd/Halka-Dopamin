@@ -1,4 +1,4 @@
-import { Circle, CIRCLE_MAX_MEMBERS, CIRCLE_MAX_PER_USER, INVITE_MAX_OPEN, INVITE_TTL_MS, POKE_DEFAULT_MESSAGE } from '../../domain/Circle.js';
+import { Circle, CIRCLE_MAX_MEMBERS, CIRCLE_MAX_PER_USER, INVITE_MAX_OPEN, INVITE_TTL_MS, POKE_DEFAULT_MESSAGE, POKE_LIST_DAYS, POKE_LIST_MAX } from '../../domain/Circle.js';
 import { ConflictError, NotFoundError, TooManyRequestsError, ValidationError } from '../../domain/errors.js';
 import { PREF_DEFAULTS, Prefs } from '../../domain/Prefs.js';
 import { todayIn } from '../../domain/dates.js';
@@ -44,7 +44,7 @@ export const makeCircleUseCases = ({ circles, habits, cravings, prefs, push, tim
     if (!push) return;
     (async () => {
       const p = prefs ? Prefs.withDefaults(await prefs.get(to)) : PREF_DEFAULTS;
-      if (!p.notifCircle) return;
+      if (!p.notifPoke) return;
       // "Geri durt" eylemi destekleyen tarayicilarda bildirimin uzerinde cikar (sw.js). from: kime geri durtulecek
       await push.send(to, {
         title: `${firstName(fromName)} seni ${reply ? 'geri ' : ''}dürttü`,
@@ -216,6 +216,11 @@ export const makeCircleUseCases = ({ circles, habits, cravings, prefs, push, tim
       const sent = await circles.poke(shared, userId, to);
       if (!sent) throw ValidationError('Bu arkadaşını az önce dürttün. 30 dakikada bir dürtebilirsin.');
       notifyPoke(shared, to, userId, members.find((p) => p.userId === userId)?.name ?? 'Bir arkadaşın', text, sent.reply);
+    },
+    // Bugun'deki zil: son gunlerde gelen dürtmeler (gorulenler dahil)
+    async recentPokes(userId) {
+      const rows = await circles.pokesSince(userId, new Date(Date.now() - POKE_LIST_DAYS * 86_400_000), POKE_LIST_MAX);
+      return { pokes: rows.map((x) => ({ id: x.id, circleId: x.circleId, name: firstName(x.name), at: new Date(x.at).toISOString(), reply: x.reply })) };
     },
     seePokes: (userId) => circles.seePokes(userId),
 

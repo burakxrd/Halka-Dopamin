@@ -129,7 +129,7 @@ Tüm uçlar `/api` altındadır. `auth` dışındaki her uç `Authorization: Bea
 | Gelişim | `GET /progress?period=week\|month\|year`, `GET /progress/chain` |
 | Canım çekiyor | `GET /cravings/summary`, `POST /cravings`, `PUT /cravings/note` |
 | Odak | `GET /focus/summary`, `POST /focus`, `PATCH /focus/:id` |
-| Arkadaş grupları (`circleId` ile hangi grup; verilmezse en eskisi) | `GET /circle/groups`, `GET/POST/PATCH /circle`, `POST /circle/invites`, `GET /circle/invites/:code`, `POST /circle/join`, `GET /circle/news`, `POST /circle/poke`, `POST /circle/pokes/seen`, `POST /circle/support`, `POST /circle/mark`, `PATCH/DELETE /circle/me` |
+| Arkadaş grupları (`circleId` ile hangi grup; verilmezse en eskisi) | `GET /circle/groups`, `GET/POST/PATCH /circle`, `POST /circle/invites`, `GET /circle/invites/:code`, `POST /circle/join`, `GET /circle/news`, `POST /circle/poke`, `GET /circle/pokes`, `POST /circle/pokes/seen`, `POST /circle/support`, `POST /circle/mark`, `PATCH/DELETE /circle/me` |
 | Bildirim | `GET /push/key`, `POST /push/subscribe`, `POST /push/unsubscribe` (Web Push; .env içinde VAPID_* gerekir. iPhone'da yalnızca Ana Ekrana eklenen uygulamada çalışır) |
 | Oyunlar | `GET/POST /games`, `GET /games/:id`, `POST /games/:id/move`, `POST /games/:id/resign` |
 | Profil | `GET /profile/summary`, `PATCH /profile`, `POST /profile/password`, `GET /profile/export`, `DELETE /profile` |

@@ -94,6 +94,7 @@ function ReminderSheet({ item, toast, onClose }) {
   const [when, setWhen] = useState(() => (item ? toInput(new Date(item.remindAt)) : quick[0].value));
   const [confirm, setConfirm] = useState(false);
   const [perm, setPerm] = useState(pushPermission);
+  const { prefs } = usePrefs();
 
   const save = useAction(async () => {
     const body = { text, remindAt: inputToIso(when) };
@@ -147,6 +148,7 @@ function ReminderSheet({ item, toast, onClose }) {
         <DateSelect label="Hatırlatma tarihi" value={when.slice(0, 10)} onChange={(d) => setWhen(`${d}T${when.slice(11, 16)}`)} />
         <TimeSelect label="Hatırlatma saati" value={when.slice(11, 16)} onChange={(t) => setWhen(`${when.slice(0, 10)}T${t}`)} />
       </div>
+      {prefs.notifReminder === false && <div className="small">Hatırlatıcı bildirimlerini kapattın; not yalnızca uygulama açıkken çıkar. Profil → Bildirimler’den açabilirsin.</div>}
       <div className="small">
         {PUSH_HINT[perm] ? PUSH_HINT[perm]() : 'Telefonuna 1 gün önce, 1 saat önce ve tam vaktinde bildirim gelir.'}
       </div>

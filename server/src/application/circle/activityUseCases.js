@@ -136,7 +136,7 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
     for (const { userId: uid } of to) {
       try {
         const p = prefs ? Prefs.withDefaults(await prefs.get(uid)) : PREF_DEFAULTS;
-        if (!p.notifCircle) continue;
+        if (!p[s.isClass ? 'notifSubmission' : 'notifProject']) continue;
         await push.send(uid, {
           title: s.isClass ? `${author} teslim yaptı` : `${author} projeye ekleme yaptı`,
           body: s.isClass ? `${a.title}: ${note}` : a.title, // arkadas grubunda kisa: not ve alinti yazilmaz
@@ -153,7 +153,7 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
   const notifyAssigned = async (a, from, to, members, { what, text, tag }) => {
     if (!push || from === to) return;
     const p = prefs ? Prefs.withDefaults(await prefs.get(to)) : PREF_DEFAULTS;
-    if (!p.notifCircle) return;
+    if (!p.notifAssigned) return;
     const author = firstName(members.find((x) => x.userId === from)?.name ?? 'Bir arkadaşın');
     await push.send(to, { title: `${author} sana bir ${what} verdi`, body: `${a.title}: ${text}`, url: `/arkadaslar/aktivite/${a.id}`, tag });
   };
@@ -165,7 +165,7 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
     for (const { userId: uid } of people) {
       try {
         const p = prefs ? Prefs.withDefaults(await prefs.get(uid)) : PREF_DEFAULTS;
-        if (!p.notifCircle) continue;
+        if (!p.notifHomework) continue;
         await push.send(uid, {
           title: `Hatırlatma: ${t.text}`,
           body: t.dueOn ? `${a.title} · teslim günü ${t.dueOn.split('-').reverse().join('.')}` : `${a.title} · henüz teslim etmedin`,

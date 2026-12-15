@@ -4,6 +4,8 @@ import { ValidationError } from './errors.js';
 export const CIRCLE_MAX_MEMBERS = 6;
 export const CIRCLE_MAX_PER_USER = 5; // bir kisinin ayni anda bulunabilecegi arkadas grubu
 export const CIRCLE_NAME_MIN = 2;
+export const POKE_LIST_DAYS = 7; // zilde gorunen dürtmeler: son 7 gun,
+export const POKE_LIST_MAX = 20; // en fazla 20 kayit
 export const CIRCLE_NAME_MAX = 30;
 export const INVITE_TTL_MS = 48 * 60 * 60 * 1000; // 48 saat
 // Bir grupta ayni anda gecerli en fazla davet kodu (fazlasi olusunca en eskisi silinir)

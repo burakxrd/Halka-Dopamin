@@ -93,3 +93,14 @@ test('hatirlatici bildirimi: her asama bir kez gider, biri hata verirse digerler
     ['u', 'Hatırlatma', 'Dişçi'],
   ]);
 });
+
+test('hatirlatici bildirimi: izni kapatan kisiye gitmez, digerlerine gider', async () => {
+  const reminders = makeReminders();
+  const sent = [];
+  const prefs = { get: async (userId) => (userId === 'kapali' ? { notifReminder: false } : {}) };
+  const tick = makeReminderNotifier({ reminders, prefs, push: { send: async (to) => sent.push(to) }, timezone: TZ });
+  const remindAt = at('2026-12-13T11:00:00Z');
+  for (const u of ['kapali', 'u']) await reminders.create(u, { text: 'Dişçi', remindAt, nextNotifyAt: Reminder.nextNotifyAt(remindAt, NOW) }, 20);
+  await tick(at('2026-12-12T11:00:10Z'));
+  assert.deepEqual(sent, ['u']);
+});

@@ -10,6 +10,7 @@ import { Sf } from '../../ui/sf.jsx';
 import { PhotoCropper, PhotoViewer } from '../../ui/photo.jsx';
 import PaletteSheet, { paletteLabel } from '../appearance/PaletteSheet.jsx';
 import { EmailCodeField, codeReady } from './EmailCodeField.jsx';
+import { NOTIF_KEYS } from './notifTypes.js';
 import TwoFactorSheet from './TwoFactorSheet.jsx';
 
 const THEMES = [
@@ -258,7 +259,7 @@ export default function ProfilePage() {
     }
   };
 
-  const notifOn = ['notifMorning', 'notifStreak', 'notifEvening', 'notifCircle'].filter((k) => prefs[k]).length;
+  const notifOn = NOTIF_KEYS.filter((k) => prefs[k]).length;
 
   return (
     <Screen>

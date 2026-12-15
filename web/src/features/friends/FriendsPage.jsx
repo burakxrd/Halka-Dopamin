@@ -310,7 +310,7 @@ function FriendGroup({ id }) {
 
       {c && (
         <>
-          {prefs.notifCircle && perm === 'default' && (
+          {prefs.notifPoke && perm === 'default' && (
             <div className="banner">
               <span>Dürtüldüğünde telefonuna bildirim gelsin mi?</span>
               <button className="nav-btn" style={{ fontSize: 15 }} onClick={() => enablePush().then(setPerm).catch((e) => toast(e.message))}>

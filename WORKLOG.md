@@ -25,6 +25,12 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-15 Salı
 
+**Yiğit — Bugün'ün üst kısmı**
+- Bugün ekranının üstünde artık solda profil fotoğrafın, yanında tarih ve "Merhaba" yazısı var.
+- Altına gün şeridi geldi: bugün ortada, dün ve önceki güne dokununca o gün açılıyor. Gelecek günler yalnızca görünüyor.
+- Sağ üste zil geldi: sıranın sende olduğu oyunlar ve son 7 günün dürtmeleri orada listeleniyor. "Düzenle" düğmesi kutuların altına indi.
+- Her bildirimin kendi izni var (dürtme, projeye ekleme, verilen iş, ödev hatırlatması, gelen teslim, hatırlatıcı); Profil > Bildirimler'den tek tek açılıp kapanıyor. Arkadaş bildirimlerini önceden kapatanlarda kapalı kalıyor.
+
 **Burak — Veritabanı bağlantısında sertifika doğrulaması**
 - Sunucu artık veritabanına bağlanırken karşısındakinin gerçekten Supabase olduğunu sertifikayla doğruluyor. Önceden bağlantı şifreliydi ama karşı taraf kontrol edilmiyordu; araya giren biri kendini veritabanı gibi gösterebilirdi.
 - Kullanıcının göreceği bir değişiklik yok.
