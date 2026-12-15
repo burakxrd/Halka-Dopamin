@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { habitApi } from '../../core/api.js';
 import { Alert, Screen, Switch } from '../../ui/components.jsx';
@@ -45,6 +45,59 @@ const EMPTY = {
 };
 
 // Deger elle de yazilabilir (or. 1000 sayfa); kutudan cikinca sinirlara cekilir
+const HOLD_MS = 400; // bu kadar basili kalinca saymaya baslar
+const holdDelay = (n) => Math.max(30, 120 - n * 4); // gittikce hizlanir: 1'den 100'e yaklasik 4 saniye
+
+// Dokununca bir adim, basili tutunca parmak cekilene (ya da sinira gelene) kadar sayar
+function HoldButton({ label, onStep, disabled, children }) {
+  const step = useRef(onStep);
+  const timer = useRef();
+  const held = useRef(false); // sayma basladiysa birakinca gelen tiklama fazladan adim atmasin
+  useEffect(() => {
+    step.current = onStep;
+  });
+  const stop = () => clearTimeout(timer.current);
+  useEffect(() => stop, []);
+  useEffect(() => {
+    if (disabled) stop();
+  }, [disabled]);
+
+  const start = (e) => {
+    if (e.button !== 0) return;
+    // Basamak sayisi degisince dugme yana kayar; yakalama olmazsa fare disinda kalip sayma kesilir
+    e.currentTarget.setPointerCapture(e.pointerId);
+    held.current = false;
+    stop();
+    const tick = (n) => {
+      if (document.hidden) return;
+      held.current = true;
+      step.current();
+      timer.current = setTimeout(tick, holdDelay(n), n + 1);
+    };
+    timer.current = setTimeout(tick, HOLD_MS, 0);
+  };
+
+  return (
+    <button
+      type="button"
+      className="step-btn"
+      aria-label={label}
+      aria-disabled={disabled}
+      onPointerDown={start}
+      onPointerUp={stop}
+      onLostPointerCapture={stop}
+      onPointerCancel={stop}
+      onContextMenu={(e) => e.preventDefault()} // telefonda uzun basma menusu acilmasin
+      onClick={() => {
+        if (!held.current) onStep();
+        held.current = false;
+      }}
+    >
+      {children}
+    </button>
+  );
+}
+
 function Stepper({ label, value, onChange, step, min, max = 100000, suffix }) {
   const fmt = (v) => String(v).replace('.', ',');
   const [draft, setDraft] = useState(null);
@@ -59,9 +112,9 @@ function Stepper({ label, value, onChange, step, min, max = 100000, suffix }) {
         {label}
       </span>
       <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-        <button className="step-btn" aria-label="Azalt" onClick={() => onChange(Math.max(min, +(value - step).toFixed(1)))}>
+        <HoldButton label="Azalt" disabled={value <= min} onStep={() => onChange(Math.max(min, +(value - step).toFixed(1)))}>
           −
-        </button>
+        </HoldButton>
         <span style={{ display: 'flex', alignItems: 'baseline', gap: 4 }}>
           <input
             className="step-input"
@@ -76,9 +129,9 @@ function Stepper({ label, value, onChange, step, min, max = 100000, suffix }) {
           />
           {suffix && <b style={{ fontSize: 17 }}>{suffix}</b>}
         </span>
-        <button className="step-btn" aria-label="Arttır" onClick={() => onChange(Math.min(max, +(value + step).toFixed(1)))}>
+        <HoldButton label="Arttır" disabled={value >= max} onStep={() => onChange(Math.min(max, +(value + step).toFixed(1)))}>
           +
-        </button>
+        </HoldButton>
       </div>
     </div>
   );

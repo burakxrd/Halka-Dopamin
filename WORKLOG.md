@@ -25,6 +25,9 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-15 Salı
 
+**Yiğit — Hedefi basılı tutarak artırma**
+- Alışkanlık hedefinde artı ya da eksiye basılı tutunca sayı gittikçe hızlanarak ilerliyor, parmağını çekince duruyor. Tek dokunuş yine bir adım.
+
 **Yiğit — Kategori silme**
 - Alışkanlık kategorileri artık silinebiliyor: Alışkanlıklar ekranında "Düzenle"ye dokununca altta listeleniyor.
 - Kategori silinince içindeki alışkanlıklar ve geçmişleri kalıyor, "Diğer" altında görünüyor.
