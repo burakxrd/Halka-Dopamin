@@ -67,11 +67,14 @@ export default function ArchivePage() {
                 <button className="shield" style={{ border: 0 }} onClick={() => restore(h)}>
                   Geri Getir
                 </button>
+                <button className="nav-btn" style={{ color: 'var(--red)' }} aria-haspopup="dialog" aria-label={`${h.name} kalıcı olarak sil`} onClick={() => setConfirm(h)}>
+                  Sil
+                </button>
               </div>
             ))}
           </div>
           <div className="small" style={{ padding: '0 4px' }}>
-            Satıra dokunarak kalıcı olarak silebilirsin. Silinen alışkanlığın geçmişi Gelişim’den de kalkar.
+            “Sil” kalıcı olarak siler. Silinen alışkanlığın geçmişi Gelişim’den de kalkar.
           </div>
         </>
       )}

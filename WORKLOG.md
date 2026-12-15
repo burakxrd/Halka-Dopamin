@@ -25,6 +25,12 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-15 Salı
 
+**Burak — Alışkanlıklar silinebiliyor**
+
+- Alışkanlıklar listesinde "Düzenle"deki "−" düğmesi artık iki seçenek sunuyor: arşivle ya da kalıcı olarak sil. Silmeden önce neyin kaybolacağı yazan bir onay çıkıyor.
+- Arşivdeki her alışkanlığın yanında görünür bir "Sil" düğmesi var (önceden satıra dokunmak gerekiyordu, fark edilmiyordu).
+- Alışkanlık sayfasında silme başarısız olursa sayfa sessizce kapanmıyor, hata gösteriliyor.
+
 **Burak — Projede yapılanlar listesi kısaldı**
 
 - Proje sayfasındaki "Yapılanlar" artık ilk 10 paylaşımı gösteriyor; altındaki "Daha fazla göster" 10'ar 10'ar açıyor. Liste sayfayı sonsuza kadar uzatmıyor.
