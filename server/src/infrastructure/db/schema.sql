@@ -187,6 +187,8 @@ alter table public.password_resets enable row level security;
 
 -- Arkadaslar: yapilanlari paylasma, durtme, birlikte oynanan oyunlar
 alter table public.circle_members add column if not exists share_habits boolean not null default true;
+-- Bu grupta gorunecek aliskanliklar; bos (null): hepsi. Silinen aliskanligin kimligi kalsa da hicbir seyle eslesmez.
+alter table public.circle_members add column if not exists shared_habits uuid[];
 
 -- "Yarin yapmak istedigin": ertesi gun Bugun ekraninda isaretlenir (not, yazildigi gune aittir)
 alter table public.day_notes add column if not exists intention_done boolean not null default false;

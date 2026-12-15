@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { makeCircleUseCases } from '../src/application/circle/circleUseCases.js';
-import { Habit } from '../src/domain/Habit.js';
+import { Habit, HABIT_TOTAL_LIMIT } from '../src/domain/Habit.js';
 import { todayIn } from '../src/domain/dates.js';
 import { CIRCLE_MAX_PER_USER, CIRCLE_NAME_MAX, INVITE_MAX_OPEN, POKE_MESSAGE_MAX } from '../src/domain/Circle.js';
 import { TZ, makeHabits } from './fakes.js';
@@ -47,7 +47,7 @@ const setup = async ({ paused = [] } = {}) => {
     notifiedOnMany: async (ids) => new Set(ids.filter((id) => id === FRIEND)),
   };
   const circle = makeCircleUseCases({ circles, habits, cravings, timezone: TZ });
-  return { circle, perMember, circles };
+  return { circle, perMember, circles, habits, mine: a };
 };
 
 test('arkadaslar: uye basina sorgu atilmaz, durumlar dogru', async () => {
@@ -79,6 +79,27 @@ test('arkadaslar: ara veren uyenin bugun halkasini kapatip kapatmadigi gonderilm
   assert.equal('closedToday' in by[ME], false); // isleri kapatmis olsa da cevapta yok
   assert.equal(c.closedCount, 0); // sayiya da girmez
   assert.equal(by[LAZY].closedToday, false); // ara vermeyenlerde alan durur
+});
+
+test('gizlilik: gruba yalnizca kendi aktif aliskanliklari secilebilir', async () => {
+  const { circle, circles, habits, mine } = await setup();
+  const saved = [];
+  circles.setMemberFlags = async (circleId, userId, flags) => saved.push([circleId, userId, flags.sharedHabits]);
+  const foreign = (await habits.listMany([FRIEND]))[0].id;
+  const old = await habits.create(ME, Habit.validate({ name: 'Eski', icon: 'book', color: 'blue' }));
+  habits.habits.find((h) => h.id === old).archivedAt = new Date();
+
+  await circle.updateMe(ME, { circleId: 'c1', sharedHabits: [mine, mine, foreign, old, 'yok'] });
+  await circle.updateMe(ME, { circleId: 'c1', sharedHabits: [] }); // hicbiri
+  await circle.updateMe(ME, { circleId: 'c1', sharedHabits: null }); // hepsi
+  await circle.updateMe(ME, { circleId: 'c1', paused: true }); // secime dokunmaz
+  assert.deepEqual(saved, [['c1', ME, [mine]], ['c1', ME, []], ['c1', ME, null], ['c1', ME, undefined]]);
+
+  const bad = (sharedHabits) => assert.rejects(circle.updateMe(ME, { circleId: 'c1', sharedHabits }), (e) => e.code === 'VALIDATION');
+  await bad('hepsi');
+  await bad([5]);
+  await bad(Array(HABIT_TOTAL_LIMIT + 1).fill(mine));
+  assert.equal(saved.length, 4);
 });
 
 test('arkadaslar: grupta degilse bos doner', async () => {

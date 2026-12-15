@@ -101,7 +101,7 @@ export const makeCircleRepository = (pool) => ({
   async membershipWithMembers(userId, circleId = null) {
     if (circleId != null && !okId(circleId)) return null;
     const { rows } = await pool.query(
-      `select me.circle_id, c.name as circle_name, me.paused as my_paused, me.notify_struggle as my_notify, me.share_habits as my_share,
+      `select me.circle_id, c.name as circle_name, me.paused as my_paused, me.notify_struggle as my_notify, me.share_habits as my_share, me.shared_habits as my_shared,
               m.user_id, u.name, md5(u.avatar) as avatar_key, m.paused, m.notify_struggle,
               coalesce(p.data->>'modGames', 'true') <> 'false' as games_on
          from (select * from circle_members
@@ -117,7 +117,7 @@ export const makeCircleRepository = (pool) => ({
     if (!rows.length) return null;
     const r = rows[0];
     return {
-      membership: { circleId: r.circle_id, name: r.circle_name, paused: r.my_paused, notifyStruggle: r.my_notify, shareHabits: r.my_share },
+      membership: { circleId: r.circle_id, name: r.circle_name, paused: r.my_paused, notifyStruggle: r.my_notify, shareHabits: r.my_share, sharedHabits: r.my_shared },
       members: rows.map(toMember),
     };
   },
@@ -179,12 +179,13 @@ export const makeCircleRepository = (pool) => ({
   async rename(circleId, name) {
     await pool.query(`update circles set name = $2 where id = $1 and kind = 'friends'`, [circleId, name]);
   },
-  async setMemberFlags(circleId, userId, { paused, notifyStruggle, shareHabits }) {
+  async setMemberFlags(circleId, userId, { paused, notifyStruggle, shareHabits, sharedHabits }) {
     await pool.query(
       `update circle_members set paused = coalesce($3, paused), notify_struggle = coalesce($4, notify_struggle),
-              share_habits = coalesce($5, share_habits)
+              share_habits = coalesce($5, share_habits),
+              shared_habits = case when $6::boolean then $7::uuid[] else shared_habits end
         where circle_id = $1 and user_id = $2`,
-      [circleId, userId, paused ?? null, notifyStruggle ?? null, shareHabits ?? null],
+      [circleId, userId, paused ?? null, notifyStruggle ?? null, shareHabits ?? null, sharedHabits !== undefined, sharedHabits ?? null],
     );
   },
 
@@ -242,6 +243,7 @@ export const makeCircleRepository = (pool) => ({
       `select l.user_id, h.name, h.icon, h.color, h.measure, h.target, h.unit, l.value, l.status, l.updated_at
          from habit_logs l join habits h on h.id = l.habit_id join circle_members m on m.user_id = l.user_id
         where m.circle_id = $1 and m.share_habits and not m.paused and l.day = $2
+          and (m.shared_habits is null or h.id = any(m.shared_habits))
           and (l.status in ('done', 'mini') or (h.measure in ('count', 'duration') and l.value > 0))
           and h.kind = 'build' and h.measure <> 'max' and h.archived_at is null
         order by l.updated_at desc`,

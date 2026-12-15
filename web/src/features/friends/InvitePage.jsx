@@ -60,7 +60,7 @@ export default function InvitePage() {
           </div>
           <div className="list-card">
             {[
-              ['Yaptıkların görünür', 'Arkadaşların bugün yaptığın alışkanlıkların adını ve gününün nasıl gittiğini görür. Bunu Gizlilik bölümünden kapatabilirsin.'],
+              ['Yaptıkların görünür', 'Arkadaşların bugün yaptığın alışkanlıkların adını ve gününün nasıl gittiğini görür. Hangilerinin görüneceğini Gizlilik bölümünden seçebilirsin.'],
               ['Birbirinizi dürtebilir ve oyun oynayabilirsiniz', 'Satranç, Kart Eşleştirme ve Gizli Kelime.'],
               ['Notların gizli kalır', 'Notların ve canının ne çektiği hiç gösterilmez.'],
             ].map(([t, d]) => (

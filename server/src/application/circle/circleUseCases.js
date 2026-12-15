@@ -1,6 +1,7 @@
 import { Circle, CIRCLE_MAX_MEMBERS, CIRCLE_MAX_PER_USER, INVITE_MAX_OPEN, INVITE_TTL_MS, POKE_DEFAULT_MESSAGE, POKE_LIST_DAYS, POKE_LIST_MAX } from '../../domain/Circle.js';
 import { ConflictError, NotFoundError, TooManyRequestsError, ValidationError } from '../../domain/errors.js';
 import { PREF_DEFAULTS, Prefs } from '../../domain/Prefs.js';
+import { HABIT_TOTAL_LIMIT } from '../../domain/Habit.js';
 import { todayIn } from '../../domain/dates.js';
 import { dayScoresMany } from '../habits/dayScores.js';
 
@@ -105,6 +106,7 @@ export const makeCircleUseCases = ({ circles, habits, cravings, prefs, push, tim
           paused: m.paused,
           notifyStruggle: m.notifyStruggle,
           shareHabits: m.shareHabits,
+          sharedHabits: m.sharedHabits ?? null, // null: hepsi; yalnizca kisinin kendi secimi doner
           pokes: pokes.map((x) => ({ id: x.userId, name: firstName(x.name) })),
           spots: CIRCLE_MAX_MEMBERS - members.length,
         },
@@ -238,12 +240,21 @@ export const makeCircleUseCases = ({ circles, habits, cravings, prefs, push, tim
       await circles.setSupport(shared, userId, to, today(), Boolean(on));
     },
 
-    async updateMe(userId, { paused, notifyStruggle, shareHabits, circleId } = {}) {
+    async updateMe(userId, { paused, notifyStruggle, shareHabits, sharedHabits, circleId } = {}) {
       const m = await requireMembership(userId, circleId);
       if ([paused, notifyStruggle, shareHabits].some((v) => v != null && typeof v !== 'boolean')) {
         throw ValidationError('Geçersiz değer.');
       }
-      await circles.setMemberFlags(m.circleId, userId, { paused, notifyStruggle, shareHabits });
+      // Bu grupta gorunecek aliskanliklar. undefined: degismez, null: hepsi, dizi: yalnizca bunlar (yenisi secilmeden gorunmez).
+      let chosen = sharedHabits;
+      if (sharedHabits != null) {
+        if (!Array.isArray(sharedHabits) || sharedHabits.length > HABIT_TOTAL_LIMIT || sharedHabits.some((x) => typeof x !== 'string')) {
+          throw ValidationError('Geçersiz alışkanlık seçimi.');
+        }
+        // Silinen, arsivlenen ya da baskasinin aliskanligi secimde kalmaz
+        chosen = (await habits.list(userId)).map((h) => h.id).filter((x) => sharedHabits.includes(x));
+      }
+      await circles.setMemberFlags(m.circleId, userId, { paused, notifyStruggle, shareHabits, sharedHabits: chosen });
     },
 
     // Sessizce ayril: kimseye bildirim gitmez
