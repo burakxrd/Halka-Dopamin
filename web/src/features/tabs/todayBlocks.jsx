@@ -30,10 +30,11 @@ export function RingBlock({ habits, wide }) {
   const value = habits.length ? habits.reduce((t, h) => t + progressOf(h), 0) / habits.length : 0;
   const done = habits.filter((h) => isSuccess(h.log)).length;
   const left = habits.length - done;
+  const many = habits.length > 9; // "10/10" cembere sigsin
   return (
     <GlassCard className={`blk blk-ring ${wide ? 'wide' : ''}`} aria-label={`Günün halkası: ${habits.length} alışkanlıktan ${done} tamamlandı, yüzde ${pct(value)} dolu.`}>
-      <ProgressRing value={value} size={84} stroke={11}>
-        <span className="ring-pct" style={habits.length > 9 ? { fontSize: 17 } : undefined}>{habits.length ? `${done}/${habits.length}` : 0}</span>
+      <ProgressRing value={value} size={wide ? 60 : 84} stroke={wide ? 8 : 11}>
+        <span className="ring-pct" style={{ fontSize: wide ? (many ? 13 : 17) : many ? 17 : undefined }}>{habits.length ? `${done}/${habits.length}` : 0}</span>
       </ProgressRing>
       <span className="blk-ring-txt">
         <span className="blk-sub">Günün halkası</span>

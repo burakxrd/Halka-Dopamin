@@ -901,6 +901,24 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .blk-next.compact .grad-btn { align-self: stretch; justify-content: center; padding: 0 12px; }
 .heat.narrow { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .heat.narrow i { border-radius: 4px; }
+/* Uzun (iki sutunluk) kutular alcaktir: yukseklik icerik kadar, parcalar yan yana */
+.today-block:not(.half) .blk { min-height: 0; padding-top: 12px; padding-bottom: 12px; gap: 6px; }
+.today-block:not(.half) .blk.blk-ring { gap: 16px; }
+.today-block:not(.half) .blk.blk-row, .today-block:not(.half) .blk.blk-split { gap: 14px; }
+.today-block:not(.half) .blk-col { gap: 2px; }
+.today-block:not(.half) .blk-big { font-size: 22px; letter-spacing: -0.5px; white-space: nowrap; }
+.today-block:not(.half) .streak-cols > span { gap: 4px; }
+.today-block:not(.half) .streak-cols { align-self: center; gap: 6px; }
+.today-block:not(.half) .streak-cols i { width: 12px; height: 38px; }
+.today-block:not(.half) .blk-next { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: center; }
+.today-block:not(.half) .blk-next .blk-head { justify-content: flex-start; }
+.today-block:not(.half) .blk-next .next-title { grid-column: 1; font-size: 20px; letter-spacing: -0.4px; gap: 10px; line-height: 1.25; }
+.today-block:not(.half) .blk-next > .blk-sub { grid-column: 1 / -1; }
+.today-block:not(.half) .blk-next .ic-box { width: 34px; height: 34px; border-radius: 11px; }
+.today-block:not(.half) .blk-next .grad-btn { grid-column: 2; grid-row: 1 / span 2; align-self: center; margin: 0; padding: 0 20px; }
+.today-block:not(.half) :is(.blk-friends-wide, .group-tile) { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: none; column-gap: 14px; row-gap: 2px; align-items: center; align-content: center; }
+.today-block:not(.half) :is(.blk-friends-wide, .group-tile) > * { grid-column: 2; }
+.today-block:not(.half) :is(.blk-friends-wide, .group-tile) > :is(.avatars-row, .row-icon) { grid-column: 1; grid-row: 1 / span 3; }
 
 /* Cam dil: kendi stilini tasiyan kalan yuzeyler (oyun kutucuklari, not/istatistik kartlari, ikincil butonlar) */
 .game-tiles button, .note-card, .stat, .btn-plain, .btn-glass, .add-bar {
