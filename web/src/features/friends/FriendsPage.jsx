@@ -332,6 +332,7 @@ function FriendGroup({ id }) {
     <Screen>
       <BackLink to="/arkadaslar">Gruplar</BackLink>
       <PageHeader
+        profile={false}
         title={c?.name ?? 'Arkadaş grubu'}
         actions={
           c && (

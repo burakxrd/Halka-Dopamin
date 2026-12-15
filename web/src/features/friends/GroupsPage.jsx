@@ -34,7 +34,7 @@ export default function GroupsPage() {
 
   return (
     <Screen>
-      <PageHeader title="Gruplar" />
+      <PageHeader title="Gruplar" profile={false} />
       <Alert>{error}</Alert>
       {!ready && !error && <Skeleton height={156} count={2} />}
       {(ready || error) && (
