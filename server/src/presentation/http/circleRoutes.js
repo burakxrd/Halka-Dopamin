@@ -22,6 +22,8 @@ export const makeCircleRoutes = ({ circle, activities, limit, limits }) => {
   r.get('/news', async (req, res) => res.json(await circle.news(req.userId)));
   r.post('/poke', limits.poke, async (req, res) => ok(res, await circle.poke(req.userId, req.body)));
   r.get('/pokes', async (req, res) => res.json(await circle.recentPokes(req.userId)));
+  r.delete('/pokes', limits.pokeHide, async (req, res) => ok(res, await circle.hidePokes(req.userId)));
+  r.delete('/pokes/:id', limits.pokeHide, async (req, res) => ok(res, await circle.hidePoke(req.userId, req.params.id)));
   r.post('/pokes/seen', async (req, res) => ok(res, await circle.seePokes(req.userId)));
   // Ortak calisma alani
   const act = activities;

@@ -99,6 +99,7 @@ export const createApp = ({ useCases, ping, staticDir, trustProxy, push, pushSub
     inviteTry: userLimit('inviteTry'),
     licenseTry: userLimit('licenseTry'),
     circleWrite: userLimit('circleWrite'),
+    pokeHide: userLimit('pokeHide'),
     reportCreate: userLimit('reportCreate'),
     fileUpload: userLimit('fileUpload'),
     remind: userLimit('remind'),

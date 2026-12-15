@@ -28,7 +28,7 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 **Yiğit — Bugün'ün üst kısmı**
 - Bugün ekranının üstünde artık solda profil fotoğrafın, yanında tarih ve "Merhaba" yazısı var.
 - Altına gün şeridi geldi: bugün ortada, dün ve önceki güne dokununca o gün açılıyor. Gelecek günler yalnızca görünüyor.
-- Sağ üste zil geldi: sıranın sende olduğu oyunlar ve son 7 günün dürtmeleri orada listeleniyor. "Düzenle" düğmesi kutuların altına indi.
+- Sağ üste zil geldi: sıranın sende olduğu oyunlar ve son 7 günün dürtmeleri orada listeleniyor. İlk 5'i görünüyor, gerisi "Tümünü Gör" ile açılıyor; dürtmeler tek tek ya da topluca silinebiliyor. "Düzenle" düğmesi kutuların altına indi.
 - Her bildirimin kendi izni var (dürtme, projeye ekleme, verilen iş, ödev hatırlatması, gelen teslim, hatırlatıcı); Profil > Bildirimler'den tek tek açılıp kapanıyor. Arkadaş bildirimlerini önceden kapatanlarda kapalı kalıyor.
 
 **Burak — Veritabanı bağlantısında sertifika doğrulaması**

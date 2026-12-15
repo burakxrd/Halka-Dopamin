@@ -273,3 +273,21 @@ test('zil: son 7 gunun dürtmeleri, en fazla 20 kayit, yalnizca ilk adla', async
   assert.deepEqual(await circle.recentPokes(ME), { pokes: [{ id: 'p1', circleId: 'c1', name: 'Ece', at: '2026-12-15T10:00:00.000Z', reply: false }] });
   assert.deepEqual(asked, { userId: ME, days: 7, limit: 20 });
 });
+
+test('zil: bildirim silme yalnizca kendi kaydinda calisir; hepsi birden silinebilir', async () => {
+  const { circle, circles } = await setup();
+  const rows = [{ id: 'p1', to: ME }, { id: 'p2', to: ME }, { id: 'p3', to: FRIEND }];
+  circles.hidePokes = async (userId, id) => {
+    const hit = rows.filter((r) => r.to === userId && (id === null ? !r.hidden : r.id === id));
+    hit.forEach((r) => (r.hidden = true));
+    return hit.length;
+  };
+  const hidden = () => rows.filter((r) => r.hidden).map((r) => r.id);
+  await circle.hidePoke(ME, 'p1');
+  await circle.hidePoke(ME, 'p1'); // cift dokunus hata vermez
+  await assert.rejects(circle.hidePoke(ME, 'p3'), groupCode('NOT_FOUND')); // baskasinin bildirimi
+  assert.deepEqual(hidden(), ['p1']);
+  await circle.hidePokes(ME);
+  await circle.hidePokes(ME); // bos listede de hata vermez
+  assert.deepEqual(hidden(), ['p1', 'p2']);
+});

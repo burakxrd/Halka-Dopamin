@@ -15,6 +15,7 @@ export const USER_RATE_LIMITS = Object.freeze({
   pushSubscribe: { windowMs: HOUR, max: 10 },
   // Mevcut sifreyi isteyen islemler (sifre degistirme, hesap silme): calinmis oturumla sifre tahmini olmasin
   // Ortak proje: ac/duzenle/sil, paylasim silme; grup kurma ve grup ayarlari
+  pokeHide: { windowMs: HOUR, max: 120 }, // zildeki bildirimi silme (listede en fazla 20 kayit)
   circleWrite: { windowMs: HOUR, max: 60 },
   projectAssign: { windowMs: HOUR, max: 60, perTarget: 20 }, // rol verme ve is atama: ayni kisiye bildirim yagmasin
   remind: { windowMs: HOUR, max: 20 }, // gorev hatirlatmasi; ayni gorev icin gunde bir kez ayrica veritabaninda

@@ -214,6 +214,8 @@ create table if not exists public.circle_pokes (
 create index if not exists circle_pokes_to_idx on public.circle_pokes(to_user, created_at desc);
 -- Geri durtme mi: geri durtmeye yeniden "Geri durt" onerilmez, karsilikli durtme sonsuza gitmez
 alter table public.circle_pokes add column if not exists is_reply boolean not null default false;
+-- Alan kisi bildirimi sildi. Satir durur: "30 dakikada bir dürtme" siniri bu kayittan okunur
+alter table public.circle_pokes add column if not exists hidden_at timestamptz;
 
 create table if not exists public.games (
   id         uuid primary key default gen_random_uuid(),
