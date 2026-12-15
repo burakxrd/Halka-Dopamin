@@ -224,6 +224,11 @@ export function makeHabits() {
       habits.splice(i, 1);
       return true;
     },
+    async removeMany(userId, ids) {
+      const before = habits.length;
+      for (let i = habits.length - 1; i >= 0; i--) if (habits[i].userId === userId && ids.includes(habits[i].id)) habits.splice(i, 1);
+      return before - habits.length;
+    },
     async logs(userId, from, to, habitId = null) {
       return [...logs.values()].filter((l) => l.userId === userId && l.day >= from && l.day <= to && (!habitId || l.habitId === habitId)).map(({ userId: _u, ...l }) => ({ ...l }));
     },

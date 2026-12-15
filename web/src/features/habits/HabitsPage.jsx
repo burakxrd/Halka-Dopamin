@@ -3,9 +3,10 @@ import { Link } from 'react-router-dom';
 import { habitApi } from '../../core/api.js';
 import { BackLink, Screen, Sheet, useToast } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
+import { BulkDeleteSheet, SelectAllRow, SelectBar, SelectDot, useSelection } from './BulkSelect.jsx';
 import { HABIT_LIMIT, ICONS, listSubtitle } from './habitMeta.js';
 
-function Section({ title, list, editing, onPick }) {
+function Section({ title, list, editing, sel }) {
   if (!list.length) return null;
   return (
     <>
@@ -13,23 +14,31 @@ function Section({ title, list, editing, onPick }) {
       <div className="list-card">
         {list.map((h) => (
           <div key={h.id} className="list-row" style={{ cursor: 'default' }}>
-            {editing && (
-              <button className="minus-btn" aria-haspopup="dialog" aria-label={`${h.name}: arşivle ya da sil`} onClick={() => onPick(h)}>
-                −
-              </button>
-            )}
+            {editing && <SelectDot on={sel.has(h.id)} label={`${h.name} seç`} onToggle={() => sel.toggle(h.id)} />}
             <span className="row-icon" style={{ background: h.color }}>
               <Sf name={ICONS[h.icon]} size={17} />
             </span>
-            <Link to={`/aliskanlik/${h.id}`} style={{ flex: 1, minWidth: 0, padding: '8px 0' }}>
-              <div>{h.name}</div>
-              <div className="small" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                {listSubtitle(h)}
-              </div>
-            </Link>
-            <span style={{ color: 'var(--sub2)', display: 'flex' }}>
-              <Sf name={editing ? 'line.2.horizontal' : 'chevron.right'} size={16} stroke={2.2} />
-            </span>
+            {editing ? (
+              // Duzenlemede satira dokunmak secer; ayrinti sayfasina gitmez
+              <button className="archive-item" style={{ display: 'block', padding: '8px 0' }} onClick={() => sel.toggle(h.id)}>
+                <div>{h.name}</div>
+                <div className="small" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  {listSubtitle(h)}
+                </div>
+              </button>
+            ) : (
+              <Link to={`/aliskanlik/${h.id}`} style={{ flex: 1, minWidth: 0, padding: '8px 0' }}>
+                <div>{h.name}</div>
+                <div className="small" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  {listSubtitle(h)}
+                </div>
+              </Link>
+            )}
+            {!editing && (
+              <span style={{ color: 'var(--sub2)', display: 'flex' }}>
+                <Sf name="chevron.right" size={16} stroke={2.2} />
+              </span>
+            )}
           </div>
         ))}
       </div>
@@ -42,8 +51,10 @@ export default function HabitsPage() {
   const [data, setData] = useState(null);
   const [archivedCount, setArchivedCount] = useState(0);
   const [editing, setEditing] = useState(false);
-  // "−" ile secilen aliskanlik: once arsivle / sil secilir, silmede ikinci adimda onay istenir
-  const [pick, setPick] = useState(null);
+  // Duzenlemede secilen aliskanliklar topluca arsivlenir ya da (onayla) kalici silinir
+  const sel = useSelection();
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [toast, toastView] = useToast({ low: true });
 
   const load = useCallback(() => {
@@ -52,37 +63,51 @@ export default function HabitsPage() {
   }, []);
   useEffect(load, [load]);
 
-  const archive = async (h) => {
-    setPick(null);
-    try {
-      await habitApi.archive(h.id);
-      load();
-      toast(`${h.name} arşivlendi`, async () => {
-        await habitApi.restore(h.id);
-        load();
-      });
-    } catch (e) {
-      toast(e.message);
-    }
+  const finishEdit = () => {
+    sel.clear();
+    setEditing(false);
   };
 
-  const remove = async (h) => {
-    setPick(null);
+  // Aktif aliskanlik en fazla HABIT_LIMIT tane; tek tek arsivlemek yeterli (oran siniri 120/saat)
+  const archiveSelected = async (chosen) => {
+    setBusy(true);
+    const results = await Promise.allSettled(chosen.map((h) => habitApi.archive(h.id)));
+    setBusy(false);
+    const done = chosen.filter((_, i) => results[i].status === 'fulfilled');
+    const failed = results.find((r) => r.status === 'rejected');
+    finishEdit();
+    load();
+    if (failed) toast(`${done.length} / ${chosen.length} arşivlendi: ${failed.reason.message}`);
+    else
+      toast(`${done.length} alışkanlık arşivlendi`, async () => {
+        await Promise.all(done.map((h) => habitApi.restore(h.id)));
+        load();
+      });
+  };
+
+  const removeSelected = async (chosen) => {
+    setBusy(true);
     try {
-      await habitApi.remove(h.id);
+      const r = await habitApi.removeMany(chosen.map((h) => h.id));
+      setConfirmDelete(false);
+      finishEdit();
       load();
-      toast(`${h.name} kalıcı olarak silindi`);
+      toast(`${r.removed} alışkanlık kalıcı olarak silindi`);
     } catch (e) {
+      setConfirmDelete(false);
       toast(e.message);
+    } finally {
+      setBusy(false);
     }
   };
 
   const list = data ?? [];
+  const chosen = list.filter((h) => sel.has(h.id));
   return (
     <Screen>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <BackLink to="/">Bugün</BackLink>
-        <button className="nav-btn" style={{ fontWeight: editing ? 600 : 400 }} onClick={() => setEditing(!editing)}>
+        <button className="nav-btn" style={{ fontWeight: editing ? 600 : 400 }} onClick={() => (editing ? finishEdit() : setEditing(true))}>
           {editing ? 'Bitti' : 'Düzenle'}
         </button>
       </div>
@@ -99,8 +124,9 @@ export default function HabitsPage() {
           <div className="sub">Aşağıdan ilk alışkanlığını ekle.</div>
         </div>
       )}
-      <Section title="YAPMAK İSTEDİKLERİM" list={list.filter((h) => h.kind === 'build')} editing={editing} onPick={(h) => setPick({ habit: h, step: 'choose' })} />
-      <Section title="BIRAKMAK İSTEDİKLERİM" list={list.filter((h) => h.kind === 'quit')} editing={editing} onPick={(h) => setPick({ habit: h, step: 'choose' })} />
+      {editing && list.length > 0 && <SelectAllRow sel={sel} allIds={list.map((h) => h.id)} />}
+      <Section title="YAPMAK İSTEDİKLERİM" list={list.filter((h) => h.kind === 'build')} editing={editing} sel={sel} />
+      <Section title="BIRAKMAK İSTEDİKLERİM" list={list.filter((h) => h.kind === 'quit')} editing={editing} sel={sel} />
 
       {list.length >= HABIT_LIMIT ? (
         <div className="card sub" style={{ fontSize: 15, marginTop: 6 }}>
@@ -120,27 +146,21 @@ export default function HabitsPage() {
         </span>
       </Link>
       <div className="small" style={{ padding: '0 4px' }}>
-        Arşivlenen alışkanlıklar silinmez; istediğin zaman geri getirebilirsin. Kalıcı olarak silmek için “Düzenle”den “−” düğmesine dokun.
+        Arşivlenen alışkanlıklar silinmez; istediğin zaman geri getirebilirsin. Kalıcı olarak silmek için “Düzenle”ye dokunup seç.
       </div>
 
-      {pick?.step === 'choose' && (
-        <Sheet title={pick.habit.name} action="Vazgeç" onClose={() => setPick(null)}>
-          <div className="sub">Ara vermek istiyorsan arşivle; geçmişi durur, sonra geri getirebilirsin. Hiç istemiyorsan kalıcı olarak sil.</div>
-          <button className="btn btn-soft" onClick={() => archive(pick.habit)}>
-            Arşivle
+      {editing && list.length > 0 && (
+        <SelectBar>
+          <button className="btn btn-soft" disabled={!chosen.length || busy} onClick={() => archiveSelected(chosen)}>
+            Arşivle{chosen.length ? ` (${chosen.length})` : ''}
           </button>
-          <button className="btn" style={{ background: 'var(--red)', color: '#fff' }} onClick={() => setPick({ ...pick, step: 'delete' })}>
-            Kalıcı Olarak Sil
+          <button className="btn" style={{ background: 'var(--red)', color: '#fff' }} disabled={!chosen.length || busy} aria-haspopup="dialog" onClick={() => setConfirmDelete(true)}>
+            Sil{chosen.length ? ` (${chosen.length})` : ''}
           </button>
-        </Sheet>
+        </SelectBar>
       )}
-      {pick?.step === 'delete' && (
-        <Sheet title="Kalıcı olarak silinsin mi?" action="Vazgeç" onClose={() => setPick(null)}>
-          <div className="sub">“{pick.habit.name}” ve tüm geçmişi silinir; Gelişim’den de kalkar. Bu geri alınamaz.</div>
-          <button className="btn" style={{ background: 'var(--red)', color: '#fff' }} onClick={() => remove(pick.habit)}>
-            Kalıcı Olarak Sil
-          </button>
-        </Sheet>
+      {confirmDelete && chosen.length > 0 && (
+        <BulkDeleteSheet habits={chosen} busy={busy} onConfirm={() => removeSelected(chosen)} onClose={() => setConfirmDelete(false)} />
       )}
       {toastView}
     </Screen>

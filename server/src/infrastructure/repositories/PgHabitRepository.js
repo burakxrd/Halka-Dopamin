@@ -184,6 +184,11 @@ export const makeHabitRepository = (pool, { timezone }) => {
       const { rowCount } = await pool.query('delete from habits where id = $1 and user_id = $2', [id, userId]);
       return rowCount > 0;
     },
+    // Tek ifade: ya hepsi silinir ya hicbiri; kayitlar ve bagli satirlar cascade ile gider
+    async removeMany(userId, ids) {
+      const { rowCount } = await pool.query('delete from habits where user_id = $1 and id = any($2::uuid[])', [userId, ids]);
+      return rowCount;
+    },
 
     // ---- Gunluk kayitlar ----
     async logs(userId, from, to, habitId = null) {

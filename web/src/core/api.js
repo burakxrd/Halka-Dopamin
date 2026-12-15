@@ -57,6 +57,7 @@ export const habitApi = {
   archive: (id) => post(`/habits/${id}/archive`),
   restore: (id) => post(`/habits/${id}/restore`),
   remove: (id) => request(`/habits/${id}`, { method: 'DELETE' }),
+  removeMany: (ids) => post('/habits/bulk-delete', { ids }),
   categories: () => request('/categories'),
   createCategory: (name) => post('/categories', { name }),
 };

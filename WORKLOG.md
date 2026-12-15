@@ -25,6 +25,11 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-15 Salı
 
+**Burak — Alışkanlıkları topluca silme**
+- Alışkanlıklar ekranında "Düzenle"ye basınca her satırın yanında seçim dairesi çıkıyor; "Tümünü Seç" ile hepsi seçilebiliyor.
+- Seçilenler alttaki çubuktan tek seferde arşivlenebiliyor ya da kalıcı olarak silinebiliyor. Silmeden önce kaç alışkanlığın ve hangilerinin gideceği soruluyor.
+- Arşiv ekranına "Seç" düğmesi geldi; arşivdeki alışkanlıklar da topluca kalıcı silinebiliyor.
+
 **Burak — Android'de kaydırırken siyah ekran**
 
 - Android'de Gruplar ekranında aşağı yukarı kaydırırken ekranın bir kısmı siyah kalıyordu. Sebep iç içe buzlu cam efektleri; Android bunları kaydırırken zamanında çizemiyor.

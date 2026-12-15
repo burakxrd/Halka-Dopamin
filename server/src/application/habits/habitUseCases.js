@@ -10,6 +10,7 @@ const DEFAULT_CATEGORIES = ['Sabah rutini', 'Sağlık', 'Zihin ve odak', 'Telefo
 const MOODS = ['hard', 'flat', 'good', 'great']; // Zor / Durgun / Iyi / Harika
 const MISS_REASONS = ['tired', 'forgot', 'plans', 'private']; // Yorgundum / Unuttum / Planim degisti / Soylemek istemiyorum
 
+const UUID_RE = /^[0-9a-f-]{36}$/i;
 const notFound = () => ValidationError('Alışkanlık bulunamadı.');
 
 const publicHabit = (h) => {
@@ -289,6 +290,14 @@ export const makeHabitUseCases = ({ habits, prefs, timezone }) => {
     },
     async remove(userId, id) {
       if (!(await habits.remove(userId, id))) throw notFound();
+    },
+    // Toplu kalici silme: tek sorguda, yalnizca kullanicinin kendi aliskanliklari. Liste toplam sinirdan uzun olamaz.
+    // Baskasinin ya da zaten silinmis kimlik hata vermez, yalnizca sayilmaz (tekrarlanan istek guvenli).
+    async removeMany(userId, { ids } = {}) {
+      if (!Array.isArray(ids) || !ids.length || ids.length > HABIT_TOTAL_LIMIT || !ids.every((id) => typeof id === 'string' && UUID_RE.test(id))) {
+        throw ValidationError('Geçersiz liste.');
+      }
+      return { removed: await habits.removeMany(userId, [...new Set(ids)]) };
     },
 
     // ---- Gunu kapat, seri ----

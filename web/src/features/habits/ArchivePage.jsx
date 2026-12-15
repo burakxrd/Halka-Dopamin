@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { habitApi } from '../../core/api.js';
 import { BackLink, Screen, Sheet, useToast } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
+import { BulkDeleteSheet, SelectAllRow, SelectBar, SelectDot, useSelection } from './BulkSelect.jsx';
 
 const monthName = (iso) => new Date(iso).toLocaleDateString('tr-TR', { month: 'long' });
 
@@ -9,6 +10,11 @@ export default function ArchivePage() {
   const [list, setList] = useState(null);
   const [confirm, setConfirm] = useState(null);
   const [toast, toastView] = useToast({ low: true });
+  // "Sec" modu: arsivdekiler topluca kalici silinir
+  const [selecting, setSelecting] = useState(false);
+  const sel = useSelection();
+  const [confirmMany, setConfirmMany] = useState(false);
+  const [busy, setBusy] = useState(false);
 
   const load = useCallback(() => {
     habitApi.archived().then(setList).catch(() => setList([]));
@@ -40,9 +46,38 @@ export default function ArchivePage() {
     }
   };
 
+  const stopSelecting = () => {
+    sel.clear();
+    setSelecting(false);
+  };
+
+  const chosen = (list ?? []).filter((h) => sel.has(h.id));
+  const removeMany = async () => {
+    setBusy(true);
+    try {
+      const r = await habitApi.removeMany(chosen.map((h) => h.id));
+      setConfirmMany(false);
+      stopSelecting();
+      load();
+      toast(`${r.removed} alışkanlık kalıcı olarak silindi`);
+    } catch (e) {
+      setConfirmMany(false);
+      toast(e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <Screen>
-      <BackLink to="/aliskanliklar">Alışkanlıklar</BackLink>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <BackLink to="/aliskanliklar">Alışkanlıklar</BackLink>
+        {list?.length > 0 && (
+          <button className="nav-btn" style={{ fontWeight: selecting ? 600 : 400 }} onClick={() => (selecting ? stopSelecting() : setSelecting(true))}>
+            {selecting ? 'Bitti' : 'Seç'}
+          </button>
+        )}
+      </div>
       <div>
         <h1 className="h1">Arşiv</h1>
         <div className="sub">Ara verdiğin alışkanlıklar burada durur. Geçmişleri silinmez.</div>
@@ -50,10 +85,16 @@ export default function ArchivePage() {
 
       {list?.length > 0 && (
         <>
+          {selecting && <SelectAllRow sel={sel} allIds={list.map((h) => h.id)} />}
           <div className="list-card">
             {list.map((h) => (
               <div key={h.id} className="list-row">
-                <button className="archive-item" aria-label={`${h.name} sil`} onClick={() => setConfirm(h)}>
+                {selecting && <SelectDot on={sel.has(h.id)} label={`${h.name} seç`} onToggle={() => sel.toggle(h.id)} />}
+                <button
+                  className="archive-item"
+                  aria-label={selecting ? `${h.name} seç` : `${h.name} sil`}
+                  onClick={() => (selecting ? sel.toggle(h.id) : setConfirm(h))}
+                >
                   <span className="row-icon" style={{ background: h.color }}>
                     <Sf name="archivebox" size={16} stroke={2} />
                   </span>
@@ -64,18 +105,29 @@ export default function ArchivePage() {
                     </span>
                   </span>
                 </button>
-                <button className="shield" style={{ border: 0 }} onClick={() => restore(h)}>
-                  Geri Getir
-                </button>
-                <button className="nav-btn" style={{ color: 'var(--red)' }} aria-haspopup="dialog" aria-label={`${h.name} kalıcı olarak sil`} onClick={() => setConfirm(h)}>
-                  Sil
-                </button>
+                {!selecting && (
+                  <>
+                    <button className="shield" style={{ border: 0 }} onClick={() => restore(h)}>
+                      Geri Getir
+                    </button>
+                    <button className="nav-btn" style={{ color: 'var(--red)' }} aria-haspopup="dialog" aria-label={`${h.name} kalıcı olarak sil`} onClick={() => setConfirm(h)}>
+                      Sil
+                    </button>
+                  </>
+                )}
               </div>
             ))}
           </div>
           <div className="small" style={{ padding: '0 4px' }}>
-            “Sil” kalıcı olarak siler. Silinen alışkanlığın geçmişi Gelişim’den de kalkar.
+            “Sil” kalıcı olarak siler. Silinen alışkanlığın geçmişi Gelişim’den de kalkar. Birden fazlasını silmek için “Seç”e dokun.
           </div>
+          {selecting && (
+            <SelectBar>
+              <button className="btn" style={{ background: 'var(--red)', color: '#fff' }} disabled={!chosen.length || busy} aria-haspopup="dialog" onClick={() => setConfirmMany(true)}>
+                Sil{chosen.length ? ` (${chosen.length})` : ''}
+              </button>
+            </SelectBar>
+          )}
         </>
       )}
 
@@ -95,6 +147,7 @@ export default function ArchivePage() {
           </button>
         </Sheet>
       )}
+      {confirmMany && chosen.length > 0 && <BulkDeleteSheet habits={chosen} busy={busy} onConfirm={removeMany} onClose={() => setConfirmMany(false)} />}
       {toastView}
     </Screen>
   );
