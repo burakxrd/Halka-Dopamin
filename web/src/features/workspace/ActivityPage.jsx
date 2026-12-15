@@ -12,6 +12,7 @@ import Homework from '../classes/Homework.jsx';
 import LockedBanner from '../classes/LockedBanner.jsx';
 import { upper, wordsFor } from '../classes/groupTypes.js';
 import DateSelect from '../../ui/DateSelect.jsx';
+import AutoGrowText from '../../ui/AutoGrowText.jsx';
 import { DESCRIPTION_MAX, DESCRIPTION_MIN, ROLE_MAX, TODO_MAX, endsLabel, progressText, stampLabel } from './activityMeta.js';
 import { EMPTY_FILTER, ReportFilterBar, filterActive, useReportSearch } from './ReportFilter.jsx';
 
@@ -541,15 +542,7 @@ function TodoList({ todos, active, avatar, onAdd, onDone, onTake, onAssign, onEd
       )}
       {active && (
         <form className="todo-add" onSubmit={add}>
-          <input
-            className="input-plain"
-            aria-label="Yapılacak iş"
-            placeholder="Aklına gelen fikri yaz"
-            maxLength={TODO_MAX}
-            enterKeyHint="done"
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-          />
+          <AutoGrowText aria-label="Yapılacak iş" placeholder="Aklına gelen fikri yaz" maxLength={TODO_MAX} enterKeyHint="done" value={text} onChange={setText} />
           <button type="submit" className="btn btn-primary" disabled={!ready}>
             Ekle
           </button>
@@ -574,15 +567,7 @@ function EditTodoSheet({ todo, onSave, onClose }) {
   return (
     <Sheet title="Yapılacağı düzenle" action="Vazgeç" onClose={onClose}>
       <form onSubmit={save} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <input
-          className="input-plain"
-          aria-label="Yapılacak iş"
-          maxLength={TODO_MAX}
-          enterKeyHint="done"
-          autoFocus
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-        />
+        <AutoGrowText aria-label="Yapılacak iş" maxLength={TODO_MAX} enterKeyHint="done" autoFocus value={text} onChange={setText} />
         <div className="small" style={{ textAlign: 'right' }}>
           {[...text].length} / {TODO_MAX}
         </div>
