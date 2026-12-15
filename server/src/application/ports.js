@@ -35,7 +35,7 @@
  * @property {Function} update @property {Function} remove @property {Function} stats @property {Function} roles
  * @property {Function} setRole @property {Function} reports @property {Function} addReport
  * @property {Function} getReport @property {Function} updateReport @property {Function} removeReport
- * @property {Function} todos @property {Function} addTodo @property {Function} getTodo @property {Function} assignTodo @property {Function} removeTodo
+ * @property {Function} todos @property {Function} addTodo @property {Function} getTodo @property {Function} assignTodo @property {Function} updateTodoText @property {Function} removeTodo
  *
  * @typedef {Object} ReportFileRepository  Paylasimlara eklenen dosyalarin kaydi ve depolamadan silinecekler kuyrugu
  * @property {Function} add @property {Function} forReports @property {Function} get @property {Function} remove

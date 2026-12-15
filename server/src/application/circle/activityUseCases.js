@@ -388,6 +388,22 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
       await activities.removeTodo(t.id);
     },
 
+    // Maddenin metnini duzeltir: silme ile ayni kural (ekleyen ya da projeyi yoneten; sinifta ogretmen).
+    // Yapilip listeden cikan madde artik yok sayilir (404).
+    async editTodo(userId, id, todoId, input = {}) {
+      const { s, a } = await load(userId, id);
+      teacherOnly(s);
+      await requireOpen(s);
+      requireActive(a);
+      const text = Activity.validateTodo(input);
+      const t = await activities.getTodo(todoId);
+      if (!t || t.activityId !== a.id) throw NotFoundError('Bu madde listede yok.');
+      if (!s.isClass && t.userId !== userId && !canManage(s, a, userId, await circles.members(s.circleId))) {
+        throw ForbiddenError('Bunu yalnızca ekleyen ya da projeyi açan kişi düzenleyebilir.');
+      }
+      if (!(await activities.updateTodoText(t.id, text))) throw NotFoundError('Bu madde listede yok.');
+    },
+
     // Yaptigini paylasir. todoId verilirse o madde ayni islemde yapilacaklardan cikar, metni paylasimda alinti olarak kalir.
     // Sinifta todoId odev teslimidir: odev listede kalir, her ogrenci bir kez teslim eder (sonra duzenler).
     async report(userId, id, input = {}) {

@@ -233,6 +233,7 @@ export default function ActivityPage() {
                     onDone={(t) => setSheet({ todo: t })}
                     onTake={(t) => assign(t, a.tasks.find((p) => p.me))}
                     onAssign={(t) => setSheet({ assign: t })}
+                    onEdit={(t) => setSheet({ editTodo: t })}
                     onRemove={(t) => setSheet({ removeTodo: t })}
                   />
                 </>
@@ -340,6 +341,13 @@ export default function ActivityPage() {
           }
         />
       )}
+      {sheet?.editTodo && (
+        <EditTodoSheet
+          todo={sheet.editTodo}
+          onClose={() => setSheet(null)}
+          onSave={(text) => act(() => activityApi.editTodo(a.id, sheet.editTodo.id, text), { msg: 'Yapılacak güncellendi', sound: 'tap' })}
+        />
+      )}
       {sheet?.removeTodo && (
         <Sheet title={isClass ? `${w.task} silinsin mi?` : 'Yapılacak silinsin mi?'} action="Vazgeç" onClose={() => setSheet(null)}>
           <div className="sub">
@@ -414,7 +422,7 @@ export default function ActivityPage() {
 const TODO_PREVIEW = 8;
 
 // Yapilacaklar: bostaki is ustlenilir ya da birine atanir, kisi rozetine dokununca yapan degisir. Daireye dokununca paylasim penceresi acilir; kaydedilince madde yapilanlara gecer.
-function TodoList({ todos, active, avatar, onAdd, onDone, onTake, onAssign, onRemove }) {
+function TodoList({ todos, active, avatar, onAdd, onDone, onTake, onAssign, onEdit, onRemove }) {
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [all, setAll] = useState(false);
@@ -478,8 +486,14 @@ function TodoList({ todos, active, avatar, onAdd, onDone, onTake, onAssign, onRe
                         Üstlen
                       </button>
                     )}
+                    {/* Duzenleme silme ile ayni kurala bagli: ekleyen ya da projeyi yoneten; yalnizca suren projede */}
+                    {active && t.canRemove && (
+                      <button className="nav-btn" aria-haspopup="dialog" aria-label={`Düzenle: ${t.text}`} onClick={() => onEdit(t)}>
+                        Düzenle
+                      </button>
+                    )}
                     {t.canRemove && (
-                      <button className="nav-btn" style={{ color: 'var(--sub)' }} aria-label={`Sil: ${t.text}`} onClick={() => onRemove(t)}>
+                      <button className="nav-btn todo-remove" style={{ color: 'var(--sub)' }} aria-label={`Sil: ${t.text}`} onClick={() => onRemove(t)}>
                         Sil
                       </button>
                     )}
@@ -512,6 +526,41 @@ function TodoList({ todos, active, avatar, onAdd, onDone, onTake, onAssign, onRe
         </form>
       )}
     </div>
+  );
+}
+
+// Yapilacak maddenin metnini duzeltme penceresi
+function EditTodoSheet({ todo, onSave, onClose }) {
+  const [text, setText] = useState(todo.text);
+  const [busy, setBusy] = useState(false);
+  const clean = text.trim().replace(/\s+/g, ' ');
+  const ready = clean.length >= 2 && clean !== todo.text && !busy;
+  const save = async (e) => {
+    e.preventDefault();
+    if (!ready) return;
+    setBusy(true);
+    if (!(await onSave(clean))) setBusy(false); // basarida pencere kapanir
+  };
+  return (
+    <Sheet title="Yapılacağı düzenle" action="Vazgeç" onClose={onClose}>
+      <form onSubmit={save} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <input
+          className="input-plain"
+          aria-label="Yapılacak iş"
+          maxLength={TODO_MAX}
+          enterKeyHint="done"
+          autoFocus
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+        />
+        <div className="small" style={{ textAlign: 'right' }}>
+          {[...text].length} / {TODO_MAX}
+        </div>
+        <button type="submit" className="btn btn-primary" disabled={!ready}>
+          {busy ? 'Kaydediliyor…' : 'Kaydet'}
+        </button>
+      </form>
+    </Sheet>
   );
 }
 
