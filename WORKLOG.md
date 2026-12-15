@@ -25,6 +25,12 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-15 Salı
 
+**Burak — Android'de kaydırırken siyah ekran**
+
+- Android'de Gruplar ekranında aşağı yukarı kaydırırken ekranın bir kısmı siyah kalıyordu. Sebep iç içe buzlu cam efektleri; Android bunları kaydırırken zamanında çizemiyor.
+- Android'de kaydırılan kartlar artık buzlu cam yerine düz renkli kart. Alt menü ve açılan pencereler cam olarak kaldı. iPhone ve bilgisayarda görünüş değişmedi.
+- Yarım kalan: gerçek bir Android telefonda denenmedi; birinin uygulamada ve Chrome'da kaydırıp kontrol etmesi gerekiyor.
+
 **Burak — Alışkanlıklar silinebiliyor**
 
 - Alışkanlıklar listesinde "Düzenle"deki "−" düğmesi artık iki seçenek sunuyor: arşivle ya da kalıcı olarak sil. Silmeden önce neyin kaybolacağı yazan bir onay çıkıyor.

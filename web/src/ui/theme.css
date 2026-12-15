@@ -964,3 +964,24 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
   .poke-hand { animation: none !important; }
 }
 @media (prefers-reduced-transparency: reduce) { .poke-card { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+
+/* Android: kaydirilan icerikte cam yok. Ic ice backdrop-filter katmanlari kaydirirken siyah aliyor.
+   Sabit duran alt menu ve alt pencereler cam kalir; renk "seffafligi azalt" ile ayni duz kart rengi. */
+.android .glass, .android .card, .android .list-card, .android .banner, .android .mini-stat, .android .type-tile,
+.android .choice, .android .row-card, .android .avatar, .android .pill, .android .glass-pill, .android .game-tiles button,
+.android .note-card, .android .stat, .android .btn-plain, .android .btn-glass, .android .today-glass .card,
+.android .today-glass .reminder-card, .android .logo-tile, .android .block-corner.resize {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.android .glass, .android .card, .android .list-card, .android .banner, .android .mini-stat, .android .type-tile,
+.android .choice, .android .row-card, .android .game-tiles button, .android .note-card, .android .stat,
+.android .today-glass .card, .android .today-glass .reminder-card { background: var(--glass-solid); }
+/* Ic ice kartlar seffaf zemini korur (cam icinde cam kuralindaki gibi) */
+.android .glass .card, .android .glass .list-card, .android .glass .row-card, .android .card .card, .android .card .list-card,
+.android .card .row-card, .android .list-card .row-card, .android .sheet .card, .android .sheet .list-card, .android .sheet .choice,
+.android .sheet .type-tile { background: var(--glass-base); }
+/* Arka plandaki bulanik renk lekeleri kendi katmaninda bir kez cizilsin, kaydirmada yeniden hesaplanmasin */
+.android .glow-bg { transform: translateZ(0); }
+/* Alt menu sabit durur, kaydirilmaz: cam kalir */
+.android .glass.glass-tabbar { background: var(--glass-fill); -webkit-backdrop-filter: blur(26px) saturate(1.6); backdrop-filter: blur(26px) saturate(1.6); }
