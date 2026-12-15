@@ -340,7 +340,8 @@ a:active, button:active:not(:disabled) { transform: scale(0.96); opacity: 0.85; 
 .form-label { font-size: 15px; font-weight: 600; }
 .icon-pick { width: 44px; height: 44px; border-radius: 12px; border: 2.5px solid transparent; color: #fff; display: flex; align-items: center; justify-content: center; }
 .icon-pick[aria-pressed="true"] { border-color: var(--acc); box-shadow: 0 0 0 2px var(--card) inset; }
-.step-btn { width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--field); color: var(--acc); font-size: 20px; font-weight: 600; }
+.step-btn { width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--field); color: var(--acc); font-size: 20px; font-weight: 600; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.step-btn[aria-disabled="true"] { opacity: 0.35; }
 .day-pick { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--field); color: var(--sub); font-size: 15px; font-weight: 600; }
 .day-pick[aria-pressed="true"] { background: var(--acc); color: #fff; }
 .chain-preview { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--field); border-radius: 12px; padding: 10px 12px; font-size: 15px; }
