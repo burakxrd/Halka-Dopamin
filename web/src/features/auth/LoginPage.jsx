@@ -49,14 +49,14 @@ export default function LoginPage() {
             icon={<EnvelopeIcon />}
             type="email"
             autoComplete="email"
-            placeholder="ornek@posta.com"
+            placeholder="ornek@eposta.com"
             value={form.email}
             onChange={set('email')}
             required
           />
           <PasswordField autoComplete="current-password" placeholder="••••••••" value={form.password} onChange={set('password')} required />
 
-          <Link to="/sifremi-unuttum" className="link" style={{ alignSelf: 'flex-end', fontSize: 14, marginTop: -6, minHeight: 28, display: 'flex', alignItems: 'center' }}>
+          <Link to="/sifremi-unuttum" className="link" style={{ alignSelf: 'flex-end', fontSize: 14, marginTop: -14, marginBottom: -8, minHeight: 44, display: 'flex', alignItems: 'center' }}>
             Şifremi Unuttum
           </Link>
 

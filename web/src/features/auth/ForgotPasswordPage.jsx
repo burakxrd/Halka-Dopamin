@@ -10,10 +10,12 @@ const RESEND_SECONDS = 45;
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
   const [sent, setSent] = useState(false);
+  const [sentTo, setSentTo] = useState(''); // baglantinin gercekten gittigi adres
   const [left, setLeft] = useState(0);
 
   const { run, busy, error } = useAction(async () => {
     await authApi.forgotPassword({ email });
+    setSentTo(email);
     setSent(true);
     setLeft(RESEND_SECONDS);
   });
@@ -57,7 +59,7 @@ export default function ForgotPasswordPage() {
             <div>
               <div style={{ fontSize: 17, fontWeight: 600 }}>Bağlantı gönderildi</div>
               <div className="sub" style={{ marginTop: 2 }}>
-                {email} adresine bak. Gelmediyse spam klasörünü kontrol et.
+                {sentTo} adresine bak. Gelmediyse spam klasörünü kontrol et.
               </div>
             </div>
           </div>

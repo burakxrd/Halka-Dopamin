@@ -26,8 +26,12 @@ export default function ArchivePage() {
       await habitApi.restore(h.id);
       load();
       toast(`${h.name} alışkanlıklara döndü`, async () => {
-        await habitApi.archive(h.id);
-        load();
+        try {
+          await habitApi.archive(h.id);
+          load();
+        } catch (e) {
+          toast(e.message || 'Geri alınamadı.');
+        }
       });
     } catch (e) {
       toast(e.message);
@@ -90,11 +94,8 @@ export default function ArchivePage() {
             {list.map((h) => (
               <div key={h.id} className="list-row">
                 {selecting && <SelectDot on={sel.has(h.id)} label={`${h.name} seç`} onToggle={() => sel.toggle(h.id)} />}
-                <button
-                  className="archive-item"
-                  aria-label={selecting ? `${h.name} seç` : `${h.name} sil`}
-                  onClick={() => (selecting ? sel.toggle(h.id) : setConfirm(h))}
-                >
+                {/* Satira dokunmak yalnizca secim modunda bir sey yapar; kalici silme sadece "Sil" dugmesinde */}
+                <ArchiveItem selecting={selecting} label={`${h.name} seç`} onToggle={() => sel.toggle(h.id)}>
                   <span className="row-icon" style={{ background: h.color }}>
                     <Sf name="archivebox" size={16} stroke={2} />
                   </span>
@@ -104,7 +105,7 @@ export default function ArchivePage() {
                       {h.successDays} gün yapıldı · arşivlendi: {monthName(h.archivedAt)}
                     </span>
                   </span>
-                </button>
+                </ArchiveItem>
                 {!selecting && (
                   <>
                     <button className="shield" style={{ border: 0 }} onClick={() => restore(h)}>
@@ -152,3 +153,12 @@ export default function ArchivePage() {
     </Screen>
   );
 }
+
+const ArchiveItem = ({ selecting, label, onToggle, children }) =>
+  selecting ? (
+    <button className="archive-item" aria-label={label} onClick={onToggle}>
+      {children}
+    </button>
+  ) : (
+    <div className="archive-item">{children}</div>
+  );

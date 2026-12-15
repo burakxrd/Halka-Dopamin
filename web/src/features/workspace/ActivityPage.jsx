@@ -81,7 +81,13 @@ export default function ActivityPage() {
   usePoll(load, 20_000);
 
   // fn bir metin dondururse msg yerine o gosterilir (or. paylasim kaydedildi ama bir dosya yuklenemedi)
+  // Istek surerken ikinci dokunus yok sayilir: ayni silme iki kez gidip hata gostermesin
+  const [busy, setBusy] = useState(false);
+  const busyRef = useRef(false);
   const act = async (fn, { msg, sound, close = true } = {}) => {
+    if (busyRef.current) return false;
+    busyRef.current = true;
+    setBusy(true);
     try {
       const note = await fn();
       if (sound) play(sound);
@@ -93,6 +99,9 @@ export default function ActivityPage() {
     } catch (e) {
       toast(e.message);
       return false;
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
     }
   };
 
@@ -151,7 +160,7 @@ export default function ActivityPage() {
         <>
           <div>
             <div className="eyebrow">{isClass ? (active ? upper(w.project) : `BİTEN ${upper(w.project)}`) : active ? 'ORTAK PROJE' : 'BİTEN PROJE'}</div>
-            <h1 className="h1">{a.title}</h1>
+            <h1 className="h1" style={{ overflowWrap: 'anywhere' }}>{a.title}</h1>
             {endsLabel(a.endsOn) && active && <div className="sub">{endsLabel(a.endsOn)}</div>}
           </div>
 
@@ -217,8 +226,8 @@ export default function ActivityPage() {
                     {active && (
                       <button
                         className="nav-btn"
-                        style={{ fontSize: 15, minHeight: 32 }}
-                        aria-label={t.role ? `${t.me ? 'Rolünü' : `${t.name}, rolünü`} değiştir` : undefined}
+                        style={{ fontSize: 15 }}
+                        aria-label={t.me ? (t.role ? 'Rolünü değiştir' : 'Rol al') : t.role ? `${t.name} adlı kişinin rolünü değiştir` : `${t.name} kişisine rol ver`}
                         onClick={() => setSheet({ role: t })}
                       >
                         {t.role ? 'Değiştir' : t.me ? 'Rol Al' : 'Rol Ver'}
@@ -349,7 +358,7 @@ export default function ActivityPage() {
               <Sf name="pencil" size={20} />
               Düzenle
             </button>
-            <button className="list-row" style={{ color: 'var(--red)' }} onClick={() => setSheet({ remove: sheet.more.id })}>
+            <button className="list-row" style={{ color: 'var(--red)' }} onClick={() => setSheet({ remove: sheet.more })}>
               <Sf name="trash" size={20} />
               Sil
             </button>
@@ -392,7 +401,7 @@ export default function ActivityPage() {
               ? `“${sheet.removeTodo.text}” herkesin listesinden kalkar. Yapılan teslimler silinmez ama bu maddeyle bağı kopar.`
               : `“${sheet.removeTodo.text}” listeden kalkar. Yapıldıysa silme, yanındaki daireye dokun.`}
           </div>
-          <button className="btn" style={{ background: 'var(--red)', color: '#fff' }} onClick={() => act(() => activityApi.removeTodo(a.id, sheet.removeTodo.id), { sound: 'undo' })}>
+          <button className="btn" style={{ background: 'var(--red)', color: '#fff' }} disabled={busy} onClick={() => act(() => activityApi.removeTodo(a.id, sheet.removeTodo.id), { sound: 'undo' })}>
             {isClass ? 'Sil' : 'Yapılacağı Sil'}
           </button>
         </Sheet>
@@ -435,7 +444,10 @@ export default function ActivityPage() {
       )}
       {sheet?.remove && (
         <Sheet title="Paylaşımın silinsin mi?" action="Vazgeç" onClose={() => setSheet(null)}>
-          <button className="btn" style={{ background: 'var(--red)', color: '#fff' }} onClick={() => act(() => activityApi.removeReport(a.id, sheet.remove), { sound: 'undo' })}>
+          <div className="sub" style={{ overflowWrap: 'anywhere' }}>
+            {removeText(sheet.remove)}
+          </div>
+          <button className="btn" style={{ background: 'var(--red)', color: '#fff' }} disabled={busy} onClick={() => act(() => activityApi.removeReport(a.id, sheet.remove.id), { sound: 'undo' })}>
             Paylaşımı Sil
           </button>
         </Sheet>
@@ -443,6 +455,7 @@ export default function ActivityPage() {
       {sheet === 'manage' && a && (
         <ManageSheet
           a={a}
+          busy={busy}
           onClose={() => setSheet(null)}
           onSave={(patch, msg) => act(() => activityApi.update(a.id, patch), { msg })}
           onDelete={async () => {
@@ -453,6 +466,13 @@ export default function ActivityPage() {
       {toastView}
     </Screen>
   );
+}
+
+// Silme onayi neyin kaybolacagini soyler: notun basi, fotograf ve dosya sayisi
+function removeText(r) {
+  const note = r.note ? ` (“${r.note.length > 80 ? `${r.note.slice(0, 80)}…` : r.note}”)` : '';
+  const extra = [r.hasPhoto && 'fotoğrafı', r.files?.length > 0 && `${r.files.length} dosyası`].filter(Boolean).join(' ve ');
+  return `Paylaşımın${note}${extra ? `, ${extra} ile birlikte` : ''} silinir. Bu geri alınamaz.`;
 }
 
 // Yapilacaklar en fazla bu kadar gorunur, gerisi "+N daha" ile acilir
@@ -845,7 +865,7 @@ function RoleSheet({ person, onSave, onClose }) {
 }
 
 // Proje bilgilerini gruptaki herkes duzenler; bitirme ve silme yalnizca yonetende (canManage) gorunur
-function ManageSheet({ a, onSave, onDelete, onClose }) {
+function ManageSheet({ a, busy, onSave, onDelete, onClose }) {
   // Pencere acildigi andaki hali: yalnizca degisen alan gonderilir, baskasinin o sirada yazdigi ezilmesin
   const [first] = useState(a);
   const [title, setTitle] = useState(a.title);
@@ -858,13 +878,13 @@ function ManageSheet({ a, onSave, onDelete, onClose }) {
   const descOk = (!a.description && !description.trim()) || description.trim().length >= DESCRIPTION_MIN;
   if (confirm) {
     return (
-      <Sheet title={`${word} silinsin mi?`} action="Vazgeç" onClose={onClose}>
+      <Sheet title={`“${a.title}” silinsin mi?`} action="Vazgeç" onClose={onClose}>
         <div className="sub">
           {a.isClass
             ? `${wordsFor(a.type).tasks}, teslimler ve duyurular da silinir. Bu geri alınamaz.`
             : 'Roller, yapılacaklar ve yapılanlar da silinir. Bu geri alınamaz.'}
         </div>
-        <button className="btn" style={{ background: 'var(--red)', color: '#fff' }} onClick={onDelete}>
+        <button className="btn" style={{ background: 'var(--red)', color: '#fff' }} disabled={busy} onClick={onDelete}>
           {a.isClass ? 'Kalıcı Olarak Sil' : 'Projeyi Sil'}
         </button>
       </Sheet>
@@ -888,7 +908,7 @@ function ManageSheet({ a, onSave, onDelete, onClose }) {
       </div>
       <button
         className="btn btn-primary"
-        disabled={title.trim().length < 3 || !descOk}
+        disabled={busy || title.trim().length < 3 || !descOk}
         onClick={() =>
           onSave(
             {

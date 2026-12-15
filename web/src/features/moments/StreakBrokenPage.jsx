@@ -48,7 +48,7 @@ export default function StreakBrokenPage() {
 
   return (
     <Screen className="craving">
-      <Link to="/" className="nav-btn" style={{ alignSelf: 'flex-start', display: 'flex', alignItems: 'center' }}>
+      <Link to="/" replace className="nav-btn" style={{ alignSelf: 'flex-start', display: 'flex', alignItems: 'center' }}>
         Kapat
       </Link>
       <div className="broken-ring" aria-hidden="true" />
@@ -56,7 +56,7 @@ export default function StreakBrokenPage() {
       <div className="sub" style={{ fontSize: 17, lineHeight: 1.45 }}>
         Sorun değil. {prev ? `${prev} günlük serin bitti.` : 'Serin bitti.'} Bugün bir alışkanlığını yaparsan yeni bir seri başlar.
       </div>
-      <Link to="/" className="btn btn-primary" style={{ height: 56, borderRadius: 28, marginTop: 6 }}>
+      <Link to="/" replace className="btn btn-primary" style={{ height: 56, borderRadius: 28, marginTop: 6 }}>
         Bugünden Başla
       </Link>
       {(s.canRepair || repaired) && (

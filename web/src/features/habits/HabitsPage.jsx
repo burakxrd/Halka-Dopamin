@@ -80,8 +80,11 @@ export default function HabitsPage() {
     if (failed) toast(`${done.length} / ${chosen.length} arşivlendi: ${failed.reason.message}`);
     else
       toast(`${done.length} alışkanlık arşivlendi`, async () => {
-        await Promise.all(done.map((h) => habitApi.restore(h.id)));
+        // Biri basarisiz olsa da digerleri geri gelir; listeyi her durumda yenile
+        const undo = await Promise.allSettled(done.map((h) => habitApi.restore(h.id)));
         load();
+        const miss = undo.filter((r) => r.status === 'rejected').length;
+        if (miss) toast(`${miss} alışkanlık geri alınamadı. Arşivden geri getirebilirsin.`);
       });
   };
 

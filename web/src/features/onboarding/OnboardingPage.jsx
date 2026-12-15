@@ -118,7 +118,8 @@ export default function OnboardingPage() {
   const pickGoal = (id) =>
     setGoals((g) => {
       if (g.includes(id)) return g.filter((x) => x !== id);
-      return [...g, id].slice(-2); // en fazla iki
+      // En fazla iki: ucuncu secim eskisini sessizce dusurmesin, secimi kaldirmak gereksin
+      return g.length >= 2 ? g : [...g, id];
     });
   const suggestions = goals.flatMap((g) => SUGGEST[g]);
   const chosen = suggestions.filter((s) => !off.includes(s.name));
@@ -186,7 +187,7 @@ export default function OnboardingPage() {
           </div>
           <div className="tile-grid">
             {GOALS.map((g) => (
-              <button key={g.id} className="type-tile goal-tile" aria-pressed={goals.includes(g.id)} onClick={() => pickGoal(g.id)}>
+              <button key={g.id} className="type-tile goal-tile" aria-pressed={goals.includes(g.id)} disabled={goals.length >= 2 && !goals.includes(g.id)} onClick={() => pickGoal(g.id)}>
                 <span className="badge" style={{ background: g.color, width: 36, height: 36, borderRadius: 10 }}>
                   <Sf name={g.icon} size={19} />
                 </span>

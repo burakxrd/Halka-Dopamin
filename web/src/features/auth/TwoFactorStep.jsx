@@ -48,7 +48,7 @@ export default function TwoFactorStep({ step, onBack }) {
       <div>
         <div className="title">Giriş kodu</div>
         <div className="sub" style={{ fontSize: 16, marginTop: 2 }}>
-          {method === 'totp' ? 'Doğrulama uygulamandaki 6 haneli kodu yaz.' : note || `${step.email} adresine 6 haneli bir kod gönderdik. Kod 10 dakika geçerli.`}
+          {method === 'totp' ? 'Doğrulama uygulamandaki 6 haneli kodu yaz.' : note || (send.error ? 'Kod gönderilemedi. Biraz sonra yeniden iste.' : `${step.email} adresine 6 haneli bir kod gönderdik. Kod 10 dakika geçerli.`)}
         </div>
       </div>
 

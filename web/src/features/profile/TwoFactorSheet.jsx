@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { profileApi } from '../../core/api.js';
-import { Alert, Field, Sheet } from '../../ui/components.jsx';
+import { Alert, Field, Sheet, Skeleton } from '../../ui/components.jsx';
 import { EmailCodeField, codeReady } from './EmailCodeField.jsx';
 
 // Telefonda kimse kendi ekranindaki QR'i okuyamaz: telefonda (uygulama ya da dokunmatik ekran) "uygulamada ac"
@@ -62,7 +62,7 @@ function Setup({ onDone }) {
     }
   };
 
-  if (!setup) return <Alert>{error}</Alert>;
+  if (!setup) return error ? <Alert>{error}</Alert> : <Skeleton height={120} />;
   return (
     <>
       <div className="sub">1. Google Authenticator, 2FAS ya da benzeri bir doğrulama uygulamasına Halka'yı ekle.</div>

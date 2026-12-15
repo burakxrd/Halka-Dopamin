@@ -38,6 +38,8 @@ export default function RedeemSheet({ onDone, onClose }) {
           maxLength={16}
           autoCapitalize="characters"
           autoComplete="off"
+          autoCorrect="off"
+          spellCheck={false}
           enterKeyHint="go"
           value={code}
           onChange={(e) => setCode(e.target.value.toUpperCase())}

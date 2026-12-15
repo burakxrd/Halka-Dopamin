@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { usePrefs } from '../../core/PrefsContext.jsx';
 import { enablePush, PUSH_HINT, pushPermission } from '../../core/push.js';
-import { BackLink, Screen, Switch } from '../../ui/components.jsx';
+import { Alert, BackLink, Screen, Switch } from '../../ui/components.jsx';
 import { LogoMark } from '../../ui/components.jsx';
 
 const TYPES = [
@@ -15,11 +15,18 @@ const TYPES = [
 export default function NotificationsPage() {
   const { prefs, update } = usePrefs();
   const [perm, setPerm] = useState(pushPermission);
+  const [pushError, setPushError] = useState('');
+  const askPush = () => {
+    setPushError('');
+    enablePush()
+      .then(setPerm)
+      .catch(() => setPushError('Bildirim izni alınamadı. Tekrar dene.'));
+  };
 
   const toggle = (key, v) => {
     update({ [key]: v });
     // Izin istegi dokunusla ayni anda olmali (iPhone baska turlu sormaz)
-    if (key === 'notifCircle' && v && perm === 'default') enablePush().then(setPerm).catch(() => {});
+    if (key === 'notifCircle' && v && perm === 'default') askPush();
   };
 
   return (
@@ -40,10 +47,11 @@ export default function NotificationsPage() {
           </div>
           {key === 'notifCircle' && prefs[key] && PUSH_HINT[perm] && <div className="small">{PUSH_HINT[perm]()}</div>}
           {key === 'notifCircle' && prefs[key] && perm === 'default' && (
-            <button className="btn btn-primary" onClick={() => enablePush().then(setPerm).catch(() => {})}>
+            <button className="btn btn-primary" onClick={askPush}>
               Bildirimlere İzin Ver
             </button>
           )}
+          {key === 'notifCircle' && prefs[key] && <Alert>{pushError}</Alert>}
           {prefs[key] && (
             <div className="notif-preview">
               <span className="notif-icon">

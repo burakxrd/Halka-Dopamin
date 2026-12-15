@@ -26,14 +26,16 @@ const SITE = import.meta.env.VITE_API_URL || location.origin;
 const inviteLink = (code) => `${SITE}/arkadaslar/davet/${code}`;
 
 function CodeBox({ code }) {
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState(null); // 'ok' | 'fail' | null
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(inviteLink(code));
-      setCopied(true);
+      setCopied('ok');
     } catch {
-      // kopyalanamazsa kod ekranda yazili; arkadas "Davet Koduyla Katil" ile yazabilir
+      // Kopyalanamazsa soyle: kod ekranda yazili, arkadas "Davet Koduyla Katil" ile yazabilir
+      setCopied('fail');
     }
+    setTimeout(() => setCopied(null), 2500);
   };
   const share = async () => {
     try {
@@ -48,7 +50,7 @@ function CodeBox({ code }) {
       <div style={{ display: 'flex', gap: 8 }}>
         <button className="btn" style={{ background: 'var(--field)', color: 'var(--text)' }} onClick={copy}>
           <Sf name="doc.on.doc" size={18} stroke={2} />
-          {copied ? 'Kopyalandı' : 'Bağlantıyı Kopyala'}
+          {copied === 'ok' ? 'Kopyalandı' : copied === 'fail' ? 'Kopyalanamadı, kodu yaz' : 'Bağlantıyı Kopyala'}
         </button>
         {navigator.share && (
           <button className="btn btn-primary" onClick={share}>
@@ -311,7 +313,7 @@ function FriendGroup({ id }) {
           {prefs.notifCircle && perm === 'default' && (
             <div className="banner">
               <span>Dürtüldüğünde telefonuna bildirim gelsin mi?</span>
-              <button className="nav-btn" style={{ fontSize: 15, minHeight: 32 }} onClick={() => enablePush().then(setPerm).catch((e) => toast(e.message))}>
+              <button className="nav-btn" style={{ fontSize: 15 }} onClick={() => enablePush().then(setPerm).catch((e) => toast(e.message))}>
                 İzin Ver
               </button>
             </div>
@@ -401,7 +403,7 @@ function FriendGroup({ id }) {
                     {scores.map((r, i) => (
                       <div key={r.id} className={`score-row ${r.me ? 'me' : ''}`} role="row">
                         <span role="cell">{i + 1}</span>
-                        <span role="cell" style={{ textAlign: 'left' }}>
+                        <span role="cell" style={{ textAlign: 'left', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                           {r.me ? 'Sen' : r.name}
                         </span>
                         <span role="cell">{r.won}</span>
@@ -505,9 +507,12 @@ function FriendGroup({ id }) {
           </div>
         </Sheet>
       )}
-      {sheet === 'leave' && (
-        <Sheet title="Gruptan ayrılmak istiyor musun?" action="Vazgeç" onClose={() => setSheet(null)}>
-          <div className="sub">Bu gruptaki oyunların silinir. Alışkanlıkların silinmez.</div>
+      {sheet === 'leave' && c && (
+        <Sheet title={c.name ? `“${c.name}” grubundan ayrılmak istiyor musun?` : 'Gruptan ayrılmak istiyor musun?'} action="Vazgeç" onClose={() => setSheet(null)}>
+          <div className="sub">
+            Bu gruptaki süren oyunların biter; biten oyunlar ve skorlar kalır. Alışkanlıkların silinmez.
+            {c.members.length === 1 && ' Gruptaki son kişi sensin: ayrılınca grup tamamen silinir.'}
+          </div>
           <button
             className="btn"
             style={{ background: 'var(--red)', color: '#fff' }}

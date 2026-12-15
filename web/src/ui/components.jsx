@@ -139,10 +139,10 @@ export function Sheet({ title, action = 'Bitti', onClose, onAction, children, di
   return createPortal(
     <div className={`sheet-layer ${dim ? '' : 'no-dim'}`}>
       {dim && <button className="sheet-scrim" aria-label="Kapat" onClick={onClose} />}
-      <div className="sheet" role="dialog" aria-label={title}>
+      <div className="sheet" role="dialog" aria-modal="true" aria-label={title}>
         <div className="grabber" />
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div style={{ fontSize: 20, fontWeight: 600 }}>{title}</div>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+          <div style={{ fontSize: 20, fontWeight: 600, flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>{title}</div>
           <button className="nav-btn" style={{ fontWeight: 600 }} onClick={onAction ?? onClose}>
             {action}
           </button>

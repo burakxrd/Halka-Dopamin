@@ -74,8 +74,8 @@ export default function Workspace({ classId = null, circleId = null, type = 'cla
         <div className="list-card">
           {done.map((a) => (
             <button key={a.id} className="list-row" onClick={() => navigate(`/arkadaslar/aktivite/${a.id}`)}>
-              <span style={{ flex: 1 }}>
-                <span style={{ display: 'block' }}>{a.title}</span>
+              <span style={{ flex: 1, minWidth: 0 }}>
+                <span style={{ display: 'block', overflowWrap: 'anywhere' }}>{a.title}</span>
                 <span className="small">{progressText(a.progress)}</span>
               </span>
               <Sf name="chevron.right" size={14} stroke={2.2} style={{ color: 'var(--sub2)' }} />
@@ -110,7 +110,7 @@ function ProjectCard({ a, onOpen }) {
           <Sf name="lightbulb" size={16} stroke={2} />
         </span>
         <span style={{ flex: 1, minWidth: 0 }}>
-          <b style={{ display: 'block', fontSize: 17 }}>{a.title}</b>
+          <b style={{ display: 'block', fontSize: 17, overflowWrap: 'anywhere' }}>{a.title}</b>
           {ends && <span className="small">{ends}</span>}
         </span>
         <Sf name="chevron.right" size={14} stroke={2.2} style={{ color: 'var(--sub2)' }} />

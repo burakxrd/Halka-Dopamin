@@ -25,6 +25,13 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-15 Salı
 
+**Burak — Arayüz taraması ve ilk düzeltmeler**
+- Bütün ekranlar dört ayrı inceleme ile tarandı; 48 sorun bulundu. Kolay ve riski düşük olanlar düzeltildi, kalanlar ekip için yapılacaklar listesine yazıldı.
+- Profilde ad ve şifre pencereleri artık Enter ile kaydediyor, kaydederken düğme kilitleniyor; boş ad ya da boş mevcut şifreyle kaydetme düğmesi açılmıyor. Fotoğrafı kaldırmadan önce onay soruluyor. Uzun ad ve e-posta artık ekrandan taşmıyor.
+- Proje sayfasında silme düğmelerine iki kez dokunmak artık hata mesajı çıkarmıyor; paylaşım silinirken neyin (not, fotoğraf, dosyalar) gideceği yazıyor, proje silinirken adı yazıyor. Arkadaş grubundan ayrılırken doğru bilgi veriliyor (biten oyunlar ve skorlar kalıyor) ve son kişiysen grubun silineceği söyleniyor.
+- "Geri Al" başarısız olursa artık mesaj çıkıyor. Kutlama ve "seri bitti" ekranları geri tuşuyla tekrar açılmıyor. Arşivde alışkanlığın adına dokunmak artık silme penceresini açmıyor.
+- Bildirim izni alınamazsa ekranda yazıyor; davet bağlantısı kopyalanamazsa bunu söylüyor. Tanıtımda üçüncü hedef seçilince ilk seçim sessizce düşmüyor.
+
 **Burak — Yapılanlarda süzgeç ve zaman damgası**
 - Projedeki Yapılanlar listesine "Süz" düğmesi geldi: kişiye göre, yazılan metne göre ve tarih aralığına göre aranabiliyor. Arama yalnızca son kayıtlarda değil, projenin bütün geçmişinde yapılıyor.
 - Her kaydın altında artık tarih ve saat yazıyor ("Bugün 14:32", "12.12.2026 18:40"). Eski kayıtlarda da görünüyor.

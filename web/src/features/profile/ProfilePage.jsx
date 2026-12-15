@@ -24,6 +24,7 @@ function AvatarPicker({ user, onSaved, toast }) {
   const [busy, setBusy] = useState(false);
   const [file, setFile] = useState(null); // kirpilacak dosya
   const [viewing, setViewing] = useState(false);
+  const [removing, setRemoving] = useState(false); // kaldirma onayi acik mi
   const save = async (image, message) => {
     setBusy(true);
     try {
@@ -64,9 +65,25 @@ function AvatarPicker({ user, onSaved, toast }) {
       </span>
       <input ref={input} type="file" accept="image/*" hidden onChange={pick} />
       {user.avatar && (
-        <button className="text-btn" style={{ fontSize: 14, minHeight: 28, color: 'var(--sub)' }} disabled={busy} onClick={() => save(null, 'Profil fotoğrafı kaldırıldı')}>
+        <button className="text-btn" style={{ fontSize: 14, minHeight: 44, color: 'var(--sub)' }} disabled={busy} onClick={() => setRemoving(true)}>
           Fotoğrafı kaldır
         </button>
+      )}
+      {removing && (
+        <Sheet title="Profil fotoğrafın kaldırılsın mı?" action="Vazgeç" onClose={() => setRemoving(false)}>
+          <div className="sub">Fotoğrafın silinir, yerine adının baş harfi görünür. İstersen sonra yeni bir fotoğraf ekleyebilirsin.</div>
+          <button
+            className="btn"
+            style={{ background: 'var(--red)', color: '#fff' }}
+            disabled={busy}
+            onClick={async () => {
+              await save(null, 'Profil fotoğrafı kaldırıldı');
+              setRemoving(false);
+            }}
+          >
+            {busy ? 'Kaldırılıyor…' : 'Fotoğrafı Kaldır'}
+          </button>
+        </Sheet>
       )}
       {file && <PhotoCropper file={file} busy={busy} onCancel={() => setFile(null)} onSave={(img) => save(img, 'Profil fotoğrafın güncellendi')} />}
       {viewing && user.avatar && <PhotoViewer src={user.avatar} name={user.name} onClose={() => setViewing(false)} />}
@@ -81,7 +98,11 @@ function Row({ icon, label, value, to, onClick, danger }) {
         <Sf name={icon} size={16} stroke={2} />
       </span>
       <span style={{ flex: 1, color: danger ? 'var(--red)' : undefined }}>{label}</span>
-      {value != null && <span className="sub">{value}</span>}
+      {value != null && (
+        <span className="sub" style={{ minWidth: 0, maxWidth: '55%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          {value}
+        </span>
+      )}
       <Sf name="chevron.right" size={14} stroke={2.2} style={{ color: 'var(--sub2)' }} />
     </>
   );
@@ -100,20 +121,30 @@ function NameSheet({ onClose, onSaved }) {
   const { user } = useAuth();
   const [name, setName] = useState(user.name);
   const [error, setError] = useState('');
-  const save = async () => {
+  const [busy, setBusy] = useState(false);
+  const trimmed = name.trim();
+  const ready = trimmed.length > 0 && trimmed !== user.name;
+  const save = async (e) => {
+    e.preventDefault();
+    if (!ready || busy) return;
+    setBusy(true);
+    setError('');
     try {
-      onSaved((await profileApi.rename(name)).user);
-    } catch (e) {
-      setError(e.message);
+      onSaved((await profileApi.rename(trimmed)).user);
+    } catch (err) {
+      setError(err.message);
+      setBusy(false);
     }
   };
   return (
     <Sheet title="Ad" action="Vazgeç" onClose={onClose}>
-      <input className="input-plain" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} aria-label="Adın" />
-      <Alert>{error}</Alert>
-      <button className="btn btn-primary" onClick={save}>
-        Kaydet
-      </button>
+      <form onSubmit={save} style={{ display: 'contents' }}>
+        <input className="input-plain" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} aria-label="Adın" autoComplete="name" />
+        <Alert>{error}</Alert>
+        <button type="submit" className="btn btn-primary" disabled={!ready || busy}>
+          {busy ? 'Kaydediliyor…' : 'Kaydet'}
+        </button>
+      </form>
     </Sheet>
   );
 }
@@ -158,26 +189,35 @@ function PasswordSheet({ hasPassword, onClose, onSaved }) {
   const [confirm, setConfirm] = useState('');
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
-  const save = async () => {
+  const [busy, setBusy] = useState(false);
+  const ready = passwordReady(next, confirm) && (hasPassword ? current.length > 0 : codeReady(code));
+  const save = async (e) => {
+    e.preventDefault();
+    if (!ready || busy) return;
+    setBusy(true);
+    setError('');
     try {
       await profileApi.changePassword(current, next, code);
       onSaved();
-    } catch (e) {
-      setError(e.message);
+    } catch (err) {
+      setError(err.message);
+      setBusy(false);
     }
   };
   return (
     <Sheet title={hasPassword ? 'Şifreyi değiştir' : 'Şifre belirle'} action="Vazgeç" onClose={onClose}>
-      {hasPassword && <PasswordField label="Mevcut şifre" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} />}
-      {/* Yalnizca Apple ile acilan hesap: ilk sifre e-postaya gelen kodla belirlenir */}
-      {!hasPassword && <EmailCodeField purpose="set-password" value={code} onChange={(e) => setCode(e.target.value)} onError={setError} />}
-      <PasswordField label="Yeni şifre" autoComplete="new-password" placeholder="En az 8 karakter" value={next} onChange={(e) => setNext(e.target.value)} />
-      <PasswordField label="Yeni şifre (tekrar)" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
-      <PasswordRule password={next} confirm={confirm} />
-      <Alert>{error}</Alert>
-      <button className="btn btn-primary" disabled={!passwordReady(next, confirm) || (!hasPassword && !codeReady(code))} onClick={save}>
-        Kaydet
-      </button>
+      <form onSubmit={save} style={{ display: 'contents' }}>
+        {hasPassword && <PasswordField label="Mevcut şifre" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} />}
+        {/* Yalnizca Apple ile acilan hesap: ilk sifre e-postaya gelen kodla belirlenir */}
+        {!hasPassword && <EmailCodeField purpose="set-password" value={code} onChange={(e) => setCode(e.target.value)} onError={setError} />}
+        <PasswordField label="Yeni şifre" autoComplete="new-password" placeholder="En az 8 karakter" value={next} onChange={(e) => setNext(e.target.value)} />
+        <PasswordField label="Yeni şifre (tekrar)" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
+        <PasswordRule password={next} confirm={confirm} />
+        <Alert>{error}</Alert>
+        <button type="submit" className="btn btn-primary" disabled={!ready || busy}>
+          {busy ? 'Kaydediliyor…' : 'Kaydet'}
+        </button>
+      </form>
     </Sheet>
   );
 }
@@ -200,7 +240,10 @@ export default function ProfilePage() {
       .catch(() => {});
   }, []);
 
+  const [downloading, setDownloading] = useState(false);
   const download = async () => {
+    if (downloading) return;
+    setDownloading(true);
     try {
       const data = await profileApi.exportData();
       const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
@@ -210,6 +253,8 @@ export default function ProfilePage() {
       toast('Verilerin indirildi');
     } catch (e) {
       toast(e.message);
+    } finally {
+      setDownloading(false);
     }
   };
 
@@ -222,8 +267,8 @@ export default function ProfilePage() {
 
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, margin: '6px 0' }}>
         <AvatarPicker user={user} onSaved={updateUser} toast={toast} />
-        <div style={{ fontSize: 22, fontWeight: 700, marginTop: 6 }}>{user.name}</div>
-        <div className="sub">{user.email}</div>
+        <div style={{ fontSize: 22, fontWeight: 700, marginTop: 6, maxWidth: '100%', overflowWrap: 'anywhere', textAlign: 'center' }}>{user.name}</div>
+        <div className="sub" style={{ maxWidth: '100%', overflowWrap: 'anywhere', textAlign: 'center' }}>{user.email}</div>
         <Link to="/bahce" className="link" style={{ display: 'flex', alignItems: 'center', gap: 4, minHeight: 36, fontSize: 15 }}>
           {s?.rings ?? 0} gün alışkanlık yaptın
           <Sf name="chevron.right" size={14} stroke={2.2} />
@@ -280,7 +325,7 @@ export default function ProfilePage() {
 
       <div className="section-label">VERİ</div>
       <div className="list-card">
-        <Row icon="arrow.down.to.line" label="Verilerimi indir" onClick={download} />
+        <Row icon="arrow.down.to.line" label="Verilerimi indir" value={downloading ? 'Hazırlanıyor…' : null} onClick={download} />
         <Row icon="rectangle.portrait.and.arrow.right" label="Çıkış Yap" onClick={() => setSheet('logout')} />
         <Row icon="hand.raised" label="Gizlilik Politikası" onClick={() => toast('Gizlilik politikası yakında burada')} />
         <Row icon="trash" label="Hesabı Sil" danger onClick={() => setSheet('delete')} />
