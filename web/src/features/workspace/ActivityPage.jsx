@@ -13,6 +13,10 @@ import LockedBanner from '../classes/LockedBanner.jsx';
 import { upper, wordsFor } from '../classes/groupTypes.js';
 import { DESCRIPTION_MAX, DESCRIPTION_MIN, ROLE_MAX, TODO_MAX, dayLabel, endsLabel, progressText } from './activityMeta.js';
 
+// Yapilanlar once bu kadar gorunur, "Daha fazla goster" her basista bu kadar acar.
+// Gorunmeyen paylasimlarin fotografi da inmez.
+const REPORT_PAGE = 10;
+
 const initial = (name) => name.charAt(0).toLocaleUpperCase('tr-TR');
 
 // Kisinin fotografi; yoksa (ya da inene kadar) renkli daire icinde bas harf
@@ -54,6 +58,7 @@ export default function ActivityPage() {
   const [a, setA] = useState(null);
   const [error, setError] = useState('');
   const [sheet, setSheet] = useState(null);
+  const [reportCount, setReportCount] = useState(REPORT_PAGE); // yapilanlardan kac tanesi gorunur
   const [toast, toastView] = useToast();
 
   const load = useCallback(
@@ -242,7 +247,7 @@ export default function ActivityPage() {
             </div>
           ) : (
             <div className="list-card">
-              {a.reports.map((r) => (
+              {a.reports.slice(0, reportCount).map((r) => (
                 <div key={r.id} className="list-row feed-row">
                   <MemberAvatar id={r.userId} avatarKey={avatarKeyOf(r.userId)} name={r.name} color={colorOf(r.userId)} />
                   <span style={{ flex: 1, minWidth: 0 }}>
@@ -268,6 +273,11 @@ export default function ActivityPage() {
                   )}
                 </div>
               ))}
+              {a.reports.length > reportCount && (
+                <button className="nav-btn" style={{ fontSize: 15, padding: '0 16px' }} onClick={() => setReportCount((n) => n + REPORT_PAGE)}>
+                  Daha fazla göster ({a.reports.length - reportCount})
+                </button>
+              )}
             </div>
           )}
         </>

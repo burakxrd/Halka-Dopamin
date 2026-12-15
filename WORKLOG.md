@@ -25,6 +25,11 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-15 Salı
 
+**Burak — Projede yapılanlar listesi kısaldı**
+
+- Proje sayfasındaki "Yapılanlar" artık ilk 10 paylaşımı gösteriyor; altındaki "Daha fazla göster" 10'ar 10'ar açıyor. Liste sayfayı sonsuza kadar uzatmıyor.
+- Görünmeyen paylaşımların fotoğrafları inmiyor, sayfa daha hızlı açılıyor.
+
 **Burak — Apple ile giriş kaldırıldı**
 
 - Giriş ve kayıt ekranlarındaki "Apple ile Devam Et" düğmesi kaldırıldı; hiç açılmamıştı ve basınca "kullanılamıyor" diyordu. Kayıt ekranı doğrudan e-posta formuyla açılıyor.
