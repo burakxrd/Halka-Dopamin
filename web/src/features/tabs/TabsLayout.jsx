@@ -1,22 +1,26 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import { circleApi } from '../../core/api.js';
 import { usePrefs } from '../../core/PrefsContext.jsx';
 import { usePoll } from '../../core/usePoll.js';
 import { GlassTabBar } from '../../ui/glass.jsx';
 import { NEWS_EVENT } from '../../core/events.js';
-import { ChartIcon, FriendsIcon, TargetIcon } from '../../ui/icons.jsx';
+import { ChartIcon, FriendsIcon, PersonIcon, TargetIcon } from '../../ui/icons.jsx';
 
 // Sakinles sekmesi kalkti (2026-12-09): araclarina Bugun kutularindan ulasilir
 const TABS = [
-  { to: '/', label: 'Bugün', Icon: TargetIcon, end: true },
-  { to: '/arkadaslar', label: 'Gruplar', Icon: FriendsIcon },
-  { to: '/gelisim', label: 'Gelişim', Icon: ChartIcon },
+  { to: '/', label: 'Bugün', Icon: TargetIcon, paths: [] },
+  { to: '/arkadaslar', label: 'Gruplar', Icon: FriendsIcon, paths: ['/arkadaslar', '/siniflar', '/oyun'] },
+  { to: '/gelisim', label: 'Gelişim', Icon: ChartIcon, paths: ['/gelisim', '/bahce'] },
+  { to: '/profil', label: 'Profil', Icon: PersonIcon, paths: ['/profil', '/bildirimler', '/moduller', '/widget', '/paketler'] },
 ];
+// Alt ekranlarda da ait oldugu sekme secili gorunur; hicbirine girmeyen ekran (aliskanliklar, araclar) Bugun'e aittir
+const tabOf = (pathname) => TABS.find((t) => t.paths.some((p) => pathname === p || pathname.startsWith(`${p}/`)))?.to ?? '/';
 const NO_NEWS = { pokes: [], turns: 0 };
 
 export default function TabsLayout() {
   const { prefs } = usePrefs();
+  const current = tabOf(useLocation().pathname);
   const friends = prefs.modFriends !== false;
   const tabs = TABS.filter((t) => t.to !== '/arkadaslar' || friends);
 
@@ -36,10 +40,10 @@ export default function TabsLayout() {
   const count = news.pokes.length + (prefs.modGames !== false ? news.turns : 0); // oyunlar kapaliysa sira bekleyen oyun nokta yakmaz
 
   return (
-    <>
+    <div className="tabbed">
       <Outlet context={context} />
       {/* Durtme ya da sira bekleyen oyun varsa sayi yerine gradyan nokta */}
-      <GlassTabBar items={tabs.map((t) => ({ ...t, dot: t.to === '/arkadaslar' && count > 0 }))} />
-    </>
+      <GlassTabBar items={tabs.map((t) => ({ ...t, active: t.to === current, dot: t.to === '/arkadaslar' && count > 0 }))} />
+    </div>
   );
 }

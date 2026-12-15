@@ -271,7 +271,7 @@ export default function FocusPage() {
   const active = timer.status === 'running' || timer.status === 'paused';
 
   return (
-    <Screen className="with-tabs">
+    <Screen>
       <PageHeader eyebrow={`Bugün ${summary?.todayCount ?? 0} seans · ${summary?.todayMinutes ?? 0} dk`} title="Odak" />
 
       {timer.status === 'ready' && <ReadyView timer={timer} summary={summary} />}

@@ -347,7 +347,7 @@ export default function ProgressPage() {
   const typeMax = Math.max(1, ...(data?.cravings.types.map((t) => t.count) ?? [0]));
 
   return (
-    <Screen className="with-tabs">
+    <Screen>
       <PageHeader
         title="Gelişim"
         actions={

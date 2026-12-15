@@ -282,7 +282,7 @@ function FriendGroup({ id }) {
   const poke = (m, message) => act(() => circleApi.poke(m.id, message || undefined, id), `${m.name} dürtüldü`, 'pop');
 
   return (
-    <Screen className="with-tabs">
+    <Screen>
       <BackLink to="/arkadaslar">Gruplar</BackLink>
       <PageHeader
         title={c?.name ?? 'Arkadaş grubu'}

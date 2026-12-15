@@ -25,6 +25,11 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-15 Salı
 
+**Yiğit — Alt menü her ekranda**
+- Alt menünün en sağına Profil geldi; artık dört sekme var ve yazılar simgelerin altında.
+- Alt menü ilk kurulum ve odak testinin ölçüm anı dışında her ekranda görünüyor. Alt ekranlarda hangi sekmede olduğun da belli oluyor.
+- Telefonda yazı yazarken menü gizleniyor, klavyenin üstünü kapatmıyor.
+
 **Yiğit — Bugün'ün üst kısmı**
 - Bugün ekranının üstünde artık solda profil fotoğrafın, yanında tarih ve "Merhaba" yazısı var.
 - Altına gün şeridi geldi: bugün ortada, dün ve önceki güne dokununca o gün açılıyor. Gelecek günler yalnızca görünüyor.

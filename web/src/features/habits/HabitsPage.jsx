@@ -55,7 +55,7 @@ export default function HabitsPage() {
   const sel = useSelection();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [toast, toastView] = useToast({ low: true });
+  const [toast, toastView] = useToast();
 
   const load = useCallback(() => {
     habitApi.list().then((d) => setData(d.habits)).catch(() => setData([]));

@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { NavLink } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 
 // Cam tasarim dili: Bugun panosunda baslayan, diger ekranlara da tasinabilecek ortak parcalar.
 // Renkler ve olculer theme.css'teki --grad, --glass-*, --glow-* tokenlarindan gelir; burada sabit renk yok.
@@ -64,18 +64,17 @@ export function ProgressRing({ value, size = 84, stroke = 10, children, classNam
   );
 }
 
-// Cam alt menu: kenarlardan 40, alttan 30, 64 yukseklik. Secili sekme dolu kapsul.
-// items: [{ to, label, Icon, dot, end }]; dot: yeni bir sey var (sayi yerine gradyan nokta)
+// Cam alt menu: kenarlardan 16, alttan 30, 64 yukseklik; ikon ustte, yazi altta. Secili sekme dolu kapsul.
+// items: [{ to, label, Icon, dot, active }]; dot: yeni bir sey var (sayi yerine gradyan nokta)
 export function GlassTabBar({ items, label = 'Sekmeler' }) {
   return (
     <nav className="glass glass-tabbar no-pad" aria-label={label}>
-      {items.map(({ to, label: text, Icon, dot, end }) => (
-        <NavLink key={to} to={to} end={end} aria-label={dot ? `${text}, yeni` : text} className={({ isActive }) => (isActive ? 'active' : undefined)}>
+      {items.map(({ to, label: text, Icon, dot, active }) => (
+        <Link key={to} to={to} aria-label={dot ? `${text}, yeni` : text} aria-current={active ? 'page' : undefined} className={active ? 'active' : undefined}>
           <Icon />
           <span>{text}</span>
-          {/* Kucuk ekranda yazi gizlenir; ad ve "yeni" bilgisi NavLink etiketinde */}
           {dot && <i className="tab-dot" aria-hidden="true" />}
-        </NavLink>
+        </Link>
       ))}
     </nav>
   );

@@ -19,7 +19,7 @@ export default function HabitDetailPage() {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [confirm, setConfirm] = useState(false);
-  const [toast, toastView] = useToast({ low: true });
+  const [toast, toastView] = useToast();
 
   useEffect(() => {
     habitApi

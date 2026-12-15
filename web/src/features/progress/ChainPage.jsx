@@ -10,7 +10,7 @@ const MONTH_COLORS = ['#ff5f8f', '#e9579f', '#c95fd8', '#a066f0', '#7c6cf0', '#5
 // Yilin gunleri: her gun bir halka
 export default function ChainPage() {
   const [data, setData] = useState(null);
-  const [toast, toastView] = useToast({ low: true });
+  const [toast, toastView] = useToast();
 
   useEffect(() => {
     progressApi.chain().then(setData).catch(() => {});

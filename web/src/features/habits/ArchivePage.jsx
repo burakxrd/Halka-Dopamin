@@ -9,7 +9,7 @@ const monthName = (iso) => new Date(iso).toLocaleDateString('tr-TR', { month: 'l
 export default function ArchivePage() {
   const [list, setList] = useState(null);
   const [confirm, setConfirm] = useState(null);
-  const [toast, toastView] = useToast({ low: true });
+  const [toast, toastView] = useToast();
   // "Sec" modu: arsivdekiler topluca kalici silinir
   const [selecting, setSelecting] = useState(false);
   const sel = useSelection();
