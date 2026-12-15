@@ -568,8 +568,8 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .todo-check:active i { border-color: var(--green); background: var(--green); }
 /* Yeni is ekleme alani listenin kartindan ayri durur */
 .todo-block { display: flex; flex-direction: column; gap: 12px; }
-.todo-add { display: flex; gap: 8px; }
-.todo-add .input-plain { flex: 1; min-width: 0; height: 46px; }
+.todo-add { display: flex; gap: 8px; align-items: flex-end; } /* kutu uzadikca Ekle altta kalir */
+.todo-add .input-plain { flex: 1; min-width: 0; min-height: 46px; }
 .todo-add .btn { width: auto; height: 46px; padding: 0 18px; flex: none; }
 
 /* Paylasimda alintilanan is */

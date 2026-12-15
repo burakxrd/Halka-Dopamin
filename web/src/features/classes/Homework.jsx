@@ -3,6 +3,7 @@ import { Sheet } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
 import { TODO_MAX } from '../workspace/activityMeta.js';
 import DateSelect from '../../ui/DateSelect.jsx';
+import AutoGrowText from '../../ui/AutoGrowText.jsx';
 import { lower, wordsFor } from './groupTypes.js';
 
 // Odevler en fazla bu kadar gorunur, gerisi "+N daha" ile acilir
@@ -140,15 +141,7 @@ function AddHomework({ word, today, onAdd }) {
   return (
     <form style={{ display: 'flex', flexDirection: 'column', gap: 8 }} onSubmit={add}>
       <div className="todo-add">
-        <input
-          className="input-plain"
-          aria-label={word}
-          placeholder={`Yeni ${lower(word)}`}
-          maxLength={TODO_MAX}
-          enterKeyHint="done"
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-        />
+        <AutoGrowText aria-label={word} placeholder={`Yeni ${lower(word)}`} maxLength={TODO_MAX} enterKeyHint="done" value={text} onChange={setText} />
         <button type="submit" className="btn btn-primary" disabled={!ready}>
           Ver
         </button>
