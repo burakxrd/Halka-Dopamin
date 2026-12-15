@@ -100,14 +100,31 @@ function ScrollToTop() {
   return null;
 }
 
-// Acilis sozu her acilista bir kez gosterilir (ayni sekmede sayfa yenilenince tekrar gelmez)
-const QUOTE_SEEN = 'halka.quoteSeen';
+// Acilis sozu gunde bir kez gosterilir. Soz oturum ve sunucu verisi gelmeden once acildigi icin gun,
+// sunucunun "today" degerinden degil cihazin yerel takviminden alinir (toISOString degil; yanlis gun yalnizca
+// sozun bir kez fazla ya da eksik cikmasina yol acar).
+const QUOTE_DAY = 'halka.quoteDay';
+const localDay = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+const quoteSeenToday = () => {
+  try {
+    return localStorage.getItem(QUOTE_DAY) === localDay();
+  } catch {
+    return false; // depolama kapaliysa soz her acilista cikar, uygulama bozulmaz
+  }
+};
 
 export default function App() {
   const { ready } = useAuth();
-  const [quote, setQuote] = useState(() => !sessionStorage.getItem(QUOTE_SEEN));
+  const [quote, setQuote] = useState(() => !quoteSeenToday());
   const endQuote = useCallback(() => {
-    sessionStorage.setItem(QUOTE_SEEN, '1');
+    try {
+      localStorage.setItem(QUOTE_DAY, localDay());
+    } catch {
+      // depolama kapaliysa yalnizca bu acilista gecilir; yazilamamasi zararsiz
+    }
     setQuote(false);
   }, []);
 
