@@ -53,8 +53,13 @@ export default function HabitDetailPage() {
     }
   };
   const remove = async () => {
-    await habitApi.remove(h.id).catch(() => {});
-    navigate('/aliskanliklar', { replace: true });
+    try {
+      await habitApi.remove(h.id);
+      navigate('/aliskanliklar', { replace: true });
+    } catch (e) {
+      setConfirm(false);
+      toast(e.message);
+    }
   };
 
   return (
