@@ -749,6 +749,11 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .today-photo { flex: none; width: 52px; height: 52px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--glass-fill); border: 1px solid var(--glass-border); color: var(--text); font-size: 20px; font-weight: 800; }
 .today-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .today-bell { position: relative; flex: none; }
+.news-row { min-height: 60px; gap: 0; }
+.news-row > a { flex: 1; min-width: 0; min-height: 60px; padding: 8px 0; display: flex; align-items: center; gap: 12px; color: inherit; }
+.news-row > .icon-btn { flex: none; width: 44px; height: 44px; }
+.news-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.news-actions .link { border: 0; background: none; padding: 0 4px; min-height: 44px; font-size: 16px; }
 .today-edit { align-self: center; justify-content: center; margin-top: 8px; }
 .today-hello { flex: 1; min-width: 0; }
 .today-hello h1 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.6px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

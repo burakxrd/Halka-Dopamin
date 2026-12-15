@@ -222,6 +222,13 @@ export const makeCircleUseCases = ({ circles, habits, cravings, prefs, push, tim
       const rows = await circles.pokesSince(userId, new Date(Date.now() - POKE_LIST_DAYS * 86_400_000), POKE_LIST_MAX);
       return { pokes: rows.map((x) => ({ id: x.id, circleId: x.circleId, name: firstName(x.name), at: new Date(x.at).toISOString(), reply: x.reply })) };
     },
+    // Zildeki bildirimi silme: yalnizca alan kisinin listesinden kalkar
+    async hidePoke(userId, id) {
+      if (!(await circles.hidePokes(userId, id))) throw NotFoundError('Bildirim bulunamadı.');
+    },
+    async hidePokes(userId) {
+      await circles.hidePokes(userId, null);
+    },
     seePokes: (userId) => circles.seePokes(userId),
 
     // "Yanindayim": kisi basina gunde bir kez; geri alinabilir
