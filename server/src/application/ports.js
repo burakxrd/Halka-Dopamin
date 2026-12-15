@@ -43,6 +43,7 @@
  *
  * @typedef {Object} ReminderRepository
  * @property {Function} list @property {Function} create @property {Function} update @property {Function} remove
+ * @property {Function} markSeen  Her gun tekrarlanan hatirlatma goruldu
  * @property {Function} claimDue  Bildirim vakti gelenleri alir ve bir sonraki asamaya gecirir
  *
  * @typedef {Object} GameRepository

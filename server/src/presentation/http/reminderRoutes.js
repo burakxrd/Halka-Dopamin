@@ -9,6 +9,10 @@ export const makeReminderRoutes = ({ reminders, limits }) => {
     await reminders.update(req.userId, req.params.id, req.body);
     res.json({ ok: true });
   });
+  r.post('/:id/seen', limits.reminderWrite, async (req, res) => {
+    await reminders.markSeen(req.userId, req.params.id, req.body);
+    res.json({ ok: true });
+  });
   r.delete('/:id', limits.reminderWrite, async (req, res) => {
     await reminders.remove(req.userId, req.params.id);
     res.json({ ok: true });

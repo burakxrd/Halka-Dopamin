@@ -114,7 +114,7 @@ export const makeProfileUseCases = ({ users, resets, emailCodeService, habits, c
       dayNotes: notes,
       cravings: cravingList,
       focusSessions: focusList,
-      reminders: reminderList.map(({ text, remindAt }) => ({ text, remindAt })),
+      reminders: reminderList.map(({ text, remindAt, daily }) => ({ text, remindAt, daily })),
     };
   },
 };

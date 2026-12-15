@@ -423,6 +423,9 @@ create table if not exists public.reminders (
 );
 create index if not exists reminders_notify_idx on public.reminders(next_notify_at) where next_notify_at is not null;
 alter table public.reminders enable row level security;
+-- Her gun ayni saatte tekrar: remind_at ilk gun olarak kalir, seen_at en son kapatilan hatirlatmanin ani
+alter table public.reminders add column if not exists daily boolean not null default false;
+alter table public.reminders add column if not exists seen_at timestamptz;
 
 -- Ortak projede uyelerin rolu. Eski circle_activity_tasks (kisisel gorevler) artik okunmaz, yeni kayit yazilmaz.
 create table if not exists public.circle_activity_roles (

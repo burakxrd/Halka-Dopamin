@@ -22,6 +22,17 @@ export function quickTimes(now = new Date()) {
 export const tomorrowSameTime = (now = new Date()) =>
   new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, now.getHours(), now.getMinutes()).toISOString();
 
+// Her gun tekrar: secilen saatin bugun ya da (gectiyse) yarin ilk gelisi. time: SS:dd
+export function nextDaily(time, now = new Date()) {
+  const [h, m] = time.split(':').map(Number);
+  const d = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m);
+  if (d <= now) d.setDate(d.getDate() + 1);
+  return d.toISOString();
+}
+
+// Listede ve pencerede: "Her gün 09:00" ya da tek seferlik zamani
+export const reminderText = (r) => (r.daily ? `Her gün ${toInput(new Date(r.remindAt)).slice(11)}` : whenText(r.remindAt));
+
 // "Bugün 18:00", "Yarın 09:00", "19 Aralık Cumartesi 09:00"
 export function whenText(iso, now = new Date()) {
   const d = new Date(iso);

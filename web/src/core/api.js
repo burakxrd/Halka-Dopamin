@@ -190,6 +190,7 @@ export const remindersApi = {
   list: () => request('/reminders'),
   create: (body) => post('/reminders', body),
   update: (id, body) => request(`/reminders/${id}`, { method: 'PATCH', body }),
+  seen: (id, remindAt) => post(`/reminders/${id}/seen`, { remindAt }), // her gun tekrarlanan: siradaki gune gecer
   remove: (id) => request(`/reminders/${id}`, { method: 'DELETE' }),
 };
 
