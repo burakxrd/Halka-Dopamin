@@ -11,6 +11,10 @@ import { registerServiceWorker } from './core/push.js';
 
 registerServiceWorker();
 
+// Android (Chrome ve uygulama icindeki WebView) ic ice cam efektini (backdrop-filter) kaydirirken
+// zamaninda cizemiyor, ekranda siyah alanlar kaliyor. Bu sinifla kaydirilan yuzeyler duz kart olur (theme.css).
+if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add('android');
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
