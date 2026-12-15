@@ -1,6 +1,6 @@
 import { CATEGORY_LIMIT, HABIT_LIMIT, HABIT_TOTAL_LIMIT, Habit, overallStreak } from '../../domain/Habit.js';
 import { Prefs } from '../../domain/Prefs.js';
-import { ConflictError, TooManyRequestsError, ValidationError } from '../../domain/errors.js';
+import { ConflictError, NotFoundError, TooManyRequestsError, ValidationError } from '../../domain/errors.js';
 import { addDays, daysInMonth, diffDays, isDay, todayIn, weekday } from '../../domain/dates.js';
 
 const EDITABLE_DAYS_BACK = 2; // "Unuttugun bir gunu 2 gun icinde duzeltebilirsin"
@@ -195,6 +195,11 @@ export const makeHabitUseCases = ({ habits, prefs, timezone }) => {
       const c = await habits.createCategory(userId, value, CATEGORY_LIMIT);
       if (!c) throw TooManyRequestsError(`En fazla ${CATEGORY_LIMIT} kategori oluşturabilirsin.`);
       return c;
+    },
+    // Icindeki aliskanliklar silinmez, kategorisiz kalir
+    async removeCategory(userId, id) {
+      if (!(await habits.removeCategory(userId, id))) throw NotFoundError('Kategori bulunamadı.');
+      await prefs.merge(userId, { categoriesSeeded: true }); // son kategori silinince varsayilanlar geri gelmesin
     },
 
     async list(userId) {

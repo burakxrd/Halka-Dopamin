@@ -74,6 +74,12 @@ export const makeHabitRepository = (pool, { timezone }) => {
         return rows[0];
       });
     },
+    // Aliskanliklarin category_id'si veritabaninda bosalir (on delete set null)
+    async removeCategory(userId, id) {
+      if (!okId(id)) return false;
+      const { rowCount } = await pool.query('delete from habit_categories where id = $1 and user_id = $2', [id, userId]);
+      return rowCount > 0;
+    },
     async categoryExists(userId, id) {
       if (!okId(id)) return false;
       const { rowCount } = await pool.query('select 1 from habit_categories where id = $1 and user_id = $2', [id, userId]);

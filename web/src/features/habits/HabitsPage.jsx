@@ -46,9 +46,37 @@ function Section({ title, list, editing, sel }) {
   );
 }
 
+// Duzenlemede gorunur: bos kategoriler de burada, yoksa silinecek yerleri olmaz
+function Categories({ list, habits, onRemove }) {
+  if (!list.length) return null;
+  return (
+    <>
+      <div className="section-label">KATEGORİLER</div>
+      <div className="list-card">
+        {list.map((c) => {
+          const n = habits.filter((h) => h.categoryId === c.id).length;
+          return (
+            <div key={c.id} className="list-row" style={{ cursor: 'default' }}>
+              <span style={{ flex: 1, minWidth: 0, padding: '8px 0', overflowWrap: 'anywhere' }}>
+                {c.name}
+                <span className="small" style={{ display: 'block' }}>{n ? `${n} alışkanlık` : 'Boş'}</span>
+              </span>
+              <button className="nav-btn" style={{ color: 'var(--red)', minHeight: 44 }} aria-label={`${c.name} kategorisini sil`} aria-haspopup="dialog" onClick={() => onRemove({ ...c, n })}>
+                Sil
+              </button>
+            </div>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
 // Tum aliskanliklar: yapmak / birakmak istediklerim
 export default function HabitsPage() {
   const [data, setData] = useState(null);
+  const [categories, setCategories] = useState([]);
+  const [removeCat, setRemoveCat] = useState(null); // silme onayi bekleyen kategori
   const [archivedCount, setArchivedCount] = useState(0);
   const [editing, setEditing] = useState(false);
   // Duzenlemede secilen aliskanliklar topluca arsivlenir ya da (onayla) kalici silinir
@@ -58,7 +86,13 @@ export default function HabitsPage() {
   const [toast, toastView] = useToast();
 
   const load = useCallback(() => {
-    habitApi.list().then((d) => setData(d.habits)).catch(() => setData([]));
+    habitApi
+      .list()
+      .then((d) => {
+        setData(d.habits);
+        setCategories(d.categories);
+      })
+      .catch(() => setData([]));
     habitApi.archived().then((a) => setArchivedCount(a.length)).catch(() => {});
   }, []);
   useEffect(load, [load]);
@@ -104,6 +138,20 @@ export default function HabitsPage() {
     }
   };
 
+  const removeCategory = async () => {
+    setBusy(true);
+    try {
+      await habitApi.removeCategory(removeCat.id);
+      toast(`“${removeCat.name}” kategorisi silindi`);
+    } catch (e) {
+      toast(e.message);
+    } finally {
+      setRemoveCat(null);
+      setBusy(false);
+      load();
+    }
+  };
+
   const list = data ?? [];
   const chosen = list.filter((h) => sel.has(h.id));
   return (
@@ -130,6 +178,7 @@ export default function HabitsPage() {
       {editing && list.length > 0 && <SelectAllRow sel={sel} allIds={list.map((h) => h.id)} />}
       <Section title="YAPMAK İSTEDİKLERİM" list={list.filter((h) => h.kind === 'build')} editing={editing} sel={sel} />
       <Section title="BIRAKMAK İSTEDİKLERİM" list={list.filter((h) => h.kind === 'quit')} editing={editing} sel={sel} />
+      {editing && <Categories list={categories} habits={list} onRemove={setRemoveCat} />}
 
       {list.length >= HABIT_LIMIT ? (
         <div className="card sub" style={{ fontSize: 15, marginTop: 6 }}>
@@ -164,6 +213,16 @@ export default function HabitsPage() {
       )}
       {confirmDelete && chosen.length > 0 && (
         <BulkDeleteSheet habits={chosen} busy={busy} onConfirm={() => removeSelected(chosen)} onClose={() => setConfirmDelete(false)} />
+      )}
+      {removeCat && (
+        <Sheet title={`“${removeCat.name}” kategorisi silinsin mi?`} action="Vazgeç" onClose={() => setRemoveCat(null)}>
+          <div className="sub">
+            {removeCat.n ? `İçindeki ${removeCat.n} alışkanlık ve geçmişi silinmez; Bugün’de “Diğer” altında görünür. ` : ''}Kategori geri getirilemez, istersen aynı adla yenisini açabilirsin.
+          </div>
+          <button className="btn" style={{ background: 'var(--red)', color: '#fff' }} disabled={busy} onClick={removeCategory}>
+            {busy ? 'Siliniyor…' : 'Kategoriyi Sil'}
+          </button>
+        </Sheet>
       )}
       {toastView}
     </Screen>

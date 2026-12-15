@@ -162,6 +162,13 @@ export function makeHabits() {
       if (!c) cats.push((c = { id: randomUUID(), userId, name }));
       return { id: c.id, name: c.name };
     },
+    async removeCategory(userId, id) {
+      const i = cats.findIndex((c) => c.userId === userId && c.id === id);
+      if (i < 0) return false;
+      cats.splice(i, 1);
+      for (const h of habits) if (h.categoryId === id) h.categoryId = null; // on delete set null
+      return true;
+    },
     async categoryExists(userId, id) {
       return cats.some((c) => c.userId === userId && c.id === id);
     },

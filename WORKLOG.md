@@ -25,6 +25,10 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-15 Salı
 
+**Yiğit — Kategori silme**
+- Alışkanlık kategorileri artık silinebiliyor: Alışkanlıklar ekranında "Düzenle"ye dokununca altta listeleniyor.
+- Kategori silinince içindeki alışkanlıklar ve geçmişleri kalıyor, "Diğer" altında görünüyor.
+
 **Yiğit — Her gün tekrarlayan hatırlatıcı**
 - Hatırlatıcıya "Her gün tekrarla" seçeneği geldi: saat seçilir, sen silene kadar her gün o saatte hatırlatır.
 - Her gün tekrarlayanda telefona günde tek bildirim gider (bir gün ve bir saat öncesi bildirimi yok).

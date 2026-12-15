@@ -60,6 +60,7 @@ export const habitApi = {
   removeMany: (ids) => post('/habits/bulk-delete', { ids }),
   categories: () => request('/categories'),
   createCategory: (name) => post('/categories', { name }),
+  removeCategory: (id) => request(`/categories/${id}`, { method: 'DELETE' }),
 };
 
 export const dayApi = {

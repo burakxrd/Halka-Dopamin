@@ -86,6 +86,7 @@ create table if not exists public.habits (
   created_at    timestamptz not null default now()
 );
 create index if not exists habits_user_idx on public.habits(user_id);
+create index if not exists habits_category_idx on public.habits(category_id); -- kategori silinince aliskanliklari bulmak icin
 
 create table if not exists public.habit_logs (
   habit_id   uuid not null references public.habits(id) on delete cascade,
