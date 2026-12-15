@@ -670,6 +670,8 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .reminder-list { display: flex; flex-direction: column; gap: 8px; max-height: 272px; overflow-y: auto; border-radius: 12px; } /* ~3 hatirlatici; fazlasi icinde kayar */
 .reminder-row { flex-shrink: 0; }
 .reminder-card > .reminder-btn { flex: none; }
+.report-filter { display: flex; flex-direction: column; gap: 10px; }
+.report-filter-dates { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .time-select { display: inline-flex; align-items: center; gap: 4px; flex: none; }
 .time-select .time-input { height: 44px; font-variant-numeric: tabular-nums; }
 .reminder-when { width: 100%; min-width: 0; -webkit-appearance: none; appearance: none; }

@@ -38,6 +38,7 @@ export const makeCircleRoutes = ({ circle, activities, limit, limits }) => {
   r.post('/activities/:id/todos/:tid/remind', limits.remind, async (req, res) => res.json(await act.remind(req.userId, req.params.id, req.params.tid)));
   r.put('/activities/:id/todos/:tid', limits.circleWrite, async (req, res) => ok(res, await act.editTodo(req.userId, req.params.id, req.params.tid, req.body)));
   r.delete('/activities/:id/todos/:tid', limits.circleWrite, async (req, res) => ok(res, await act.removeTodo(req.userId, req.params.id, req.params.tid)));
+  r.get('/activities/:id/reports', async (req, res) => res.json(await act.findReports(req.userId, req.params.id, req.query)));
   r.post('/activities/:id/reports', limits.reportCreate, async (req, res) => res.status(201).json(await act.report(req.userId, req.params.id, req.body)));
   r.patch('/activities/:id/reports/:rid', limits.reportCreate, async (req, res) => ok(res, await act.editReport(req.userId, req.params.id, req.params.rid, req.body)));
   r.delete('/activities/:id/reports/:rid', limits.circleWrite, async (req, res) => ok(res, await act.removeReport(req.userId, req.params.id, req.params.rid)));

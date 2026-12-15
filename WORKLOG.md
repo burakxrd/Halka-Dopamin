@@ -25,6 +25,11 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-15 Salı
 
+**Burak — Yapılanlarda süzgeç ve zaman damgası**
+- Projedeki Yapılanlar listesine "Süz" düğmesi geldi: kişiye göre, yazılan metne göre ve tarih aralığına göre aranabiliyor. Arama yalnızca son kayıtlarda değil, projenin bütün geçmişinde yapılıyor.
+- Her kaydın altında artık tarih ve saat yazıyor ("Bugün 14:32", "12.12.2026 18:40"). Eski kayıtlarda da görünüyor.
+- Tarih ve saat seçicileri her cihazda gg.aa.yyyy ve 24 saat biçiminde.
+
 **Burak — Yapılacakları düzenleme**
 - Proje sayfasındaki Yapılacaklar listesinde maddenin yanında "Düzenle" düğmesi var; yazılan fikir silmeden düzeltilebiliyor.
 - Düzenleme silmeyle aynı kurala bağlı: maddeyi ekleyen ya da projeyi yöneten düzenleyebiliyor, proje sürerken.

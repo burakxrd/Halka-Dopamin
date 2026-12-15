@@ -26,6 +26,7 @@ function makeActivities() {
   let n = 0;
   return {
     acts,
+    _reports: reports, // testler gecmis bir gun verebilsin
     allReports: reports,
     list: async (circleIds) => acts.filter((a) => [].concat(circleIds).includes(a.circleId)).map((a) => ({ ...a })),
     get: async (id) => {
@@ -64,16 +65,21 @@ function makeActivities() {
       if (role) roles.push({ activityId: id, userId, role });
       return true;
     },
-    reports: async (id, { users = null } = {}) =>
+    // Gercek sorgu gibi: yeniden eskiye, kisi / metin / gun araligi / sayfa (before) suzgecleri, limit
+    reports: async (id, { users = null, q = null, from = null, to = null, before = null, limit = 50 } = {}) =>
       reports
         .filter((r) => r.activityId === id && (!users || users.includes(r.userId)))
+        .filter((r) => !q || [r.note, r.todoText].some((x) => x?.toLocaleLowerCase('tr').includes(q.toLocaleLowerCase('tr'))))
+        .filter((r) => (!from || r.day >= from) && (!to || r.day <= to) && (!before || r.createdAt < new Date(before)))
+        .sort((x, y) => y.createdAt - x.createdAt)
+        .slice(0, limit)
         .map((r) => ({ ...r, name: r.userId })),
     // Odev teslimi: madde listede kalir; ayni ogrenci ayni odevi bir kez teslim eder
     submit: async (id, userId, todoId, r) => {
       if (!todos.some((t) => t.id === todoId && t.activityId === id)) return { result: 'missing' };
       if (reports.some((x) => x.todoId === todoId && x.userId === userId)) return { result: 'duplicate' };
       const rid = `r${++n}`;
-      reports.push({ id: rid, activityId: id, userId, todoId, ...r });
+      reports.push({ id: rid, activityId: id, userId, todoId, ...r, createdAt: new Date(Date.UTC(2026, 0, 1, 0, 0, n)) });
       return { result: 'ok', id: rid };
     },
     submissions: async (id) => reports.filter((r) => r.activityId === id && r.todoId).map((r) => ({ todoId: r.todoId, userId: r.userId, day: r.day })),
@@ -92,7 +98,7 @@ function makeActivities() {
         todoText = todos.splice(i, 1)[0].text;
       }
       const rid = `r${++n}`;
-      reports.push({ id: rid, activityId: id, userId, ...r, todoText });
+      reports.push({ id: rid, activityId: id, userId, ...r, todoText, createdAt: new Date(Date.UTC(2026, 0, 1, 0, 0, n)) });
       return { id: rid, todoText };
     },
     getReport: async (rid) => reports.find((r) => r.id === rid) ?? null,
@@ -215,6 +221,44 @@ test('ortak proje: profil fotografinin ozeti gorevlerde, sahibinin kimligi payla
   assert.equal(d.tasks.some((t) => t.id === d.reports[0].userId), false);
 });
 
+test('yapilanlar: kisi, metin ve tarihle suzulur; her kayitta zaman damgasi var', async () => {
+  const { uc, activities } = workspace();
+  const { id } = await uc.create('a', { title: 'Geri dönüşüm haritası', description: DESC });
+  const { id: tid } = await uc.addTodo('a', id, { text: 'Afiş tasarla' });
+  await uc.report('b', id, { note: 'Adresleri topladım' });
+  await uc.report('c', id, { note: 'Haritayı çizdim' });
+  await uc.report('b', id, { note: 'Renkli', todoId: tid }); // alinti metninde de aranir
+  const old = activities._reports.find((r) => r.note === 'Adresleri topladım');
+  old.day = '2026-01-05'; // gecmis bir gun
+
+  const all = await uc.findReports('a', id, {});
+  assert.equal(all.reports.length, 3);
+  assert.equal(all.more, false);
+  assert.ok(all.reports.every((r) => r.createdAt)); // saat ve tarih gosterilebilsin
+  assert.deepEqual((await uc.findReports('a', id, { user: 'b' })).reports.map((r) => r.note), ['Renkli', 'Adresleri topladım']);
+  assert.deepEqual((await uc.findReports('a', id, { q: '  HARİTA ' })).reports.map((r) => r.note), ['Haritayı çizdim']);
+  assert.deepEqual((await uc.findReports('a', id, { q: 'afiş' })).reports.map((r) => r.quote), ['Afiş tasarla']);
+  assert.deepEqual((await uc.findReports('a', id, { from: '2026-01-01', to: '2026-01-31' })).reports.map((r) => r.note), ['Adresleri topladım']);
+  assert.equal((await uc.findReports('a', id, { user: 'b', q: 'harita' })).reports.length, 0);
+  assert.deepEqual(await uc.findReports('a', id, { user: 'x' }), { reports: [], more: false }); // baska grubun uyesi
+  assert.deepEqual(await uc.findReports('a', id, { q: '100%_' }), { reports: [], more: false });
+
+  // Sayfa: limit dolunca more true, before ile devam edilir
+  const p1 = await uc.findReports('a', id, { limit: 2 });
+  assert.equal(p1.reports.length, 2);
+  assert.equal(p1.more, true);
+  const p2 = await uc.findReports('a', id, { limit: 2, before: p1.reports[1].createdAt });
+  assert.equal(p2.reports.length, 1);
+  assert.equal(p2.more, false);
+
+  // Gecersiz suzgec reddedilir, grup disindan erisilemez
+  await assert.rejects(uc.findReports('a', id, { from: '2026-02-01', to: '2026-01-01' }), bad);
+  await assert.rejects(uc.findReports('a', id, { from: 'dün' }), bad);
+  await assert.rejects(uc.findReports('a', id, { q: 'x'.repeat(61) }), bad);
+  await assert.rejects(uc.findReports('a', id, { before: 'yok' }), bad);
+  await assert.rejects(uc.findReports('x', id, {}));
+});
+
 test('yapilacaklar: herkes ekler; yapilan madde listeden cikip yapilanlara gecer', async () => {
   const { uc } = workspace();
   const { id } = await uc.create('a', { title: 'Geri dönüşüm haritası', description: DESC });
@@ -273,12 +317,12 @@ test('yapilacaklar: biten is paylasimda alinti olur, not istege baglidir', async
   const { id: r3 } = await uc.report('b', id, { note: 'Serbest paylaşım' });
   await flush();
   const view = async () => (await uc.get('a', id)).reports.map((r) => [r.quote, r.note]);
-  assert.deepEqual(await view(), [['Afiş tasarla', 'Sorun çözüldü'], ['Adresleri topla', null], [null, 'Serbest paylaşım']]);
+  assert.deepEqual(await view(), [[null, 'Serbest paylaşım'], ['Adresleri topla', null], ['Afiş tasarla', 'Sorun çözüldü']]); // yeniden eskiye
   assert.deepEqual(new Set(sent.filter((x) => x.to === 'a').map((x) => x.body)), new Set(['Geri dönüşüm haritası']));
 
   // Duzenlemede alinti durur, notu silinebilir; alintisiz paylasimin notu silinemez
   await uc.editReport('b', id, r1, { note: '' });
-  assert.deepEqual((await view())[0], ['Afiş tasarla', null]);
+  assert.deepEqual((await view())[2], ['Afiş tasarla', null]);
   await assert.rejects(uc.editReport('b', id, r3, { note: '' }), bad);
   await assert.rejects(uc.report('b', id, { note: '' }), bad);
 });

@@ -70,6 +70,25 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
     return { s, a, r };
   };
 
+  // Paylasimlarin istemciye giden hali (get ve findReports ayni bicimi dondurur). createdAt: saat ve tarih damgasi.
+  const reportViews = async (s, userId, reports, names) => {
+    const files = reportFiles && reports.length ? await reportFiles.forReports(reports.map((r) => r.id)) : [];
+    return reports.map((r) => ({
+      id: r.id,
+      userId: r.userId,
+      name: names.get(r.userId) ?? firstName(r.name),
+      me: r.userId === userId,
+      day: r.day,
+      quote: r.todoText ?? null, // yapilacaklardan bitirilen isin metni
+      note: r.note,
+      hasPhoto: Boolean(r.hasPhoto ?? r.photo), // fotograf ayri yuklenir (sayfa hizli acilsin)
+      createdAt: r.createdAt ? new Date(r.createdAt).toISOString() : null,
+      editedAt: r.editedAt ? new Date(r.editedAt).toISOString() : null, // istemci fotografi buna gore yeniler
+      files: files.filter((f) => f.reportId === r.id).map((f) => ({ id: f.id, name: f.name, size: f.size, mime: f.mime })),
+      ...(s.isClass && { todoId: r.todoId ?? null }),
+    }));
+  };
+
   const membersOf = (s) => (s.isClass ? classes.members(s.circleId) : circles.members(s.circleId));
   const isTeacher = (s) => s.isClass && s.role === 'teacher';
   const isStudent = (s) => s.isClass && s.role === 'student';
@@ -231,7 +250,6 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
       const reminded = isTeacher(s) ? await activities.remindedOn(a.id, today()) : [];
       // Teslim gunu gectikten sonra yapilan teslim gec sayilir (gun, sunucunun "bugun"uyle yazilir)
       const late = (t, x) => Boolean(t.dueOn && x.day && x.day > t.dueOn);
-      const files = reportFiles && reports.length ? await reportFiles.forReports(reports.map((r) => r.id)) : [];
       const names = new Map(members.map((p) => [p.userId, firstName(p.name)]));
       const manages = canManage(s, a, userId, members);
       const visible = hidden ? members.filter((p) => p.role === 'teacher' || p.userId === userId) : members;
@@ -282,21 +300,26 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
             remindedToday: reminded.includes(t.id), // bugun hatirlatildiysa dugme kapali
           }),
         })),
-        reports: reports.map((r) => ({
-          id: r.id,
-          userId: r.userId,
-          name: names.get(r.userId) ?? firstName(r.name),
-          me: r.userId === userId,
-          day: r.day,
-          quote: r.todoText ?? null, // yapilacaklardan bitirilen isin metni
-          note: r.note,
-          hasPhoto: Boolean(r.hasPhoto ?? r.photo), // fotograf ayri yuklenir (sayfa hizli acilsin)
-          createdAt: r.createdAt,
-          editedAt: r.editedAt ? new Date(r.editedAt).toISOString() : null, // istemci fotografi buna gore yeniler
-          files: files.filter((f) => f.reportId === r.id).map((f) => ({ id: f.id, name: f.name, size: f.size, mime: f.mime })),
-          ...(s.isClass && { todoId: r.todoId ?? null }),
-        })),
+        reports: await reportViews(s, userId, reports, names),
       };
+    },
+
+    // Yapilanlarda arama: kisi, metin (not ya da bitirilen isin metni), gun araligi; 50'serlik sayfalar.
+    // Gizli sinifta ogrenci yine yalnizca kendi ve ogretmenlerin paylasimlarini bulur.
+    async findReports(userId, id, input = {}) {
+      const f = Activity.validateReportFilter(input);
+      const { s, a } = await load(userId, id);
+      const members = await membersOf(s);
+      const group = s.isClass ? await classes.get(s.circleId) : null;
+      const hidden = isStudent(s) && !group?.shareReports;
+      let users = hidden ? [userId, ...members.filter((p) => p.role === 'teacher').map((p) => p.userId)] : null;
+      // Kisi grubun uyesi degilse (ya da gecersiz kimlikse) sorguya gitmeden bos doner
+      if (f.user && !members.some((p) => p.userId === f.user)) return { reports: [], more: false };
+      if (f.user) users = users ? users.filter((u) => u === f.user) : [f.user];
+      if (users && !users.length) return { reports: [], more: false };
+      const rows = await activities.reports(a.id, { users, q: f.q, from: f.from, to: f.to, before: f.before, limit: f.limit + 1 });
+      const names = new Map(members.map((p) => [p.userId, firstName(p.name)]));
+      return { reports: await reportViews(s, userId, rows.slice(0, f.limit), names), more: rows.length > f.limit };
     },
 
     // Arkadas grubunda konu, tanim ve bitis tarihini herkes duzenler; durumu (bitir / yeniden ac) yalnizca yoneten
