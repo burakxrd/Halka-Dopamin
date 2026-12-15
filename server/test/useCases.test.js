@@ -6,6 +6,7 @@ import { makeRequestPasswordReset, makeResetPassword } from '../src/application/
 import { makeHabitUseCases } from '../src/application/habits/habitUseCases.js';
 import { makeProfileUseCases } from '../src/application/profile/profileUseCases.js';
 import { DomainError } from '../src/domain/errors.js';
+import { HABIT_TOTAL_LIMIT } from '../src/domain/Habit.js';
 import { addDays, todayIn } from '../src/domain/dates.js';
 import { TZ, fakeHasher, fakeTokens, makeEmailCodes, makeHabits, makeMailer, makePrefs, makeResets, makeUsers, signIn, withTwoFactor } from './fakes.js';
 
@@ -113,6 +114,34 @@ test('aliskanliklar: baskasinin kategorisine eklenemez, arsiv ve silme', async (
   await uc.remove(user, id);
   await assert.rejects(uc.remove(user, id), code('VALIDATION'));
   await assert.rejects(uc.remove('u2', id), code('VALIDATION'));
+});
+
+test('aliskanliklar: toplu silme yalnizca kullanicinin kendi aliskanliklarini siler', async () => {
+  const { uc, user } = habitSetup();
+  const a = await uc.create(user, { name: 'Su' });
+  const b = await uc.create(user, { name: 'Esneme' });
+  await uc.archive(user, b.id);
+  const theirs = await uc.create('u2', { name: 'Kitap' });
+
+  // Baskasinin kimligi listede olsa da ona dokunulmaz; tekrarlanan kimlik bir kez sayilir
+  const r = await uc.removeMany(user, { ids: [a.id, b.id, b.id, theirs.id] });
+  assert.equal(r.removed, 2);
+  assert.equal((await uc.list(user)).habits.length, 0);
+  assert.equal((await uc.archived(user)).length, 0);
+  assert.equal((await uc.list('u2')).habits.length, 1);
+
+  // Ayni istek tekrar gelirse hata vermez, hicbir sey silinmez
+  assert.equal((await uc.removeMany(user, { ids: [a.id, b.id] })).removed, 0);
+});
+
+test('aliskanliklar: toplu silme listesi bos ya da sinirin ustundeyse reddedilir', async () => {
+  const { uc, user } = habitSetup();
+  await assert.rejects(uc.removeMany(user, {}), code('VALIDATION'));
+  await assert.rejects(uc.removeMany(user, { ids: [] }), code('VALIDATION'));
+  await assert.rejects(uc.removeMany(user, { ids: [1, 2] }), code('VALIDATION'));
+  const ids = (n) => Array.from({ length: n }, (_, i) => `00000000-0000-0000-0000-${String(i).padStart(12, '0')}`);
+  assert.equal((await uc.removeMany(user, { ids: ids(HABIT_TOTAL_LIMIT) })).removed, 0); // N: kabul
+  await assert.rejects(uc.removeMany(user, { ids: ids(HABIT_TOTAL_LIMIT + 1) }), code('VALIDATION')); // N+1: red
 });
 
 test('aliskanliklar: toplu ekleme kategoriyi adla olusturur', async () => {

@@ -349,6 +349,10 @@ a:active, button:active:not(:disabled) { transform: scale(0.96); opacity: 0.85; 
 
 /* ---- Liste, arsiv, detay, kutuphane ---- */
 .minus-btn { width: 24px; height: 24px; border-radius: 50%; border: 0; background: var(--red); color: #fff; font-size: 18px; line-height: 1; flex: none; }
+/* Toplu secim: liste uzasa da islem dugmeleri ekranin altinda kalir */
+.select-bar { position: sticky; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 5; display: flex; gap: 10px; padding: 10px; border-radius: 16px; background: var(--card); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25); }
+.select-bar .btn { flex: 1; }
+.select-bar .btn:disabled { opacity: 0.45; }
 .archive-item { flex: 1; min-width: 0; display: flex; align-items: center; gap: 14px; border: 0; background: transparent; color: var(--text); font-size: 17px; text-align: left; padding: 8px 0; }
 .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; }
 .cal-head { font-size: 12px; color: var(--sub2); font-weight: 600; }

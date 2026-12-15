@@ -14,6 +14,7 @@ export const makeHabitRoutes = ({ habits, limits }) => {
   r.get('/habits/archived', async (req, res) => res.json(await habits.archived(req.userId)));
   r.post('/habits', limits.habitWrite, async (req, res) => res.status(201).json(await habits.create(req.userId, req.body)));
   r.post('/habits/bulk', limits.habitWrite, async (req, res) => res.status(201).json(await habits.createMany(req.userId, req.body)));
+  r.post('/habits/bulk-delete', limits.habitWrite, async (req, res) => res.json(await habits.removeMany(req.userId, req.body)));
   r.get('/habits/:id', async (req, res) => res.json(await habits.detail(req.userId, req.params.id, req.query.month)));
   r.put('/habits/:id', limits.habitWrite, async (req, res) => ok(res, await habits.update(req.userId, req.params.id, req.body)));
   r.post('/habits/:id/archive', limits.habitWrite, async (req, res) => ok(res, await habits.archive(req.userId, req.params.id)));
