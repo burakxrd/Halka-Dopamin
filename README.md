@@ -58,7 +58,7 @@ npm run install:all && npm run build && npm start
   - `true` kullanma: en soldaki, istemcinin yazdığı adrese güvenir.
   - Vekilden gelen istek yerel bir IP ile görünürse sunucu loglara `UYARI: vekilden gelen istegin IP'si ...` yazar.
 - `SMTP_*`: boşsa geliştirmede şifre sıfırlama bağlantısı ve onay kodları sunucu konsoluna yazılır. Canlıda (`NODE_ENV=production`) yazılmaz, e-posta hiç gitmez; canlıda SMTP gerekir.
-- Veritabanı sertifikası: Supabase > Project Settings > Database > SSL Configuration > **Download certificate** ile indirilen dosya `server/src/infrastructure/db/supabase-ca.crt` adıyla konunca (herkese açık bir sertifika, gizli değil) bağlantının sertifikası doğrulanır. Dosya yoksa bağlantı şifreli ama doğrulanmaz, açılışta uyarı çıkar. Dosyayı eklemeden önce yerelde `npm run dev:server` ile `/api/health?db=1` cevabının `"db":true` olduğunu dene. `.env`'de `DB_SSL_CA` ile de verilebilir (dosya yolu ya da sertifikanın kendisi).
+- Veritabanı sertifikası: `server/src/infrastructure/db/supabase-ca.crt` (Supabase Root 2021 CA, 2031'e kadar geçerli; herkese açık, gizli değil) repoda; bağlantının sertifikası ve sunucu adı doğrulanır. Yenisi gerekirse Supabase > sol menü **Database** > **Settings** > SSL Configuration > **Download certificate**. Dosya yoksa bağlantı şifreli ama doğrulanmaz, açılışta uyarı çıkar. Dosyayı eklemeden önce yerelde `npm run dev:server` ile `/api/health?db=1` cevabının `"db":true` olduğunu dene. `.env`'de `DB_SSL_CA` ile de verilebilir (dosya yolu ya da sertifikanın kendisi).
 
 ### Docker ve otomatik güncelleme
 

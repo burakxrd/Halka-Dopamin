@@ -25,6 +25,10 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-15 Salı
 
+**Burak — Veritabanı bağlantısında sertifika doğrulaması**
+- Sunucu artık veritabanına bağlanırken karşısındakinin gerçekten Supabase olduğunu sertifikayla doğruluyor. Önceden bağlantı şifreliydi ama karşı taraf kontrol edilmiyordu; araya giren biri kendini veritabanı gibi gösterebilirdi.
+- Kullanıcının göreceği bir değişiklik yok.
+
 **Burak — Kayıtta e-posta doğrulaması**
 - Hesap oluştururken artık e-postaya 6 haneli kod gidiyor; hesap ancak kod girilince açılıyor. Başkasının e-postasıyla hesap açıp kullanmak artık mümkün değil.
 - Kayıt ekranı artık "bu e-posta ile zaten hesap var" demiyor: kayıtlı adreste de aynı "kod gönderdik" ekranı çıkıyor, cevap aynı sürede geliyor. Böylece bir adresin Halka'da hesabı olup olmadığı kayıt ekranından öğrenilemiyor.
