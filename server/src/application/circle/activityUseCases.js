@@ -286,7 +286,8 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
           text: t.text,
           name: names.get(t.userId) ?? null,
           me: t.userId === userId,
-          canRemove: s.isClass ? manages : manages || t.userId === userId,
+          canRemove: s.isClass ? manages : true, // arkadas grubunda herkes siler
+          canEdit: s.isClass ? manages : manages || t.userId === userId,
           // Isi ustlenen; gruptan ayrildiysa is bosta sayilir. Sinifta odev herkese verilir, ustlenen olmaz.
           assignee: !s.isClass && names.has(t.assigneeId) ? { id: t.assigneeId, name: names.get(t.assigneeId), me: t.assigneeId === userId } : null,
           ...(s.isClass && { dueOn: t.dueOn ?? null }),
@@ -399,19 +400,16 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
       return { id: tid };
     },
 
-    // Maddeyi ekleyen ya da projeyi yoneten siler (sinifta ogretmen)
+    // Arkadas grubunda maddeyi kim eklemis olursa olsun gruptaki herkes siler (sinifta ogretmen)
     async removeTodo(userId, id, todoId) {
       const { s, a } = await load(userId, id);
       teacherOnly(s);
       const t = await activities.getTodo(todoId);
       if (!t || t.activityId !== a.id) throw NotFoundError('Bu madde listede yok.');
-      if (!s.isClass && t.userId !== userId && !canManage(s, a, userId, await circles.members(s.circleId))) {
-        throw ValidationError('Bunu yalnızca ekleyen ya da projeyi açan kişi silebilir.');
-      }
       await activities.removeTodo(t.id);
     },
 
-    // Maddenin metnini duzeltir: silme ile ayni kural (ekleyen ya da projeyi yoneten; sinifta ogretmen).
+    // Maddenin metnini duzeltir: ekleyen ya da projeyi yoneten (sinifta ogretmen).
     // Yapilip listeden cikan madde artik yok sayilir (404).
     async editTodo(userId, id, todoId, input = {}) {
       const { s, a } = await load(userId, id);

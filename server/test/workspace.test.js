@@ -264,9 +264,10 @@ test('yapilacaklar: herkes ekler; yapilan madde listeden cikip yapilanlara gecer
   const { id } = await uc.create('a', { title: 'Geri dönüşüm haritası', description: DESC });
   const { id: tid } = await uc.addTodo('b', id, { text: '  Afiş   tasarla ' });
   const todo = (await uc.get('a', id)).todos[0];
-  assert.deepEqual(todo, { id: tid, text: 'Afiş tasarla', name: 'Burak', me: false, canRemove: true, assignee: null }); // a projeyi yonetir
+  assert.deepEqual(todo, { id: tid, text: 'Afiş tasarla', name: 'Burak', me: false, canRemove: true, canEdit: true, assignee: null }); // a projeyi yonetir
   assert.equal((await uc.get('b', id)).todos[0].me, true);
-  assert.equal((await uc.get('c', id)).todos[0].canRemove, false);
+  const seenByC = (await uc.get('c', id)).todos[0]; // ne ekledi ne yonetiyor: siler ama metnini degistiremez
+  assert.deepEqual([seenByC.canRemove, seenByC.canEdit], [true, false]);
 
   await uc.report('c', id, { note: 'Afiş tasarla', todoId: tid }); // ekleyen degil, baskasi da yapabilir
   const d = await uc.get('a', id);
@@ -338,7 +339,7 @@ test('yapilacaklar: metin ve acik madde siniri', async () => {
   await assert.rejects(uc.addTodo('c', id, { text: 'Bir fazla' }), code('TOO_MANY'));
 });
 
-test('yapilacaklar: baska grup dokunamaz, yalnizca ekleyen ya da yoneten siler, biten projeye eklenmez', async () => {
+test('yapilacaklar: baska grup dokunamaz, gruptaki herkes siler, biten projeye eklenmez', async () => {
   const { uc } = workspace();
   const { id } = await uc.create('a', { title: 'Geri dönüşüm haritası', description: DESC });
   const { id: other } = await uc.create('a', { title: 'Başka proje', description: DESC });
@@ -346,11 +347,11 @@ test('yapilacaklar: baska grup dokunamaz, yalnizca ekleyen ya da yoneten siler, 
   const { id: t2 } = await uc.addTodo('b', id, { text: 'Yer bul' });
   await assert.rejects(uc.addTodo('x', id, { text: 'Sızma' }), code('NOT_FOUND'));
   await assert.rejects(uc.removeTodo('x', id, t1), code('NOT_FOUND'));
-  await assert.rejects(uc.removeTodo('c', id, t1), bad);
   await assert.rejects(uc.removeTodo('b', other, t1), code('NOT_FOUND')); // madde bu projenin degil
   await assert.rejects(uc.report('b', other, { note: 'Tamam', todoId: t1 }), code('NOT_FOUND'));
-  await uc.removeTodo('b', id, t1);
-  await uc.removeTodo('a', id, t2);
+  await uc.removeTodo('c', id, t1); // ne ekledi ne yonetiyor
+  await assert.rejects(uc.removeTodo('b', id, t1), code('NOT_FOUND')); // ayni anda ikinci silme
+  await uc.removeTodo('b', id, t2);
   assert.deepEqual((await uc.get('a', id)).todos, []);
   await uc.update('a', id, { status: 'done' });
   await assert.rejects(uc.addTodo('a', id, { text: 'Geç kaldı' }), bad);
