@@ -19,7 +19,6 @@ Numaralar 2026-12-07 kod taramasından (4 ajan, sayfa sayfa). Küçük numara da
 - [ ] **Yiğit:** **#12** "Bugün" cihaz saatinden hesaplanıyor: 21 günlük program (`programData`, `ProgramPage`), proje tarihleri (`activityMeta`, `Workspace`), Gelişim yıl başlığı, hatırlatıcı, `TodayPage` ilk gün ipucu, `HabitDetailPage` ay etiketi. Sunucunun `today` değerini kullan (gerekirse backend'den iste).
 - [ ] **Kaan:** **#13** Sessizce yutulan hatalar: alışkanlık silme (`HabitDetailPage`, başarısız olsa da sayfa kapanıyor), kriz notu ve kaydı (`CravingPage`), profil özeti (`ProfilePage`; Apple hesabına şifre soruluyor), `ChainPage`, `ProgressPage`, `HabitsPage`, `ArchivePage`, `StreakBrokenPage`, kategori penceresi, `WidgetPage`, `FocusPage`. Hata mesajı ve "tekrar dene" göster.
 - [ ] **Yiğit:** **#16** Oyun ekranı oyun silinmiş ya da yüklenemiyorsa bile 3 saniyede bir sormaya devam ediyor. 4xx'te dur ve "oyun bitti" göster; sıra sende değilken aralığı uzat.
-- [ ] **Kaan:** **#21** Proje sayfası açılınca 50 paylaşımın tüm fotoğrafları birden iniyor (~25 MB). Fotoğraf göründüğünde ya da dokununca insin; 10–20 paylaşım göster, "daha fazla" ekle.
 - [ ] **Kaan:** **#24** Yoklamalar CLAUDE.md'ye uymuyor: `TabsLayout` ve Arkadaşlar 30 sn, proje sayfası 20 sn. 60 sn'ye çıkar ve her `usePoll`'un yanına maliyetini yaz.
 - [ ] **Yiğit:** Mobilde "Uygulamayı indir" bandı. Tarifi aşağıda (1).
 - [ ] **Yiğit:** Dürtme bildirimi büyük ölçüde yapıldı (service worker, abonelik, gönderim). Tarifteki (2) adımlarla karşılaştır, eksik kalanı tamamla ya da bu satırı sil.
