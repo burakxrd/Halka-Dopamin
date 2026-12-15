@@ -23,6 +23,12 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ---
 
+## 2026-12-16 Çarşamba
+
+**Yiğit — Bugün ekranında her grup ayrı kutu**
+- Bütün arkadaş gruplarını tek kutuda toplayan "Arkadaşlar" kutusu kalktı. Yerine her grubun kendi kutusu geliyor; kutuyu eklemiş olanlarda kendiliğinden değişiyor.
+- "Ekle" listesinde de artık yalnızca gruplar tek tek görünüyor.
+
 ## 2026-12-15 Salı
 
 **Yiğit — Bugün ekranında uzun kutular alçaldı**

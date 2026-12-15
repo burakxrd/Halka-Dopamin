@@ -65,8 +65,9 @@ const CIRCLE_NOTIFS = ['notifPoke', 'notifProject', 'notifAssigned', 'notifSubmi
 // Bugun ekranina eklenebilen bloklar
 // Kimlikler web/src/features/tabs/todayLayout.jsx'teki WIDGETS ile ayni olmali (kaldirilanlar haric)
 export const TODAY_WIDGETS = [
-  'ring', 'habits', 'craving', 'evening', 'focus', 'program', 'friends', 'reminder',
+  'ring', 'habits', 'craving', 'evening', 'focus', 'program', 'reminder',
   'streak', 'next', 'heatmap',
+  'friends', // kutu degil: arkadas gruplarinin duzendeki yeri, ekranda her grubun kendi kutusu olur
   'breath', 'quote', 'projects', // kaldirildi; kayitli duzenlerde ve eski surumlerde durdugu icin kabul edilir
 ];
 // Ortak projeler ve gruplar tek tek eklenir: project:<proje kimligi>, group:<grup kimligi>.

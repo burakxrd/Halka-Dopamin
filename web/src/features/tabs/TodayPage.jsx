@@ -4,6 +4,7 @@ import { activityApi, circleApi, classApi, dayApi, focusTestApi, habitApi } from
 import { wordsFor } from '../classes/groupTypes.js';
 import { ClassTile, FriendTile } from '../friends/GroupTiles.jsx';
 import { useQuery } from '../../core/useQuery.js';
+import { NEWS_EVENT } from '../../core/events.js';
 import { play } from '../../core/sound.js';
 import { usePrefs } from '../../core/PrefsContext.jsx';
 import { useAuth } from '../../core/AuthContext.jsx';
@@ -13,10 +14,9 @@ import { ICONS, isCounter, isShield, isSuccess, stepOf, todaySubtitle, unitOf } 
 import { PROGRAM_DAYS, programState } from '../calm/programData.js';
 import NewsSheet from './NewsSheet.jsx';
 import { DayStrip, TodayHead } from './TodayHead.jsx';
-import { AddSheet, DEFAULT_LAYOUT, EditControls, TodayGrid, WIDGETS, move, resizable, groupIdOf, groupWidget, projectIdOf, projectWidget, sizeOf, widgetOf, widgetOn } from './todayLayout.jsx';
+import { AddSheet, DEFAULT_LAYOUT, EditControls, GROUPS_SLOT, TodayGrid, WIDGETS, move, resizable, groupIdOf, groupWidget, projectIdOf, projectWidget, sizeOf, toSaved, widgetOf, widgetOn, withGroups } from './todayLayout.jsx';
 import {
   CravingBlock,
-  FriendsBlock,
   HeatmapBlock,
   NextBlock,
   ProjectBlock,
@@ -380,9 +380,14 @@ export default function TodayPage() {
   // Eklenebilecek ve eklenmis ortak projeler (Arkadaslar modulu kapaliysa istek gitmez)
   const friendsOn = p.modFriends !== false;
   const { data: projectData, error: projectError } = useQuery(friendsOn ? 'activities' : 'activities:off', () => (friendsOn ? activityApi.list() : Promise.resolve({ activities: [] })));
-  // Eklenebilecek ve eklenmis gruplar; arkadas gruplari istegi Cember kutusuyla ortaktir
-  const { data: circleData, error: circleError } = useQuery(friendsOn ? 'groups' : 'groups:off', () => (friendsOn ? circleApi.groups() : Promise.resolve({ groups: [] })));
+  // Eklenebilecek ve eklenmis gruplar; arkadas gruplari istegi Gruplar ekraniyla ortaktir
+  const { data: circleData, error: circleError, reload: reloadGroups } = useQuery(friendsOn ? 'groups' : 'groups:off', () => (friendsOn ? circleApi.groups() : Promise.resolve({ groups: [] })));
   const { data: classData, error: classError } = useQuery(friendsOn ? 'classes' : 'classes:off', () => (friendsOn ? classApi.list() : Promise.resolve({ classes: [] })));
+  // Yeni durtme gelince ya da bildirimden geri durtunce grup kutulari da yenilensin
+  useEffect(() => {
+    window.addEventListener(NEWS_EVENT, reloadGroups);
+    return () => window.removeEventListener(NEWS_EVENT, reloadGroups);
+  }, [reloadGroups]);
   const news = useOutletContext(); // arkadaslardan gelenler (TabsLayout)
   const newsCount = news.pokes.length + (p.modGames !== false ? news.turns : 0); // alt menudeki noktayla ayni kural
   // "Bugun'u duzenle" ayari ve modul birlikte acik olmali
@@ -550,16 +555,17 @@ export default function TodayPage() {
   const saved = prefsLoaded ? { layout: p.todayLayout ?? null, sizes: p.todaySizes ?? null } : (cachedLayout ?? { layout: null, sizes: null });
   const custom = Array.isArray(saved.layout);
   const sizes = saved.sizes;
-  const ids = custom ? saved.layout : DEFAULT_LAYOUT;
+  const ids = withGroups(custom ? saved.layout : DEFAULT_LAYOUT, circleData?.groups);
   const projects = projectData?.activities ?? [];
   const projectOf = (id) => projects.find((a) => a.id === projectIdOf(id));
   const circleOf = (id) => circleData?.groups.find((g) => g.id === groupIdOf(id));
   const classOf = (id) => classData?.classes.find((c) => c.id === groupIdOf(id));
   const groupsLoaded = Boolean(circleData && classData);
-  const titleOf = (id) => projectOf(id)?.title ?? circleOf(id)?.name ?? classOf(id)?.name ?? widgetOf(id).title;
+  const titleOf = (id) => projectOf(id)?.title ?? (circleOf(id) ? (circleOf(id).name ?? 'Arkadaş grubu') : classOf(id)?.name) ?? widgetOf(id).title;
   // Proje karti: liste inene kadar yer tutar; proje bittiyse ya da liste alinamadiysa (or. gruptan ayrilinca) gizlenir
   const shown = (id) => {
     if (!widgetOn(p, id)) return false;
+    if (id === GROUPS_SLOT) return !circleData && !circleError;
     if (groupIdOf(id)) return Boolean(circleOf(id) || classOf(id)) || (!groupsLoaded && !circleError && !classError);
     if (!projectIdOf(id)) return true;
     return projectData ? projectOf(id)?.status === 'active' : !projectError;
@@ -571,7 +577,7 @@ export default function TodayPage() {
     !widgetOf(id) ||
     (friendsOn && projectData && projectIdOf(id) && !projectOf(id)) ||
     (friendsOn && groupsLoaded && groupIdOf(id) && !circleOf(id) && !classOf(id));
-  const hidden = custom ? ids.filter((id) => !shown(id) && !gone(id)) : [];
+  const hidden = ids.filter((id) => !shown(id) && (id === GROUPS_SLOT || (custom && !gone(id))));
   const editItems = layout;
   // Gunu degerlendir aksam cikar; bugun zaten kaydedildiyse kalir. Duzenlerken hep gorunur ki tasinabilsin.
   // Dunku soz varsa kutu gunduz yalnizca onu gosterir. (Sayfa duzenli yenilendigi icin saat gelince kendiliginden cikar.)
@@ -579,9 +585,9 @@ export default function TodayPage() {
   const visibleItems = layout.filter((id) => id !== 'evening' || reviewOn || data.promise);
   // Siradaki: listede yapilmamis ilk aliskanlik
   const next = groups.flatMap((g) => g.list).find((h) => !isSuccess(h.log));
-  const saveLayout = (next) => updatePrefs({ todayLayout: [...next, ...hidden] });
+  const saveLayout = (next) => updatePrefs({ todayLayout: toSaved([...next, ...hidden]) });
   const resize = (id) => {
-    if (!resizable(id)) return;
+    if (!resizable(id) || id === GROUPS_SLOT) return;
     // Duzende olmayan projelerin ve gruplarin boyutu birikmesin
     const kept = Object.entries(sizes ?? {}).filter(([x]) => !(projectIdOf(x) || groupIdOf(x)) || ids.includes(x));
     updatePrefs({ todaySizes: { ...Object.fromEntries(kept), [id]: sizeOf(sizes, id) === 'small' ? 'wide' : 'small' } });
@@ -631,7 +637,6 @@ export default function TodayPage() {
     streak: (wide) => <StreakBlock streak={data.streak} wide={wide} />,
     next: (wide) => <NextBlock habit={next} wide={wide} onTap={() => next && onTap(next)} />,
     craving: (wide) => <CravingBlock wide={wide} />,
-    friends: (wide) => <FriendsBlock pokes={news.pokes} wide={wide} />,
     heatmap: (wide) => <HeatmapBlock wide={wide} />,
     reminder: <ReminderBlock toast={toast} />,
     focus: shortcut('focus', '/sakinles/odak', 'Süre tut ve çalış'),
