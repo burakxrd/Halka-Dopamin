@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../../core/AuthContext.jsx';
 import { authApi } from '../../core/api.js';
 import { useAction } from '../../core/useAction.js';
@@ -8,7 +9,8 @@ const RESEND_SECONDS = 60; // sunucu da dakikada bir kod gonderir
 
 // Girisin ikinci adimi: dogrulama uygulamasindaki kod ya da e-postaya gelen kod.
 // step: sunucunun login cevabindaki { ticket, methods, email }
-export default function TwoFactorStep({ step, onBack }) {
+// signup: kayittan gelindi (baslik ve alt baglantilar ona gore)
+export default function TwoFactorStep({ step, onBack, signup = false }) {
   const { verify2fa } = useAuth();
   // Uygulamasi bagli olana once uygulama sorulur; e-posta yolu her zaman acik
   const [method, setMethod] = useState(step.methods.includes('totp') ? 'totp' : 'email');
@@ -46,7 +48,7 @@ export default function TwoFactorStep({ step, onBack }) {
       }}
     >
       <div>
-        <div className="title">Giriş kodu</div>
+        <div className="title">{signup ? 'E-postanı doğrula' : 'Giriş kodu'}</div>
         <div className="sub" style={{ fontSize: 16, marginTop: 2 }}>
           {method === 'totp' ? 'Doğrulama uygulamandaki 6 haneli kodu yaz.' : note || (send.error ? 'Kod gönderilemedi. Biraz sonra yeniden iste.' : `${step.email} adresine 6 haneli bir kod gönderdik. Kod 10 dakika geçerli.`)}
         </div>
@@ -76,8 +78,14 @@ export default function TwoFactorStep({ step, onBack }) {
           {wait > 0 ? `Kodu yeniden gönder (${wait} sn)` : 'Kodu yeniden gönder'}
         </button>
       )}
+      {signup && (
+        <div className="small">
+          Kod gelmediyse spam klasörüne bak. Bu adresle daha önce hesap açtıysan <Link to="/giris" className="link">giriş yap</Link> ya da{' '}
+          <Link to="/sifremi-unuttum" className="link">şifreni yenile</Link>.
+        </div>
+      )}
       <button type="button" className="link" style={{ minHeight: 44 }} onClick={onBack}>
-        Başka bir hesapla giriş yap
+        {signup ? 'Bilgileri düzelt' : 'Başka bir hesapla giriş yap'}
       </button>
     </form>
   );

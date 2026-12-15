@@ -3,13 +3,26 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../../core/AuthContext.jsx';
 import { useAction } from '../../core/useAction.js';
 import { Alert, BackLink, Field, PasswordField, PasswordRule, Screen, passwordReady } from '../../ui/components.jsx';
+import TwoFactorStep from './TwoFactorStep.jsx';
 
 export default function RegisterPage() {
   const { register } = useAuth();
   const [form, setForm] = useState({ name: '', email: '', password: '', confirm: '' });
-  const { run, busy, error } = useAction(() => register({ name: form.name, email: form.email, password: form.password }));
+  const [step, setStep] = useState(null); // kayit sonrasi e-posta kodu adimi
+  const { run, busy, error } = useAction(async () => {
+    const next = await register({ name: form.name, email: form.email, password: form.password });
+    if (next) setStep(next);
+  });
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
   const filled = form.name.trim() && form.email.includes('@') && passwordReady(form.password, form.confirm);
+
+  if (step) {
+    return (
+      <Screen>
+        <TwoFactorStep signup step={step} onBack={() => setStep(null)} />
+      </Screen>
+    );
+  }
 
   return (
     <Screen>

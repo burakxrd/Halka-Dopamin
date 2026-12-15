@@ -25,6 +25,12 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-15 Salı
 
+**Burak — Kayıtta e-posta doğrulaması**
+- Hesap oluştururken artık e-postaya 6 haneli kod gidiyor; hesap ancak kod girilince açılıyor. Başkasının e-postasıyla hesap açıp kullanmak artık mümkün değil.
+- Kayıt ekranı artık "bu e-posta ile zaten hesap var" demiyor: kayıtlı adreste de aynı "kod gönderdik" ekranı çıkıyor, cevap aynı sürede geliyor. Böylece bir adresin Halka'da hesabı olup olmadığı kayıt ekranından öğrenilemiyor.
+- Kod gelmezse ekranda "giriş yap" ve "şifreni yenile" bağlantıları var. Kaydı yarıda bırakan kişi aynı şifreyle tekrar kayıt olursa ya da giriş yaparsa kod yine gelir.
+- Kayıt ekranından şifre denemesi, girişle aynı deneme sınırına bağlandı.
+
 **Burak — Arayüz taraması ve ilk düzeltmeler**
 - Bütün ekranlar dört ayrı inceleme ile tarandı; 48 sorun bulundu. Kolay ve riski düşük olanlar düzeltildi, kalanlar ekip için yapılacaklar listesine yazıldı.
 - Profilde ad ve şifre pencereleri artık Enter ile kaydediyor, kaydederken düğme kilitleniyor; boş ad ya da boş mevcut şifreyle kaydetme düğmesi açılmıyor. Fotoğrafı kaldırmadan önce onay soruluyor. Uzun ad ve e-posta artık ekrandan taşmıyor.

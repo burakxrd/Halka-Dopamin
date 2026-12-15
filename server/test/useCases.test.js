@@ -1,6 +1,5 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { makeRegister } from '../src/application/auth/register.js';
 import { makeLogin } from '../src/application/auth/login.js';
 import { makeRequestPasswordReset, makeResetPassword } from '../src/application/auth/passwordReset.js';
 import { makeHabitUseCases } from '../src/application/habits/habitUseCases.js';
@@ -8,7 +7,7 @@ import { makeProfileUseCases } from '../src/application/profile/profileUseCases.
 import { DomainError } from '../src/domain/errors.js';
 import { HABIT_TOTAL_LIMIT } from '../src/domain/Habit.js';
 import { addDays, todayIn } from '../src/domain/dates.js';
-import { TZ, fakeHasher, fakeTokens, makeEmailCodes, makeHabits, makeMailer, makePrefs, makeResets, makeUsers, signIn, withTwoFactor } from './fakes.js';
+import { TZ, fakeHasher, fakeTokens, makeEmailCodes, makeHabits, makeMailer, makePrefs, makeResets, makeUsers, signIn, withTwoFactor, signUp } from './fakes.js';
 
 const code = (c) => (err) => err instanceof DomainError && err.code === c;
 
@@ -18,16 +17,13 @@ function authDeps() {
 
 test('kayit + giris', async () => {
   const d = authDeps();
-  const register = makeRegister(d);
   const login = makeLogin(d);
 
-  const r = await register({ name: 'Ayşe', email: 'Ayse@Ornek.com', password: 'gizli-sifre' });
+  // Kaydin kendi kurallari register.test.js'te
+  const r = await signUp(d, { name: 'Ayşe', email: 'Ayse@Ornek.com', password: 'gizli-sifre' });
   assert.equal(r.user.email, 'ayse@ornek.com');
   assert.equal(r.token, `token:${r.user.id}:0`);
   assert.ok(!('passwordHash' in r.user));
-
-  await assert.rejects(register({ name: 'B', email: 'ayse@ornek.com', password: 'gizli-sifre' }), code('CONFLICT'));
-  await assert.rejects(register({ name: 'B', email: 'b@ornek.com', password: 'kisa' }), code('VALIDATION'));
 
   assert.equal((await signIn(d, 'AYSE@ornek.com', 'gizli-sifre')).user.id, r.user.id);
   await assert.rejects(login({ email: 'ayse@ornek.com', password: 'yanlis-sifre' }), code('UNAUTHORIZED'));
@@ -36,7 +32,7 @@ test('kayit + giris', async () => {
 
 test('sifre sifirlama: tek kullanimlik baglanti, hesap varligini sizdirmaz', async () => {
   const d = authDeps();
-  await makeRegister(d)({ name: 'Ali', email: 'ali@ornek.com', password: 'eski-sifre1' });
+  await signUp(d, { name: 'Ali', email: 'ali@ornek.com', password: 'eski-sifre1' });
   const request = makeRequestPasswordReset(d);
   const reset = makeResetPassword(d);
 
@@ -205,8 +201,8 @@ test('tercihler: dogrulanir ve varsayilanlarla doner', async () => {
 
 test('profil: sifre degistirme ve silinmis hesap', async () => {
   const users = makeUsers();
-  const d = { users, hasher: fakeHasher, tokens: fakeTokens };
-  const { user } = await makeRegister(d)({ name: 'Ece', email: 'ece@ornek.com', password: 'gizli-sifre' });
+  const d = withTwoFactor({ users, hasher: fakeHasher, tokens: fakeTokens, emailCodes: makeEmailCodes(), mailer: makeMailer() });
+  const { user } = await signUp(d, { name: 'Ece', email: 'ece@ornek.com', password: 'gizli-sifre' });
   const circles = { membershipOf: async () => null, removeMember: async () => {} };
   const profile = makeProfileUseCases({ users, resets: makeResets(), habits: makeHabits(), circles, hasher: fakeHasher, tokens: fakeTokens, timezone: TZ });
 
