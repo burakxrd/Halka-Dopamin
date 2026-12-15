@@ -9,6 +9,7 @@ import { useAction } from '../../core/useAction.js';
 import { useQuery } from '../../core/useQuery.js';
 import { Sheet } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
+import TimeSelect from '../../ui/TimeSelect.jsx';
 import { inputToIso, quickTimes, toInput, tomorrowSameTime, whenText } from './reminderTime.js';
 
 // Hatirlat: kullanici notu ve zamanini secer, birden fazla olabilir. Vakti yaklastikca sunucu telefona bildirim
@@ -140,14 +141,19 @@ function ReminderSheet({ item, toast, onClose }) {
           </button>
         ))}
       </div>
-      <input
-        type="datetime-local"
-        className="input-plain reminder-when"
-        aria-label="Hatırlatma tarihi ve saati"
-        min={toInput(new Date())}
-        value={when}
-        onChange={(e) => setWhen(e.target.value)}
-      />
+      {/* Tarih ve saat ayri: saat her zaman 24 saatlik (tarayici alani AM/PM gosterebiliyor) */}
+      <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+        <input
+          type="date"
+          className="input-plain reminder-when"
+          style={{ flex: 1 }}
+          aria-label="Hatırlatma tarihi"
+          min={toInput(new Date()).slice(0, 10)}
+          value={when.slice(0, 10)}
+          onChange={(e) => e.target.value && setWhen(`${e.target.value}T${when.slice(11, 16)}`)}
+        />
+        <TimeSelect label="Hatırlatma saati" value={when.slice(11, 16)} onChange={(t) => setWhen(`${when.slice(0, 10)}T${t}`)} />
+      </div>
       <div className="small">
         {PUSH_HINT[perm] ? PUSH_HINT[perm]() : 'Telefonuna 1 gün önce, 1 saat önce ve tam vaktinde bildirim gelir.'}
       </div>
