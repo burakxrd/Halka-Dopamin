@@ -25,9 +25,6 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-16 Çarşamba
 
-**Yiğit — Saate göre selam**
-- Bugün ekranında 12:00'ye kadar "Günaydın", 20:00'ye kadar "Merhaba", sonrasında "İyi Akşamlar" yazıyor.
-
 **Yiğit — Alışkanlıklar listesi yenilendi**
 - Bugün ekranındaki listede her alışkanlık artık kendi ince çerçevesinde. Simgeler, halka ve onay işareti tek renk.
 - Biten alışkanlığın üstü çizilmiyor; kartı soluklaşıyor ve işareti doluyor.
