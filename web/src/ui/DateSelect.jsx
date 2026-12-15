@@ -15,8 +15,11 @@ export default function DateSelect({ value, onChange, min, optional = false, lab
   const [parts, setParts] = useState(() => split(value));
   useEffect(() => setParts(split(value)), [value]);
 
-  const startYear = Math.min(Number((min || '').slice(0, 4)) || new Date().getFullYear(), Number(parts.y) || Infinity);
-  const endYear = (Number((min || '').slice(0, 4)) || new Date().getFullYear()) + yearsAhead;
+  // Yillar: min'in yilindan (yoksa bu yildan) bu yil + yearsAhead'e; secili yil her zaman listede
+  const thisYear = new Date().getFullYear();
+  const minYear = Number((min || '').slice(0, 4)) || thisYear;
+  const startYear = Math.min(minYear, Number(parts.y) || Infinity);
+  const endYear = Math.max(Math.max(minYear, thisYear) + yearsAhead, Number(parts.y) || 0);
   const years = Array.from({ length: endYear - startYear + 1 }, (_, i) => String(startYear + i));
   const days = Array.from({ length: daysIn(parts.y, parts.m) }, (_, i) => pad(i + 1));
   const months = Array.from({ length: 12 }, (_, i) => pad(i + 1));

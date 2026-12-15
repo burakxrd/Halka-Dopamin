@@ -12,7 +12,8 @@ import Homework from '../classes/Homework.jsx';
 import LockedBanner from '../classes/LockedBanner.jsx';
 import { upper, wordsFor } from '../classes/groupTypes.js';
 import DateSelect from '../../ui/DateSelect.jsx';
-import { DESCRIPTION_MAX, DESCRIPTION_MIN, ROLE_MAX, TODO_MAX, dayLabel, endsLabel, progressText } from './activityMeta.js';
+import { DESCRIPTION_MAX, DESCRIPTION_MIN, ROLE_MAX, TODO_MAX, endsLabel, progressText, stampLabel } from './activityMeta.js';
+import { EMPTY_FILTER, ReportFilterBar, filterActive, useReportSearch } from './ReportFilter.jsx';
 
 // Yapilanlar once bu kadar gorunur, "Daha fazla goster" her basista bu kadar acar.
 // Gorunmeyen paylasimlarin fotografi da inmez.
@@ -60,6 +61,9 @@ export default function ActivityPage() {
   const [error, setError] = useState('');
   const [sheet, setSheet] = useState(null);
   const [reportCount, setReportCount] = useState(REPORT_PAGE); // yapilanlardan kac tanesi gorunur
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [filter, setFilter] = useState(EMPTY_FILTER);
+  const search = useReportSearch(id, filter, a);
   const [toast, toastView] = useToast();
 
   const load = useCallback(
@@ -242,14 +246,33 @@ export default function ActivityPage() {
             </>
           )}
 
-          <div className="section-label">{isClass ? (a.role === 'teacher' || a.shareReports ? 'TESLİMLER VE DUYURULAR' : 'TESLİMLERİN VE DUYURULAR') : 'YAPILANLAR'}</div>
-          {a.reports.length === 0 ? (
-            <div className="card sub" style={{ fontSize: 15 }}>
-              {isClass ? 'Henüz teslim ya da duyuru yok.' : 'Henüz yapılan bir şey yok. Projede ne yaptığını ilk sen yaz.'}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div className="section-label">{isClass ? (a.role === 'teacher' || a.shareReports ? 'TESLİMLER VE DUYURULAR' : 'TESLİMLERİN VE DUYURULAR') : 'YAPILANLAR'}</div>
+            {(a.reports.length > 0 || filterActive(filter)) && (
+              <button className="nav-btn" style={{ fontSize: 15 }} aria-expanded={filterOpen} onClick={() => setFilterOpen((v) => !v)}>
+                <Sf name="magnifyingglass" size={15} stroke={2.2} /> {filterActive(filter) ? 'Süzgeç açık' : 'Süz'}
+              </button>
+            )}
+          </div>
+          {filterOpen && <ReportFilterBar filter={filter} onChange={setFilter} people={a.tasks} />}
+          {search?.error && (
+            <div className="small" role="alert" style={{ color: 'var(--red)' }}>
+              {search.error}
             </div>
-          ) : (
-            <div className="list-card">
-              {a.reports.slice(0, reportCount).map((r) => (
+          )}
+          {(() => {
+            // Suzgec aciksa sunucudan gelen sonuc, degilse sayfadaki son kayitlar
+            const list = search ? search.list : a.reports.slice(0, reportCount);
+            if (search && !list) return <div className="card sub" style={{ fontSize: 15 }}>Aranıyor…</div>;
+            if (!list.length)
+              return (
+                <div className="card sub" style={{ fontSize: 15 }}>
+                  {search ? 'Bu süzgece uyan kayıt yok.' : isClass ? 'Henüz teslim ya da duyuru yok.' : 'Henüz yapılan bir şey yok. Projede ne yaptığını ilk sen yaz.'}
+                </div>
+              );
+            return (
+              <div className="list-card">
+                {list.map((r) => (
                 <div key={r.id} className="list-row feed-row">
                   <MemberAvatar id={r.userId} avatarKey={avatarKeyOf(r.userId)} name={r.name} color={colorOf(r.userId)} />
                   <span style={{ flex: 1, minWidth: 0 }}>
@@ -264,7 +287,7 @@ export default function ActivityPage() {
                     {r.hasPhoto && <ReportPhoto activityId={a.id} report={r} />}
                     {r.files?.length > 0 && <ReportFiles activityId={a.id} report={r} onError={toast} />}
                     <span className="small">
-                      {dayLabel(r.day, a.progress.today)}
+                      <time dateTime={r.createdAt ?? r.day}>{stampLabel(r.day, r.createdAt, a.progress.today)}</time>
                       {r.editedAt && ' · mesaj düzenlendi'}
                     </span>
                   </span>
@@ -274,14 +297,20 @@ export default function ActivityPage() {
                     </button>
                   )}
                 </div>
-              ))}
-              {a.reports.length > reportCount && (
-                <button className="nav-btn" style={{ fontSize: 15, padding: '0 16px' }} onClick={() => setReportCount((n) => n + REPORT_PAGE)}>
-                  Daha fazla göster ({a.reports.length - reportCount})
-                </button>
-              )}
-            </div>
-          )}
+                ))}
+                {search?.more && (
+                  <button className="nav-btn" style={{ fontSize: 15, padding: '0 16px' }} disabled={search.busy} onClick={search.loadMore}>
+                    {search.busy ? 'Yükleniyor…' : 'Daha fazla göster'}
+                  </button>
+                )}
+                {!search && a.reports.length > reportCount && (
+                  <button className="nav-btn" style={{ fontSize: 15, padding: '0 16px' }} onClick={() => setReportCount((n) => n + REPORT_PAGE)}>
+                    Daha fazla göster ({a.reports.length - reportCount})
+                  </button>
+                )}
+              </div>
+            );
+          })()}
         </>
       )}
 

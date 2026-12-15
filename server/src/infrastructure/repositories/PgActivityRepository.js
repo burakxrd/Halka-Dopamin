@@ -101,13 +101,19 @@ export const makeActivityRepository = (pool) => ({
   },
 
   // Son paylasimlar (varsayilan 50). users verilirse yalnizca o kisilerin paylasimlari (sinifta ogrenci gorunumu).
-  async reports(activityId, { users = null, limit = 50 } = {}) {
+  // Suzgecler: q (not ya da bitirilen isin metninde, buyuk/kucuk harf duyarsiz), from/to (gun), before (sayfa).
+  // (activity_id, created_at desc) index'i kullanilir; proje basina satir sayisi sinirli oldugu icin ilike yeterli.
+  async reports(activityId, { users = null, q = null, from = null, to = null, before = null, limit = 50 } = {}) {
+    const like = q ? `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%` : null;
     const { rows } = await pool.query(
       `select r.id, r.user_id, u.name, to_char(r.day, 'YYYY-MM-DD') as day, r.note, r.created_at, r.edited_at, r.photo is not null as has_photo, r.todo_id, r.todo_text
          from circle_activity_reports r join users u on u.id = r.user_id
         where r.activity_id = $1 and ($2::uuid[] is null or r.user_id = any($2::uuid[]))
+          and ($4::text is null or r.note ilike $4 or r.todo_text ilike $4)
+          and ($5::date is null or r.day >= $5::date) and ($6::date is null or r.day <= $6::date)
+          and ($7::timestamptz is null or r.created_at < $7::timestamptz)
         order by r.created_at desc limit $3`,
-      [activityId, users, Math.min(Number(limit) || 50, 200)],
+      [activityId, users, Math.min(Number(limit) || 50, 200), like, from, to, before],
     );
     return rows.map((r) => ({
       id: r.id,

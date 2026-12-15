@@ -32,6 +32,15 @@ export function dayLabel(day, today = localDay()) {
   return new Date(`${day}T12:00:00`).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' });
 }
 
+// Paylasimin zaman damgasi: "Bugün 14:32", "Dün 09:05", "12.12.2026 18:40". Gun sunucunun gunuyle karsilastirilir,
+// saat paylasimin kaydedildigi andan (cihazin saat diliminde) gelir. createdAt yoksa yalnizca gun yazilir.
+export function stampLabel(day, createdAt, today) {
+  const time = createdAt ? new Date(createdAt).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', hour12: false }) : '';
+  const d = dayLabel(day, today);
+  const label = d === 'Bugün' || d === 'Dün' ? d : day.split('-').reverse().join('.');
+  return time ? `${label} ${time}` : label;
+}
+
 export const endsLabel = (endsOn) => (!endsOn ? null : endsOn < localDay() ? 'Süresi doldu' : `Son gün: ${dayLabel(endsOn).toLocaleLowerCase('tr-TR')}`);
 
 // Kartta ve sayfada ozet satiri

@@ -107,6 +107,8 @@ export const activityApi = {
   // Yonetici: gorevi teslim etmeyenlere hatirlatma (ayni gorev icin gunde bir kez)
   remind: (id, tid) => post(`${A(id)}/todos/${encodeURIComponent(tid)}/remind`),
   editTodo: (id, tid, text) => request(`${A(id)}/todos/${encodeURIComponent(tid)}`, { method: 'PUT', body: { text } }),
+  // Yapilanlarda arama; bos alanlar gonderilmez
+  findReports: (id, params) => request(`${A(id)}/reports?${new URLSearchParams(Object.entries(params).filter(([, v]) => v))}`),
   removeTodo: (id, tid) => request(`${A(id)}/todos/${encodeURIComponent(tid)}`, { method: 'DELETE' }),
   report: (id, data) => post(`${A(id)}/reports`, data),
   editReport: (id, rid, data) => request(`${A(id)}/reports/${encodeURIComponent(rid)}`, { method: 'PATCH', body: data }),

@@ -13,6 +13,8 @@ export const NOTE_MAX = 300;
 export const ROLE_MAX = 80;
 export const TODO_MAX = 120; // yapilacaklar listesindeki bir madde
 export const TODO_MAX_OPEN = 30; // bir projede ayni anda en fazla acik madde
+export const REPORT_SEARCH_MAX = 60; // yapilanlarda metin aramasi
+export const REPORT_PAGE_MAX = 50; // yapilanlar suzgecinde bir sayfa
 export const PHOTO_MAX = 500_000; // paylasim fotografi (~370 KB resim; istemci 1080 px'e kucultur)
 
 const clean = (v) => (typeof v === 'string' ? v.trim().replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n') : '');
@@ -46,6 +48,26 @@ export const Activity = {
     if (n.length < 2 && !(quoted && !n)) throw ValidationError('Ne yaptığını kısaca yaz.');
     if (n.length > NOTE_MAX) throw ValidationError(`Not en fazla ${NOTE_MAX} karakter olabilir.`);
     return { note: n || null, photo: validateImage(photo, PHOTO_MAX) };
+  },
+
+  // Yapilanlar suzgeci: kisi (uye kimligi), metin, gun araligi (YYYY-MM-DD) ve sayfa (before: son gorulen kaydin zamani).
+  // Bos alanlar suzmez.
+  validateReportFilter({ user, q, from, to, before, limit } = {}) {
+    const text = clean(q).replace(/\s+/g, ' ');
+    if ([...text].length > REPORT_SEARCH_MAX) throw ValidationError(`Arama en fazla ${REPORT_SEARCH_MAX} karakter olabilir.`);
+    for (const d of [from, to]) if (d && !isDay(d)) throw ValidationError('Geçersiz tarih.');
+    if (from && to && from > to) throw ValidationError('Başlangıç tarihi bitişten sonra olamaz.');
+    if (before && Number.isNaN(Date.parse(before))) throw ValidationError('Geçersiz sayfa.');
+    if (user != null && (typeof user !== 'string' || !user)) throw ValidationError('Geçersiz kişi.');
+    const n = Math.trunc(Number(limit)) || REPORT_PAGE_MAX;
+    return {
+      user: user || null,
+      q: text || null,
+      from: from || null,
+      to: to || null,
+      before: before ? new Date(before).toISOString() : null,
+      limit: Math.min(Math.max(n, 1), REPORT_PAGE_MAX),
+    };
   },
 
   // Yapilacaklar listesine yazilan fikir. Ayni metin birden cok kez eklenebilir (bilerek serbest).
