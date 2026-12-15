@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { activityApi } from '../../core/api.js';
+import { Sheet } from '../../ui/components.jsx';
 import DateSelect from '../../ui/DateSelect.jsx';
+import { Sf } from '../../ui/sf.jsx';
 
 export const EMPTY_FILTER = { user: '', q: '', from: '', to: '' };
 export const filterActive = (f) => Boolean(f.user || f.q.trim() || f.from || f.to);
 
-// Suzgec aciksa yapilanlari sunucudan arar (proje sayfasindaki liste yalnizca son kayitlari tasir).
+// Filtre aciksa yapilanlari sunucudan arar (proje sayfasindaki liste yalnizca son kayitlari tasir).
 // Yazarken her harfte degil 300 ms bekleyip sorar. version degisince (sayfa yenilenince, paylasim
 // eklenip silinince) ayni suzgecle yeniden sorar; bu yalnizca suzgec acikken olur, ek yoklama yok.
 export function useReportSearch(activityId, filter, version) {
@@ -44,9 +46,75 @@ export function useReportSearch(activityId, filter, version) {
   return active ? { ...state, loadMore } : null;
 }
 
-// Kisi, metin ve tarih araligi
-export function ReportFilterBar({ filter, onChange, people }) {
+// Gun dizgisi (YYYY-MM-DD) uzerinde gun ekleme; cihaz saatine bakmaz, sunucunun "bugun"unden hesaplanir
+const shift = (day, n) => {
+  const d = new Date(`${day}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+};
+const dmy = (day) => day.split('-').reverse().join('.');
+
+// Hazir tarih secenekleri (today: sunucunun bugunu)
+const presets = (today) => [
+  { key: 'today', label: 'Bugün', from: today, to: today },
+  { key: 'yesterday', label: 'Dün', from: shift(today, -1), to: shift(today, -1) },
+  { key: 'week', label: 'Son 7 gün', from: shift(today, -6), to: today },
+  { key: 'month', label: 'Son 30 gün', from: shift(today, -29), to: today },
+  { key: 'thisMonth', label: 'Bu ay', from: `${today.slice(0, 8)}01`, to: today },
+];
+
+const dateLabel = (f, today) => {
+  if (!f.from && !f.to) return 'Tüm tarihler';
+  const p = presets(today).find((x) => x.from === f.from && x.to === f.to);
+  if (p) return p.label;
+  if (f.from && f.to) return f.from === f.to ? dmy(f.from) : `${dmy(f.from)} – ${dmy(f.to)}`;
+  return f.from ? `${dmy(f.from)} sonrası` : `${dmy(f.to)} öncesi`;
+};
+
+// Yapilacaklardaki "Ata" dugmesi gibi: secili degeri gosterir, dokununca menu acilir
+function Pill({ icon, label, onClick, ariaLabel }) {
+  return (
+    <button type="button" className="todo-who" aria-haspopup="dialog" aria-label={ariaLabel} onClick={onClick}>
+      <span>
+        {icon}
+        <b>{label}</b>
+        <Sf name="chevron.down" size={12} stroke={2.4} />
+      </span>
+    </button>
+  );
+}
+
+function Choice({ current, onClick, icon, title, sub }) {
+  return (
+    <button className="list-row feed-row" aria-pressed={current} onClick={onClick}>
+      {icon}
+      <span style={{ flex: 1, minWidth: 0, textAlign: 'left', alignSelf: 'center' }}>
+        <b style={{ display: 'block' }}>{title}</b>
+        {sub && <span className="small">{sub}</span>}
+      </span>
+      {current && <Sf name="checkmark" size={17} stroke={2.6} style={{ color: 'var(--green)', alignSelf: 'center' }} />}
+    </button>
+  );
+}
+
+const plainIcon = (name) => (
+  <span className="row-icon" style={{ background: 'var(--field)', color: 'var(--sub)', borderRadius: '50%' }}>
+    <Sf name={name} size={16} stroke={2.2} />
+  </span>
+);
+
+// Kisi, metin ve tarih araligi. avatar(p): uyenin fotografi ya da bas harfi (sayfadan gelir)
+export function ReportFilterBar({ filter, onChange, people, avatar, today }) {
+  const [menu, setMenu] = useState(null); // 'person' | 'date'
+  const [range, setRange] = useState({ from: filter.from, to: filter.to });
   const set = (patch) => onChange({ ...filter, ...patch });
+  const who = people.find((p) => p.id === filter.user);
+  const pick = (patch) => {
+    set(patch);
+    setMenu(null);
+  };
+  const badRange = range.from && range.to && range.from > range.to;
+
   return (
     <div className="report-filter">
       <input
@@ -59,26 +127,75 @@ export function ReportFilterBar({ filter, onChange, people }) {
         value={filter.q}
         onChange={(e) => set({ q: e.target.value })}
       />
-      <div className="chips" role="group" aria-label="Kişi">
-        <button type="button" className="chip" aria-pressed={!filter.user} onClick={() => set({ user: '' })}>
-          Herkes
-        </button>
-        {people.map((p) => (
-          <button key={p.id} type="button" className="chip" aria-pressed={filter.user === p.id} onClick={() => set({ user: filter.user === p.id ? '' : p.id })}>
-            {p.me ? 'Sen' : p.name}
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+        <Pill
+          icon={who ? avatar(who) : <Sf name="person.2" size={16} />}
+          label={who ? (who.me ? 'Sen' : who.name) : 'Herkes'}
+          ariaLabel={`Kişi: ${who ? (who.me ? 'Sen' : who.name) : 'Herkes'}, değiştir`}
+          onClick={() => setMenu('person')}
+        />
+        <Pill
+          icon={<Sf name="calendar" size={16} />}
+          label={dateLabel(filter, today)}
+          ariaLabel={`Tarih: ${dateLabel(filter, today)}, değiştir`}
+          onClick={() => {
+            setRange({ from: filter.from, to: filter.to });
+            setMenu('date');
+          }}
+        />
+        {filterActive(filter) && (
+          <button type="button" className="nav-btn" style={{ fontSize: 15, marginLeft: 'auto' }} onClick={() => onChange(EMPTY_FILTER)}>
+            Filtreyi temizle
           </button>
-        ))}
+        )}
       </div>
-      <div className="report-filter-dates">
-        <span className="small">Tarih</span>
-        <DateSelect label="Başlangıç tarihi" optional yearsAhead={0} min="2025-01-01" value={filter.from} onChange={(from) => set({ from })} />
-        <span className="small">–</span>
-        <DateSelect label="Bitiş tarihi" optional yearsAhead={0} min="2025-01-01" value={filter.to} onChange={(to) => set({ to })} />
-      </div>
-      {filterActive(filter) && (
-        <button type="button" className="nav-btn" style={{ alignSelf: 'flex-start', fontSize: 15 }} onClick={() => onChange(EMPTY_FILTER)}>
-          Süzgeci temizle
-        </button>
+
+      {menu === 'person' && (
+        <Sheet title="Kimin yaptıkları?" action="Vazgeç" onClose={() => setMenu(null)}>
+          <div className="list-card">
+            <Choice current={!filter.user} onClick={() => pick({ user: '' })} icon={plainIcon('person.2')} title="Herkes" />
+            {people.map((p) => (
+              <Choice key={p.id} current={filter.user === p.id} onClick={() => pick({ user: p.id })} icon={avatar(p)} title={p.me ? 'Sen' : p.name} sub={p.role} />
+            ))}
+          </div>
+        </Sheet>
+      )}
+
+      {menu === 'date' && (
+        <Sheet title="Ne zaman?" action="Vazgeç" onClose={() => setMenu(null)}>
+          <div className="list-card">
+            <Choice current={!filter.from && !filter.to} onClick={() => pick({ from: '', to: '' })} icon={plainIcon('calendar')} title="Tüm tarihler" />
+            {presets(today).map((p) => (
+              <Choice
+                key={p.key}
+                current={filter.from === p.from && filter.to === p.to}
+                onClick={() => pick({ from: p.from, to: p.to })}
+                icon={plainIcon('calendar')}
+                title={p.label}
+                sub={p.from === p.to ? dmy(p.from) : `${dmy(p.from)} – ${dmy(p.to)}`}
+              />
+            ))}
+          </div>
+          <div className="section-label" style={{ marginTop: 4 }}>
+            TARİH ARALIĞI SEÇ
+          </div>
+          <div className="report-filter-dates">
+            <span className="small" style={{ width: 70 }}>Başlangıç</span>
+            <DateSelect label="Başlangıç tarihi" optional yearsAhead={0} min="2025-01-01" value={range.from} onChange={(from) => setRange((r) => ({ ...r, from }))} />
+          </div>
+          <div className="report-filter-dates">
+            <span className="small" style={{ width: 70 }}>Bitiş</span>
+            <DateSelect label="Bitiş tarihi" optional yearsAhead={0} min="2025-01-01" value={range.to} onChange={(to) => setRange((r) => ({ ...r, to }))} />
+          </div>
+          {badRange && (
+            <div className="small" role="alert" style={{ color: 'var(--red)' }}>
+              Başlangıç, bitişten sonra olamaz.
+            </div>
+          )}
+          <button className="btn btn-primary" disabled={(!range.from && !range.to) || badRange} onClick={() => pick({ from: range.from, to: range.to })}>
+            Uygula
+          </button>
+        </Sheet>
       )}
     </div>
   );
