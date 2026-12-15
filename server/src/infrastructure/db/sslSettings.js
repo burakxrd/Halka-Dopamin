@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from 'node:fs';
 // CA verilirse sunucu sertifikasi ve adres dogrulanir; araya giren biri sifreyi ve verileri okuyamaz.
 // CA yoksa baglanti yine sifreli ama dogrulanmaz (eski davranis), acilista uyari yazilir.
 //
-// CA'yi almak: Supabase > Project Settings > Database > SSL Configuration > Download certificate.
+// CA'yi almak: Supabase > sol menu Database > Settings > SSL Configuration > Download certificate.
 // Ya bu klasore supabase-ca.crt adiyla konur (herkese acik bir sertifika, gizli degil; imaja girer),
 // ya da .env'de DB_SSL_CA'ya dosya yolu veya sertifikanin kendisi yazilir.
 export const CA_FILE = new URL('./supabase-ca.crt', import.meta.url);
