@@ -367,7 +367,8 @@ export default function ProfilePage() {
         <Row icon="arrow.down.to.line" label="Verilerimi indir" value={downloading ? 'Hazırlanıyor…' : null} onClick={download} />
         <Row icon="archivebox" label="Verilerimi sıfırla" danger onClick={() => setSheet('reset')} />
         <Row icon="rectangle.portrait.and.arrow.right" label="Çıkış Yap" onClick={() => setSheet('logout')} />
-        <Row icon="hand.raised" label="Gizlilik Politikası" onClick={() => toast('Gizlilik politikası yakında burada')} />
+        <Row icon="hand.raised" label="Gizlilik Politikası" to="/gizlilik" />
+        <Row icon="book" label="KVKK Aydınlatma Metni" to="/kvkk" />
         <Row icon="trash" label="Hesabı Sil" danger onClick={() => setSheet('delete')} />
       </div>
       <div className="small" style={{ textAlign: 'center' }}>

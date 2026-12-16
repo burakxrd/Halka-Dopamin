@@ -69,6 +69,15 @@ export default function LoginPage() {
           </Link>
         </form>
       )}
+      <div className="small" style={{ textAlign: 'center' }}>
+        <Link to="/kvkk" className="link">
+          KVKK Aydınlatma Metni
+        </Link>
+        {' · '}
+        <Link to="/gizlilik" className="link">
+          Gizlilik Politikası
+        </Link>
+      </div>
     </Screen>
   );
 }

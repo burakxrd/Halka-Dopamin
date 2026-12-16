@@ -1,0 +1,175 @@
+// KVKK Aydinlatma Metni ve Gizlilik Politikasi. Veri envanteri: docs/kvkk-veri-envanteri.md.
+// Yeni bir kisisel veri, yeni bir dis hizmet ya da yeni bir paylasim eklenince bu metinler ve envanter birlikte guncellenir.
+// Her bolum: baslik + paragraflar; paragraf dizi ise madde listesi olarak gosterilir.
+
+export const LEGAL_UPDATED = '16 Aralık 2026';
+export const CONTACT_EMAIL = 'info@aegis.net.tr';
+
+export const AYDINLATMA = {
+  title: 'KVKK Aydınlatma Metni',
+  intro:
+    '6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) 10. maddesi gereğince, Halka uygulamasını kullanırken kişisel verilerinin kim tarafından, hangi amaçla ve hangi hukuki sebeple işlendiğini, kimlere aktarıldığını ve hangi haklara sahip olduğunu bu metinle bildiriyoruz.',
+  sections: [
+    {
+      title: '1. Veri sorumlusu',
+      body: [
+        `Veri sorumlusu Halka ekibidir. Kişisel verilerinle ilgili her türlü soru ve başvuru için ${CONTACT_EMAIL} adresine yazabilirsin.`,
+      ],
+    },
+    {
+      title: '2. İşlenen kişisel veriler',
+      body: [
+        [
+          'Kimlik ve iletişim: adın, e-posta adresin, isteğe bağlı profil fotoğrafın.',
+          'Hesap güvenliği: şifren (yalnızca geri çevrilemeyen karma değeri saklanır, şifrenin kendisi saklanmaz), iki adımlı giriş için doğrulama uygulaması anahtarı (şifreli saklanır), e-postayla gönderilen tek kullanımlık kodlar, şifre sıfırlama bağlantıları.',
+          'Uygulama içinde girdiğin kayıtlar: alışkanlıkların ve kategorilerin, günlük işaretlemelerin, gün notların, "canım çekiyor" kayıtların ve notların, odak seansların ve odak testi sonuçların, hatırlatıcıların, uygulama tercihlerin.',
+          'Arkadaş grupları ve sınıflar: üye olduğun gruplar ve sınıflar, davetler, dürtmeler, "yanındayım" destekleri, ortak etkinlikler, yapılacaklar, raporlar, beğeniler ve yüklediğin dosyalar.',
+          'Bildirim: bildirim almayı açarsan cihazının bildirim aboneliği bilgisi.',
+          'Paketler: kullandığın lisans kodları ve açık olan paketlerin.',
+          'İşlem güvenliği: siteye bağlanırken IP adresin ve istek bilgileri (kötüye kullanımı ve deneme saldırılarını engellemek için).',
+        ],
+        'Ekran Süresi bilgileri telefonunda kalır, sunucularımıza gönderilmez. Halka sağlık verisi istemez; serbest yazı alanlarına (notlar, raporlar) sağlığınla ya da başka özel nitelikli verilerle ilgili bilgi yazmamanı öneririz.',
+      ],
+    },
+    {
+      title: '3. İşleme amaçları',
+      body: [
+        [
+          'Hesabını açmak, giriş yapmanı sağlamak ve hesabını korumak.',
+          'Alışkanlık, odak, sakinleşme, arkadaş grubu, sınıf ve oyun özelliklerini sunmak.',
+          'Hatırlatıcıları ve bildirimleri göndermek.',
+          'Onay kodu, şifre sıfırlama ve hesap güvenliği e-postalarını göndermek.',
+          'Kötüye kullanımı, yetkisiz erişimi ve deneme saldırılarını engellemek, hataları gidermek.',
+          'Hukuki yükümlülükleri yerine getirmek ve yetkili kurumların taleplerini karşılamak.',
+        ],
+        'Verilerin reklam, profilleme ya da satış amacıyla kullanılmaz ve üçüncü kişilere satılmaz.',
+      ],
+    },
+    {
+      title: '4. Toplama yöntemi ve hukuki sebepler',
+      body: [
+        'Veriler, kayıt olurken ve uygulamayı kullanırken senin girdiğin bilgilerden ve cihazının siteye bağlanırken gönderdiği teknik bilgilerden elektronik olarak toplanır.',
+        [
+          'Hizmeti sunabilmek için gerekli veriler: bir sözleşmenin kurulması veya ifasıyla doğrudan ilgili olması (KVKK m. 5/2-c).',
+          'Güvenlik ve kötüye kullanımı engelleme: temel hak ve özgürlüklerine zarar vermemek kaydıyla meşru menfaatimiz (KVKK m. 5/2-f).',
+          'Yasal saklama ve bildirim yükümlülükleri: kanunlarda açıkça öngörülmesi ve hukuki yükümlülüğümüzü yerine getirmek (KVKK m. 5/2-a ve ç).',
+        ],
+      ],
+    },
+    {
+      title: '5. Aktarım',
+      body: [
+        'Verilerin yalnızca hizmeti sunmak için çalıştığımız altyapı sağlayıcılarına, bu amaçla sınırlı olarak aktarılır:',
+        [
+          'Supabase: veritabanı ve dosya depolama. Sunucuları Almanya’dadır (Avrupa Birliği).',
+          'Cloudflare: siteye gelen trafiği iletir ve saldırılara karşı korur. Trafik, dünyanın farklı ülkelerindeki sunucularından geçebilir.',
+          'E-posta gönderim hizmeti: onay kodu ve şifre sıfırlama e-postaları. Sunucuları yurt dışındadır.',
+          'Bildirim hizmetleri: bildirimleri cihazına iletmek için kullandığın tarayıcının ya da telefonun bildirim servisi (ör. Google, Apple, Mozilla).',
+        ],
+        'Uygulamanın kendisi Türkiye’deki bir sunucuda çalışır. Yurt dışındaki sağlayıcılara aktarım KVKK 9. maddesine uygun olarak, sağlayıcıların sunduğu standart sözleşmeler ve uygun güvenceler çerçevesinde yapılır.',
+        'Arkadaş grubundaki ve sınıftaki diğer üyeler; adını, profil fotoğrafını, grupta görünmesini seçtiğin alışkanlıklarının günlük durumunu ve grupta paylaştığın içerikleri görür. Kanunen yetkili kamu kurumları talep ederse veriler ilgili mevzuat çerçevesinde bu kurumlarla paylaşılabilir.',
+      ],
+    },
+    {
+      title: '6. Saklama süresi',
+      body: [
+        'Verilerin hesabın açık olduğu sürece saklanır. Hesabını sildiğinde hesabın ve sana ait kayıtlar veritabanından hemen silinir; tek başına kurduğun sınıflar da kalkar. Hizmet sağlayıcının teknik yedeklerinde kısa bir süre daha kalabilir ve süre dolunca kendiliğinden silinir. Tek kullanımlık kodlar ve sıfırlama bağlantıları kısa süre içinde geçersiz olur.',
+      ],
+    },
+    {
+      title: '7. 18 yaşından küçük kullanıcılar',
+      body: [
+        '18 yaşından küçüksen Halka’yı anne, baba ya da vasinin bilgisi ve onayıyla kullanmalısın. Veli veya vasiler, çocuklarına ait verilerle ilgili haklarını aşağıdaki adres üzerinden kullanabilir; bir çocuğun verilerinin onay olmadan işlendiğini fark edersen bize yaz, inceleyip gerekirse hesabı ve verileri sileriz.',
+      ],
+    },
+    {
+      title: '8. KVKK 11. madde kapsamındaki hakların',
+      body: [
+        [
+          'Kişisel verilerinin işlenip işlenmediğini öğrenme ve işlenmişse buna ilişkin bilgi isteme,',
+          'İşlenme amacını ve amacına uygun kullanılıp kullanılmadığını öğrenme,',
+          'Yurt içinde veya yurt dışında aktarıldığı üçüncü kişileri bilme,',
+          'Eksik veya yanlış işlenmişse düzeltilmesini isteme,',
+          'Silinmesini veya yok edilmesini isteme,',
+          'Düzeltme ve silme işlemlerinin, verilerin aktarıldığı üçüncü kişilere bildirilmesini isteme,',
+          'Münhasıran otomatik sistemlerle analiz edilmesi sonucu aleyhine bir sonuç çıkmasına itiraz etme,',
+          'Kanuna aykırı işleme nedeniyle zarara uğramışsan zararın giderilmesini talep etme.',
+        ],
+        'Bu hakların bir kısmını doğrudan uygulamadan kullanabilirsin: Profil > Verilerimi indir ile verilerinin bir kopyasını alabilir, Profil > Verilerimi sıfırla ile kayıtlarını silebilir, Profil > Hesabı Sil ile hesabını ve bütün verilerini silebilirsin.',
+        `Diğer talepler için hesabına kayıtlı e-posta adresinden ${CONTACT_EMAIL} adresine yazabilirsin. Başvurun en geç 30 gün içinde ücretsiz olarak sonuçlandırılır. Başvurunun sonucundan memnun kalmazsan Kişisel Verileri Koruma Kurulu’na şikâyette bulunabilirsin.`,
+      ],
+    },
+  ],
+};
+
+export const GIZLILIK = {
+  title: 'Gizlilik Politikası',
+  intro:
+    'Halka bir alışkanlık ve dijital denge uygulamasıdır. Bu politika hangi verileri neden tuttuğumuzu ve onları nasıl koruduğumuzu sade bir dille anlatır. Hukuki ayrıntılar KVKK Aydınlatma Metni’ndedir.',
+  sections: [
+    {
+      title: 'Kısaca',
+      body: [
+        [
+          'Yalnızca uygulamanın çalışması için gereken verileri tutarız.',
+          'Reklam göstermeyiz, verilerini satmayız, seni izleyen analiz ya da reklam araçları kullanmayız.',
+          'Ekran Süresi bilgilerin telefonunda kalır.',
+          'Verilerini istediğin zaman indirebilir, sıfırlayabilir ya da hesabınla birlikte silebilirsin.',
+        ],
+      ],
+    },
+    {
+      title: 'Neleri tutuyoruz',
+      body: [
+        'Adın, e-posta adresin ve istersen profil fotoğrafın; alışkanlıkların, işaretlemelerin, notların, "canım çekiyor" kayıtların, odak seansların ve hatırlatıcıların; üye olduğun arkadaş grupları ve sınıflardaki paylaşımların ve dosyaların. Tam liste Aydınlatma Metni’nde.',
+      ],
+    },
+    {
+      title: 'Kim neyi görür',
+      body: [
+        'Kişisel kayıtlarını yalnızca sen görürsün. Bir arkadaş grubuna ya da sınıfa katılırsan oradaki üyeler adını, profil fotoğrafını, grupta görünmesini seçtiğin alışkanlıklarının günlük durumunu ve grupta paylaştıklarını görür. Ara verdiğinde günlük durumun gruba gösterilmez. Gruptan ayrıldığında yeni bir şey paylaşılmaz.',
+      ],
+    },
+    {
+      title: 'Nasıl koruyoruz',
+      body: [
+        [
+          'Bütün bağlantılar şifrelidir (HTTPS); sunucumuz veritabanına da şifreli ve sertifikası doğrulanmış bir bağlantıyla bağlanır.',
+          'Şifren geri çevrilemeyen bir karma değer olarak saklanır; iki adımlı giriş anahtarın şifrelenir.',
+          'Hesap silme, e-posta ve şifre değiştirme gibi işlemler mevcut şifreni ya da e-postana gelen kodu ister.',
+          'Veritabanına yalnızca kendi sunucumuz erişir; her kayıt sahibine göre ayrılır.',
+          'Yüklediğin dosyalar herkese kapalı bir alanda durur ve yalnızca yetkili üyelere kısa süreli bağlantıyla açılır.',
+        ],
+      ],
+    },
+    {
+      title: 'Cihazında tutulanlar',
+      body: [
+        'Halka çerez kullanmaz. Oturumunu açık tutmak için giriş anahtarını ve tema, son görülen söz gibi küçük ayarları tarayıcının ya da telefonunun yerel depolamasında saklar. Çıkış yaptığında giriş anahtarı silinir.',
+      ],
+    },
+    {
+      title: 'Kontrol sende',
+      body: [
+        [
+          'Profil > Verilerimi indir: bütün kayıtlarının bir kopyası (JSON dosyası).',
+          'Profil > Verilerimi sıfırla: hesabın kalır, alışkanlıkların, geçmişin, notların, odak ve "canım çekiyor" kayıtların, hatırlatıcıların silinir.',
+          'Profil > Hesabı Sil: hesabın ve bütün verilerin kalıcı olarak silinir.',
+          'Bildirimleri Profil > Bildirimler’den istediğin zaman kapatabilirsin.',
+        ],
+      ],
+    },
+    {
+      title: 'Çocuklar',
+      body: [
+        '18 yaşından küçük kullanıcılar Halka’yı veli ya da vasilerinin bilgisi ve onayıyla kullanmalıdır. Ayrıntılar Aydınlatma Metni’nde.',
+      ],
+    },
+    {
+      title: 'Değişiklikler ve iletişim',
+      body: [
+        `Bu politikayı değiştirirsek güncel hali bu sayfada, yeni tarihiyle yayımlanır. Sorular ve talepler için: ${CONTACT_EMAIL}`,
+      ],
+    },
+  ],
+};
