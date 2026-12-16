@@ -820,6 +820,13 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .habits-head h2 { flex: 1; font-size: 19px; font-weight: 800; margin: 0; }
 .habits-link { font-size: 15px; font-weight: 700; min-height: 36px; display: flex; align-items: center; color: var(--sub); }
 .ghabit-list { display: flex; flex-direction: column; gap: 8px; }
+/* Bugun'de saga/sola kaydirarak silme: satir kayar, arkadaki kirmizi alan gorunur */
+.ghabit-swipe { position: relative; border-radius: 18px; }
+.ghabit-swipe > .ghabit { touch-action: pan-y; transition: transform 0.2s ease; }
+.ghabit-swipe.swiping > .ghabit { transition: none; }
+.ghabit-swipe-bg { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; padding: 0 22px; overflow: hidden; border-radius: 18px; background: color-mix(in srgb, var(--red) 45%, transparent); color: #fff; transition: background 0.15s ease; }
+.ghabit-swipe-bg.armed { background: var(--red); }
+@media (prefers-reduced-motion: reduce) { .ghabit-swipe > .ghabit, .ghabit-swipe-bg { transition: none; } }
 .ghabit { position: relative; display: flex; align-items: center; gap: 12px; min-height: 66px; padding: 9px 10px 9px 14px; border: 1px solid var(--glass-border); border-radius: 18px; background: var(--glass-fill-sm); box-shadow: var(--glass-hi); }
 .ghabit .ic-box { width: 26px; background: none; color: var(--text); }
 .ghabit .pring { border-radius: 50%; }

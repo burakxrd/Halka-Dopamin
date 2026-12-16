@@ -31,13 +31,15 @@ import PaletteSheet from '../appearance/PaletteSheet.jsx';
 
 const STREAK_SEEN = 'halka.streakSeen';
 const LONG_PRESS_MS = 450;
+const SWIPE_START = 10; // yatayda bu kadar kayinca kaydirma baslar (once dikey kayarsa sayfa kayar)
+const SWIPE_DELETE = 96; // bu kadar kaydirip birakinca silme onayi acilir
 const EVENING_HOUR = 20; // "Gunu degerlendir" bu saatten sonra gorunur
 const LAYOUT_CACHE = 'halka.todayLayout'; // duzenin cihazdaki kopyasi (kullanici kimligiyle)
 
 // ---- Aliskanlik satiri: ikon kutusu + ad + alt yazi + ilerleme halkasi ----
 // Halkaya dokun: adim kadar ilerle; sayili aliskanlik hedefi asinca da saymaya devam eder, digerleri
 // tamamsa sifirlanir ("Geri al" ile). Ada dokunmak ya da satira uzun basmak secenekleri acar.
-function HabitRow({ h, menuOpen, onMenu, onTap, onLong, onFull, onMini, onValue, onReset, onArchive, chained }) {
+function HabitRow({ h, menuOpen, onMenu, onTap, onLong, onFull, onMini, onValue, onReset, onArchive, onDelete, chained }) {
   const done = isSuccess(h.log);
   const counter = isCounter(h);
   const value = progressOf(h);
@@ -64,6 +66,40 @@ function HabitRow({ h, menuOpen, onMenu, onTap, onLong, onFull, onMini, onValue,
     if (press.current.fired) press.current.fired = false;
     else action();
   };
+  // Saga ya da sola kaydirma: esigi gecip birakinca silme onayi acilir, satir yerine doner.
+  // Dikey hareket sayfanin kaydirmasidir; yatay baslayan hareket uzun basisi iptal eder.
+  const swipe = useRef(null);
+  const [dx, setDx] = useState(0);
+  const swipeDown = (e) => {
+    swipe.current = { x: e.clientX, y: e.clientY, on: false, off: false, past: false };
+  };
+  const swipeMove = (e) => {
+    const s = swipe.current;
+    if (!s || s.off) return;
+    const mx = e.clientX - s.x;
+    const my = e.clientY - s.y;
+    if (!s.on) {
+      if (Math.abs(my) > SWIPE_START && Math.abs(my) > Math.abs(mx)) s.off = true;
+      else if (Math.abs(mx) > SWIPE_START) {
+        s.on = true;
+        up(); // uzun basis acilmasin
+        press.current.fired = true; // parmak kalkinca gelen tiklama yok sayilir
+        e.currentTarget.setPointerCapture?.(e.pointerId);
+      }
+      if (!s.on) return;
+    }
+    const past = Math.abs(mx) >= SWIPE_DELETE;
+    if (past && !s.past) navigator.vibrate?.(10);
+    s.past = past;
+    setDx(mx);
+  };
+  const swipeEnd = () => {
+    const s = swipe.current;
+    swipe.current = null;
+    if (!s?.on) return;
+    setDx(0);
+    if (s.past) onDelete();
+  };
   const pressProps = {
     onPointerDown: down,
     onPointerUp: up,
@@ -74,7 +110,20 @@ function HabitRow({ h, menuOpen, onMenu, onTap, onLong, onFull, onMini, onValue,
 
   return (
     <>
-      <div className={`ghabit ${done ? 'done' : ''}`}>
+      <div className={`ghabit-swipe ${dx ? 'swiping' : ''}`}>
+        {dx !== 0 && (
+          <div className={`ghabit-swipe-bg ${Math.abs(dx) >= SWIPE_DELETE ? 'armed' : ''}`} style={dx > 0 ? { left: 0, width: dx, justifyContent: 'flex-start' } : { right: 0, width: -dx, justifyContent: 'flex-end' }} aria-hidden="true">
+            <Sf name="trash" size={20} stroke={2.2} />
+          </div>
+        )}
+      <div
+        className={`ghabit ${done ? 'done' : ''}`}
+        style={dx ? { transform: `translateX(${dx}px)` } : undefined}
+        onPointerDown={swipeDown}
+        onPointerMove={swipeMove}
+        onPointerUp={swipeEnd}
+        onPointerCancel={swipeEnd}
+      >
         <span className="ic-box">
           <Sf name={ICONS[h.icon]} size={20} />
         </span>
@@ -87,6 +136,7 @@ function HabitRow({ h, menuOpen, onMenu, onTap, onLong, onFull, onMini, onValue,
             {done ? <Sf name="checkmark" size={16} stroke={3} className="ring-tick" /> : counter ? <span className="ring-num">{pctLabel(value)}</span> : null}
           </ProgressRing>
         </button>
+      </div>
       </div>
       {menuOpen && (
         // Alttan acilan pencere: satirin yanindaki menu alttaki kutularin arkasinda kaliyordu
@@ -115,6 +165,9 @@ function HabitRow({ h, menuOpen, onMenu, onTap, onLong, onFull, onMini, onValue,
             </Link>
             <button className="list-row" style={{ color: 'var(--red)' }} onClick={onArchive}>
               Arşivle
+            </button>
+            <button className="list-row" style={{ color: 'var(--red)' }} onClick={onDelete}>
+              Sil
             </button>
           </div>
         </Sheet>
@@ -495,6 +548,20 @@ export default function TodayPage() {
     }
   };
 
+  // Kaydirarak ya da menuden silme: once onay, aliskanlik ve tum gecmisi kalici olarak silinir
+  const [removing, setRemoving] = useState(null);
+  const remove = async () => {
+    const h = removing;
+    setRemoving(null);
+    try {
+      await habitApi.remove(h.id);
+      setData((d) => ({ ...d, habits: d.habits.filter((x) => x.id !== h.id) }));
+      toast(`${h.name} silindi`);
+    } catch (e) {
+      toast(e.message);
+    }
+  };
+
   const archive = async (h) => {
     setMenu(null);
     try {
@@ -779,6 +846,10 @@ export default function TodayPage() {
                         onReset={() => saveLog(h, { value: 0, status: null }, `${h.name} sıfırlandı`)}
                         onMini={() => saveLog(h, { value: h.log?.value ?? 0, status: 'mini' }, `${h.name}: kolay hali yapıldı`)}
                         onArchive={() => archive(h)}
+                        onDelete={() => {
+                          setMenu(null);
+                          setRemoving(h);
+                        }}
                         chained={g.chain && i < g.visible.length - 1}
                       />
                     ))}
@@ -887,6 +958,14 @@ export default function TodayPage() {
         </button>
       )}
 
+      {removing && (
+        <Sheet title="Alışkanlık silinsin mi?" action="Vazgeç" onClose={() => setRemoving(null)}>
+          <div className="sub">“{removing.name}” ve tüm geçmişi kalıcı olarak silinir. Yalnızca ara vermek istiyorsan arşivle; geçmişi silinmez.</div>
+          <button className="btn" style={{ background: 'var(--red)', color: '#fff' }} onClick={remove}>
+            Kalıcı Olarak Sil
+          </button>
+        </Sheet>
+      )}
       {toastView}
       {valueFor && habits.some((h) => h.id === valueFor) && (
         <ValueSheet
