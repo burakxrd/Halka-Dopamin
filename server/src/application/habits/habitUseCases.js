@@ -285,6 +285,13 @@ export const makeHabitUseCases = ({ habits, prefs, timezone, notifyDone = null }
       await assertRoom(userId, [data.name], { exceptId: id });
       if (!(await habits.update(userId, id, data))) throw notFound();
     },
+    // Aliskanliklarin sirasi. ids: ekrandaki aliskanliklar, istenen sirayla
+    async reorder(userId, { ids } = {}) {
+      if (!Array.isArray(ids) || !ids.length || ids.length > HABIT_TOTAL_LIMIT || !ids.every((id) => typeof id === 'string' && UUID_RE.test(id)) || new Set(ids).size !== ids.length) {
+        throw ValidationError('Geçersiz sıra.');
+      }
+      await habits.reorder(userId, (current) => Habit.reorder(current, ids));
+    },
     async archive(userId, id) {
       if (!(await habits.setArchived(userId, id, true))) throw notFound();
     },

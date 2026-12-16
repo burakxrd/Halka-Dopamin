@@ -1,18 +1,29 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { habitApi } from '../../core/api.js';
+import { play } from '../../core/sound.js';
 import { Alert, BackLink, Screen, Sheet, useToast } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
 import { BulkDeleteSheet, SelectAllRow, SelectBar, SelectDot, useSelection } from './BulkSelect.jsx';
 import { HABIT_LIMIT, ICONS, listSubtitle } from './habitMeta.js';
+import { moveHabit, useHabitOrder } from './useHabitOrder.js';
 
-function Section({ title, list, editing, sel }) {
+// Duzenlemede bir yukari / bir asagi
+function MoveButton({ up, name, target, onMove }) {
+  return (
+    <button className="step-btn move-btn" aria-label={`${name}: ${up ? 'yukarı' : 'aşağı'} taşı`} disabled={!target} onClick={() => onMove(target.id)}>
+      <Sf name="chevron.down" size={16} stroke={2.4} style={up ? { transform: 'rotate(180deg)' } : undefined} />
+    </button>
+  );
+}
+
+function Section({ title, list, editing, sel, onMove }) {
   if (!list.length) return null;
   return (
     <>
       <div className="section-label">{title}</div>
       <div className="list-card">
-        {list.map((h) => (
+        {list.map((h, i) => (
           <div key={h.id} className="list-row" style={{ cursor: 'default' }}>
             {editing && <SelectDot on={sel.has(h.id)} label={`${h.name} seç`} onToggle={() => sel.toggle(h.id)} />}
             <span className="row-icon" style={{ background: h.color }}>
@@ -33,6 +44,12 @@ function Section({ title, list, editing, sel }) {
                   {listSubtitle(h)}
                 </div>
               </Link>
+            )}
+            {editing && list.length > 1 && (
+              <>
+                <MoveButton up name={h.name} target={list[i - 1]} onMove={(to) => onMove(h.id, to)} />
+                <MoveButton name={h.name} target={list[i + 1]} onMove={(to) => onMove(h.id, to)} />
+              </>
             )}
             {!editing && (
               <span style={{ color: 'var(--sub2)', display: 'flex' }}>
@@ -154,6 +171,17 @@ export default function HabitsPage() {
     }
   };
 
+  const saveOrder = useHabitOrder((e) => {
+    toast(`Sıra kaydedilemedi: ${e.message}`);
+    load();
+  });
+  const move = (id, to) => {
+    const next = moveHabit(data, id, to);
+    setData(next);
+    saveOrder(next);
+    play('tap');
+  };
+
   const list = data ?? [];
   const chosen = list.filter((h) => sel.has(h.id));
   return (
@@ -179,8 +207,8 @@ export default function HabitsPage() {
         </div>
       )}
       {editing && list.length > 0 && <SelectAllRow sel={sel} allIds={list.map((h) => h.id)} />}
-      <Section title="YAPMAK İSTEDİKLERİM" list={list.filter((h) => h.kind === 'build')} editing={editing} sel={sel} />
-      <Section title="BIRAKMAK İSTEDİKLERİM" list={list.filter((h) => h.kind === 'quit')} editing={editing} sel={sel} />
+      <Section title="YAPMAK İSTEDİKLERİM" list={list.filter((h) => h.kind === 'build')} editing={editing} sel={sel} onMove={move} />
+      <Section title="BIRAKMAK İSTEDİKLERİM" list={list.filter((h) => h.kind === 'quit')} editing={editing} sel={sel} onMove={move} />
       {editing && <Categories list={categories} habits={list} onRemove={setRemoveCat} />}
 
       {list.length >= HABIT_LIMIT ? (
@@ -201,7 +229,7 @@ export default function HabitsPage() {
         </span>
       </Link>
       <div className="small" style={{ padding: '0 4px' }}>
-        Arşivlenen alışkanlıklar silinmez; istediğin zaman geri getirebilirsin. Kalıcı olarak silmek için “Düzenle”ye dokunup seç.
+        Arşivlenen alışkanlıklar silinmez; istediğin zaman geri getirebilirsin. Sırayı değiştirmek ya da kalıcı olarak silmek için “Düzenle”ye dokun.
       </div>
 
       {editing && list.length > 0 && (

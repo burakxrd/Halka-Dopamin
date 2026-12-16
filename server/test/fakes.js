@@ -241,6 +241,13 @@ export function makeHabits() {
       h.archivedAt = null;
       return 'ok';
     },
+    async reorder(userId, arrange) {
+      const mine = habits.filter((h) => h.userId === userId && !h.archivedAt);
+      const order = arrange(mine.map((h) => h.id));
+      const sorted = order.map((id) => mine.find((h) => h.id === id));
+      const slots = habits.flatMap((h, i) => (mine.includes(h) ? [i] : []));
+      slots.forEach((at, i) => (habits[at] = sorted[i]));
+    },
     async setArchived(userId, id, archived) {
       const h = habits.find((x) => x.userId === userId && x.id === id);
       if (!h) return false;

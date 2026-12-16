@@ -91,7 +91,7 @@ export const makeHabitRepository = (pool, { timezone }) => {
       const { rows } = await pool.query(
         `select ${HABIT_COLS}, ${createdDay} from habits h
           where h.user_id = $1 and (h.archived_at is not null) = $2
-          order by h.created_at`,
+          order by h.sort nulls last, h.created_at`,
         [userId, archived],
       );
       return rows.map(toHabit);
@@ -161,7 +161,8 @@ export const makeHabitRepository = (pool, { timezone }) => {
         if (!h.archived_at) return 'ok';
         const { rows: [{ n }] } = await client.query('select count(*)::int as n from habits where user_id = $1 and archived_at is null', [userId]);
         if (n >= activeMax) return 'full';
-        await client.query('update habits set archived_at = null where id = $1 and user_id = $2', [id, userId]);
+        // Arsivden donen, siralanmislarin altina gelir: eski yeri bu arada degismis olabilir
+        await client.query('update habits set archived_at = null, sort = null where id = $1 and user_id = $2', [id, userId]);
         return 'ok';
       });
     },
@@ -176,6 +177,18 @@ export const makeHabitRepository = (pool, { timezone }) => {
           d.freqDays, d.freqCount, d.anchor, d.mini, d.reminderTime, d.step ?? null],
       );
       return rowCount > 0;
+    },
+    // Aktif aliskanliklarin sirasi: arrange(simdiki kimlikler) yeni sirayi verir. Kilit altinda tek islemde,
+    // ayni anda eklenen ya da tasinan aliskanlik kaybolmaz. Sira hic verilmemisse (null) eklenme sirasi gecerlidir.
+    async reorder(userId, arrange) {
+      await withLock(pool, `habit|${userId}`, async (client) => {
+        const { rows } = await client.query('select id from habits where user_id = $1 and archived_at is null order by sort nulls last, created_at', [userId]);
+        await client.query(
+          `update habits h set sort = o.n from unnest($2::uuid[]) with ordinality o(id, n)
+            where h.id = o.id and h.user_id = $1`,
+          [userId, arrange(rows.map((r) => r.id))],
+        );
+      });
     },
     async setArchived(userId, id, archived) {
       if (!okId(id)) return false;

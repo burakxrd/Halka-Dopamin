@@ -12,6 +12,7 @@ import { Alert, Screen, Sheet, Skeleton, useToast } from '../../ui/components.js
 import { Sf } from '../../ui/sf.jsx';
 import Tip, { useTips } from '../../ui/Tip.jsx';
 import { ICONS, isCounter, isShield, isSuccess, stepOf, todaySubtitle, unitOf } from '../habits/habitMeta.js';
+import { moveHabit, useHabitOrder } from '../habits/useHabitOrder.js';
 import { PROGRAM_DAYS, programState } from '../calm/programData.js';
 import NewsSheet from './NewsSheet.jsx';
 import { DayStrip, TodayHead } from './TodayHead.jsx';
@@ -41,7 +42,7 @@ const LAYOUT_CACHE = 'halka.todayLayout'; // duzenin cihazdaki kopyasi (kullanic
 // ---- Aliskanlik satiri: ikon kutusu + ad + alt yazi + ilerleme halkasi ----
 // Halkaya dokun: adim kadar ilerle; sayili aliskanlik hedefi asinca da saymaya devam eder, digerleri
 // tamamsa sifirlanir ("Geri al" ile). Ada dokunmak ya da satira uzun basmak secenekleri acar.
-function HabitRow({ h, menuOpen, onMenu, onTap, onLong, onSwiped, onFull, onMini, onValue, onReset, onArchive, onDelete, chained }) {
+function HabitRow({ h, menuOpen, onMenu, onTap, onLong, onSwiped, onFull, onMini, onValue, onReset, above, below, onMove, onArchive, onDelete, chained }) {
   const done = isSuccess(h.log);
   const counter = isCounter(h);
   const value = progressOf(h);
@@ -170,6 +171,18 @@ function HabitRow({ h, menuOpen, onMenu, onTap, onLong, onSwiped, onFull, onMini
             <Link className="list-row" to={`/aliskanlik/${h.id}/duzenle`}>
               Düzenle
             </Link>
+            {(above || below) && (
+              // Pencere acik kalir: art arda dokunup istenen yere getirilir
+              <div className="list-row move-row">
+                <span style={{ flex: 1 }}>Sırası</span>
+                <button className="nav-btn" disabled={!above} onClick={() => onMove(above.id)}>
+                  Yukarı Al
+                </button>
+                <button className="nav-btn" disabled={!below} onClick={() => onMove(below.id)}>
+                  Aşağı Al
+                </button>
+              </div>
+            )}
             <button className="list-row" style={{ color: 'var(--red)' }} onClick={onArchive}>
               Arşivle
             </button>
@@ -568,6 +581,18 @@ export default function TodayPage() {
     }
   };
 
+  // Sira: aliskanligi kategorisindeki komsusunun yerine tasir
+  const saveOrder = useHabitOrder((e) => {
+    toast(`Sıra kaydedilemedi: ${e.message}`);
+    load();
+  });
+  const moveTo = (id, targetId) => {
+    const next = moveHabit(data.habits, id, targetId);
+    setData((d) => ({ ...d, habits: next }));
+    saveOrder(next);
+    play('tap');
+  };
+
   // Kaydirarak ya da menuden silme: once onay, aliskanlik ve tum gecmisi kalici olarak silinir
   const [removing, setRemoving] = useState(null);
   const remove = async () => {
@@ -635,6 +660,13 @@ export default function TodayPage() {
       return { ...c, list, visible, chain, doneCount: list.filter((h) => isSuccess(h.log)).length };
     })
     .filter((g) => g.list.length); // bos kategoriler aliskanlik formunda secilir
+
+  // Sirada ustteki ve alttaki komsu. Bitenler listenin altina indigi icin (zincirli kategori haric) bitenler kendi icinde tasinir.
+  const neighbors = (g, h) => {
+    const peers = g.chain ? g.visible : g.visible.filter((x) => isSuccess(x.log) === isSuccess(h.log));
+    const i = peers.indexOf(h);
+    return { above: peers[i - 1], below: peers[i + 1] };
+  };
 
   // Kullanici duzeni: null ise hic duzenlenmemis, varsayilan pano gosterilir
   // Duzen once cihazdaki kopyadan, tercihler gelince hesaptan okunur (acilista varsayilan duzen yanip sonmesin)
@@ -845,6 +877,8 @@ export default function TodayPage() {
                       <HabitRow
                         key={h.id}
                         h={h}
+                        {...neighbors(g, h)}
+                        onMove={(to) => moveTo(h.id, to)}
                         menuOpen={menu === h.id}
                         onMenu={() => setMenu(menu === h.id ? null : h.id)}
                         onTap={() => onTap(h)}

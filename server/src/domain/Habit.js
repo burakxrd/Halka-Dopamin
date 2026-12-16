@@ -86,6 +86,14 @@ export const Habit = {
   // Tekrar kontrolu icin isim anahtari: bosluk ve buyuk/kucuk harf farki yok sayilir
   nameKey: (name) => String(name ?? '').trim().replace(/\s+/g, ' ').toLocaleLowerCase('tr'),
 
+  // Yeni sira: wanted'daki kimlikler, current'ta tuttuklari yerlere istenen sirayla oturur; digerleri yerinde kalir
+  // (Bugun ekrani yalnizca o gunun aliskanliklarini bilir). Bilinmeyen kimlik yok sayilir.
+  reorder(current, wanted) {
+    const queue = wanted.filter((id) => current.includes(id));
+    const moving = new Set(queue);
+    return current.map((id) => (moving.has(id) ? queue.shift() : id));
+  },
+
   isSuccess: (log) => log?.status === 'done' || log?.status === 'mini',
 
   // O gun Bugun ekraninda gorunmeli mi? successDays: alışkanligin basarili oldugu gunler (Set)

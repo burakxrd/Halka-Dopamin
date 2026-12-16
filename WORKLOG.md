@@ -25,6 +25,10 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-16 Çarşamba
 
+**Yiğit — Alışkanlıkların sırası değişiyor**
+- Alışkanlıklar > Düzenle'de her satırda yukarı ve aşağı okları var. Bugün ekranında da alışkanlığın adına dokununca "Yukarı Al" ve "Aşağı Al" çıkıyor; alışkanlık kendi kategorisi içinde taşınıyor.
+- Sıra hesapta saklanıyor, her cihazda aynı. Yeni eklenen ve arşivden dönen alışkanlıklar, sıraladıklarının altına geliyor.
+
 **Yiğit — Bugün'de "Bana verilen işler" kutusu**
 - Ortak projelerde sana verilen ya da üstlendiğin işler Bugün ekranında tek kutuda görünüyor; işe dokununca projesi açılıyor. Son günü yakın olan proje önce geliyor.
 - Ekranını hiç düzenlemeyenlerde (arkadaş grubu varsa) kendiliğinden çıkıyor; düzenleyenler "Düzenle > +" ile ekliyor.

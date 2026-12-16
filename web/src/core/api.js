@@ -54,6 +54,7 @@ export const habitApi = {
   create: (body) => post('/habits', body),
   createMany: (items) => post('/habits/bulk', { items }),
   update: (id, body) => request(`/habits/${id}`, { method: 'PUT', body }),
+  reorder: (ids) => request('/habits/order', { method: 'PUT', body: { ids } }),
   archive: (id) => post(`/habits/${id}/archive`),
   restore: (id) => post(`/habits/${id}/restore`),
   remove: (id) => request(`/habits/${id}`, { method: 'DELETE' }),
