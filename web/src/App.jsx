@@ -62,7 +62,6 @@ const ClassPage = lazyPage(() => import('./features/classes/ClassPage.jsx'));
 const PackagesPage = lazyPage(() => import('./features/packages/PackagesPage.jsx'));
 const OnboardingPage = lazyPage(() => import('./features/onboarding/OnboardingPage.jsx'));
 const ChainPage = lazyPage(() => import('./features/progress/ChainPage.jsx'));
-const WidgetPage = lazyPage(() => import('./features/profile/WidgetPage.jsx'));
 const FocusTestPage = lazyPage(() => import('./features/focusTest/FocusTestPage.jsx'));
 
 // Oturumsuz biri korumali bir sayfaya (or. davet baglantisi) gelirse, giris/kayit sonrasi oraya doner
@@ -177,7 +176,6 @@ export default function App() {
           <Route path="/siniflar/:id" element={<ClassPage />} />
           <Route path="/paketler" element={<PackagesPage />} />
           <Route path="/bahce" element={<ChainPage />} />
-          <Route path="/widget" element={<WidgetPage />} />
           <Route path="/odak-testi" element={<FocusTestPage />} />
         </Route>
         {/* Ilk kurulum: sekme cubugu yok, bitmeden uygulamaya gecilmez */}

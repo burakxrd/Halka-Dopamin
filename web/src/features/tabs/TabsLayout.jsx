@@ -12,7 +12,7 @@ const TABS = [
   { to: '/', label: 'Bugün', Icon: TargetIcon, paths: [] },
   { to: '/arkadaslar', label: 'Gruplar', Icon: FriendsIcon, paths: ['/arkadaslar', '/siniflar', '/oyun'] },
   { to: '/gelisim', label: 'Gelişim', Icon: ChartIcon, paths: ['/gelisim', '/bahce'] },
-  { to: '/profil', label: 'Profil', Icon: PersonIcon, paths: ['/profil', '/bildirimler', '/moduller', '/widget', '/paketler'] },
+  { to: '/profil', label: 'Profil', Icon: PersonIcon, paths: ['/profil', '/bildirimler', '/moduller', '/paketler'] },
 ];
 // Alt ekranlarda da ait oldugu sekme secili gorunur; hicbirine girmeyen ekran (aliskanliklar, araclar) Bugun'e aittir
 const tabOf = (pathname) => TABS.find((t) => t.paths.some((p) => pathname === p || pathname.startsWith(`${p}/`)))?.to ?? '/';
