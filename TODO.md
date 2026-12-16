@@ -16,7 +16,7 @@ Her maddenin başında onu kimin yapacağı yazıyor. Kendi adının olduğu iş
 
 Numaralar 2026-12-07 kod taramasından (4 ajan, sayfa sayfa). Küçük numara daha önemli.
 
-- [ ] **Yiğit:** **#12** "Bugün" cihaz saatinden hesaplanıyor: 21 günlük program (`programData`, `ProgramPage`), proje tarihleri (`activityMeta`, `Workspace`), Gelişim yıl başlığı, hatırlatıcı, `TodayPage` ilk gün ipucu, `HabitDetailPage` ay etiketi. Sunucunun `today` değerini kullan (gerekirse backend'den iste).
+- [ ] **Yiğit:** **#12** "Bugün" cihaz saatinden hesaplanıyor: 21 günlük program (`programData`, `ProgramPage`), proje tarihleri (`activityMeta`, `Workspace`), Gelişim yıl başlığı, hatırlatıcı, `HabitDetailPage` ay etiketi. Sunucunun `today` değerini kullan (gerekirse backend'den iste).
 - [ ] **Kaan:** **#13** Sessizce yutulan hatalar: alışkanlık silme (`HabitDetailPage`, başarısız olsa da sayfa kapanıyor), kriz notu ve kaydı (`CravingPage`), profil özeti (`ProfilePage`; Apple hesabına şifre soruluyor), `ChainPage`, `ProgressPage`, `HabitsPage`, `ArchivePage`, `StreakBrokenPage`, kategori penceresi, `FocusPage`. Hata mesajı ve "tekrar dene" göster.
 - [ ] **Yiğit:** **#16** Oyun ekranı oyun silinmiş ya da yüklenemiyorsa bile 3 saniyede bir sormaya devam ediyor. 4xx'te dur ve "oyun bitti" göster; sıra sende değilken aralığı uzat.
 - [ ] **Kaan:** **#24** Yoklamalar CLAUDE.md'ye uymuyor: `TabsLayout` ve Arkadaşlar 30 sn, proje sayfası 20 sn. 60 sn'ye çıkar ve her `usePoll`'un yanına maliyetini yaz.

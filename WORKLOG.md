@@ -25,6 +25,11 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-16 Çarşamba
 
+**Yiğit — İlk karşılaşmada kısa bilgiler**
+- Kendiliğinden fark edilmeyen özellikler, o ekrana ilk girişte kısa bir kutuyla anlatılıyor: mesajlı dürtme, grupta neyin görüneceğini seçme, alışkanlığı kaydırarak silme, kutuları taşıma, dünü düzeltme, sayıyı basılı tutarak artırma, projede iş atama, sınıfta kimin teslim ettiğini görme ve yönetme yetkisi verme.
+- Her bilgi hesap başına bir kez çıkıyor; telefon değişse de tekrar gelmiyor. Bir ekranda uygulamanın her açılışında en fazla bir tane görünüyor. “Anladım”a basınca ya da birkaç saniye ekranda kalınca görülmüş sayılıyor.
+- Mesajlı dürtme, kaydırarak silme, kutu taşıma ve gizlilik seçimini kendisi bulan kişiye o bilgi hiç gösterilmiyor. Eskiden sürekli duran ipucu yazıları kalktı.
+
 **Burak — Widget sayfası kaldırıldı**
 - Profil'deki "Widget ve Kilit Ekranı" satırı ve sayfası kaldırıldı: sayfa yalnızca bir önizlemeydi, web uygulaması telefonun ana ekranına ya da kilit ekranına widget ekleyemiyor, telefon uygulamalarında da widget yok.
 

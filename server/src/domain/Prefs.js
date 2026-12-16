@@ -10,6 +10,8 @@ export const PREF_DEFAULTS = {
   todayLayout: null,
   // Kutu boyutlari: { kimlik: 'small' | 'wide' }. null = her kutu varsayilan boyutunda. Aliskanliklar listesi hep uzun.
   todaySizes: null,
+  // Gorulen kisa ipuclari (TIP_IDS): her ipucu hesap basina bir kez gosterilir
+  tipsSeen: [],
   // Arka plan isiklarinin paleti: hazir palet adi ya da 'custom' (glowCustom kullanilir)
   glowPalette: 'aurora',
   // Ozel palet: dort isigin tonu (0-359), canlilik (15-100), parlaklik (0-100: temanin izin verdigi araliktaki konum)
@@ -62,6 +64,15 @@ export const PREF_DEFAULTS = {
 // Eskiden hepsi tek ayara (notifCircle) bagliydi. Onu kapatmis kisiye, yeni ayarlari kendisi acana kadar bildirim gitmez.
 const CIRCLE_NOTIFS = ['notifPoke', 'notifProject', 'notifAssigned', 'notifSubmission', 'notifHomework'];
 
+// Ilk karsilasmada gosterilen ipuclari. web/src/ui/Tip.jsx'teki TIPS ile ayni olmali.
+// Kaldirilan ipucunun kimligi burada kalir: kayitli listelerde durur.
+export const TIP_IDS = Object.freeze([
+  'today-check', 'today-swipe', 'today-boxes', 'today-past',
+  'habit-hold',
+  'friend-poke', 'friend-privacy',
+  'project-todo', 'group-submissions', 'group-managers',
+]);
+
 // Bugun ekranina eklenebilen bloklar
 // Kimlikler web/src/features/tabs/todayLayout.jsx'teki WIDGETS ile ayni olmali (kaldirilanlar haric)
 export const TODAY_WIDGETS = [
@@ -91,6 +102,7 @@ const RULES = {
     (!Array.isArray(v) &&
       Object.keys(v).length <= TODAY_MAX &&
       Object.entries(v).every(([id, size]) => id !== 'habits' && isWidget(id) && (size === 'small' || size === 'wide'))),
+  tipsSeen: (v) => Array.isArray(v) && v.every((id) => TIP_IDS.includes(id)) && new Set(v).size === v.length,
   glowPalette: (v) => GLOW_PALETTES.includes(v),
   glowCustom: (v) =>
     v === null ||

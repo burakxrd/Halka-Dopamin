@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { addDays, daysInMonth, diffDays, isDay, monthStart, todayIn, weekday, weekStart } from '../src/domain/dates.js';
 import { Habit, longestRun, overallStreak } from '../src/domain/Habit.js';
-import { Prefs, PREF_DEFAULTS } from '../src/domain/Prefs.js';
+import { Prefs, PREF_DEFAULTS, TIP_IDS } from '../src/domain/Prefs.js';
 import { Circle } from '../src/domain/Circle.js';
 import { Craving } from '../src/domain/Craving.js';
 import { FocusSession } from '../src/domain/FocusSession.js';
@@ -151,6 +151,15 @@ test('User dogrulama', () => {
   rejects(() => User.validatePassword('1234567'));
   const u = new User({ id: '1', name: 'A', email: 'a@b.co', passwordHash: 'gizli' });
   assert.ok(!('passwordHash' in u.toPublic()));
+});
+
+test('Prefs: gorulen ipuclari (tipsSeen)', () => {
+  assert.deepEqual(Prefs.withDefaults({}).tipsSeen, []);
+  assert.deepEqual(Prefs.validatePatch({ tipsSeen: [...TIP_IDS] }).tipsSeen, [...TIP_IDS]); // hepsi gorulmus olabilir
+  rejects(() => Prefs.validatePatch({ tipsSeen: ['bilinmeyen'] }));
+  rejects(() => Prefs.validatePatch({ tipsSeen: [TIP_IDS[0], TIP_IDS[0]] })); // tekrar yok: liste sinirsiz buyumez
+  rejects(() => Prefs.validatePatch({ tipsSeen: null }));
+  rejects(() => Prefs.validatePatch({ tipsSeen: { 0: TIP_IDS[0] } }));
 });
 
 test('Prefs: Bugun duzeni (todayLayout)', () => {
