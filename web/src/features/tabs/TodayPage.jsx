@@ -36,7 +36,10 @@ import PaletteSheet from '../appearance/PaletteSheet.jsx';
 const STREAK_SEEN = 'halka.streakSeen';
 const LONG_PRESS_MS = 450;
 const SWIPE_START = 10; // yatayda bu kadar kayinca kaydirma baslar (once dikey kayarsa sayfa kayar)
-const SWIPE_DELETE = 96; // bu kadar kaydirip birakinca silme onayi acilir
+const SWIPE_LEFT = 92; // acik kalinca: solda Arsivle
+const SWIPE_RIGHT = 164; // acik kalinca: sagda Diger ve Sil
+const SWIPE_FULL = 230; // bu kadar kaydirip birakinca kenardaki dugme dogrudan calisir
+const SWIPE_GAP = 8; // satir ile dugmeler arasi
 const EVENING_HOUR = 20; // "Gunu degerlendir" bu saatten sonra gorunur
 const LAYOUT_CACHE = 'halka.todayLayout'; // duzenin cihazdaki kopyasi (kullanici kimligiyle)
 
@@ -73,12 +76,20 @@ function HabitRow({ h, menuOpen, onMenu, onTap, onLong, onSwiped, onFull, onMini
     else if (e.detail !== 0 && e.timeStamp - press.current.at >= LONG_PRESS_MS) onLong();
     else action();
   };
-  // Saga ya da sola kaydirma: esigi gecip birakinca silme onayi acilir, satir yerine doner.
+  // Saga kaydirinca solda "Arsivle", sola kaydirinca sagda "Diger" ve "Sil" acilir ve acik kalir.
+  // Sonuna kadar kaydirip birakinca dis kenardaki dugme calisir (arsivle / silme onayi).
   // Dikey hareket sayfanin kaydirmasidir; yatay baslayan hareket uzun basisi iptal eder.
   const swipe = useRef(null);
-  const [dx, setDx] = useState(0);
+  const row = useRef(null);
+  const [dx, setDx] = useState(0); // satirin o anki kaymasi: + saga, - sola
+  const [swiping, setSwiping] = useState(false);
+  const open = dx !== 0 && !swiping;
+  const full = Math.abs(dx) >= SWIPE_FULL;
   const swipeDown = (e) => {
-    swipe.current = { x: e.clientX, y: e.clientY, on: false, off: false, past: false };
+    swipe.current = { x: e.clientX, y: e.clientY, base: dx, dx, on: false, off: false };
+    if (!dx) return;
+    up(); // acik satira dokunmak yalnizca kapatir
+    press.current.fired = true;
   };
   const swipeMove = (e) => {
     const s = swipe.current;
@@ -89,26 +100,54 @@ function HabitRow({ h, menuOpen, onMenu, onTap, onLong, onSwiped, onFull, onMini
       if (Math.abs(my) > SWIPE_START && Math.abs(my) > Math.abs(mx)) s.off = true;
       else if (Math.abs(mx) > SWIPE_START) {
         s.on = true;
+        setSwiping(true);
         up(); // uzun basis acilmasin
         press.current.fired = true; // parmak kalkinca gelen tiklama yok sayilir
         e.currentTarget.setPointerCapture?.(e.pointerId);
       }
       if (!s.on) return;
     }
-    const past = Math.abs(mx) >= SWIPE_DELETE;
-    if (past && !s.past) navigator.vibrate?.(10);
-    s.past = past;
-    setDx(mx);
+    const next = s.base + mx;
+    if (Math.abs(next) >= SWIPE_FULL && Math.abs(s.dx) < SWIPE_FULL) navigator.vibrate?.(10);
+    s.dx = next;
+    setDx(next);
   };
-  const swipeEnd = () => {
+  const swipeEnd = (e) => {
     const s = swipe.current;
     swipe.current = null;
-    if (!s?.on) return;
-    setDx(0);
-    if (!s.past) return;
+    if (!s) return;
+    setSwiping(false);
+    if (!s.on) {
+      if (s.base) setDx(0);
+      return;
+    }
+    const width = s.dx > 0 ? SWIPE_LEFT : SWIPE_RIGHT;
+    // Acmak icin ucte biri yeter; acikken geri itince ayni pay kadar kapanir
+    const opened = Math.abs(s.dx) > (s.base ? width * 0.67 : width * 0.33);
+    if (e.type === 'pointercancel' || !opened) return setDx(0);
     onSwiped();
-    onDelete();
+    if (Math.abs(s.dx) < SWIPE_FULL) return setDx(s.dx > 0 ? SWIPE_LEFT : -SWIPE_RIGHT);
+    setDx(0);
+    if (s.dx > 0) onArchive();
+    else onDelete();
   };
+  const act = (action) => () => {
+    setDx(0);
+    action();
+  };
+  // Baska yere dokununca ya da sayfa kayinca kapanir
+  useEffect(() => {
+    if (!open) return undefined;
+    const close = (e) => {
+      if (e.type === 'scroll' || !row.current?.contains(e.target)) setDx(0);
+    };
+    window.addEventListener('pointerdown', close, true);
+    window.addEventListener('scroll', close, { passive: true });
+    return () => {
+      window.removeEventListener('pointerdown', close, true);
+      window.removeEventListener('scroll', close);
+    };
+  }, [open]);
   const pressProps = {
     onPointerDown: down,
     onPointerUp: up,
@@ -119,10 +158,25 @@ function HabitRow({ h, menuOpen, onMenu, onTap, onLong, onSwiped, onFull, onMini
 
   return (
     <>
-      <div data-sort={h.id} className={`ghabit-swipe ${dx ? 'swiping' : ''}`}>
-        {dx !== 0 && (
-          <div className={`ghabit-swipe-bg ${Math.abs(dx) >= SWIPE_DELETE ? 'armed' : ''}`} style={dx > 0 ? { left: 0, width: dx, justifyContent: 'flex-start' } : { right: 0, width: -dx, justifyContent: 'flex-end' }} aria-hidden="true">
-            <Sf name="trash" size={20} stroke={2.2} />
+      <div ref={row} data-sort={h.id} className={`ghabit-swipe ${swiping ? 'swiping' : ''}`}>
+        {dx > 0 && (
+          <div className={`ghabit-acts left ${full ? 'full' : ''}`} style={{ width: Math.max(0, dx - SWIPE_GAP) }}>
+            <button className="archive" onClick={act(onArchive)} aria-label={`${h.name}: arşivle`}>
+              <Sf name="archivebox" size={20} stroke={2} />
+              Arşivle
+            </button>
+          </div>
+        )}
+        {dx < 0 && (
+          <div className={`ghabit-acts right ${full ? 'full' : ''}`} style={{ width: Math.max(0, -dx - SWIPE_GAP) }}>
+            <button className="more" onClick={act(onMenu)} aria-label={`${h.name}: diğer seçenekler`} aria-haspopup="dialog">
+              <Sf name="ellipsis" size={20} stroke={3.4} />
+              Diğer
+            </button>
+            <button className="del" onClick={act(onDelete)} aria-label={`${h.name}: sil`} aria-haspopup="dialog">
+              <Sf name="trash" size={20} stroke={2} />
+              Sil
+            </button>
           </div>
         )}
       <div
@@ -133,8 +187,8 @@ function HabitRow({ h, menuOpen, onMenu, onTap, onLong, onSwiped, onFull, onMini
         onPointerUp={swipeEnd}
         onPointerCancel={swipeEnd}
       >
-        {/* Solundan basili tutup surukleyince siralanir; kalkinca yana kaydirarak silme iptal olur */}
-        <span className="ic-box grab" onPointerDown={(e) => onGrab(e, () => (swipe.current = null))} onContextMenu={(e) => e.preventDefault()}>
+        {/* Solundan basili tutup surukleyince siralanir; kalkinca yana kaydirma iptal olur */}
+        <span className="ic-box grab" onPointerDown={(e) => onGrab(e, () => { swipe.current = null; setDx(0); })} onContextMenu={(e) => e.preventDefault()}>
           <Sf name={ICONS[h.icon]} size={20} />
         </span>
         <button className="txt" onClick={click(onMenu)} {...pressProps} aria-label={`${h.name} seçenekleri`}>
