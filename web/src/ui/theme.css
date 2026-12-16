@@ -556,10 +556,12 @@ a:active, button:active:not(:disabled) { transform: scale(0.96); opacity: 0.85; 
 :root[data-theme="dark"] { --intro-bg: #0e0e10; --intro-gap: #0e0e10; --intro-ink-1: #ffffff; --intro-ink-2: #ffffff; }
 :root[data-glass="on"] { --intro-bg: var(--bg); --intro-gap: #ffffff; --intro-ink-1: #56567a; --intro-ink-2: #15131f; --intro-blend: multiply; }
 :root[data-theme="dark"][data-glass="on"] { --intro-gap: #000000; --intro-ink-1: #ffffff; --intro-ink-2: #a9b0d0; --intro-blend: screen; }
-html.intro, html.intro body { background: var(--intro-bg); overflow: hidden; }
+/* Yukseklik sabit: altta yuklenen ekran sayfayi uzatirsa telefonda gorunum alani oynar, logo bitise dogru kayar */
+html.intro, html.intro body { background: var(--intro-bg); overflow: hidden; height: 100%; }
 html.intro body { visibility: hidden; } /* altta yuklenen ekran kenardan gorunmesin */
 html.intro .intro-screen { visibility: visible; }
 .intro-screen { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--intro-bg); }
+.intro-screen { bottom: auto; height: 100vh; height: 100lvh; } /* adres cubugu oynasa da orta yeri degismez */
 .intro-screen .glow-bg { background: none; }
 /* Isiklar burada blur yerine ayni gorunen renk gecisi: blur her karede yeniden hesaplanip animasyonu takiltmasin */
 .intro-screen .glow-bg i { filter: none; transform: scale(1.6); background: radial-gradient(closest-side, var(--c), color-mix(in srgb, var(--c) 90%, transparent) 25%, color-mix(in srgb, var(--c) 72%, transparent) 42%, color-mix(in srgb, var(--c) 46%, transparent) 56%, color-mix(in srgb, var(--c) 22%, transparent) 70%, color-mix(in srgb, var(--c) 7%, transparent) 84%, transparent); }
