@@ -25,6 +25,11 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-16 Çarşamba
 
+**Burak — Bugün'de kaydırarak silme**
+- Bugün ekranında bir alışkanlığı sağa ya da sola kaydırınca arkada kırmızı bir silme alanı çıkıyor; yeterince kaydırıp bırakınca silme onayı açılıyor.
+- Onaylanmadan hiçbir şey silinmiyor; onay penceresi alışkanlığın tüm geçmişiyle silineceğini, ara vermek için arşivlemenin yeterli olduğunu yazıyor.
+- Alışkanlığın seçenekler menüsüne de "Sil" eklendi (kaydıramayanlar için).
+
 **Burak — Yapılacaklar ve ödevlerde daha uzun metin**
 - Projedeki yapılacaklar maddeleri ve sınıftaki ödev metinleri artık 120 yerine 300 karaktere kadar yazılabiliyor.
 
