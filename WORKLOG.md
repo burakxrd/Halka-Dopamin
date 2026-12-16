@@ -25,6 +25,11 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-16 Çarşamba
 
+**Yiğit — Açılış animasyonu**
+- Uygulama açılırken koyu zeminde iki zincir halkası yukarıdan ve aşağıdan gelip birbirine geçiyor, logonun "h"si çiziliyor ve altından uygulama çıkıyor. Yaklaşık iki buçuk saniye.
+- Her açılışta bir kez oynuyor, sayfa yenilenince tekrarlamıyor. Günün sözü animasyondan sonra geliyor.
+- Telefonunda "hareketi azalt" açık olanlar hareketsiz logoyu kısa süre görüyor.
+
 **Yiğit — Günün halkası yenilendi**
 - Kutu artık uzun: solda günün durumu ("Bugün yarısına geldin") ve sıradaki alışkanlık, sağda yeşil halka. Düz aydınlık temada kart siyah. Cam efektinde renkler eskisi gibi.
 - Seri kutusu da varsayılan olarak uzun. Boyutunu kendisi seçenlerde seçtiği boyut kalıyor.
