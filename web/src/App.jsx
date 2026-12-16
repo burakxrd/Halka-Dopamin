@@ -117,23 +117,25 @@ const quoteSeenToday = () => {
 };
 
 // Acilis animasyonu: 'play' halkalar hareketli, altta hicbir sey kurulmaz (kurulum animasyonu takiltiyor);
-// 'settled' logo duruyor, Bugun gizlice yuklenir; 'leave' animasyon kaybolur, alttaki ekran ya da gunun sozu gorunur
+// 'settled' logo duruyor, Bugun gizlice yuklenir; 'leave' animasyon kaybolur, alttaki ekran gorunur.
+// Animasyonun oynadigi acilista gunun sozu cikmaz (ve gorulmus sayilmaz): sonraki yenilemede gelir
 export default function App() {
   const { ready } = useAuth();
-  const [intro, setIntro] = useState(() => (introPending() ? 'play' : null));
+  const [animated] = useState(introPending);
+  const [intro, setIntro] = useState(animated ? 'play' : null);
   const settleIntro = useCallback(() => setIntro('settled'), []);
   const leaveIntro = useCallback(() => setIntro('leave'), []);
   const endIntro = useCallback(() => setIntro(null), []);
   return (
     <>
       {intro && <Intro ready={ready} onSettled={settleIntro} onLeave={leaveIntro} onDone={endIntro} />}
-      {intro !== 'play' && <AppContent ready={ready} covered={intro === 'settled'} />}
+      {intro !== 'play' && <AppContent ready={ready} covered={intro === 'settled'} skipQuote={animated} />}
     </>
   );
 }
 
-function AppContent({ ready, covered }) {
-  const [quote, setQuote] = useState(() => !quoteSeenToday());
+function AppContent({ ready, covered, skipQuote }) {
+  const [quote, setQuote] = useState(() => !skipQuote && !quoteSeenToday());
   const endQuote = useCallback(() => {
     try {
       localStorage.setItem(QUOTE_DAY, localDay());
@@ -143,7 +145,7 @@ function AppContent({ ready, covered }) {
     setQuote(false);
   }, []);
 
-  if (covered && (quote || !ready)) return null;
+  if (covered && !ready) return null;
   if (quote) return <QuoteSplash ready={ready} onDone={endQuote} />;
   if (!ready) return <Splash />;
 
