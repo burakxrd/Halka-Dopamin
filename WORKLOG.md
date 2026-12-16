@@ -25,6 +25,10 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-16 Çarşamba
 
+**Yiğit — Yapılanlar alıntılanabiliyor**
+- Ortak projede "Yapılanlar"daki bir paylaşımın yanındaki üç noktadan "Alıntıla" seçiliyor. Not alanına "Revize edildi" hazır geliyor, değiştirilebiliyor.
+- Yeni paylaşımda işin kendisi ve kimin yaptığı görünüyor; "yapıldı" gibi kısa notlar alıntılanmıyor. Asıl paylaşım yerinde kalıyor; sonradan silinse de alıntısı duruyor.
+
 **Yiğit — Cam efekti isteğe bağlı**
 - Profil'e "Cam efekti" anahtarı geldi. Kapalıyken uygulama düz beyaz ya da düz siyah; açınca renkli cam görünüm ve altında "Renk paleti" satırı geliyor.
 - Varsayılan kapalı. Daha önce palet seçmiş olanlarda cam açık kalıyor. Tercih hesapta saklanıyor, her cihazda aynı.

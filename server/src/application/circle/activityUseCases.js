@@ -79,7 +79,9 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
       name: names.get(r.userId) ?? firstName(r.name),
       me: r.userId === userId,
       day: r.day,
-      quote: r.todoText ?? null, // yapilacaklardan bitirilen isin metni
+      quote: r.todoText ?? null, // yapilacaklardan bitirilen isin ya da alintilanan paylasimin metni
+      // Yapilanlardan alintiysa sahibi; bitirilen iste bos
+      quotedBy: r.quotedUserId ? { name: names.get(r.quotedUserId) ?? firstName(r.quotedName), me: r.quotedUserId === userId } : null,
       note: r.note,
       hasPhoto: Boolean(r.hasPhoto ?? r.photo), // fotograf ayri yuklenir (sayfa hizli acilsin)
       createdAt: r.createdAt ? new Date(r.createdAt).toISOString() : null,
@@ -432,6 +434,7 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
     },
 
     // Yaptigini paylasir. todoId verilirse o madde ayni islemde yapilacaklardan cikar, metni paylasimda alinti olarak kalir.
+    // quoteId: yapilanlardan bir paylasimi alintilar (or. "Revize edildi"); metni kopyalanir, asil paylasim degismez. Yalnizca arkadas grubunda.
     // Sinifta todoId odev teslimidir: odev listede kalir, her ogrenci bir kez teslim eder (sonra duzenler).
     async report(userId, id, input = {}) {
       const { s, a } = await load(userId, id);
@@ -439,7 +442,19 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
       requireActive(a);
       const todoId = input.todoId ?? null;
       if (todoId !== null && typeof todoId !== 'string') throw ValidationError('Geçersiz değer.');
+      const quoteId = input.quoteId ?? null;
+      if (quoteId !== null && (typeof quoteId !== 'string' || todoId || s.isClass)) throw ValidationError('Geçersiz değer.');
       const data = Activity.validateReport(input, { quoted: Boolean(todoId) && !s.isClass });
+      let quoted = null;
+      if (quoteId) {
+        const q = await activities.getReport(quoteId);
+        if (!q || q.activityId !== a.id) throw NotFoundError('Alıntıladığın paylaşım artık yok.');
+        // Isin kendisi alintilanir: not "yapıldı" ya da "revize edildi" olabilir, tek basina bir sey anlatmaz.
+        // Alintinin alintisinda da ilk is ve sahibi kalir. Serbest paylasimda notun kendisi.
+        const text = q.todoText ?? q.note;
+        if (!text) throw ValidationError('Bu paylaşımda alıntılanacak yazı yok.');
+        quoted = { text, userId: q.quotedUserId ?? q.userId };
+      }
       let saved;
       if (s.isClass && todoId) {
         if (isTeacher(s)) throw ForbiddenError('Görevi üyeler teslim eder; yöneticiler duyuru yazar.');
@@ -448,7 +463,7 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
         if (r.result === 'duplicate') throw ConflictError('Bunu zaten teslim ettin. Teslimini düzenleyebilirsin.');
         saved = r;
       } else {
-        saved = await activities.addReport(a.id, userId, { ...data, day: today(), todoId: s.isClass ? null : todoId });
+        saved = await activities.addReport(a.id, userId, { ...data, day: today(), todoId: s.isClass ? null : todoId, quoted });
         if (!saved) throw NotFoundError('Bu madde artık listede yok. Başka biri yapmış ya da silmiş olabilir.');
       }
       notifyReport(s, a, userId, data.note).catch((err) => console.error('Proje bildirimi:', err.message));
@@ -469,7 +484,7 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
       await requireOpen(s);
       const r = await activities.getReport(reportId);
       if (!r || r.activityId !== a.id || r.userId !== userId) throw NotFoundError('Paylaşım bulunamadı.');
-      const data = Activity.validateReport({ note, photo }, { quoted: Boolean(r.todoText) });
+      const data = Activity.validateReport({ note, photo }, { quoted: Boolean(r.todoText) && !r.quotedUserId }); // alintilayan not bos birakilamaz
       await activities.updateReport(r.id, photo === undefined ? { note: data.note } : data);
     },
 

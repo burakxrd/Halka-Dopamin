@@ -605,7 +605,8 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .todo-add .input-plain { flex: 1; min-width: 0; min-height: 46px; }
 .todo-add .btn { width: auto; height: 46px; padding: 0 18px; flex: none; }
 
-/* Paylasimda alintilanan is */
+/* Paylasimda alintilanan is ya da paylasim (b: sahibi) */
+.report-quote b { display: block; font-size: 13px; color: var(--text); }
 .report-quote { margin: 4px 0; padding: 2px 0 2px 10px; border-left: 3px solid var(--acc); color: var(--sub); font-size: 15px; line-height: 1.35; overflow-wrap: anywhere; }
 /* Paylasimin "..." dugmesi; satiri yukseltmesin diye bosluga tasar */
 .report-more { width: 44px; height: 44px; flex: none; margin: -10px -12px -10px -6px; display: flex; align-items: center; justify-content: center; border: 0; padding: 0; background: none; color: var(--sub); }

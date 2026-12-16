@@ -138,8 +138,8 @@ export const makeActivityRepository = (pool) => ({
   async reports(activityId, { users = null, q = null, from = null, to = null, before = null, limit = 50 } = {}) {
     const like = q ? `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%` : null;
     const { rows } = await pool.query(
-      `select r.id, r.user_id, u.name, to_char(r.day, 'YYYY-MM-DD') as day, r.note, r.created_at, r.edited_at, r.photo is not null as has_photo, r.todo_id, r.todo_text
-         from circle_activity_reports r join users u on u.id = r.user_id
+      `select r.id, r.user_id, u.name, to_char(r.day, 'YYYY-MM-DD') as day, r.note, r.created_at, r.edited_at, r.photo is not null as has_photo, r.todo_id, r.todo_text, r.quoted_user_id, qu.name as quoted_name
+         from circle_activity_reports r join users u on u.id = r.user_id left join users qu on qu.id = r.quoted_user_id
         where r.activity_id = $1 and ($2::uuid[] is null or r.user_id = any($2::uuid[]))
           and ($4::text is null or r.note ilike $4 or r.todo_text ilike $4)
           and ($5::date is null or r.day >= $5::date) and ($6::date is null or r.day <= $6::date)
@@ -152,6 +152,8 @@ export const makeActivityRepository = (pool) => ({
       userId: r.user_id,
       todoId: r.todo_id,
       todoText: r.todo_text,
+      quotedUserId: r.quoted_user_id,
+      quotedName: r.quoted_name,
       name: r.name,
       day: r.day,
       note: r.note,
@@ -161,13 +163,13 @@ export const makeActivityRepository = (pool) => ({
     }));
   },
   // todoId verilirse madde ayni islemde yapilacaklardan silinir, metni paylasima yazilir; madde yoksa
-  // (ayni anda baskasi yapti ya da sildi) hicbir sey yazilmaz, null doner. Sonuc: { id, todoText }
-  async addReport(activityId, userId, { day, note, photo = null, todoId = null }) {
+  // (ayni anda baskasi yapti ya da sildi) hicbir sey yazilmaz, null doner. quoted: yapilanlardan alintilanan { text, userId }. Sonuc: { id, todoText }
+  async addReport(activityId, userId, { day, note, photo = null, todoId = null, quoted = null }) {
     if (todoId && !okId(todoId)) return null;
     const client = await pool.connect();
     try {
       await client.query('begin');
-      let todoText = null;
+      let todoText = quoted?.text ?? null;
       if (todoId) {
         const { rows: [t] } = await client.query('delete from circle_activity_todos where id = $1 and activity_id = $2 returning text', [todoId, activityId]);
         if (!t) {
@@ -177,8 +179,8 @@ export const makeActivityRepository = (pool) => ({
         todoText = t.text;
       }
       const { rows } = await client.query(
-        'insert into circle_activity_reports (activity_id, user_id, day, note, photo, from_todo, todo_text) values ($1, $2, $3, $4, $5, $6, $7) returning id',
-        [activityId, userId, day, note, photo, Boolean(todoId), todoText],
+        'insert into circle_activity_reports (activity_id, user_id, day, note, photo, from_todo, todo_text, quoted_user_id) values ($1, $2, $3, $4, $5, $6, $7, $8) returning id',
+        [activityId, userId, day, note, photo, Boolean(todoId), todoText, quoted?.userId ?? null],
       );
       await client.query('commit');
       return { id: rows[0].id, todoText };
@@ -303,8 +305,9 @@ export const makeActivityRepository = (pool) => ({
   },
   async getReport(id) {
     if (!okId(id)) return null;
-    const { rows } = await pool.query('select id, activity_id, user_id, todo_text from circle_activity_reports where id = $1', [id]);
-    return rows[0] ? { id: rows[0].id, activityId: rows[0].activity_id, userId: rows[0].user_id, todoText: rows[0].todo_text } : null;
+    const { rows } = await pool.query('select id, activity_id, user_id, note, todo_text, quoted_user_id from circle_activity_reports where id = $1', [id]);
+    const r = rows[0];
+    return r ? { id: r.id, activityId: r.activity_id, userId: r.user_id, note: r.note, todoText: r.todo_text, quotedUserId: r.quoted_user_id } : null;
   },
   // patch: { note } ya da { note, photo }; photo alani yoksa fotografa dokunulmaz
   async updateReport(id, { note, photo }) {

@@ -526,6 +526,9 @@ alter table public.circle_activity_reports add column if not exists todo_text te
 -- Kisit gevser (120 -> 300); mevcut satirlarin hepsi en fazla 120 oldugu icin yeni kisit gecer.
 alter table public.circle_activity_reports drop constraint if exists circle_activity_reports_todo_text_check;
 alter table public.circle_activity_reports add constraint circle_activity_reports_todo_text_check check (char_length(todo_text) <= 300);
+-- Yapilanlardan alinti: baska bir paylasimin metni todo_text'e kopyalanir, burada o paylasimin sahibi durur
+alter table public.circle_activity_reports add column if not exists quoted_user_id uuid references public.users(id) on delete set null;
+create index if not exists circle_activity_reports_quoted_user_idx on public.circle_activity_reports(quoted_user_id) where quoted_user_id is not null;
 
 -- Iki adimli giris (2FA). Sifreyle giriste e-posta kodu (amac 'login') her zaman sorulur;
 -- dogrulama uygulamasi (TOTP) isteyene ek yoldur. Anahtarlar sunucu anahtariyla sifreli saklanir (secretBox).
