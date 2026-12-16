@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { activityApi } from '../../core/api.js';
 import { play } from '../../core/sound.js';
@@ -15,7 +15,7 @@ import { upper, wordsFor } from '../classes/groupTypes.js';
 import DateSelect from '../../ui/DateSelect.jsx';
 import AutoGrowText from '../../ui/AutoGrowText.jsx';
 import Countdown from './Countdown.jsx';
-import { DESCRIPTION_MAX, DESCRIPTION_MIN, ROLE_MAX, TODO_MAX, endsLabel, progressText, stampLabel } from './activityMeta.js';
+import { DESCRIPTION_MAX, DESCRIPTION_MIN, ROLE_MAX, TODO_MAX, TOPIC_MAX, endsLabel, progressText, stampLabel } from './activityMeta.js';
 import { EMPTY_FILTER, ReportFilterBar, filterActive, useReportSearch } from './ReportFilter.jsx';
 
 // Yapilanlar once bu kadar gorunur, "Daha fazla goster" her basista bu kadar acar.
@@ -143,6 +143,7 @@ export default function ActivityPage() {
   // Yapilanlari alintilama: arkadas grubunun acik projesinde, yazisi olan her paylasim
   const canQuote = (r) => active && !isClass && Boolean(r.note || r.quote);
   const w = wordsFor(a?.type);
+  const canTopic = !isClass && Boolean(a?.canManage); // baskasinin kaydina da baslik verebilen (sahibi her zaman verir)
   const back = isClass ? `/siniflar/${a.classId}` : a?.circleId ? `/arkadaslar/grup/${a.circleId}` : '/arkadaslar';
   const colorOf = (userId) => MEMBER_COLORS[Math.max(0, a.tasks.findIndex((t) => t.id === userId)) % MEMBER_COLORS.length];
   // Gruptan ayrilan kisi rol listesinde yoktur: fotografi istenmez, bas harfi gorunur
@@ -250,7 +251,7 @@ export default function ActivityPage() {
                     todos={a.todos}
                     active={active}
                     avatar={(p) => <MemberAvatar id={p.id} avatarKey={avatarKeyOf(p.id)} name={p.name} color={colorOf(p.id)} />}
-                    onAdd={(text) => act(() => activityApi.addTodo(a.id, text), { sound: 'tap', close: false })}
+                    onAdd={(text, topic) => act(() => activityApi.addTodo(a.id, text, null, topic), { sound: 'tap', close: false })}
                     onDone={(t) => setSheet({ todo: t })}
                     onTake={(t) => assign(t, a.tasks.find((p) => p.me))}
                     onAssign={(t) => setSheet({ assign: t })}
@@ -275,6 +276,7 @@ export default function ActivityPage() {
               onChange={setFilter}
               people={a.tasks}
               today={a.progress.today}
+              topics={a.topics}
               avatar={(p) => <MemberAvatar id={p.id} avatarKey={p.avatarKey} name={p.name} color={colorOf(p.id)} />}
             />}
           {search?.error && (
@@ -304,6 +306,7 @@ export default function ActivityPage() {
                         {w.task}: {a.todos.find((t) => t.id === r.todoId).text}
                       </span>
                     )}
+                    {r.topic && <span className="topic-tag">{r.topic}</span>}
                     {r.quote && <Quote by={r.quotedBy}>{r.quote}</Quote>}
                     {r.note && <span style={{ display: 'block', fontSize: 16, overflowWrap: 'anywhere', whiteSpace: 'pre-line' }}>{r.note}</span>}
                     {r.hasPhoto && <ReportPhoto activityId={a.id} report={r} />}
@@ -313,7 +316,7 @@ export default function ActivityPage() {
                       {r.editedAt && ' · mesaj düzenlendi'}
                     </span>
                   </span>
-                  {(r.me || canQuote(r)) && (
+                  {(r.me || canQuote(r) || canTopic) && (
                     <button className="report-more" aria-haspopup="dialog" aria-label="Paylaşım seçenekleri" onClick={() => setSheet({ more: r })}>
                       <Sf name="ellipsis" size={20} stroke={3} />
                     </button>
@@ -377,6 +380,12 @@ export default function ActivityPage() {
                 Alıntıla
               </button>
             )}
+            {!isClass && (sheet.more.me || a.canManage) && (
+              <button className="list-row" onClick={() => setSheet({ topic: sheet.more })}>
+                <Sf name="pencil" size={20} />
+                {sheet.more.topic ? 'Başlığı değiştir' : 'Başlık ver'}
+              </button>
+            )}
             {sheet.more.me && (
               <>
                 <button className="list-row" onClick={() => setSheet({ edit: sheet.more })}>
@@ -391,6 +400,14 @@ export default function ActivityPage() {
             )}
           </div>
         </Sheet>
+      )}
+      {sheet?.topic && (
+        <TopicSheet
+          report={sheet.topic}
+          topics={allTopics(a)}
+          onClose={() => setSheet(null)}
+          onSave={(topic) => act(() => activityApi.setReportTopic(a.id, sheet.topic.id, topic), { msg: 'Başlık kaydedildi', sound: 'tap' })}
+        />
       )}
       {sheet?.edit && (
         <ReportSheet
@@ -418,8 +435,9 @@ export default function ActivityPage() {
       {sheet?.editTodo && (
         <EditTodoSheet
           todo={sheet.editTodo}
+          topics={isClass ? null : allTopics(a)}
           onClose={() => setSheet(null)}
-          onSave={(text) => act(() => activityApi.editTodo(a.id, sheet.editTodo.id, text), { msg: 'Yapılacak güncellendi', sound: 'tap' })}
+          onSave={(text, topic) => act(() => activityApi.editTodo(a.id, sheet.editTodo.id, text, topic), { msg: 'Yapılacak güncellendi', sound: 'tap' })}
         />
       )}
       {sheet?.removeTodo && (
@@ -506,18 +524,93 @@ function removeText(r) {
 // Yapilacaklar en fazla bu kadar gorunur, gerisi "+N daha" ile acilir
 const TODO_PREVIEW = 8;
 
+const topicsOf = (todos) => [...new Set(todos.map((t) => t.topic).filter(Boolean))];
+// Secilebilecek basliklar: yapilacaklardakiler ve yapilanlarda kullanilmis olanlar
+const allTopics = (a) => [...new Set([...topicsOf(a.todos), ...(a.topics ?? [])])];
+
+// Yapilmis bir ise sonradan baslik verme, degistirme ya da kaldirma
+function TopicSheet({ report, topics, onSave, onClose }) {
+  const [topic, setTopic] = useState(report.topic ?? '');
+  const [busy, setBusy] = useState(false);
+  return (
+    <Sheet title="Başlık" action="Vazgeç" onClose={onClose}>
+      <TopicPicker topics={topics} value={topic} onChange={setTopic} />
+      <button
+        className="btn btn-primary"
+        disabled={busy || topic.trim() === (report.topic ?? '')}
+        onClick={async () => {
+          setBusy(true);
+          if (!(await onSave(topic))) setBusy(false); // basarida pencere kapanir
+        }}
+      >
+        {busy ? 'Kaydediliyor…' : 'Kaydet'}
+      </button>
+    </Sheet>
+  );
+}
+
+// Istege bagli baslik: var olanlardan secilir ya da yenisi yazilir. Secili hapa yeniden dokunmak basligi kaldirir.
+function TopicPicker({ topics, value, onChange }) {
+  const [typing, setTyping] = useState(false);
+  const all = value && !typing && !topics.includes(value) ? [...topics, value] : topics;
+  return (
+    <div className="topic-picker">
+      {!typing &&
+        all.map((t) => (
+          <button key={t} type="button" className="topic-chip" aria-pressed={t === value} onClick={() => onChange(t === value ? '' : t)}>
+            {t}
+          </button>
+        ))}
+      {typing ? (
+        <input
+          className="input-plain"
+          aria-label="Başlık"
+          placeholder="Başlık yaz"
+          maxLength={TOPIC_MAX}
+          enterKeyHint="done"
+          autoFocus
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          onBlur={() => setTyping(false)}
+          onKeyDown={(e) => {
+            if (e.key !== 'Enter') return;
+            e.preventDefault(); // Enter isi eklemez, yalnizca basligi onaylar
+            setTyping(false);
+          }}
+        />
+      ) : (
+        <button
+          type="button"
+          className="topic-chip"
+          onClick={() => {
+            onChange('');
+            setTyping(true);
+          }}
+        >
+          + Başlık
+        </button>
+      )}
+    </div>
+  );
+}
+
 // Yapilacaklar: bostaki is ustlenilir ya da birine atanir, kisi rozetine dokununca yapan degisir. Daireye dokununca paylasim penceresi acilir; kaydedilince madde yapilanlara gecer.
 function TodoList({ todos, active, avatar, onAdd, onDone, onTake, onAssign, onEdit, onRemove }) {
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [all, setAll] = useState(false);
-  const shown = all ? todos : todos.slice(0, TODO_PREVIEW);
+  const [topic, setTopic] = useState(''); // eklemeden sonra secili kalir: ayni basliga art arda is yazilir
+  const topics = topicsOf(todos);
+  // Basliklar ilk gorundukleri sirayla, basliksizlar en sonda
+  const rank = (t) => (t.topic ? topics.indexOf(t.topic) : topics.length);
+  const ordered = [...todos].sort((x, y) => rank(x) - rank(y));
+  const shown = all ? ordered : ordered.slice(0, TODO_PREVIEW);
   const ready = text.trim().length >= 2 && !busy;
   const add = async (e) => {
     e.preventDefault();
     if (!ready) return;
     setBusy(true);
-    if (await onAdd(text)) {
+    if (await onAdd(text, topic)) {
       setText('');
       setAll(true); // yeni madde en alta eklenir, gorunsun
     }
@@ -531,8 +624,10 @@ function TodoList({ todos, active, avatar, onAdd, onDone, onTake, onAssign, onEd
         </div>
       ) : (
         <div className="list-card">
-          {shown.map((t) => (
-            <div key={t.id} className="list-row todo-row">
+          {shown.map((t, i) => (
+            <Fragment key={t.id}>
+              {topics.length > 0 && rank(t) !== (i ? rank(shown[i - 1]) : -1) && <div className="todo-topic">{t.topic || 'Diğer'}</div>}
+            <div className="list-row todo-row">
               {active && (
                 <button className="todo-check" aria-label={`Yaptım: ${t.text}`} onClick={() => onDone(t)}>
                   <i />
@@ -586,6 +681,7 @@ function TodoList({ todos, active, avatar, onAdd, onDone, onTake, onAssign, onEd
                 )}
               </span>
             </div>
+            </Fragment>
           ))}
           {todos.length > TODO_PREVIEW && (
             <button className="nav-btn" style={{ fontSize: 15, padding: '0 16px' }} onClick={() => setAll((v) => !v)}>
@@ -593,6 +689,9 @@ function TodoList({ todos, active, avatar, onAdd, onDone, onTake, onAssign, onEd
             </button>
           )}
         </div>
+      )}
+      {active && (
+        <TopicPicker topics={topics} value={topic} onChange={setTopic} />
       )}
       {active && (
         <form className="todo-add" onSubmit={add}>
@@ -607,16 +706,17 @@ function TodoList({ todos, active, avatar, onAdd, onDone, onTake, onAssign, onEd
 }
 
 // Yapilacak maddenin metnini duzeltme penceresi
-function EditTodoSheet({ todo, onSave, onClose }) {
+function EditTodoSheet({ todo, topics, onSave, onClose }) {
   const [text, setText] = useState(todo.text);
+  const [topic, setTopic] = useState(todo.topic ?? '');
   const [busy, setBusy] = useState(false);
   const clean = text.trim().replace(/\s+/g, ' ');
-  const ready = clean.length >= 2 && clean !== todo.text && !busy;
+  const ready = clean.length >= 2 && (clean !== todo.text || topic.trim() !== (todo.topic ?? '')) && !busy;
   const save = async (e) => {
     e.preventDefault();
     if (!ready) return;
     setBusy(true);
-    if (!(await onSave(clean))) setBusy(false); // basarida pencere kapanir
+    if (!(await onSave(clean, topics ? topic : undefined))) setBusy(false); // basarida pencere kapanir
   };
   return (
     <Sheet title="Yapılacağı düzenle" action="Vazgeç" onClose={onClose}>
@@ -625,6 +725,7 @@ function EditTodoSheet({ todo, onSave, onClose }) {
         <div className="small" style={{ textAlign: 'right' }}>
           {[...text].length} / {TODO_MAX}
         </div>
+        {topics && <TopicPicker topics={topics} value={topic} onChange={setTopic} />}
         <button type="submit" className="btn btn-primary" disabled={!ready}>
           {busy ? 'Kaydediliyor…' : 'Kaydet'}
         </button>

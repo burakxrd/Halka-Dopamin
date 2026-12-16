@@ -4,8 +4,8 @@ import { Sheet } from '../../ui/components.jsx';
 import DateSelect from '../../ui/DateSelect.jsx';
 import { Sf } from '../../ui/sf.jsx';
 
-export const EMPTY_FILTER = { user: '', q: '', from: '', to: '' };
-export const filterActive = (f) => Boolean(f.user || f.q.trim() || f.from || f.to);
+export const EMPTY_FILTER = { user: '', q: '', topic: '', from: '', to: '' };
+export const filterActive = (f) => Boolean(f.user || f.q.trim() || f.topic || f.from || f.to);
 
 // Filtre aciksa yapilanlari sunucudan arar (proje sayfasindaki liste yalnizca son kayitlari tasir).
 // Yazarken her harfte degil 300 ms bekleyip sorar. version degisince (sayfa yenilenince, paylasim
@@ -14,7 +14,7 @@ export function useReportSearch(activityId, filter, version) {
   const [state, setState] = useState({ list: null, more: false, busy: false, error: '' });
   const seq = useRef(0);
   const active = filterActive(filter);
-  const params = { user: filter.user, q: filter.q.trim(), from: filter.from, to: filter.to };
+  const params = { user: filter.user, q: filter.q.trim(), topic: filter.topic, from: filter.from, to: filter.to };
   const key = JSON.stringify(params);
 
   useEffect(() => {
@@ -104,8 +104,8 @@ const plainIcon = (name) => (
 );
 
 // Kisi, metin ve tarih araligi. avatar(p): uyenin fotografi ya da bas harfi (sayfadan gelir)
-export function ReportFilterBar({ filter, onChange, people, avatar, today }) {
-  const [menu, setMenu] = useState(null); // 'person' | 'date'
+export function ReportFilterBar({ filter, onChange, people, avatar, today, topics = [] }) {
+  const [menu, setMenu] = useState(null); // 'person' | 'topic' | 'date'
   const [range, setRange] = useState({ from: filter.from, to: filter.to });
   const set = (patch) => onChange({ ...filter, ...patch });
   const who = people.find((p) => p.id === filter.user);
@@ -134,6 +134,14 @@ export function ReportFilterBar({ filter, onChange, people, avatar, today }) {
           ariaLabel={`Kişi: ${who ? (who.me ? 'Sen' : who.name) : 'Herkes'}, değiştir`}
           onClick={() => setMenu('person')}
         />
+        {(topics.length > 0 || filter.topic) && (
+          <Pill
+            icon={<Sf name="text.quote" size={16} />}
+            label={filter.topic || 'Tüm başlıklar'}
+            ariaLabel={`Başlık: ${filter.topic || 'Tüm başlıklar'}, değiştir`}
+            onClick={() => setMenu('topic')}
+          />
+        )}
         <Pill
           icon={<Sf name="calendar" size={16} />}
           label={dateLabel(filter, today)}
@@ -156,6 +164,17 @@ export function ReportFilterBar({ filter, onChange, people, avatar, today }) {
             <Choice current={!filter.user} onClick={() => pick({ user: '' })} icon={plainIcon('person.2')} title="Herkes" />
             {people.map((p) => (
               <Choice key={p.id} current={filter.user === p.id} onClick={() => pick({ user: p.id })} icon={avatar(p)} title={p.me ? 'Sen' : p.name} sub={p.role} />
+            ))}
+          </div>
+        </Sheet>
+      )}
+
+      {menu === 'topic' && (
+        <Sheet title="Hangi başlık?" action="Vazgeç" onClose={() => setMenu(null)}>
+          <div className="list-card">
+            <Choice current={!filter.topic} onClick={() => pick({ topic: '' })} icon={plainIcon('text.quote')} title="Tüm başlıklar" />
+            {topics.map((t) => (
+              <Choice key={t} current={filter.topic === t} onClick={() => pick({ topic: t })} icon={plainIcon('text.quote')} title={t} />
             ))}
           </div>
         </Sheet>

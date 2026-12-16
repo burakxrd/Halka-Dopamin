@@ -13,6 +13,7 @@ export const NOTE_MAX = 300;
 export const ROLE_MAX = 80;
 export const TODO_MAX = 300; // yapilacaklar listesindeki bir madde (odev metni de)
 export const MY_TODOS_MAX = 50; // Bugun ekranindaki "Bana verilen isler" kutusunda okunan en fazla is
+export const TOPIC_MAX = 30; // yapilacagin istege bagli basligi (schema.sql'deki CHECK ile ayni)
 export const TODO_MAX_OPEN = 30; // bir projede ayni anda en fazla acik madde
 export const DEADLINE_LEADS = Object.freeze([3, 1, 0]); // son gun bildirimi: kac gun kala (schema.sql'deki CHECK ile ayni)
 export const DEADLINE_HOURS = Object.freeze({ from: 9, to: 21 }); // bu saatler arasinda gonderilir
@@ -55,7 +56,7 @@ export const Activity = {
 
   // Yapilanlar suzgeci: kisi (uye kimligi), metin, gun araligi (YYYY-MM-DD) ve sayfa (before: son gorulen kaydin zamani).
   // Bos alanlar suzmez.
-  validateReportFilter({ user, q, from, to, before, limit } = {}) {
+  validateReportFilter({ user, q, topic, from, to, before, limit } = {}) {
     const text = clean(q).replace(/\s+/g, ' ');
     if ([...text].length > REPORT_SEARCH_MAX) throw ValidationError(`Arama en fazla ${REPORT_SEARCH_MAX} karakter olabilir.`);
     for (const d of [from, to]) if (d && !isDay(d)) throw ValidationError('Geçersiz tarih.');
@@ -66,6 +67,7 @@ export const Activity = {
     return {
       user: user || null,
       q: text || null,
+      topic: Activity.validateTopic({ topic }),
       from: from || null,
       to: to || null,
       before: before ? new Date(before).toISOString() : null,
@@ -80,6 +82,14 @@ export const Activity = {
     if (n < 2) throw ValidationError('Yapılacak işi kısaca yaz.');
     if (n > TODO_MAX) throw ValidationError(`Yapılacak iş en fazla ${TODO_MAX} karakter olabilir.`);
     return t;
+  },
+
+  // Yapilacagin basligi (konu). Bos = basliksiz (null).
+  validateTopic({ topic } = {}) {
+    if (topic != null && typeof topic !== 'string') throw ValidationError('Geçersiz başlık.');
+    const t = clean(topic).replace(/\s+/g, ' ');
+    if ([...t].length > TOPIC_MAX) throw ValidationError(`Başlık en fazla ${TOPIC_MAX} karakter olabilir.`);
+    return t || null;
   },
 
   // Uyenin bu projedeki rolu. Bos rol = rolu kaldir (null).
