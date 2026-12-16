@@ -11,6 +11,16 @@ export const makeProfileRoutes = ({ profile, twoFactor, limit = (_q, _s, n) => n
     await profile.sendCode(req.userId, req.body);
     res.json({ ok: true });
   });
+  // E-posta degisikligi: once kimlik + yeni adrese kod, sonra kodla onay. Ayni adrese ayrica IP'den bagimsiz sinir.
+  r.post('/email', limit, limits.passwordConfirm, limits.emailTarget, async (req, res) => {
+    await profile.startEmailChange(req.userId, req.body);
+    res.json({ ok: true });
+  });
+  r.post('/email/confirm', limit, limits.passwordConfirm, async (req, res) => {
+    // Yeni oturum anahtari doner: diger cihazlar cikis yapar, bu cihaz devam eder
+    const { user, token } = await profile.confirmEmailChange(req.userId, req.body);
+    res.json({ user, token });
+  });
   r.post('/password', limit, limits.passwordConfirm, async (req, res) => {
     // Yeni oturum anahtari doner: diger cihazlar cikis yapar, bu cihaz devam eder
     const { token } = await profile.changePassword(req.userId, req.body);

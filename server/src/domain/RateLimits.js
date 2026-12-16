@@ -36,3 +36,7 @@ export const USER_RATE_LIMITS = Object.freeze({
 
 // Giris: ayni e-postaya, IP'den bagimsiz, 15 dakikada en fazla bu kadar deneme
 export const LOGIN_EMAIL_LIMIT = Object.freeze({ windowMs: 15 * MINUTE, max: 10 });
+
+// E-posta degisikligi: ayni yeni adrese, kimden gelirse gelsin, saatte en fazla bu kadar kod istegi
+// (bir adrese farkli hesaplardan kod yagdirilmasin)
+export const NEW_EMAIL_TARGET_LIMIT = Object.freeze({ windowMs: HOUR, max: 3 });

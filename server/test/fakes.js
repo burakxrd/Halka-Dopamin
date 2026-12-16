@@ -26,7 +26,8 @@ export const fakeTokens = {
   },
 };
 
-export function makeUsers() {
+// resets verilirse changeEmail sifirlama baglantilarini da kapatir (PgUserRepository'de ayni transaction)
+export function makeUsers({ resets } = {}) {
   const rows = new Map();
   return {
     rows,
@@ -52,6 +53,14 @@ export function makeUsers() {
     async endSessions(id) {
       const u = rows.get(id);
       if (u) u.tokenVersion++;
+    },
+    async changeEmail(id, email) {
+      // users.email unique: baska hesaptaysa Postgres gibi 23505 verir, hicbir sey degismez
+      if ([...rows.values()].some((u) => u.id !== id && u.email === email)) throw Object.assign(new Error('unique'), { code: '23505' });
+      const u = rows.get(id);
+      u.email = email;
+      await resets?.revokeAll(id);
+      return ++u.tokenVersion;
     },
     async updateName(id, name) {
       rows.get(id).name = name;
@@ -98,6 +107,10 @@ export function makeMailer() {
     codes,
     sendPasswordReset: async (to, link) => void sent.push({ to, link }),
     sendCode: async (to, code, purpose) => void codes.push({ to, code, purpose }),
+    changed: [],
+    async sendEmailChanged(to, newEmail) {
+      this.changed.push({ to, newEmail });
+    },
   };
 }
 
@@ -107,14 +120,14 @@ export function makeEmailCodes() {
   const key = (userId, purpose) => `${userId}|${purpose}`;
   return {
     rows,
-    async save({ userId, purpose, codeHash, expiresAt, cooldownMs, maxPerDay }) {
+    async save({ userId, purpose, codeHash, expiresAt, cooldownMs, maxPerDay, newEmail = null }) {
       const r = rows.get(key(userId, purpose));
       const now = Date.now();
       const fresh = !r || now - r.windowStart >= 24 * 3600_000;
       if (r && now - r.createdAt < cooldownMs) return false;
       if (!fresh && r.sends >= maxPerDay) return false;
       rows.set(key(userId, purpose), {
-        codeHash, expiresAt, attempts: 0, createdAt: now,
+        codeHash, expiresAt, attempts: 0, createdAt: now, newEmail,
         sends: fresh ? 1 : r.sends + 1, windowStart: fresh ? now : r.windowStart,
       });
       return true;
@@ -122,11 +135,11 @@ export function makeEmailCodes() {
     async consume({ userId, purpose, codeHash, maxAttempts }) {
       const k = key(userId, purpose);
       const r = rows.get(k);
-      if (!r || r.expiresAt <= new Date() || r.attempts >= maxAttempts) return false;
+      if (!r || r.expiresAt <= new Date() || r.attempts >= maxAttempts) return null;
       r.attempts++;
-      if (r.codeHash !== codeHash) return false;
+      if (r.codeHash !== codeHash) return null;
       rows.delete(k);
-      return true;
+      return { newEmail: r.newEmail };
     },
   };
 }

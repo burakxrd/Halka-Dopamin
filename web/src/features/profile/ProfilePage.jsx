@@ -13,6 +13,7 @@ import { EmailCodeField, codeReady } from './EmailCodeField.jsx';
 import PageHeader from '../tabs/PageHeader.jsx';
 import { NOTIF_KEYS } from './notifTypes.js';
 import TwoFactorSheet from './TwoFactorSheet.jsx';
+import EmailSheet from './EmailSheet.jsx';
 
 const THEMES = [
   { id: 'system', label: 'Sistemle aynı' },
@@ -294,7 +295,7 @@ export default function ProfilePage() {
       <div className="section-label">HESAP</div>
       <div className="list-card">
         <Row icon="person" label="Ad" value={user.name} onClick={() => setSheet('name')} />
-        <Row icon="envelope" label="E-posta" value={user.email} onClick={() => toast('E-posta değişikliği yakında')} />
+        <Row icon="envelope" label="E-posta" value={user.email} onClick={() => setSheet('email')} />
         <Row icon="lock" label="Şifre" value={s?.hasPassword === false ? 'Yok' : '••••••••'} onClick={() => setSheet('password')} />
         <Row icon="shield" label="İki adımlı giriş" value={totp == null ? '—' : totp ? 'E-posta + uygulama' : 'E-posta'} onClick={() => setSheet('2fa')} />
       </div>
@@ -366,6 +367,18 @@ export default function ProfilePage() {
             updateUser(u);
             setSheet(null);
             toast('Adın güncellendi');
+          }}
+        />
+      )}
+      {sheet === 'email' && (
+        <EmailSheet
+          currentEmail={user.email}
+          hasPassword={s?.hasPassword !== false}
+          onClose={() => setSheet(null)}
+          onSaved={(u) => {
+            updateUser(u);
+            setSheet(null);
+            toast('E-posta adresin güncellendi');
           }}
         />
       )}

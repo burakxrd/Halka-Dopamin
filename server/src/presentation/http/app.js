@@ -16,7 +16,7 @@ import { makeReminderRoutes } from './reminderRoutes.js';
 import { makePushRoutes } from './pushRoutes.js';
 import { makeRequireAuth } from './requireAuth.js';
 import { makeRateLimit, makeUserRateLimit } from './rateLimit.js';
-import { LOGIN_EMAIL_LIMIT, USER_RATE_LIMITS } from '../../domain/RateLimits.js';
+import { LOGIN_EMAIL_LIMIT, NEW_EMAIL_TARGET_LIMIT, USER_RATE_LIMITS } from '../../domain/RateLimits.js';
 import { makeClientIpCheck } from './clientIp.js';
 import { errorHandler } from './errorHandler.js';
 import { makeSecurityHeaders } from './securityHeaders.js';
@@ -33,7 +33,7 @@ import { makeSecurityHeaders } from './securityHeaders.js';
  * @param {object} [o.userLimits]  Kullanici basina sinirlar (varsayilan: domain/RateLimits.js)
  * @param {(msg: string) => void} [o.warn]  Yapilandirma uyarilari (varsayilan: console.warn)
  */
-export const createApp = ({ useCases, ping, staticDir, trustProxy, push, pushSubscriptions, authLimit = { windowMs: 15 * 60_000, max: 20 }, userLimits = USER_RATE_LIMITS, warn }) => {
+export const createApp = ({ useCases, ping, staticDir, trustProxy, push, pushSubscriptions, authLimit = { windowMs: 15 * 60_000, max: 20 }, userLimits = USER_RATE_LIMITS, emailTargetLimit = NEW_EMAIL_TARGET_LIMIT, warn }) => {
   const app = express();
   app.disable('x-powered-by');
   if (trustProxy !== undefined && trustProxy !== false) app.set('trust proxy', trustProxy);
@@ -117,6 +117,8 @@ export const createApp = ({ useCases, ping, staticDir, trustProxy, push, pushSub
     logout: userLimit('logout'),
     profileEdit: userLimit('profileEdit'),
     twoFactor: userLimit('twoFactor'),
+    // E-posta degisikliginde yeni adres basina (kullanicidan ve IP'den bagimsiz) sinir
+    emailTarget: makeRateLimit({ ...emailTargetLimit, scope: 'email-change-target', key: (req) => String(req.body.email ?? '').trim().toLowerCase() }),
   };
   // Giris ve kayit: IP sinirinin yaninda ayni e-postaya gelen sifre denemeleri de sayilir (dagitik sifre tahmini).
   // Kayit da kayitli e-postada sifreyi karsilastirdigi icin iki rota tek sayac paylasir.

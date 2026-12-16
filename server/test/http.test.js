@@ -38,7 +38,11 @@ const useCases = {
     },
   },
   progress: {},
-  profile: { changePassword: async (userId) => ({ token: `yeni:${userId}` }) },
+  profile: {
+    changePassword: async (userId) => ({ token: `yeni:${userId}` }),
+    startEmailChange: async () => {},
+    confirmEmailChange: async (userId) => ({ user: { id: userId, email: 'yeni@ornek.com' }, token: `yeni:${userId}` }),
+  },
   circle: { poke: async () => {} },
 };
 
@@ -54,6 +58,7 @@ before(async () => {
     },
     authLimit: { windowMs: 60_000, max: 3 },
     userLimits: { ...USER_RATE_LIMITS, poke: { windowMs: 60_000, max: 3, perTarget: 2 } },
+    emailTargetLimit: { windowMs: 60_000, max: 1 },
   });
   await new Promise((r) => (server = app.listen(0, '127.0.0.1', r)));
   base = `http://127.0.0.1:${server.address().port}`;
@@ -141,6 +146,18 @@ test('sifre degistirme yeni oturum anahtarini dondurur', async () => {
   const r = await call('/api/profile/password', { method: 'POST', headers: auth, body: JSON.stringify({ current: 'a', next: 'b' }) });
   assert.equal(r.status, 200);
   assert.equal(r.body.token, `yeni:${USER}`);
+});
+
+test('e-posta degisikligi: ayni yeni adrese sinir, onay yeni oturum anahtarini dondurur', async () => {
+  const start = (email) => call('/api/profile/email', { method: 'POST', headers: auth, body: JSON.stringify({ email, password: 'x' }) });
+  assert.equal((await start('hedef@ornek.com')).status, 200);
+  assert.equal((await start(' HEDEF@ornek.com ')).status, 429); // ayni adres, buyuk harf ve bosluk farki sayilmaz
+  assert.equal((await start('baska@ornek.com')).status, 200);
+  assert.equal((await call('/api/profile/email', { method: 'POST', body: '{}' })).status, 401);
+  const r = await call('/api/profile/email/confirm', { method: 'POST', headers: auth, body: JSON.stringify({ code: '123456' }) });
+  assert.equal(r.status, 200);
+  assert.equal(r.body.token, `yeni:${USER}`);
+  assert.equal(r.body.user.email, 'yeni@ornek.com');
 });
 
 test('cikis: oturumlu istek sunucuda oturumu kapatir, oturumsuz istek 401', async () => {
