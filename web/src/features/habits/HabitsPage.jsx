@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { habitApi } from '../../core/api.js';
-import { BackLink, Screen, Sheet, useToast } from '../../ui/components.jsx';
+import { Alert, BackLink, Screen, Sheet, useToast } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
 import { BulkDeleteSheet, SelectAllRow, SelectBar, SelectDot, useSelection } from './BulkSelect.jsx';
 import { HABIT_LIMIT, ICONS, listSubtitle } from './habitMeta.js';
@@ -85,15 +85,17 @@ export default function HabitsPage() {
   const [busy, setBusy] = useState(false);
   const [toast, toastView] = useToast();
 
+  const [error, setError] = useState('');
   const load = useCallback(() => {
     habitApi
       .list()
       .then((d) => {
+        setError('');
         setData(d.habits);
         setCategories(d.categories);
       })
-      .catch(() => setData([]));
-    habitApi.archived().then((a) => setArchivedCount(a.length)).catch(() => {});
+      .catch((e) => setError(e.message)); // bos liste gibi gorunmesin
+    habitApi.archived().then((a) => setArchivedCount(a.length)).catch(() => setArchivedCount('—')); // yalnizca sayi
   }, []);
   useEffect(load, [load]);
 
@@ -169,6 +171,7 @@ export default function HabitsPage() {
         </div>
       )}
 
+      <Alert>{error}</Alert>
       {data && !list.length && (
         <div className="card empty">
           <div style={{ fontSize: 17, fontWeight: 600 }}>Henüz alışkanlık yok</div>

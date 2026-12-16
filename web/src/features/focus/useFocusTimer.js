@@ -54,14 +54,16 @@ export function useFocusTimer(userId, onFinish) {
     ...s,
     total,
     remaining,
+    elapsed: total - remaining, // odaklanilan saniye
     setTask: (task) => setS((x) => ({ ...x, task })),
-    // Seans surerken sure degisirse sayac yeni sureyle bastan baslar (baslangic da yenilenir; dakika dogru sayilsin)
-    setMinutes: (minutes) =>
-      setS((x) =>
-        x.status === 'running'
-          ? { ...x, minutes, endsAt: Date.now() + minutes * 60_000, startedAt: new Date().toISOString() }
-          : { ...x, minutes, remaining: minutes * 60 },
-      ),
+    // Seans surerken sure degisirse gecen dakikalar korunur, yalnizca kalan sure degisir.
+    // Gecen sureden kisa secenek kabul edilmez (seans o an biterdi); ekranda da kapali gorunur.
+    setMinutes: (minutes) => {
+      const elapsed = total - remaining;
+      const left = minutes * 60 - elapsed;
+      if (s.status === 'ready') setS((x) => ({ ...x, minutes, remaining: minutes * 60 }));
+      else if (left > 0) setS((x) => ({ ...x, minutes, remaining: left, endsAt: x.status === 'running' ? Date.now() + left * 1000 : null }));
+    },
     start: () =>
       setS((x) => ({
         ...x,

@@ -8,7 +8,7 @@ import { NEWS_EVENT } from '../../core/events.js';
 import { play } from '../../core/sound.js';
 import { usePrefs } from '../../core/PrefsContext.jsx';
 import { useAuth } from '../../core/AuthContext.jsx';
-import { Screen, Sheet, Skeleton, useToast } from '../../ui/components.jsx';
+import { Alert, Screen, Sheet, Skeleton, useToast } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
 import Tip, { useTips } from '../../ui/Tip.jsx';
 import { ICONS, isCounter, isShield, isSuccess, stepOf, todaySubtitle, unitOf } from '../habits/habitMeta.js';
@@ -44,7 +44,7 @@ function HabitRow({ h, menuOpen, onMenu, onTap, onLong, onSwiped, onFull, onMini
   const done = isSuccess(h.log);
   const counter = isCounter(h);
   const value = progressOf(h);
-  const press = useRef({ timer: null, fired: false });
+  const press = useRef({ timer: null, fired: false, at: 0 });
   const tapLabel = counter
     ? `${h.name}, ${h.log?.value ?? 0} / ${h.target}${done ? ', tamamlandı' : ''}, ilerlet`
     : done
@@ -52,8 +52,9 @@ function HabitRow({ h, menuOpen, onMenu, onTap, onLong, onSwiped, onFull, onMini
       : isShield(h)
         ? `${h.name}: bugün başardım`
         : `${h.name} tamamla`;
-  const down = () => {
+  const down = (e) => {
     press.current.fired = false;
+    press.current.at = e.timeStamp;
     clearTimeout(press.current.timer);
     press.current.timer = setTimeout(() => {
       press.current.fired = true;
@@ -63,8 +64,10 @@ function HabitRow({ h, menuOpen, onMenu, onTap, onLong, onSwiped, onFull, onMini
   };
   const up = () => clearTimeout(press.current.timer);
   // Uzun basis zaten islendiyse parmak kalkinca gelen tiklama yok sayilir
-  const click = (action) => () => {
+  const click = (action) => (e) => {
     if (press.current.fired) press.current.fired = false;
+    // Telefon takilip zamanlayici gec kalsa da uzun basis, isaretleme sayilmaz (klavyede detail 0)
+    else if (e.detail !== 0 && e.timeStamp - press.current.at >= LONG_PRESS_MS) onLong();
     else action();
   };
   // Saga ya da sola kaydirma: esigi gecip birakinca silme onayi acilir, satir yerine doner.
@@ -329,13 +332,19 @@ function CloseDaySheet({ day, initial, onClose, onSaved }) {
 
 function WeekSheet({ onClose, onEdit }) {
   const [days, setDays] = useState(null);
+  const [error, setError] = useState('');
   useEffect(() => {
-    dayApi.week().then(setDays).catch(() => setDays([]));
+    dayApi
+      .week()
+      .then(setDays)
+      .catch((e) => setError(e.message));
   }, []);
   const label = (d, i) => (i === 0 ? 'Bugün' : i === 1 ? `Dün · ${new Date(d + 'T12:00').toLocaleDateString('tr-TR', { weekday: 'long' })}` : new Date(d + 'T12:00').toLocaleDateString('tr-TR', { weekday: 'long' }));
   return (
     <Sheet title="Bu hafta" onClose={onClose}>
       <div className="sub">Unuttuğun bir günü 2 gün içinde düzeltebilirsin.</div>
+      <Alert>{error}</Alert>
+      {!days && !error && <Skeleton height={44} count={4} />}
       <div>
         {(days ?? []).map((d, i) => (
           <div key={d.day} className="week-row">
@@ -355,14 +364,19 @@ function WeekSheet({ onClose, onEdit }) {
 
 function CategorySheet({ existing, onClose, onCreated }) {
   const [name, setName] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
   const suggestions = ['Spor', 'Aile', 'İş', 'Finans', 'Ev', 'Maneviyat', 'Yaratıcılık'].filter((s) => !existing.includes(s));
   const add = async () => {
     const value = name.trim();
     if (!value) return onClose();
+    setBusy(true);
+    setError('');
     try {
       onCreated(await habitApi.createCategory(value));
-    } catch {
-      onClose();
+    } catch (e) {
+      setError(e.message);
+      setBusy(false);
     }
   };
   return (
@@ -376,7 +390,8 @@ function CategorySheet({ existing, onClose, onCreated }) {
           </button>
         ))}
       </div>
-      <button className="btn btn-primary" style={{ height: 54, borderRadius: 27 }} onClick={add}>
+      <Alert>{error}</Alert>
+      <button className="btn btn-primary" style={{ height: 54, borderRadius: 27 }} disabled={busy} onClick={add}>
         Kategoriyi Ekle
       </button>
     </Sheet>

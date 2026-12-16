@@ -180,7 +180,7 @@ test('ortak proje: proje kurallari', () => {
 
 test('ortak proje: olustur, rol al, paylas, ozet paylasimlardan hesaplanir', async () => {
   const { uc } = workspace();
-  await assert.rejects(uc.list('yok'), bad); // grupta degil
+  assert.deepEqual((await uc.list('yok')).activities, []); // grubu olmayan bos liste alir
   const { id } = await uc.create('a', { title: 'Geri dönüşüm haritası', description: DESC });
 
   await uc.setRole('b', id, 'b', { role: 'Araştırma' });
@@ -868,6 +868,14 @@ const withFiles = (make, opts = {}) => {
   const storage = makeStorage(opts);
   return { reportFiles, storage, ...make({ reportFiles, storage }) };
 };
+
+test('ortak projeler: hicbir grupta olmayan bos liste alir, hata degil', async () => {
+  const circles = { groupsOf: async () => [], membershipOf: async () => null, members: async () => [] };
+  const uc = makeActivityUseCases({ circles, activities: makeActivities(), timezone: TZ });
+  const r = await uc.list('yalniz');
+  assert.deepEqual(r.activities, []);
+  assert.equal(r.locked, false);
+});
 
 test('dosya: kendi paylasimina eklenir, gruptaki herkes indirir, baskasi goremez', async () => {
   const { uc, storage } = withFiles(workspace);

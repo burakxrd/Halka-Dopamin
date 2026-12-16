@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { focusApi } from '../../core/api.js';
 import { play } from '../../core/sound.js';
 import { useAuth } from '../../core/AuthContext.jsx';
-import { Alert, Screen } from '../../ui/components.jsx';
+import { Alert, Screen, Sheet } from '../../ui/components.jsx';
 import { ChevronRightIcon, PauseIcon, PlayIcon } from '../../ui/icons.jsx';
 import PageHeader from '../tabs/PageHeader.jsx';
 import { useFocusTimer } from './useFocusTimer.js';
@@ -21,7 +21,7 @@ function Segmented({ value, onChange, options, tall }) {
   return (
     <div className={`segmented in-card ${tall ? 'tall' : ''}`} role="group">
       {options.map((o) => (
-        <button key={o.value} type="button" aria-pressed={value === o.value} onClick={() => onChange(o.value)}>
+        <button key={o.value} type="button" disabled={o.disabled} aria-pressed={value === o.value} onClick={() => onChange(o.value)}>
           {o.label}
         </button>
       ))}
@@ -50,7 +50,7 @@ function ReadyView({ timer, summary }) {
         <div className="sub">Süre</div>
         <Segmented value={timer.minutes} onChange={timer.setMinutes} options={durationOptions} />
         <div className="sub" style={{ fontSize: 14, lineHeight: 1.45 }}>
-          Süre bitince telefonun titrer. Rahatsız edilmemek için telefonunu sessize al.
+          Uygulama açıkken süre bitince ses çalar ve telefonun titrer. Rahatsız edilmemek için bildirimlerini sessize al.
         </div>
       </div>
       <button className="btn btn-indigo" onClick={timer.start}>
@@ -99,7 +99,7 @@ function ReadyView({ timer, summary }) {
 }
 
 // Seans suruyor: halka, gorev, duraklat/devam
-function RunningView({ timer, sessionIndex, onEditTask }) {
+function RunningView({ timer, sessionIndex, onEditTask, onFinish }) {
   const running = timer.status === 'running';
   const frac = 1 - timer.remaining / timer.total;
   const a = frac * 2 * Math.PI;
@@ -155,7 +155,7 @@ function RunningView({ timer, sessionIndex, onEditTask }) {
         <button className="play-btn" aria-label={running ? 'Duraklat' : 'Devam et'} onClick={timer.toggle}>
           {running ? <PauseIcon /> : <PlayIcon />}
         </button>
-        <button className="text-btn" onClick={timer.finish}>
+        <button className="text-btn" onClick={onFinish}>
           Seansı Bitir
         </button>
       </div>
@@ -214,38 +214,56 @@ function DoneView({ timer, onRetrySave }) {
 // Seans sirasinda gorev ve sureyi degistirme penceresi
 function TaskSheet({ timer, onClose }) {
   return (
-    <div className="sheet-layer">
-      <button className="sheet-scrim" aria-label="Kapat" onClick={onClose} />
-      <div className="sheet" role="dialog" aria-label="Görev">
-        <div className="grabber" />
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div style={{ fontSize: 20, fontWeight: 600 }}>Görev</div>
-          <button className="nav-btn" style={{ fontWeight: 600 }} onClick={onClose}>
-            Bitti
-          </button>
-        </div>
-        <input
-          aria-label="Görev"
-          className="input-plain"
-          maxLength={100}
-          placeholder="Örn. Sunum taslağını bitir"
-          value={timer.task}
-          onChange={(e) => timer.setTask(e.target.value)}
-        />
-        <div className="sub">Süre</div>
-        <Segmented value={timer.minutes} onChange={timer.setMinutes} options={durationOptions} />
-        <button className="btn btn-indigo" style={{ height: 54, borderRadius: 27 }} onClick={onClose}>
-          Kaydet
-        </button>
+    <Sheet title="Görev" onClose={onClose}>
+      <input
+        aria-label="Görev"
+        className="input-plain"
+        maxLength={100}
+        placeholder="Örn. Sunum taslağını bitir"
+        value={timer.task}
+        onChange={(e) => timer.setTask(e.target.value)}
+      />
+      <div className="sub">Süre</div>
+      <Segmented
+        value={timer.minutes}
+        onChange={timer.setMinutes}
+        options={durationOptions.map((o) => ({ ...o, disabled: o.value * 60 <= timer.elapsed }))}
+      />
+      <div className="small">Süreyi değiştirince geçen dakikaların silinmez.</div>
+      <button className="btn btn-indigo" style={{ height: 54, borderRadius: 27 }} onClick={onClose}>
+        Kaydet
+      </button>
+    </Sheet>
+  );
+}
+
+// Elle bitirme onayi. Bir dakikadan kisa seans kaydedilmez, hazirliga donulur.
+const MIN_SESSION_SEC = 60;
+function FinishSheet({ timer, onClose }) {
+  const short = timer.elapsed < MIN_SESSION_SEC;
+  return (
+    <Sheet title="Seans bitsin mi?" action="Vazgeç" onClose={onClose}>
+      <div className="sub">
+        {short ? 'Henüz bir dakika dolmadı. Şimdi bitirirsen bu seans kaydedilmez.' : `${Math.round(timer.elapsed / 60)} dakikan kaydedilir, kalan süre iptal olur.`}
       </div>
-    </div>
+      <button
+        className="btn btn-indigo"
+        onClick={() => {
+          onClose();
+          if (short) timer.reset();
+          else timer.finish();
+        }}
+      >
+        {short ? 'Kaydetmeden Bitir' : 'Seansı Bitir'}
+      </button>
+    </Sheet>
   );
 }
 
 export default function FocusPage() {
   const { user } = useAuth();
   const [summary, setSummary] = useState(null);
-  const [sheet, setSheet] = useState(false);
+  const [sheet, setSheet] = useState(null); // 'task' | 'finish'
 
   const refresh = useCallback(() => focusApi.summary().then(setSummary).catch(() => {}), []);
   useEffect(() => {
@@ -275,10 +293,11 @@ export default function FocusPage() {
       <PageHeader eyebrow={`Bugün ${summary?.todayCount ?? 0} seans · ${summary?.todayMinutes ?? 0} dk`} title="Odak" />
 
       {timer.status === 'ready' && <ReadyView timer={timer} summary={summary} />}
-      {active && <RunningView timer={timer} sessionIndex={summary?.todayCount ?? 0} onEditTask={() => setSheet(true)} />}
+      {active && <RunningView timer={timer} sessionIndex={summary?.todayCount ?? 0} onEditTask={() => setSheet('task')} onFinish={() => setSheet('finish')} />}
       {timer.status === 'done' && <DoneView timer={timer} onRetrySave={save} />}
 
-      {sheet && active && <TaskSheet timer={timer} onClose={() => setSheet(false)} />}
+      {sheet === 'task' && active && <TaskSheet timer={timer} onClose={() => setSheet(null)} />}
+      {sheet === 'finish' && active && <FinishSheet timer={timer} onClose={() => setSheet(null)} />}
     </Screen>
   );
 }

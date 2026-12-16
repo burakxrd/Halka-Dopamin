@@ -177,9 +177,12 @@ export default function HabitFormPage() {
 
   const toggleReminder = (on) => set({ reminderTime: on ? '21:30' : null });
 
+  const [adding, setAdding] = useState(false);
   const addCategory = async () => {
     const name = (newCat ?? '').trim();
-    if (!name) return;
+    if (!name || adding) return;
+    setAdding(true);
+    setError('');
     try {
       const c = await habitApi.createCategory(name);
       setCategories((list) => (list.some((x) => x.id === c.id) ? list : [...list, c]));
@@ -187,6 +190,8 @@ export default function HabitFormPage() {
       setNewCat(null);
     } catch (e) {
       setError(e.message);
+    } finally {
+      setAdding(false);
     }
   };
 
@@ -209,6 +214,7 @@ export default function HabitFormPage() {
     }
   };
 
+  const noDay = f.frequency === 'days' && !f.freqDays.length; // sunucu da reddeder; nedeni gunlerin altinda yazar
   const quit = f.kind === 'quit';
   const summary = [frequencyText(f), f.anchor?.toLocaleLowerCase('tr-TR'), quit ? 'bırakıyorum' : f.mini ? `kolay hali: ${f.mini}` : null]
     .filter(Boolean)
@@ -221,7 +227,7 @@ export default function HabitFormPage() {
           Vazgeç
         </button>
         <div className="nav-title">{editing ? 'Alışkanlığı Düzenle' : 'Yeni Alışkanlık'}</div>
-        <button className="nav-btn" style={{ justifySelf: 'end', fontWeight: 600 }} disabled={busy || !f.name.trim()} onClick={save}>
+        <button className="nav-btn" style={{ justifySelf: 'end', fontWeight: 600 }} disabled={busy || !f.name.trim() || noDay} onClick={save}>
           {editing ? 'Kaydet' : 'Ekle'}
         </button>
       </div>
@@ -373,7 +379,7 @@ export default function HabitFormPage() {
           />
         )}
         <div className="sub" style={{ fontSize: 14 }}>
-          {frequencyText(f)} · {FREQ_HELP[f.frequency]}
+          {noDay ? 'En az bir gün seç.' : `${frequencyText(f)} · ${FREQ_HELP[f.frequency]}`}
         </div>
 
         {more && (

@@ -19,12 +19,17 @@ export default function HabitDetailPage() {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [confirm, setConfirm] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [thisMonth, setThisMonth] = useState(null); // icinde bulunulan ay: sunucunun ilk cevabindan (cihaz saatine bakilmaz)
   const [toast, toastView] = useToast();
 
   useEffect(() => {
     habitApi
       .detail(id, month)
-      .then(setData)
+      .then((d) => {
+        setData(d);
+        if (!month) setThisMonth(d.month);
+      })
       .catch((e) => setError(e.message));
   }, [id, month]);
 
@@ -39,25 +44,28 @@ export default function HabitDetailPage() {
   if (!data) return <Screen />;
 
   const { habit: h } = data;
-  const thisMonth = new Date().toISOString().slice(0, 7);
   const lead = (new Date(data.month + '-01T12:00').getDay() + 6) % 7; // ayin ilk gunu hangi haftaici
   const counted = ['daily', 'days'].includes(h.frequency);
 
   const archive = async () => {
+    setBusy(true);
     try {
       await habitApi.archive(h.id);
       toast('Arşivlendi · Alışkanlıklar › Arşiv’den geri getirebilirsin');
       setTimeout(() => navigate('/aliskanliklar'), 1200);
     } catch (e) {
+      setBusy(false);
       toast(e.message);
     }
   };
   const remove = async () => {
+    setBusy(true);
     try {
       await habitApi.remove(h.id);
       navigate('/aliskanliklar', { replace: true });
     } catch (e) {
       setConfirm(false);
+      setBusy(false);
       toast(e.message);
     }
   };
@@ -153,7 +161,7 @@ export default function HabitDetailPage() {
 
       <div className="section-label">YÖNET</div>
       <div className="list-card">
-        <button className="list-row" onClick={archive}>
+        <button className="list-row" disabled={busy} onClick={archive}>
           Arşivle
         </button>
         <button className="list-row" style={{ color: 'var(--red)' }} onClick={() => setConfirm(true)}>
@@ -164,7 +172,7 @@ export default function HabitDetailPage() {
       {confirm && (
         <Sheet title="Alışkanlık silinsin mi?" action="Vazgeç" onClose={() => setConfirm(false)}>
           <div className="sub">“{h.name}” ve tüm geçmişi silinir. Yalnızca ara vermek istiyorsan arşivle; geçmişi silinmez.</div>
-          <button className="btn" style={{ background: 'var(--red)', color: '#fff' }} onClick={remove}>
+          <button className="btn" style={{ background: 'var(--red)', color: '#fff' }} disabled={busy} onClick={remove}>
             Kalıcı Olarak Sil
           </button>
         </Sheet>

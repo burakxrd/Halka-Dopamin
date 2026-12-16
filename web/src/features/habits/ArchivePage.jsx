@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { habitApi } from '../../core/api.js';
-import { BackLink, Screen, Sheet, useToast } from '../../ui/components.jsx';
+import { Alert, BackLink, Screen, Sheet, useToast } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
 import { BulkDeleteSheet, SelectAllRow, SelectBar, SelectDot, useSelection } from './BulkSelect.jsx';
 
@@ -15,13 +15,21 @@ export default function ArchivePage() {
   const sel = useSelection();
   const [confirmMany, setConfirmMany] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
 
   const load = useCallback(() => {
-    habitApi.archived().then(setList).catch(() => setList([]));
+    habitApi
+      .archived()
+      .then((l) => {
+        setList(l);
+        setError('');
+      })
+      .catch((e) => setError(e.message));
   }, []);
   useEffect(load, [load]);
 
   const restore = async (h) => {
+    setBusy(true); // cift dokunus ikinci istek gondermesin
     try {
       await habitApi.restore(h.id);
       load();
@@ -35,6 +43,8 @@ export default function ArchivePage() {
       });
     } catch (e) {
       toast(e.message);
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -87,6 +97,7 @@ export default function ArchivePage() {
         <div className="sub">Ara verdiğin alışkanlıklar burada durur. Geçmişleri silinmez.</div>
       </div>
 
+      <Alert>{error}</Alert>
       {list?.length > 0 && (
         <>
           {selecting && <SelectAllRow sel={sel} allIds={list.map((h) => h.id)} />}
@@ -108,7 +119,7 @@ export default function ArchivePage() {
                 </ArchiveItem>
                 {!selecting && (
                   <>
-                    <button className="shield" style={{ border: 0 }} onClick={() => restore(h)}>
+                    <button className="shield" style={{ border: 0 }} disabled={busy} onClick={() => restore(h)}>
                       Geri Getir
                     </button>
                     <button className="nav-btn" style={{ color: 'var(--red)' }} aria-haspopup="dialog" aria-label={`${h.name} kalıcı olarak sil`} onClick={() => setConfirm(h)}>

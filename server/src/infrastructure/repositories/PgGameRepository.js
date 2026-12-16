@@ -6,6 +6,7 @@ const SELECT = `select g.*, a.name as name1, b.name as name2 from games g
 
 const toGame = (r) => ({
   id: r.id,
+  circleId: r.circle_id, // oyunun acildigi grup (tek basinaysa bos)
   type: r.type,
   players: [r.player1, r.player2],
   names: [r.name1, r.name2],

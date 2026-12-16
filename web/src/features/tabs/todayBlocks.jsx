@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { cravingApi, progressApi } from '../../core/api.js';
 import { useQuery } from '../../core/useQuery.js';
@@ -89,7 +90,12 @@ export function StreakBlock({ streak, wide }) {
 }
 
 // ---- Siradaki: yapilmamis ilk aliskanlik ----
+const NEXT_GUARD_MS = 600;
 export function NextBlock({ habit, onTap, wide = true }) {
+  // Isaretleyince kutuya hemen siradaki aliskanlik gelir; hizli ikinci dokunus onu da isaretlemesin
+  const shown = useRef({ id: habit?.id, at: 0 });
+  if (shown.current.id !== habit?.id) shown.current = { id: habit?.id, at: Date.now() };
+  const tap = () => Date.now() - shown.current.at >= NEXT_GUARD_MS && onTap();
   if (!habit) {
     return (
       <GlassCard className={`blk blk-next ${wide ? '' : 'compact'}`}>
@@ -112,7 +118,7 @@ export function NextBlock({ habit, onTap, wide = true }) {
         <span className="next-name">{habit.name}</span>
       </div>
       {!wide && amount && <span className="blk-sub">{amount}</span>}
-      <button className="grad-btn" onClick={onTap} aria-label={`${habit.name}, ${counter ? `${value} / ${habit.target}, ilerlet` : 'tamamla'}`}>
+      <button className="grad-btn" onClick={tap} aria-label={`${habit.name}, ${counter ? `${value} / ${habit.target}, ilerlet` : 'tamamla'}`}>
         {counter ? 'İlerlet' : 'Tamamla'}
       </button>
     </GlassCard>

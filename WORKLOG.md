@@ -25,6 +25,13 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-16 Çarşamba
 
+**Yiğit — Hata düzeltmeleri**
+- Basılı tutunca açılan pencereler (mesajlı dürtme, alışkanlık seçenekleri) parmağı kaldırınca kapanmıyor. Telefon o an takılsa bile basılı tutmak düz dürtme ya da işaretleme sayılmıyor.
+- Odak: seans sürerken süreyi değiştirince geçen dakikalar silinmiyor. "Seansı Bitir" önce soruyor; bir dakikadan kısa seans kaydedilmiyor.
+- Oyunlar: "Yeniden Oyna" aynı grupta açılıyor, skor başka gruba yazılmıyor. Silinmiş oyunun ekranı boşuna sormaya devam etmiyor.
+- Bağlantı koptuğunda "boş liste" ya da boş ekran yerine hata yazıyor (alışkanlıklar, arşiv, hafta, yılın günleri). "Canım çekiyor" kaydı ve notu artık sessizce kaybolmuyor.
+- Hızlı çift dokunuş "Sıradaki" kutusunda iki alışkanlığı birden işaretlemiyor; arşivle, sil, geri getir ve benzeri düğmeler ikinci isteği göndermiyor.
+
 **Yiğit — İlk karşılaşmada kısa bilgiler**
 - Kendiliğinden fark edilmeyen özellikler, o ekrana ilk girişte kısa bir kutuyla anlatılıyor: mesajlı dürtme, grupta neyin görüneceğini seçme, alışkanlığı kaydırarak silme, kutuları taşıma, dünü düzeltme, sayıyı basılı tutarak artırma, projede iş atama, sınıfta kimin teslim ettiğini görme ve yönetme yetkisi verme.
 - Her bilgi hesap başına bir kez çıkıyor; telefon değişse de tekrar gelmiyor. Bir ekranda uygulamanın her açılışında en fazla bir tane görünüyor. “Anladım”a basınca ya da birkaç saniye ekranda kalınca görülmüş sayılıyor.
