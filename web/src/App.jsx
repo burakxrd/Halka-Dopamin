@@ -116,16 +116,18 @@ const quoteSeenToday = () => {
   }
 };
 
-// Acilis animasyonu ustte oynar; Bugun altinda yuklenir, gunun sozu ise animasyon bitmeye baslayinca acilir
+// Acilis animasyonu: 'play' halkalar hareketli, altta hicbir sey kurulmaz (kurulum animasyonu takiltiyor);
+// 'settled' logo duruyor, Bugun gizlice yuklenir; 'leave' animasyon kaybolur, alttaki ekran ya da gunun sozu gorunur
 export default function App() {
   const { ready } = useAuth();
   const [intro, setIntro] = useState(() => (introPending() ? 'play' : null));
+  const settleIntro = useCallback(() => setIntro('settled'), []);
   const leaveIntro = useCallback(() => setIntro('leave'), []);
   const endIntro = useCallback(() => setIntro(null), []);
   return (
     <>
-      {intro && <Intro ready={ready} onLeave={leaveIntro} onDone={endIntro} />}
-      <AppContent ready={ready} covered={intro === 'play'} />
+      {intro && <Intro ready={ready} onSettled={settleIntro} onLeave={leaveIntro} onDone={endIntro} />}
+      {intro !== 'play' && <AppContent ready={ready} covered={intro === 'settled'} />}
     </>
   );
 }

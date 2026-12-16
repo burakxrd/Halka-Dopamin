@@ -494,10 +494,10 @@ a:active, button:active:not(:disabled) { transform: scale(0.96); opacity: 0.85; 
 @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 
 /* ---- Tanitim ---- */
-.intro { align-items: center; text-align: center; padding-top: 28px; gap: 18px; }
+.phase.intro { align-items: center; text-align: center; padding-top: 28px; gap: 18px; }
 .intro-art { width: 100%; min-height: 190px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
 .intro-art .habit-row { width: 100%; text-align: left; }
-.intro .sub { font-size: 17px; line-height: 1.5; }
+.phase.intro .sub { font-size: 17px; line-height: 1.5; }
 
 /* ---- Arkadaslar ---- */
 .tab-badge { position: absolute; top: 5px; left: calc(50% + 8px); min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: #d70015; color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
@@ -549,11 +549,29 @@ a:active, button:active:not(:disabled) { transform: scale(0.96); opacity: 0.85; 
 
 /* ---- Acilis animasyonu (Intro.jsx) ----
    Duragan hal logonun kendisidir; hareket ona dogru gelir. Olculer SVG birimi (logo 788 birim = 146px). */
-html.intro, html.intro body { background: #0e0e10; overflow: hidden; }
-.intro-screen { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #0e0e10; }
-.intro-screen svg { height: 146px; width: auto; overflow: visible; }
-.intro-line { fill: none; stroke: #ffffff; stroke-width: 96; stroke-linecap: round; }
-.intro-gap { fill: #0e0e10; }
+/* Duz acik temada siyah logo, koyuda beyaz. Cam acikken logo yari saydam cama doner: arkadaki isiklarin rengini alir.
+   Bunu karisim modu yapar: acikta multiply beyazi, koyuda screen siyahi gorunmez kilar. Halkalarin arasindaki
+   bosluk (--intro-gap) bu yuzden camda beyaz/siyahtir ve yerinde isiklar gorunur. */
+:root { --intro-bg: #f0f0f4; --intro-gap: #f0f0f4; --intro-ink-1: #111114; --intro-ink-2: #111114; }
+:root[data-theme="dark"] { --intro-bg: #0e0e10; --intro-gap: #0e0e10; --intro-ink-1: #ffffff; --intro-ink-2: #ffffff; }
+:root[data-glass="on"] { --intro-bg: var(--bg); --intro-gap: #ffffff; --intro-ink-1: #56567a; --intro-ink-2: #15131f; --intro-blend: multiply; }
+:root[data-theme="dark"][data-glass="on"] { --intro-gap: #000000; --intro-ink-1: #ffffff; --intro-ink-2: #a9b0d0; --intro-blend: screen; }
+html.intro, html.intro body { background: var(--intro-bg); overflow: hidden; }
+html.intro body { visibility: hidden; } /* altta yuklenen ekran kenardan gorunmesin */
+html.intro .intro-screen { visibility: visible; }
+.intro-screen { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--intro-bg); }
+.intro-screen .glow-bg { background: none; }
+/* Isiklar burada blur yerine ayni gorunen renk gecisi: blur her karede yeniden hesaplanip animasyonu takiltmasin */
+.intro-screen .glow-bg i { filter: none; transform: scale(1.6); background: radial-gradient(closest-side, var(--c), color-mix(in srgb, var(--c) 90%, transparent) 25%, color-mix(in srgb, var(--c) 72%, transparent) 42%, color-mix(in srgb, var(--c) 46%, transparent) 56%, color-mix(in srgb, var(--c) 22%, transparent) 70%, color-mix(in srgb, var(--c) 7%, transparent) 84%, transparent); }
+.intro-screen .g1 { --c: var(--glow-1); }
+.intro-screen .g2 { --c: var(--glow-2); }
+.intro-screen .g3 { --c: var(--glow-3); }
+.intro-screen .g4 { --c: var(--glow-4); }
+.intro-screen svg { height: 146px; width: auto; overflow: visible; mix-blend-mode: var(--intro-blend, normal); }
+.intro-ink-1 { stop-color: var(--intro-ink-1); }
+.intro-ink-2 { stop-color: var(--intro-ink-2); }
+.intro-line { fill: none; stroke-width: 96; stroke-linecap: round; }
+.intro-gap { fill: var(--intro-gap); }
 .intro-half { opacity: 0.999; } /* yarimlar once kendi icinde cizilsin; kirpma kenarinda gri cizgi kalmasin */
 .intro-arm { stroke-dasharray: 1 2; }
 @media (prefers-reduced-motion: no-preference) {
