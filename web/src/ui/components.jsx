@@ -136,9 +136,23 @@ export const Skeleton = ({ height = 72, count = 1 }) =>
 // dim={false}: arka karartilmaz ve sayfa kullanilabilir kalir (degisiklik ustte canli gorulsun)
 // onAction: ust sagdaki dugme kapatmak yerine baska is yapacaksa (or. "Geri"); arka plana dokunmak yine kapatir
 export function Sheet({ title, action = 'Bitti', onClose, onAction, children, dim = true }) {
+  // Basili tutunca acilan pencerede parmak kalkinca gelen tiklama arka plana duser ve pencereyi hemen kapatirdi:
+  // yalnizca dokunusu da arka planda baslayan (ya da klavyeden gelen, detail 0) tiklama kapatir.
+  const pressed = useRef(false);
   return createPortal(
     <div className={`sheet-layer ${dim ? '' : 'no-dim'}`}>
-      {dim && <button className="sheet-scrim" aria-label="Kapat" onClick={onClose} />}
+      {dim && (
+        <button
+          className="sheet-scrim"
+          aria-label="Kapat"
+          onPointerDown={() => (pressed.current = true)}
+          onClick={(e) => {
+            if (!pressed.current && e.detail !== 0) return;
+            pressed.current = false;
+            onClose();
+          }}
+        />
+      )}
       <div className="sheet" role="dialog" aria-modal="true" aria-label={title}>
         <div className="grabber" />
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>

@@ -17,6 +17,7 @@ export default function GamePage() {
   const location = useLocation();
   const [game, setGame] = useState(null);
   const [error, setError] = useState('');
+  const [gone, setGone] = useState(false); // oyun silinmis ya da erisilemiyor: artik sorulmaz
   const [busy, setBusy] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [toast, toastView] = useToast();
@@ -31,10 +32,13 @@ export default function GamePage() {
         setGame(g);
         setError('');
       })
-      .catch((e) => setError(e.message));
+      .catch((e) => {
+        setError(e.message);
+        if (e.status >= 400 && e.status < 500 && e.status !== 429) setGone(true);
+      });
   }, [id]);
-  // Sira arkadasindayken hamlesini bekle
-  usePoll(load, !game || (game.active && !game.myTurn) ? 3000 : 0);
+  // Sira arkadasindayken hamlesini bekle: 3 sn'de bir, tek oyun ve karsilikli skor sorgusu
+  usePoll(load, !gone && (!game || (game.active && !game.myTurn)) ? 3000 : 0);
 
   // Sira sana gecince ve oyun bitince ses
   const prevGame = useRef(null);
@@ -64,12 +68,16 @@ export default function GamePage() {
   };
 
   const again = async () => {
+    if (busy) return; // cift dokunus iki oyun acmasin
+    setBusy(true);
     try {
       const length = game.view.length;
-      const next = game.solo ? await gameApi.create(game.type, null, { solo: true, length }) : await gameApi.create(game.type, game.friend.id, { length });
+      const next = game.solo ? await gameApi.create(game.type, null, { solo: true, length }) : await gameApi.create(game.type, game.friend.id, { length, circleId: game.circleId });
       navigate(`/oyun/${next.id}`, { replace: true, state: location.state });
     } catch (e) {
       toast(e.message);
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -135,7 +143,7 @@ export default function GamePage() {
           </div>
           <Board key={game.id} view={game.view} friend={game.friend?.name} disabled={busy || !game.myTurn} onMove={(m) => act(() => gameApi.move(id, m))} />
           {!game.active && (
-            <button className="btn btn-primary" onClick={again}>
+            <button className="btn btn-primary" disabled={busy} onClick={again}>
               Yeniden Oyna
             </button>
           )}

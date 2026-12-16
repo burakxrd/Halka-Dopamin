@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { cravingApi } from '../../core/api.js';
 import { play } from '../../core/sound.js';
-import { Screen, Switch } from '../../ui/components.jsx';
+import { Alert, Screen, Switch } from '../../ui/components.jsx';
 import {
   BagIcon,
   BookIcon,
@@ -60,9 +60,16 @@ function SelectPhase({ onPick }) {
       .catch(() => setSummary({ weekPassed: null, passRate: null }));
   }, []);
 
-  const toggleEdit = () => {
-    if (editing) cravingApi.saveNote(note).catch(() => {});
-    setEditing(!editing);
+  const [noteError, setNoteError] = useState('');
+  const toggleEdit = async () => {
+    if (!editing) return setEditing(true);
+    setNoteError('');
+    try {
+      await cravingApi.saveNote(note);
+      setEditing(false);
+    } catch (e) {
+      setNoteError(e.message); // yazi kutuda kalir, yeniden denenebilir
+    }
   };
 
   return (
@@ -81,6 +88,7 @@ function SelectPhase({ onPick }) {
             {editing ? 'Bitti' : note ? 'Düzenle' : 'Ekle'}
           </button>
         </div>
+        <Alert>{noteError}</Alert>
         {editing ? (
           <textarea
             aria-label="Kendine not"
@@ -187,7 +195,7 @@ function BreathePhase({ typeLabel, onDone }) {
 }
 
 // 3. adim: istek gecti mi? + alternatifler + arkadaslara haber
-function ResultPhase({ result, setResult, onFinish }) {
+function ResultPhase({ result, setResult, busy, onFinish }) {
   const set = (patch) => setResult((r) => ({ ...r, ...patch }));
   return (
     <div className="phase" style={{ gap: 12 }}>
@@ -222,7 +230,7 @@ function ResultPhase({ result, setResult, onFinish }) {
             <Switch checked={result.notifyCircle} onChange={(v) => set({ notifyCircle: v })} label="Arkadaşlarıma haber ver" />
           </div>
 
-          <button className="btn btn-primary" style={{ height: 56, borderRadius: 28, marginTop: 4 }} onClick={onFinish}>
+          <button className="btn btn-primary" style={{ height: 56, borderRadius: 28, marginTop: 4 }} disabled={busy} onClick={onFinish}>
             Bugün’e Dön
           </button>
         </div>
@@ -239,15 +247,29 @@ export default function CravingPage() {
   const [result, setResult] = useState({ outcome: null, alternative: null, notifyCircle: false });
   const saved = useRef(false);
 
-  // Sonuc secildiyse ekrandan cikarken bir kez kaydet
-  const save = () => {
-    if (saved.current || !result.outcome) return;
-    saved.current = true;
-    cravingApi.log({ type, ...result }).catch(() => {});
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+
+  // Sonuc secildiyse ekrandan cikarken bir kez kaydedilir. Kaydedilemezse ekranda kalinir: kayit sessizce kaybolmasin.
+  const save = async () => {
+    if (saved.current || !result.outcome) return true;
+    setSaving(true);
+    setError('');
+    try {
+      await cravingApi.log({ type, ...result });
+      saved.current = true;
+      return true;
+    } catch (e) {
+      setError(`Kaydedilemedi: ${e.message}`);
+      return false;
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const close = () => {
-    save();
+  const close = async () => {
+    // Ikinci "Kapat" kaydetmeden cikar: baglanti yokken ekranda mahsur kalinmasin
+    if (!error && !(await save())) return;
     // Uygulama icinden gelindiyse geri don, dogrudan acildiysa Bugun'e git
     location.key !== 'default' ? navigate(-1) : navigate('/');
   };
@@ -257,13 +279,14 @@ export default function CravingPage() {
   return (
     <Screen className="craving">
       <div className="nav-bar">
-        <button className="nav-btn" onClick={close}>
+        <button className="nav-btn" disabled={saving} onClick={close}>
           Kapat
         </button>
         <div className="nav-title">Canım çekiyor</div>
         <div />
       </div>
 
+      <Alert>{error}</Alert>
       {phase === 'select' && (
         <SelectPhase
           onPick={(id) => {
@@ -277,9 +300,9 @@ export default function CravingPage() {
         <ResultPhase
           result={result}
           setResult={setResult}
-          onFinish={() => {
-            save();
-            navigate('/');
+          busy={saving}
+          onFinish={async () => {
+            if (await save()) navigate('/');
           }}
         />
       )}

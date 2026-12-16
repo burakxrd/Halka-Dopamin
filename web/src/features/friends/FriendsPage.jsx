@@ -152,7 +152,7 @@ const LONG_PRESS_MS = 450; // Bugun ekranindaki halkayla ayni
 
 // Dokun: hemen durt (varsayilan metin gider). Basili tut ya da sag tikla: mesaj penceresi acilir.
 function PokeButton({ m, onPoke, onMessage }) {
-  const press = useRef({ timer: null, fired: false });
+  const press = useRef({ timer: null, fired: false, at: 0 });
   const [busy, setBusy] = useState(false); // cift dokunus ikinci istek gondermesin
   useEffect(() => {
     const p = press.current;
@@ -169,11 +169,14 @@ function PokeButton({ m, onPoke, onMessage }) {
   const down = (e) => {
     up();
     press.current.fired = false;
+    press.current.at = e.timeStamp;
     if (e.button === 0) press.current.timer = setTimeout(openMessage, LONG_PRESS_MS);
   };
   const click = async (e) => {
     // Basili tutma islendi, parmak kalkinca gelen tiklama durtmesin. Klavye tiklamasinda detail 0'dir.
     if (press.current.fired && e.detail !== 0) return;
+    // Telefon takilinca zamanlayici gec kalir ve tiklama once gelir: gercek sure uzunsa yine mesaj penceresi acilir
+    if (e.detail !== 0 && e.timeStamp - press.current.at >= LONG_PRESS_MS) return openMessage();
     setBusy(true);
     await onPoke();
     setBusy(false);

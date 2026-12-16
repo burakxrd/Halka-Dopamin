@@ -60,8 +60,8 @@ test('oyun kurallari: yalnizca gruptaki arkadas, sirasi gelen, oyunun oyuncusu',
   const games = {
     findActive: async () => null,
     finishedBetween: async () => [],
-    create: async ({ type, players, state }) => {
-      g = { id: 'g', type, players, names: ['Ali', 'Veli'], state, turn: players[0], status: 'active', winner: null, version: 1 };
+    create: async ({ circleId, type, players, state }) => {
+      g = { id: 'g', circleId, type, players, names: ['Ali', 'Veli'], state, turn: players[0], status: 'active', winner: null, version: 1 };
       return 'g';
     },
     get: async () => structuredClone(g),
@@ -76,6 +76,7 @@ test('oyun kurallari: yalnizca gruptaki arkadas, sirasi gelen, oyunun oyuncusu',
   await assert.rejects(uc.create('a', { type: 'chess', friend: 'x' }), DomainError);
   await assert.rejects(uc.create('a', { type: 'toString', friend: 'b' }), DomainError);
   await uc.create('a', { type: 'chess', friend: 'b' });
+  assert.equal((await uc.get('b', 'g')).circleId, 'c'); // Yeniden Oyna ayni grupta acilsin
   await assert.rejects(uc.get('x', 'g'), DomainError);
   await assert.rejects(uc.move('b', 'g', { from: 'e7', to: 'e5' }), DomainError);
   assert.equal((await uc.move('a', 'g', { from: 'e2', to: 'e4' })).myTurn, false);

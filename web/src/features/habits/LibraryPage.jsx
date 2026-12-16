@@ -53,7 +53,7 @@ export default function LibraryPage() {
           Vazgeç
         </button>
         <b className="nav-title">Alışkanlık Ekle</b>
-        <button className="nav-btn" style={{ justifySelf: 'end', fontWeight: 600 }} onClick={() => (count ? addAll() : navigate(-1))}>
+        <button className="nav-btn" style={{ justifySelf: 'end', fontWeight: 600 }} disabled={busy} onClick={() => (count ? addAll() : navigate(-1))}>
           Bitti
         </button>
       </div>
@@ -91,6 +91,11 @@ export default function LibraryPage() {
         ))}
       </div>
 
+      {!sections.length && (
+        <div className="card sub" style={{ fontSize: 15 }}>
+          Bu aramaya uyan öneri yok. Yukarıdaki “Kendin oluştur” ile ekleyebilirsin.
+        </div>
+      )}
       {sections.map((s) => (
         <div key={s.name} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', padding: '0 4px' }}>

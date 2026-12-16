@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { progressApi } from '../../core/api.js';
-import { BackLink, Screen, useToast } from '../../ui/components.jsx';
+import { Alert, BackLink, Screen, Skeleton, useToast } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
 
 const MONTHS = ['OCAK', 'ŞUBAT', 'MART', 'NİSAN', 'MAYIS', 'HAZİRAN', 'TEMMUZ', 'AĞUSTOS', 'EYLÜL', 'EKİM', 'KASIM', 'ARALIK'];
@@ -10,10 +10,14 @@ const MONTH_COLORS = ['#ff5f8f', '#e9579f', '#c95fd8', '#a066f0', '#7c6cf0', '#5
 // Yilin gunleri: her gun bir halka
 export default function ChainPage() {
   const [data, setData] = useState(null);
+  const [error, setError] = useState('');
   const [toast, toastView] = useToast();
 
   useEffect(() => {
-    progressApi.chain().then(setData).catch(() => {});
+    progressApi
+      .chain()
+      .then(setData)
+      .catch((e) => setError(e.message));
   }, []);
 
   const share = async () => {
@@ -42,6 +46,8 @@ export default function ChainPage() {
         )}
       </div>
 
+      <Alert>{error}</Alert>
+      {!data && !error && <Skeleton height={140} count={2} />}
       {data && (
         <>
           <div>

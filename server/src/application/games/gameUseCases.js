@@ -23,6 +23,7 @@ export const makeGameUseCases = ({ games, circles, prefs }) => {
     return {
       id: g.id,
       type: g.type,
+      circleId: g.circleId ?? null, // "Yeniden Oyna" ayni grupta acilsin, skor baska gruba yazilmasin
       solo,
       active,
       myTurn: active && g.turn === me,

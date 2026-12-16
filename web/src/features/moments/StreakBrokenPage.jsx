@@ -28,19 +28,27 @@ export default function StreakBrokenPage() {
       .catch(() => navigate('/', { replace: true }));
   }, [navigate]);
 
+  const [busy, setBusy] = useState(false);
   const repair = async () => {
+    setBusy(true);
     try {
       const { streak } = await dayApi.repair();
       setRepaired(streak);
       toast(`Dün işaretlendi · serin ${streak} gün`);
     } catch (e) {
       toast(e.message);
+    } finally {
+      setBusy(false);
     }
   };
 
   const pick = (id) => {
+    const prev = reason;
     setReason(id);
-    dayApi.setReason(id).catch(() => {});
+    dayApi.setReason(id).catch((e) => {
+      setReason(prev);
+      toast(e.message);
+    });
   };
 
   if (!s) return <Screen />;
@@ -64,7 +72,7 @@ export default function StreakBrokenPage() {
           <button
             className="btn btn-glass"
             style={{ color: repaired ? 'var(--green)' : 'var(--acc)' }}
-            disabled={Boolean(repaired)}
+            disabled={busy || Boolean(repaired)}
             onClick={repair}
           >
             {repaired ? `Dün İşaretlendi · Serin ${repaired} Gün` : 'Dünü Yapıldı Olarak İşaretle'}

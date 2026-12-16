@@ -191,7 +191,7 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
   // Kisinin butun arkadas gruplarinin projeleri (Bugun ekranindaki proje kutulari): grup basina sorgu yok
   const listAll = async (userId) => {
     const groups = await circles.groupsOf(userId);
-    if (!groups.length) throw ValidationError('Henüz bir arkadaş grubunda değilsin.');
+    if (!groups.length) return { locked: false, activities: [], maxActive: ACTIVITY_MAX_ACTIVE }; // grubu olmayanin projesi yok, hata degil
     const byId = new Map(groups.map((g) => [g.id, g.members]));
     const list = await activities.list([...byId.keys()]);
     const stats = list.length ? await activities.stats(list.map((a) => a.id)) : [];
