@@ -8,7 +8,7 @@ import { Sf } from './sf.jsx';
 const TIPS = {
   'today-check': ['Yapınca yuvarlağa dokun', 'Az vaktin varsa alışkanlığın adına dokun: “Kolay Halini Yaptım” da serini korur.'],
   'today-boxes': ['Bu ekran sana göre değişir', 'Bir kutuya basılı tutup sürükle. Düzenlerken kutuya dokunursan onu küçültebilir ya da kaldırabilirsin.'],
-  'today-swipe': ['Kaydırarak sil', 'Bir alışkanlığı sağa ya da sola kaydırınca silebilirsin. Önce sana sorulur.'],
+  'today-swipe': ['Alışkanlığı yana kaydır', 'Sağa kaydırınca “Arşivle”, sola kaydırınca “Diğer” ve “Sil” çıkar.'],
   'today-order': ['Sırayı sürükleyerek değiştir', 'Alışkanlığın solundaki simgeye basılı tut, yukarı ya da aşağı sürükle.'],
   'today-past': ['Dünü işaretlemeyi mi unuttun?', 'Yukarıdaki günlere dokun: son iki günü sonradan düzeltebilirsin.'],
   'habit-hold': ['Sayıyı hızlı değiştir', '+ ya da − tuşuna basılı tut, sayı hızla ilerler. Sayıya dokunup kendin de yazabilirsin.'],

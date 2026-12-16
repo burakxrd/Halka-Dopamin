@@ -25,6 +25,10 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-16 Çarşamba
 
+**Yiğit — Bugün'de kaydırınca düğmeler**
+- Alışkanlığı sağa kaydırınca solda "Arşivle", sola kaydırınca sağda "Diğer" ve "Sil" çıkıyor; dokunana kadar açık kalıyor. "Diğer" alışkanlığın seçeneklerini açıyor.
+- Sonuna kadar kaydırınca düğmeye basmadan arşivleniyor ya da silme onayı geliyor. Silme yine önce soruyor, arşivleme geri alınabiliyor.
+
 **Yiğit — "Uygulamanı düzenle" ekranı kalktı**
 - Bölümleri açıp kapatan ekran ve ona giden bağlantılar silindi. Daha önce bir bölümü kapatmış olanlarda o bölüm yeniden açılıyor; bilgileri zaten duruyordu.
 - Bugün'ün kutularını düzenlemek ve grupta oyunları kapatmak eskisi gibi duruyor.
