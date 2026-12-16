@@ -6,6 +6,7 @@ export const NOTIF_GROUPS = [
       ['notifPoke', 'Dürtmeler', 'Bir arkadaşın seni dürttüğünde'],
       ['notifHabit', 'Tamamlanan alışkanlıklar', 'Bir arkadaşın bugünkü bir alışkanlığını tamamladığında'],
       ['notifProject', 'Projeye ekleme', 'Arkadaş grubunda biri ortak projeye ekleme yaptığında'],
+      ['notifDeadline', 'Proje son günü', 'Son güne 3 gün ve 1 gün kala, bir de son gün'],
       ['notifAssigned', 'Sana verilen işler', 'Bir projede sana iş ya da rol verildiğinde'],
     ],
   },

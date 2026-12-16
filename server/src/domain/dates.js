@@ -20,6 +20,21 @@ export const daysInMonth = (month) => {
   return new Date(Date.UTC(y, m, 0)).getUTCDate();
 };
 
+// Verilen saat dilimindeki saat (0-23)
+export const hourIn = (timezone, now = new Date()) => Number(new Intl.DateTimeFormat('en-GB', { timeZone: timezone, hour: '2-digit', hourCycle: 'h23' }).format(now));
+
+// Gunun o saat dilimindeki bitis ani (ertesi gunun 00.00'i)
+export const endOfDay = (day, timezone) => {
+  const midnight = toMs(addDays(day, 1));
+  const f = new Intl.DateTimeFormat('en-CA', { timeZone: timezone, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+  const offset = (ms) => {
+    const p = Object.fromEntries(f.formatToParts(ms).map((x) => [x.type, x.value]));
+    return Date.parse(`${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}:00Z`) - ms;
+  };
+  const guess = midnight - offset(midnight);
+  return new Date(midnight - offset(guess)); // ikinci adim: yaz saati gecisinde fark degismis olabilir
+};
+
 // Verilen saat dilimindeki bugunun tarihi
 export const todayIn = (timezone, now = new Date()) =>
   new Intl.DateTimeFormat('en-CA', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);

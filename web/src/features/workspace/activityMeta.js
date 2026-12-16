@@ -21,10 +21,10 @@ export const IDEAS = [
   },
 ];
 
-const localDay = (d = new Date()) => d.toLocaleDateString('sv'); // YYYY-MM-DD
+const localDay = (d) => d.toLocaleDateString('sv'); // YYYY-MM-DD
 
-// today: sunucunun gonderdigi gun; verilmezse cihazin gunu
-export function dayLabel(day, today = localDay()) {
+// today: sunucunun gonderdigi gun (cihazin gunune bakilmaz)
+export function dayLabel(day, today) {
   const y = new Date(`${today}T12:00:00`);
   y.setDate(y.getDate() - 1);
   if (day === today) return 'Bugün';
@@ -41,7 +41,14 @@ export function stampLabel(day, createdAt, today) {
   return time ? `${label} ${time}` : label;
 }
 
-export const endsLabel = (endsOn) => (!endsOn ? null : endsOn < localDay() ? 'Süresi doldu' : `Son gün: ${dayLabel(endsOn).toLocaleLowerCase('tr-TR')}`);
+// "Son gün: bugün / yarın / 19 Aralık". today: sunucunun gunu
+export function endsLabel(endsOn, today) {
+  if (!endsOn) return null;
+  if (endsOn < today) return 'Süresi doldu';
+  const t = new Date(`${today}T12:00:00`);
+  t.setDate(t.getDate() + 1);
+  return `Son gün: ${endsOn === today ? 'bugün' : endsOn === localDay(t) ? 'yarın' : dayLabel(endsOn, today)}`;
+}
 
 // Kartta ve sayfada ozet satiri
 export function progressText(p) {

@@ -46,6 +46,7 @@ import { makeReminderUseCases } from './application/reminders/reminderUseCases.j
 import { makeReminderNotifier } from './application/reminders/reminderNotifier.js';
 import { makeReportFileRepository } from './infrastructure/repositories/PgReportFileRepository.js';
 import { makeSupabaseStorage } from './infrastructure/storage/supabaseStorage.js';
+import { makeDeadlineNotifier } from './application/circle/deadlineNotifier.js';
 import { makeFileSweeper } from './application/circle/fileSweeper.js';
 import { createApp } from './presentation/http/app.js';
 
@@ -152,6 +153,22 @@ if (process.env.NODE_ENV === 'production' && deps.push.publicKey) {
     }
     running = false;
   }, 30_000).unref();
+}
+
+// Proje son gunu bildirimleri: 5 dakikada bir bakilir (kismi index, tek kisa sorgu). Yalnizca canlida, ayni nedenle.
+if (process.env.NODE_ENV === 'production' && deps.push.publicKey) {
+  const notify = makeDeadlineNotifier(deps);
+  let running = false;
+  setInterval(async () => {
+    if (running) return;
+    running = true;
+    try {
+      await notify();
+    } catch (err) {
+      console.error('Son tarih taramasi:', err.message); // sonraki turda yeniden denenir
+    }
+    running = false;
+  }, 5 * 60_000).unref();
 }
 
 // Teslim dosyalari: alan sunucu acilirken kurulur; silinen kayitlarin dosyalari 5 dakikada bir depolamadan silinir.

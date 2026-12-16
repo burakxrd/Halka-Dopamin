@@ -73,6 +73,38 @@ export const makeActivityRepository = (pool) => ({
     await pool.query('delete from circle_activities where id = $1', [id]);
   },
 
+  // Son gunu yaklasan suren projelerin bildirim asamalarini alir (leads: kac gun kala). Kayit ayni ifadede yazilir:
+  // ayni asama proje ve tarih basina bir kez gelir, iki sunucu ayni anda calissa da.
+  // Bugun acilan proje atlanir: son gununu herkes yeni secmistir.
+  async claimDeadlines(today, leads, timezone, limit) {
+    const { rows } = await pool.query(
+      `with due as (
+         select a.id, a.ends_on, l.lead from circle_activities a join unnest($2::int[]) l(lead) on a.ends_on = $1::date + l.lead
+          where a.status = 'active' and a.created_at < ($1::date)::timestamp at time zone $3
+            and not exists (select 1 from activity_deadline_notices n where n.activity_id = a.id and n.ends_on = a.ends_on and n.lead = l.lead)
+          order by a.ends_on limit $4
+       ), claimed as (
+         insert into activity_deadline_notices (activity_id, ends_on, lead) select id, ends_on, lead from due
+         on conflict do nothing returning activity_id, ends_on, lead
+       )
+       select a.id, a.title, a.circle_id, c.name as group_name, c.kind, k.lead, to_char(k.ends_on, 'YYYY-MM-DD') as ends_on
+         from claimed k join circle_activities a on a.id = k.activity_id join circles c on c.id = a.circle_id`,
+      [today, leads, timezone, limit],
+    );
+    return rows.map((r) => ({ id: r.id, title: r.title, circleId: r.circle_id, group: r.group_name, isClass: r.kind === 'class', lead: r.lead, endsOn: r.ends_on }));
+  },
+  // Projenin grubundaki herkes ve bildirim tercihleri (arkadas grubunda en fazla 6, digerlerinde 101 kisi). Ara verene gitmez.
+  async deadlinePeople(circleId) {
+    const { rows } = await pool.query(
+      `select m.user_id, p.data as prefs from (
+         select user_id from circle_members where circle_id = $1 and not paused
+         union select user_id from class_members where circle_id = $1
+       ) m left join user_prefs p on p.user_id = m.user_id limit 200`,
+      [circleId],
+    );
+    return rows.map((r) => ({ userId: r.user_id, prefs: r.prefs ?? {} }));
+  },
+
   // Uye basina paylasim sayisi ve son paylasim gunu
   async stats(ids) {
     const { rows } = await pool.query(

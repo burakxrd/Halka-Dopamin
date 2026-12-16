@@ -608,3 +608,15 @@ alter table public.habit_logs add column if not exists notified_at timestamptz;
 
 -- Aliskanliklarin kullanicinin verdigi sirasi (bos: hic tasinmadi, eklenme sirasiyla en sonda)
 alter table public.habits add column if not exists sort int;
+
+-- Proje son gunu bildirimleri: her asama (DEADLINE_LEADS: kac gun kala) proje ve tarih basina bir kez.
+-- Son gun degisirse yeni tarihin asamalari ayri kayittir.
+create table if not exists public.activity_deadline_notices (
+  activity_id uuid not null references public.circle_activities(id) on delete cascade,
+  ends_on     date not null,
+  lead        int not null check (lead in (0, 1, 3)),
+  created_at  timestamptz not null default now(),
+  primary key (activity_id, ends_on, lead)
+);
+alter table public.activity_deadline_notices enable row level security;
+create index if not exists circle_activities_ends_on_idx on public.circle_activities(ends_on) where status = 'active' and ends_on is not null;

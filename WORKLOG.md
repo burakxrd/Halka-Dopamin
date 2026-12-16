@@ -25,6 +25,11 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-16 Çarşamba
 
+**Yiğit — Proje son günü: sayaç ve bildirim**
+- Bitiş tarihi olan projelerin sayfasında gün, saat, dakika ve saniye sayan bir sayaç var; proje kartlarında ve Bugün'deki proje kutusunda da kalan süre yazıyor. Son üç günde turuncu, son günde kırmızı oluyor.
+- Son güne 3 gün ve 1 gün kala, bir de son gün sabahı gruptakilere bildirim gidiyor. Tarih değişirse yeni tarihe göre yeniden hatırlatılıyor; 21.00-09.00 arasında bildirim gitmiyor.
+- İstemeyen, Profil > Bildirimler'den "Proje son günü"nü kapatabiliyor.
+
 **Yiğit — Alışkanlıkların sırası değişiyor**
 - Alışkanlıklar > Düzenle'de her satırda yukarı ve aşağı okları var. Bugün ekranında da alışkanlığın adına dokununca "Yukarı Al" ve "Aşağı Al" çıkıyor; alışkanlık kendi kategorisi içinde taşınıyor.
 - Sıra hesapta saklanıyor, her cihazda aynı. Yeni eklenen ve arşivden dönen alışkanlıklar, sıraladıklarının altına geliyor.

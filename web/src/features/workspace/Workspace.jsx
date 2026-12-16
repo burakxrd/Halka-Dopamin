@@ -6,6 +6,7 @@ import { usePoll } from '../../core/usePoll.js';
 import { Alert, Sheet, Skeleton } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
 import { DESCRIPTION_MAX, DESCRIPTION_MIN, IDEAS, endsLabel, progressText } from './activityMeta.js';
+import { CountdownText } from './Countdown.jsx';
 import DateSelect from '../../ui/DateSelect.jsx';
 import { lower, upper, wordsFor } from '../classes/groupTypes.js';
 
@@ -102,7 +103,7 @@ export default function Workspace({ classId = null, circleId = null, type = 'cla
 }
 
 function ProjectCard({ a, onOpen }) {
-  const ends = endsLabel(a.endsOn);
+  const ends = endsLabel(a.endsOn, a.progress.today);
   return (
     <button className="card activity-card" onClick={onOpen}>
       <span className="activity-head">
@@ -111,7 +112,17 @@ function ProjectCard({ a, onOpen }) {
         </span>
         <span style={{ flex: 1, minWidth: 0 }}>
           <b style={{ display: 'block', fontSize: 17, overflowWrap: 'anywhere' }}>{a.title}</b>
-          {ends && <span className="small">{ends}</span>}
+          {ends && (
+            <span className="small">
+              {ends}
+              {a.endsOn >= a.progress.today && (
+                <>
+                  {' · '}
+                  <CountdownText endsAt={a.endsAt} />
+                </>
+              )}
+            </span>
+          )}
         </span>
         <Sf name="chevron.right" size={14} stroke={2.2} style={{ color: 'var(--sub2)' }} />
       </span>

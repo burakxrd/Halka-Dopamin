@@ -6,6 +6,7 @@ import { GlassCard, ProgressRing } from '../../ui/glass.jsx';
 import { Sf } from '../../ui/sf.jsx';
 import { ICONS, isCounter, isSuccess, unitOf } from '../habits/habitMeta.js';
 import { useAvatar } from '../friends/useAvatar.js';
+import { CountdownText } from '../workspace/Countdown.jsx';
 import { endsLabel, progressText } from '../workspace/activityMeta.js';
 
 // Cam Bugun panosunun kutulari. Her kutu kendi verisini okur; TodayPage yalnizca yerlesimi kurar.
@@ -161,14 +162,17 @@ export function ProjectBlock({ a }) {
       </GlassCard>
     );
   }
-  const ends = endsLabel(a.endsOn);
   return (
     <GlassCard as={Link} to={`/arkadaslar/aktivite/${a.id}`} className="blk">
       <Label>Ortak proje</Label>
       <b className="project-name clamp-2">{a.title}</b>
       <div className="project-foot">
         <span className="blk-sub">{progressText(a.progress)}</span>
-        {ends && <span className="blk-sub">{ends}</span>}
+        {a.endsAt && (
+          <span className="blk-sub">
+            <CountdownText endsAt={a.endsAt} />
+          </span>
+        )}
       </div>
     </GlassCard>
   );
@@ -199,7 +203,7 @@ export function MyTodosBlock({ wide = true }) {
             <b className="clamp-2">{t.text}</b>
             <span className="blk-sub">
               {t.project}
-              {wide && t.endsOn && ` · ${endsLabel(t.endsOn)}`}
+              {wide && t.endsOn && ` · ${endsLabel(t.endsOn, data.today)}`}
             </span>
           </span>
           {wide && <Sf name="chevron.right" size={14} stroke={2.2} />}
