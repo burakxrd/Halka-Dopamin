@@ -18,9 +18,13 @@ export default function LoginPage() {
 
   return (
     <Screen className="center-stack">
-      <LogoMark size={92} />
-      <div className="wordmark">halka</div>
-      <div className="sub" style={{ fontSize: 16 }}>İyi alışkanlıklar kazan, telefonda daha az vakit geçir.</div>
+      {!step && (
+        <>
+          <LogoMark size={92} />
+          <div className="wordmark">halka</div>
+          <div className="sub" style={{ fontSize: 16 }}>İyi alışkanlıklar kazan, telefonda daha az vakit geçir.</div>
+        </>
+      )}
 
       {step ? (
         <TwoFactorStep
