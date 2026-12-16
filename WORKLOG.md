@@ -25,6 +25,9 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-16 Çarşamba
 
+**Burak — Widget sayfası kaldırıldı**
+- Profil'deki "Widget ve Kilit Ekranı" satırı ve sayfası kaldırıldı: sayfa yalnızca bir önizlemeydi, web uygulaması telefonun ana ekranına ya da kilit ekranına widget ekleyemiyor, telefon uygulamalarında da widget yok.
+
 **Burak — Bugün'de kaydırarak silme**
 - Bugün ekranında bir alışkanlığı sağa ya da sola kaydırınca arkada kırmızı bir silme alanı çıkıyor; yeterince kaydırıp bırakınca silme onayı açılıyor.
 - Onaylanmadan hiçbir şey silinmiyor; onay penceresi alışkanlığın tüm geçmişiyle silineceğini, ara vermek için arşivlemenin yeterli olduğunu yazıyor.
