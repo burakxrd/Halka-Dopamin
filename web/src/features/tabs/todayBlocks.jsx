@@ -1,6 +1,6 @@
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { cravingApi, progressApi } from '../../core/api.js';
+import { activityApi, cravingApi, progressApi } from '../../core/api.js';
 import { useQuery } from '../../core/useQuery.js';
 import { GlassCard, ProgressRing } from '../../ui/glass.jsx';
 import { Sf } from '../../ui/sf.jsx';
@@ -170,6 +170,46 @@ export function ProjectBlock({ a }) {
         <span className="blk-sub">{progressText(a.progress)}</span>
         {ends && <span className="blk-sub">{ends}</span>}
       </div>
+    </GlassCard>
+  );
+}
+
+// ---- Bana verilen isler: projelerde bana atanan ya da ustlendigim isler. Dokununca projesi acilir. ----
+const MY_TODOS_SHOWN = { wide: 4, small: 2 };
+export function MyTodosBlock({ wide = true }) {
+  const { data, error, reload } = useQuery('myTodos', activityApi.myTodos);
+  // Telefonda uygulamaya donunce yenilenir (tek kisa sorgu); biten ya da yeni verilen is eski kalmasin
+  useEffect(() => {
+    const refresh = () => document.visibilityState === 'visible' && reload();
+    document.addEventListener('visibilitychange', refresh);
+    return () => document.removeEventListener('visibilitychange', refresh);
+  }, [reload]);
+  const todos = data?.todos ?? [];
+  const [all, setAll] = useState(false);
+  const preview = wide ? MY_TODOS_SHOWN.wide : MY_TODOS_SHOWN.small;
+  const shown = all ? todos : todos.slice(0, preview);
+  return (
+    <GlassCard className={`blk blk-todos ${wide ? '' : 'compact'}`}>
+      <Label right={todos.length || null}>Bana verilen işler</Label>
+      {!data && <span className="blk-sub">{error || 'Yükleniyor…'}</span>}
+      {data && !todos.length && <span className="blk-sub">Şu an sana verilmiş bir iş yok.</span>}
+      {shown.map((t) => (
+        <Link key={t.id} to={`/arkadaslar/aktivite/${t.activityId}`} className="my-todo">
+          <span>
+            <b className="clamp-2">{t.text}</b>
+            <span className="blk-sub">
+              {t.project}
+              {wide && t.endsOn && ` · ${endsLabel(t.endsOn)}`}
+            </span>
+          </span>
+          {wide && <Sf name="chevron.right" size={14} stroke={2.2} />}
+        </Link>
+      ))}
+      {todos.length > preview && (
+        <button className="nav-btn" onClick={() => setAll((v) => !v)}>
+          {all ? 'Daha az göster' : `+${todos.length - preview} iş daha`}
+        </button>
+      )}
     </GlassCard>
   );
 }

@@ -13,6 +13,7 @@ export const WIDGETS = {
   streak: { title: 'Seri', desc: 'Kaç gündür halkanı dolduruyorsun', icon: 'flame', color: '#ffa057', size: 'small' },
   next: { title: 'Sıradaki', desc: 'Henüz yapmadığın ilk alışkanlık', icon: 'chevron.right', color: '#c47be0', size: 'wide' },
   habits: { title: 'Alışkanlıklar', desc: 'Her gün işaretlediğin alışkanlıkların', icon: 'checkmark', color: '#22c38e', size: 'tall' },
+  todos: { title: 'Bana verilen işler', desc: 'Ortak projelerde senin yapacağın işler', icon: 'checkmark', color: '#2fa8ff', mod: 'modFriends', size: 'wide' },
   craving: { title: 'Dürtü', desc: 'Aklın telefona kayınca 90 saniyelik nefes', icon: 'water.waves', color: '#ff6680', mod: 'modCraving', size: 'small' },
   heatmap: { title: 'Son 4 hafta', desc: 'Halkanı doldurduğun günler', icon: 'calendar', color: '#7c6cff', size: 'wide' },
   focus: { title: 'Odak seansı', desc: 'Süre tut ve çalış', icon: 'timer', color: '#7c6cff', mod: 'modFocus', size: 'small' },
@@ -21,8 +22,8 @@ export const WIDGETS = {
   reminder: { title: 'Hatırlat', desc: 'Zamanı gelince telefonuna bildirim gönderen notlar', icon: 'bell', color: '#ffa057', size: 'wide', fixed: true },
 };
 
-// Hic duzenlenmemis hesaplarin Bugun'u (Odak varsayilanda kapali). 'friends' kutu degil, arkadas gruplarinin yeri (withGroups)
-export const DEFAULT_LAYOUT = ['ring', 'streak', 'next', 'habits', 'craving', 'friends', 'heatmap'];
+// Hic duzenlenmemis hesaplarin Bugun'u (Odak varsayilanda kapali; 'todos' yalnizca arkadas grubu olana gorunur). 'friends' kutu degil, arkadas gruplarinin yeri (withGroups)
+export const DEFAULT_LAYOUT = ['ring', 'streak', 'next', 'habits', 'todos', 'craving', 'friends', 'heatmap'];
 
 // Ortak projeler tek tek eklenir; her kartin kimligi project:<proje kimligi>. Yeni proje kendiliginden gelmez.
 const PROJECT = { title: 'Ortak proje', desc: 'Ortak proje', icon: 'lightbulb', color: '#ffa057', mod: 'modFriends', size: 'small' };

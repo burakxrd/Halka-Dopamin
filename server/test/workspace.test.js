@@ -1006,3 +1006,11 @@ test('yapilacak metni siniri: domain, yapilacak tablosu ve biten isin alintisi a
   assert.equal(limit(/constraint circle_activity_todos_text_check check \(char_length\(text\) between 2 and (\d+)\)/), TODO_MAX);
   assert.equal(limit(/constraint circle_activity_reports_todo_text_check check \(char_length\(todo_text\) <= (\d+)\)/), TODO_MAX);
 });
+
+test('bana verilen isler: siniri use case belirler, kisi yalnizca kendininkini sorar', async () => {
+  const asked = [];
+  const todos = [{ id: 't1', text: 'Sunumu bitir', activityId: 'p1', project: 'Ortak plan', endsOn: null }];
+  const uc = makeActivityUseCases({ circles: {}, activities: { todosOf: async (...a) => (asked.push(a), todos) }, timezone: TZ });
+  assert.deepEqual(await uc.myTodos('b'), { todos });
+  assert.deepEqual(asked, [['b', 50]]);
+});

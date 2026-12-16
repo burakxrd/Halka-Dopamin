@@ -25,6 +25,10 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-16 Çarşamba
 
+**Yiğit — Bugün'de "Bana verilen işler" kutusu**
+- Ortak projelerde sana verilen ya da üstlendiğin işler Bugün ekranında tek kutuda görünüyor; işe dokununca projesi açılıyor. Son günü yakın olan proje önce geliyor.
+- Ekranını hiç düzenlemeyenlerde (arkadaş grubu varsa) kendiliğinden çıkıyor; düzenleyenler "Düzenle > +" ile ekliyor.
+
 **Yiğit — Arkadaşların alışkanlık bildirimi**
 - Bugünkü bir alışkanlığını tamamlayınca arkadaş gruplarındaki kişilere bildirim gidiyor: "Deniz bir alışkanlığını tamamladı · Kitap oku".
 - Yalnızca o grupta görünmesine izin verdiğin alışkanlıklar bildiriliyor; bırakmak istediklerin hiç gitmiyor. Aynı alışkanlık günde bir kez bildiriliyor, yanlış dokunuşu 10 saniye içinde geri alırsan hiç gitmiyor.
