@@ -225,6 +225,43 @@ function PasswordSheet({ hasPassword, onClose, onSaved }) {
   );
 }
 
+// Geri alinamaz: hesap, gruplar ve ayarlar kalir; kisisel kayitlar silinir. Sunucu sifreyi ya da kodu kontrol eder.
+function ResetSheet({ hasPassword, onClose }) {
+  const [value, setValue] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const ready = hasPassword ? value.length > 0 : codeReady(value);
+  const reset = async () => {
+    setBusy(true);
+    setError('');
+    try {
+      await profileApi.resetData(hasPassword ? { password: value } : { code: value });
+      // Bellekteki ve ekrandaki eski kayitlar kalmasin diye uygulama bastan yuklenir
+      window.location.assign('/');
+    } catch (e) {
+      setError(e.message);
+      setBusy(false);
+    }
+  };
+  return (
+    <Sheet title="Verilerin sıfırlansın mı?" action="Vazgeç" onClose={onClose}>
+      <div className="sub">
+        Alışkanlıkların ve kategorilerin, işaretleme geçmişin ve serilerin, gün notların, "canım çekiyor" kayıtların, odak seansların ve testlerin, hatırlatıcıların kalıcı olarak silinir. Bu geri alınamaz.
+      </div>
+      <div className="sub">Hesabın, arkadaş grupların, sınıfların, paketlerin ve ayarların kalır. İstersen önce verilerini indir.</div>
+      {hasPassword ? (
+        <PasswordField label="Onaylamak için şifren" autoComplete="current-password" value={value} onChange={(e) => setValue(e.target.value)} />
+      ) : (
+        <EmailCodeField purpose="reset" value={value} onChange={(e) => setValue(e.target.value)} onError={setError} />
+      )}
+      <Alert>{error}</Alert>
+      <button className="btn" style={{ background: 'var(--red)', color: '#fff' }} disabled={!ready || busy} onClick={reset}>
+        {busy ? 'Sıfırlanıyor…' : 'Verilerimi Sıfırla'}
+      </button>
+    </Sheet>
+  );
+}
+
 export default function ProfilePage() {
   const { user, logout, updateUser } = useAuth();
   const { prefs, update } = usePrefs();
@@ -328,6 +365,7 @@ export default function ProfilePage() {
       <div className="section-label">VERİ</div>
       <div className="list-card">
         <Row icon="arrow.down.to.line" label="Verilerimi indir" value={downloading ? 'Hazırlanıyor…' : null} onClick={download} />
+        <Row icon="archivebox" label="Verilerimi sıfırla" danger onClick={() => setSheet('reset')} />
         <Row icon="rectangle.portrait.and.arrow.right" label="Çıkış Yap" onClick={() => setSheet('logout')} />
         <Row icon="hand.raised" label="Gizlilik Politikası" onClick={() => toast('Gizlilik politikası yakında burada')} />
         <Row icon="trash" label="Hesabı Sil" danger onClick={() => setSheet('delete')} />
@@ -411,6 +449,7 @@ export default function ProfilePage() {
           </button>
         </Sheet>
       )}
+      {sheet === 'reset' && <ResetSheet hasPassword={s?.hasPassword !== false} onClose={() => setSheet(null)} />}
       {sheet === 'delete' && (
         <DeleteSheet hasPassword={s?.hasPassword !== false} onClose={() => setSheet(null)} onDeleted={logout} />
       )}

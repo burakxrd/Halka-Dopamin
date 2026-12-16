@@ -3,10 +3,11 @@
 // login: sifreyle giriste ikinci adim. totp-off: dogrulama uygulamasini kaldirma.
 // email-change: e-posta degistirirken sifresi olmayan hesabin kimligi (eski adrese gider).
 // email-new: yeni adresin sahibi oldugunu kanitlama (yeni adrese gider, yeni adres kodla ayni satirda durur).
-export const EMAIL_CODE_PURPOSES = ['delete', 'set-password', 'login', 'totp-off', 'email-change', 'email-new'];
+// reset: verileri sifirlama (hesap kalir, kisisel kayitlar silinir).
+export const EMAIL_CODE_PURPOSES = ['delete', 'set-password', 'login', 'totp-off', 'email-change', 'email-new', 'reset'];
 // Profil ekranindan istenebilen amaclar (giris kodu yalnizca giris biletiyle, yeni adres kodu yalnizca
 // e-posta degisikligi baslatilinca gonderilir)
-export const PROFILE_CODE_PURPOSES = ['delete', 'set-password', 'totp-off', 'email-change'];
+export const PROFILE_CODE_PURPOSES = ['delete', 'set-password', 'totp-off', 'email-change', 'reset'];
 export const EMAIL_CODE_TTL_MS = 10 * 60 * 1000; // 10 dakika gecerli
 export const EMAIL_CODE_MAX_ATTEMPTS = 5; // bu kadar yanlis denemeden sonra kod yanar
 export const EMAIL_CODE_COOLDOWN_MS = 60 * 1000; // ayni amacla dakikada en fazla bir kod
