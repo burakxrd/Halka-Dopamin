@@ -36,10 +36,10 @@
   --focus-inner: rgba(255, 255, 255, 0.5); /* odak halkasinin ici */
   --ease: cubic-bezier(0.32, 0.72, 0, 1);
   /* Cam dil */
-  --grad: linear-gradient(135deg, #ff6680, #ffa057); /* tek gradyan: yalnizca halka. Sicak tonlar, mor yok */
-  --grad-a: #ff6680;
-  --grad-b: #ff6680;
-  --grad-c: #ffa057;
+  --grad: var(--strong-bg); /* gradyan yok: vurgu aydinlikta siyah, karanlikta beyaz (halka, ana dugme, seri, + Ekle) */
+  --grad-a: var(--strong-bg);
+  --grad-b: var(--strong-bg);
+  --grad-c: var(--strong-bg);
   /* cam = zemin + sol ust kosede parlama + net cerceve. Parlama px ile sinirli: buyuk kartta da kosede kalir */
   --glass-base: rgba(255, 255, 255, 0.42);
   --glass-shine: linear-gradient(145deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0) 150px);
@@ -806,7 +806,7 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
   .glow-bg i { display: none; }
 }
 .grad-text { color: var(--grad-b); }
-.grad-btn { border: 0; min-height: 44px; padding: 0 26px; border-radius: 22px; background: var(--grad-b); color: #fff; font-size: 16px; font-weight: 800; box-shadow: 0 4px 14px rgba(40, 50, 90, 0.18); display: inline-flex; align-items: center; gap: 6px; }
+.grad-btn { border: 0; min-height: 44px; padding: 0 26px; border-radius: 22px; background: var(--grad-b); color: var(--strong-fg); font-size: 16px; font-weight: 800; box-shadow: 0 4px 14px rgba(40, 50, 90, 0.18); display: inline-flex; align-items: center; gap: 6px; }
 .glass-pill { min-height: 44px; padding: 0 20px; border-radius: 22px; border: 1px solid var(--glass-border); background: var(--glass-fill-sm); box-shadow: var(--glass-hi); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); color: var(--text); font-size: 16px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
 /* Ilerleme halkasi */
 .pring { position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none; }
@@ -999,7 +999,7 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .glass .card, .glass .list-card, .glass .row-card, .card .card, .card .list-card, .card .row-card, .list-card .row-card, .sheet .card, .sheet .list-card, .sheet .choice, .sheet .type-tile {
   --glass-fill: var(--glass-base); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none;
 }
-.btn-primary { background: var(--grad-b); color: #fff; font-weight: 800; box-shadow: 0 4px 14px rgba(40, 50, 90, 0.18); }
+.btn-primary { background: var(--grad-b); color: var(--strong-fg); font-weight: 800; box-shadow: 0 4px 14px rgba(40, 50, 90, 0.18); }
 .btn-primary:disabled { box-shadow: none; }
 .avatar, .pill { background: var(--glass-fill-sm); border: 1px solid var(--glass-border); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
 .pill { color: var(--text); font-weight: 700; }

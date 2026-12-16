@@ -27,13 +27,7 @@ export default function CelebrationPage() {
       <div className="moment">
         <div className="moment-ring">
           <svg width="150" height="150" viewBox="0 0 150 150" aria-hidden="true">
-            <defs>
-              <linearGradient id="kg" x1="1" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor="#ff6680" />
-                <stop offset="1" stopColor="#ffa057" />
-              </linearGradient>
-            </defs>
-            <circle cx="75" cy="75" r="62" fill="none" stroke="url(#kg)" strokeWidth="14" />
+            <circle cx="75" cy="75" r="62" fill="none" stroke="var(--grad-b)" strokeWidth="14" />
             {key === 'day' ? (
               <path className="moment-tick" d="M52 77l15 15 32-34" fill="none" stroke="var(--text)" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />
             ) : (
