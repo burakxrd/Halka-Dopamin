@@ -25,6 +25,10 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-16 Çarşamba
 
+**Yiğit — Doğrulama kodu ekranı yenilendi**
+- Kod altı ayrı kutuya yazılıyor, üstte kalkan var. "Doğrula" düğmesi kontrol sırasında dönen daireye dönüşüyor.
+- Kod doğruysa kalkan yeşile dönüyor, halkalar yayılıyor ve "Devam Et" çıkıyor. Yanlışsa kırmızı olup sallanıyor, kutular boşalıyor.
+
 **Yiğit — Açılış animasyonu**
 - Uygulama açılırken iki zincir halkası yukarıdan ve aşağıdan gelip birbirine geçiyor, logonun "h"si çiziliyor ve altından uygulama çıkıyor. Yaklaşık iki buçuk saniye.
 - Renkler temaya uyuyor: aydınlıkta açık zemin ve siyah logo, koyuda siyah zemin ve beyaz logo. Cam efekti açıksa arkada renkli ışıklar duruyor, logo da onların rengini alıyor.

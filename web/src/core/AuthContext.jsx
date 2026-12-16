@@ -47,7 +47,13 @@ export function AuthProvider({ children }) {
       if (r.twoFactor) return r.twoFactor;
       start(r);
     },
-    verify2fa: async (body) => start(await authApi.verify2fa(body)),
+    // Oturum anahtari hemen saklanir, ekran ise donen fonksiyon cagrilinca degisir: kod ekrani once onayi gosterir
+    verify2fa: async (body) => {
+      const r = await authApi.verify2fa(body);
+      clearQueryCache(); // onceki hesabin verisi gorunmesin
+      tokenStore.set(r.token);
+      return () => setUser(r.user);
+    },
     // Kayit da oturum vermez: e-postaya kod gider, oturum verify2fa ile acilir
     register: async (body) => {
       const r = await authApi.register(body);
