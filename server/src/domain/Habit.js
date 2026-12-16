@@ -41,6 +41,9 @@ export const Habit = {
       if (!(step > 0 && step <= target)) throw ValidationError('Her dokunuştaki artış sıfırdan büyük ve hedeften küçük olmalı.');
     }
 
+    // Sayili aliskanlikta hedef dolunca sayim surer mi? Yalnizca false kapatir; digerlerinde anlamsiz, hep true.
+    const allowOver = !(measure === 'count' || measure === 'duration') || input.allowOver !== false;
+
     let freqDays = null;
     if (frequency === 'days') {
       freqDays = [...new Set(Array.isArray(input.freqDays) ? input.freqDays : [])].filter((d) => Number.isInteger(d) && d >= 0 && d <= 6).sort();
@@ -67,6 +70,7 @@ export const Habit = {
       target,
       unit: measure === 'check' ? null : text(input.unit, 20, 'Birim'),
       step,
+      allowOver,
       frequency,
       freqDays,
       freqCount,
@@ -82,6 +86,12 @@ export const Habit = {
     if (status != null && !LOG_STATUSES.includes(status)) throw ValidationError('Geçersiz durum.');
     return { value: v, status: status ?? null };
   },
+
+  // Hedefi asma kapaliysa sayili aliskanligin miktari hedefte durur (istemci ne gonderirse gondersin)
+  capValue: (habit, value) =>
+    habit.kind === 'build' && (habit.measure === 'count' || habit.measure === 'duration') && habit.allowOver === false && habit.target != null
+      ? Math.min(value, Number(habit.target))
+      : value,
 
   // Tekrar kontrolu icin isim anahtari: bosluk ve buyuk/kucuk harf farki yok sayilir
   nameKey: (name) => String(name ?? '').trim().replace(/\s+/g, ' ').toLocaleLowerCase('tr'),

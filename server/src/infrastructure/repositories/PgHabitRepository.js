@@ -2,7 +2,7 @@ import { withLock } from '../db/locked.js';
 const UUID_RE = /^[0-9a-f-]{36}$/i;
 const okId = (id) => typeof id === 'string' && UUID_RE.test(id);
 
-const HABIT_COLS = `h.id, h.category_id, h.name, h.icon, h.color, h.kind, h.measure, h.target, h.step, h.unit, h.frequency,
+const HABIT_COLS = `h.id, h.category_id, h.name, h.icon, h.color, h.kind, h.measure, h.target, h.step, h.allow_over, h.unit, h.frequency,
   h.freq_days, h.freq_count, h.anchor, h.mini, h.reminder_time, h.archived_at, h.created_at`;
 
 const toHabit = (r) => ({
@@ -15,6 +15,7 @@ const toHabit = (r) => ({
   measure: r.measure,
   target: r.target,
   step: r.step == null ? null : Number(r.step),
+  allowOver: r.allow_over !== false,
   unit: r.unit,
   frequency: r.frequency,
   freqDays: r.freq_days,
@@ -41,10 +42,10 @@ class LimitFull extends Error {
 const insertHabit = async (db, userId, d) => {
   const { rows } = await db.query(
     `insert into habits (user_id, category_id, name, icon, color, kind, measure, target, unit, frequency,
-       freq_days, freq_count, anchor, mini, reminder_time, step)
-     values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16) returning id`,
+       freq_days, freq_count, anchor, mini, reminder_time, step, allow_over)
+     values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17) returning id`,
     [userId, d.categoryId, d.name, d.icon, d.color, d.kind, d.measure, d.target, d.unit, d.frequency,
-      d.freqDays, d.freqCount, d.anchor, d.mini, d.reminderTime, d.step ?? null],
+      d.freqDays, d.freqCount, d.anchor, d.mini, d.reminderTime, d.step ?? null, d.allowOver !== false],
   );
   return rows[0].id;
 };
@@ -171,10 +172,10 @@ export const makeHabitRepository = (pool, { timezone }) => {
       const { rowCount } = await pool.query(
         `update habits set category_id=$3, name=$4, icon=$5, color=$6, kind=$7, measure=$8, target=$9, unit=$10,
            frequency=$11, freq_days=$12, freq_count=$13, anchor=$14, mini=$15, reminder_time=$16,
-           step=$17
+           step=$17, allow_over=$18
          where id = $1 and user_id = $2`,
         [id, userId, d.categoryId, d.name, d.icon, d.color, d.kind, d.measure, d.target, d.unit, d.frequency,
-          d.freqDays, d.freqCount, d.anchor, d.mini, d.reminderTime, d.step ?? null],
+          d.freqDays, d.freqCount, d.anchor, d.mini, d.reminderTime, d.step ?? null, d.allowOver !== false],
       );
       return rowCount > 0;
     },

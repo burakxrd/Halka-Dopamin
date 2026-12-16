@@ -249,6 +249,22 @@ test('Habit.validate: dokunus basina artis (step)', () => {
   rejects(() => Habit.validate({ name: 'x', measure: 'count', target: 100, step: 101 }));
 });
 
+test('Habit.validate: hedefi asma (allowOver)', () => {
+  assert.equal(Habit.validate({ name: 'Su', measure: 'count', target: 8 }).allowOver, true); // varsayilan: saymaya devam
+  assert.equal(Habit.validate({ name: 'Su', measure: 'count', target: 8, allowOver: false }).allowOver, false);
+  assert.equal(Habit.validate({ name: 'Kitap', allowOver: false }).allowOver, true); // sayili olmayanda anlamsiz, hep true
+  assert.equal(Habit.validate({ name: 'Su', measure: 'count', target: 8, allowOver: 'yok' }).allowOver, true); // yalnizca false kapatir
+});
+
+test('Habit.capValue: kapaliysa miktar hedefte durur', () => {
+  const h = { kind: 'build', measure: 'count', target: 10, allowOver: false };
+  assert.equal(Habit.capValue(h, 9), 9);
+  assert.equal(Habit.capValue(h, 10), 10);
+  assert.equal(Habit.capValue(h, 11), 10);
+  assert.equal(Habit.capValue({ ...h, allowOver: true }, 11), 11);
+  assert.equal(Habit.capValue({ ...h, measure: 'max' }, 11), 11); // yalnizca sayili (count / duration) aliskanliklar
+});
+
 test('User.validateAvatar: kucuk resim veri adresi', () => {
   const ok = 'data:image/jpeg;base64,' + 'A'.repeat(1000);
   assert.equal(User.validateAvatar(ok), ok);

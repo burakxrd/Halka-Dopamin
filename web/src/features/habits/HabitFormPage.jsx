@@ -36,6 +36,7 @@ const EMPTY = {
   measure: 'check',
   target: null,
   step: null,
+  allowOver: true,
   unit: '',
   frequency: 'daily',
   freqDays: [0, 2, 4],
@@ -203,7 +204,7 @@ export default function HabitFormPage() {
   const save = async () => {
     setBusy(true);
     setError('');
-    const body = { ...f, target: f.measure === 'check' ? null : f.target, unit: f.unit || null, mini: f.mini || null, step: hasStep ? stepValue : null };
+    const body = { ...f, target: f.measure === 'check' ? null : f.target, unit: f.unit || null, mini: f.mini || null, step: hasStep ? stepValue : null, allowOver: hasStep ? f.allowOver : true };
     try {
       if (editing) await habitApi.update(id, body);
       else await habitApi.create(body);
@@ -340,10 +341,17 @@ export default function HabitFormPage() {
                     onChange={(v) => set({ step: v })}
                   />
                 )}
+                {hasStep && (
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+                    <span className="form-label">Hedefi aşınca saymaya devam et</span>
+                    <Switch checked={f.allowOver} onChange={(on) => set({ allowOver: on })} label="Hedefi aşınca saymaya devam et" />
+                  </div>
+                )}
               </>
             )}
             <div className="sub" style={{ fontSize: 14 }}>
               {MEASURE_HELP[f.measure]}
+              {hasStep && (f.allowOver ? ' Hedef dolunca da sayım sürer (30 / 20 gibi).' : ' Hedef dolunca alışkanlık tamamlanır, sayım orada durur.')}
             </div>
           </div>
         </>

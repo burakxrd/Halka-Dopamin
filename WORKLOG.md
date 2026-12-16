@@ -25,6 +25,10 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-16 Çarşamba
 
+**Yiğit — Sayılı alışkanlıkta hedefi aşmayı kapatma**
+- Alışkanlık oluştururken ya da düzenlerken "Hedefi aşınca saymaya devam et" düğmesi var. Kapatılırsa hedef dolunca alışkanlık tamamlanır ve sayım hedefte durur.
+- Düğme varsayılan olarak açık, yani mevcut alışkanlıklar eskisi gibi çalışmaya devam ediyor.
+
 **Yiğit — Yapılacaklara başlık**
 - Grup projelerinde bir işe isteğe bağlı başlık (konu) verilebiliyor; yapılacaklar başlığa göre gruplanıyor.
 - İş bitince başlık, Yapılanlar'da küçük bir etiket olarak görünüyor. Eski kayıtlara da sonradan başlık verilebiliyor.
