@@ -13,7 +13,7 @@ export const AYDINLATMA = {
     {
       title: '1. Veri sorumlusu',
       body: [
-        `Veri sorumlusu Halka ekibidir. Kişisel verilerinle ilgili her türlü soru ve başvuru için ${CONTACT_EMAIL} adresine yazabilirsin.`,
+        `Halka bir öğrenci projesidir; veri sorumlusu Halka ekibidir. Kişisel verilerinle ilgili her türlü soru ve başvuru için ${CONTACT_EMAIL} adresine yazabilirsin.`,
       ],
     },
     {
@@ -105,7 +105,7 @@ export const AYDINLATMA = {
 export const GIZLILIK = {
   title: 'Gizlilik Politikası',
   intro:
-    'Halka bir alışkanlık ve dijital denge uygulamasıdır. Bu politika hangi verileri neden tuttuğumuzu ve onları nasıl koruduğumuzu sade bir dille anlatır. Hukuki ayrıntılar KVKK Aydınlatma Metni’ndedir.',
+    'Halka, öğrenciler tarafından geliştirilen bir alışkanlık ve dijital denge uygulamasıdır. Bu politika hangi verileri neden tuttuğumuzu ve onları nasıl koruduğumuzu sade bir dille anlatır. Hukuki ayrıntılar KVKK Aydınlatma Metni’ndedir.',
   sections: [
     {
       title: 'Kısaca',

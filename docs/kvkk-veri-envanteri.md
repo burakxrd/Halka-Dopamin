@@ -2,7 +2,7 @@
 
 Halka'nın işlediği kişisel verilerin listesi. Kullanıcıya gösterilen metinler `web/src/features/legal/legalTexts.js` içinde (`/kvkk` ve `/gizlilik` sayfaları). Yeni bir tablo, kişisel veri alanı, dış hizmet ya da üyeler arası paylaşım eklenince bu dosya ve o metinler aynı PR'da güncellenir.
 
-Son güncelleme: 2026-12-16. Veri sorumlusu: Halka ekibi, başvuru adresi info@aegis.net.tr.
+Son güncelleme: 2026-12-16. Veri sorumlusu: Halka ekibi (öğrenci projesi, tüzel kişilik yok), başvuru adresi info@aegis.net.tr. VERBİS kaydından muaf (50’den az çalışan, 100 milyon TL altı bilanço, ana faaliyet özel nitelikli veri değil).
 
 ## Veriler
 
@@ -48,7 +48,3 @@ Uygulama sunucusu Türkiye'de (VPS, önünde Cloudflare).
 | Hesabı ve bütün verileri silme | Profil > Hesabı Sil (`DELETE /api/profile`) |
 | Düzeltme | Profil'de ad, e-posta, fotoğraf değiştirme |
 | Diğer talepler | info@aegis.net.tr, 30 gün içinde yanıt |
-
-## Açık işler
-
-`TODO.md` > DevSecOps: avukat incelemesi, veri sorumlusunun adresi, yurt dışı aktarım için standart sözleşme bildirimi, VERBİS muafiyeti.
