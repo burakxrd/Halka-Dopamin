@@ -25,6 +25,10 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-16 Çarşamba
 
+**Yiğit — "Uygulamanı düzenle" ekranı kalktı**
+- Bölümleri açıp kapatan ekran ve ona giden bağlantılar silindi. Daha önce bir bölümü kapatmış olanlarda o bölüm yeniden açılıyor; bilgileri zaten duruyordu.
+- Bugün'ün kutularını düzenlemek ve grupta oyunları kapatmak eskisi gibi duruyor.
+
 **Yiğit — Yapılanlar alıntılanabiliyor**
 - Ortak projede "Yapılanlar"daki bir paylaşımın yanındaki üç noktadan "Alıntıla" seçiliyor. Not alanına "Revize edildi" hazır geliyor, değiştirilebiliyor.
 - Yeni paylaşımda işin kendisi ve kimin yaptığı görünüyor; "yapıldı" gibi kısa notlar alıntılanmıyor. Asıl paylaşım yerinde kalıyor; sonradan silinse de alıntısı duruyor.

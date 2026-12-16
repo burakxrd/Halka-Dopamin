@@ -1,5 +1,4 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { play } from '../../core/sound.js';
 import { Sheet, Switch } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
@@ -416,7 +415,7 @@ const ResizeIcon = ({ expand }) => (
   </svg>
 );
 
-// Duzenleme modunun alt kismi: kutu ekle, tamamlananlar, bolumler, varsayilana don
+// Duzenleme modunun alt kismi: kutu ekle, tamamlananlar, varsayilana don
 export function EditControls({ items, canAdd, showCompleted, onAdd, onShowCompleted, onReset }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 4 }}>
@@ -436,9 +435,6 @@ export function EditControls({ items, canAdd, showCompleted, onAdd, onShowComple
       <button className="link" style={{ alignSelf: 'center', fontSize: 16, minHeight: 44, background: 'none', border: 0 }} onClick={onReset}>
         Varsayılan Düzene Dön
       </button>
-      <Link to="/moduller" className="link" style={{ alignSelf: 'center', fontSize: 16, minHeight: 44, display: 'flex', alignItems: 'center' }}>
-        Uygulamanın Bölümlerini Düzenle
-      </Link>
     </div>
   );
 }

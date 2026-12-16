@@ -200,6 +200,13 @@ test('Prefs: cam efekti varsayilan kapali, eskiden palet secmis kiside acik', ()
   rejects(() => Prefs.validatePatch({ glass: 'on' }));
 });
 
+test('ekrani kaldirilan bolumler hep acik; oyunlar kapatilabilir', () => {
+  const p = Prefs.withDefaults({ modFriends: false, modFocus: false, modGames: false });
+  assert.equal(p.modFriends, true);
+  assert.equal(p.modFocus, true);
+  assert.equal(p.modGames, false);
+});
+
 test('Prefs: arka plan paleti (glowPalette, glowCustom)', () => {
   assert.equal(PREF_DEFAULTS.glowPalette, 'aurora');
   assert.equal(PREF_DEFAULTS.glowCustom, null);
