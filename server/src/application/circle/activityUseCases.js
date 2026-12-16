@@ -3,7 +3,7 @@ import { Classroom, CLASS_MAX_ACTIVE } from '../../domain/Classroom.js';
 import { CLASS_LOCKED } from './classUseCases.js';
 import { ConflictError, ForbiddenError, NotFoundError, TooManyRequestsError, ValidationError } from '../../domain/errors.js';
 import { PREF_DEFAULTS, Prefs } from '../../domain/Prefs.js';
-import { todayIn } from '../../domain/dates.js';
+import { endOfDay, todayIn } from '../../domain/dates.js';
 import { ReportFile } from '../../domain/ReportFile.js';
 
 const firstName = (name) => String(name).trim().split(/\s+/)[0];
@@ -183,6 +183,7 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
     title: a.title,
     description: a.description,
     endsOn: a.endsOn,
+    endsAt: a.endsOn ? endOfDay(a.endsOn, timezone).toISOString() : null, // sayac bu ana sayar
     status: a.status,
     canManage: canManage(s, a, userId, members),
     progress: Activity.progress(stats, today()),
@@ -220,7 +221,7 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
 
     // Bana verilen isler (Bugun'deki kutu): butun arkadas gruplarinin suren projelerinden
     async myTodos(userId) {
-      return { todos: await activities.todosOf(userId, MY_TODOS_MAX) };
+      return { today: today(), todos: await activities.todosOf(userId, MY_TODOS_MAX) };
     },
 
     // classId verilirse sinifa ders acar (yalnizca ogretmen)

@@ -28,6 +28,7 @@ export const PREF_DEFAULTS = {
   notifPoke: true, // biri dürttü
   notifHabit: true, // arkadas bugunun bir aliskanligini tamamladi
   notifProject: true, // arkadas grubunda ortak projeye ekleme
+  notifDeadline: true, // projenin son gunu yaklasti (3 gun, 1 gun, son gun)
   notifAssigned: true, // projede is ya da rol verildi
   notifSubmission: true, // yonettigin grupta teslim yapildi
   notifHomework: true, // teslim etmedigin odev icin hatirlatma
@@ -63,7 +64,7 @@ export const PREF_DEFAULTS = {
 };
 
 // Eskiden hepsi tek ayara (notifCircle) bagliydi. Onu kapatmis kisiye, yeni ayarlari kendisi acana kadar bildirim gitmez.
-const CIRCLE_NOTIFS = ['notifPoke', 'notifHabit', 'notifProject', 'notifAssigned', 'notifSubmission', 'notifHomework'];
+const CIRCLE_NOTIFS = ['notifPoke', 'notifHabit', 'notifProject', 'notifDeadline', 'notifAssigned', 'notifSubmission', 'notifHomework'];
 
 // Ilk karsilasmada gosterilen ipuclari. web/src/ui/Tip.jsx'teki TIPS ile ayni olmali.
 // Kaldirilan ipucunun kimligi burada kalir: kayitli listelerde durur.

@@ -1011,6 +1011,6 @@ test('bana verilen isler: siniri use case belirler, kisi yalnizca kendininkini s
   const asked = [];
   const todos = [{ id: 't1', text: 'Sunumu bitir', activityId: 'p1', project: 'Ortak plan', endsOn: null }];
   const uc = makeActivityUseCases({ circles: {}, activities: { todosOf: async (...a) => (asked.push(a), todos) }, timezone: TZ });
-  assert.deepEqual(await uc.myTodos('b'), { todos });
+  assert.deepEqual(await uc.myTodos('b'), { today: todayIn(TZ), todos });
   assert.deepEqual(asked, [['b', 50]]);
 });

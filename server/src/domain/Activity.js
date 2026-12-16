@@ -14,6 +14,8 @@ export const ROLE_MAX = 80;
 export const TODO_MAX = 300; // yapilacaklar listesindeki bir madde (odev metni de)
 export const MY_TODOS_MAX = 50; // Bugun ekranindaki "Bana verilen isler" kutusunda okunan en fazla is
 export const TODO_MAX_OPEN = 30; // bir projede ayni anda en fazla acik madde
+export const DEADLINE_LEADS = Object.freeze([3, 1, 0]); // son gun bildirimi: kac gun kala (schema.sql'deki CHECK ile ayni)
+export const DEADLINE_HOURS = Object.freeze({ from: 9, to: 21 }); // bu saatler arasinda gonderilir
 export const REPORT_SEARCH_MAX = 60; // yapilanlarda metin aramasi
 export const REPORT_PAGE_MAX = 50; // yapilanlar suzgecinde bir sayfa
 export const PHOTO_MAX = 500_000; // paylasim fotografi (~370 KB resim; istemci 1080 px'e kucultur)
@@ -85,6 +87,12 @@ export const Activity = {
     const t = clean(role).replace(/\s+/g, ' ');
     if ([...t].length > ROLE_MAX) throw ValidationError(`Rol en fazla ${ROLE_MAX} karakter olabilir.`);
     return t || null;
+  },
+
+  // Son gun bildiriminin yazisi. lead: kac gun kaldi; group: grubun adi (yoksa bos)
+  deadlineNotice({ title, endsOn, lead, group }) {
+    const head = lead === 0 ? 'Bugün son gün' : lead === 1 ? 'Yarın son gün' : `Son güne ${lead} gün kaldı`;
+    return { title: `${head}: ${title}`, body: `${group ? `${group} · ` : ''}bitiş ${endsOn.split('-').reverse().join('.')}` };
   },
 
   // Ozet: toplam paylasim ve en son paylasim gunu (hic yoksa null). stats: uye basina { count, lastDay }.

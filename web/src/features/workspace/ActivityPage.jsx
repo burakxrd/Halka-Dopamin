@@ -14,6 +14,7 @@ import LockedBanner from '../classes/LockedBanner.jsx';
 import { upper, wordsFor } from '../classes/groupTypes.js';
 import DateSelect from '../../ui/DateSelect.jsx';
 import AutoGrowText from '../../ui/AutoGrowText.jsx';
+import Countdown from './Countdown.jsx';
 import { DESCRIPTION_MAX, DESCRIPTION_MIN, ROLE_MAX, TODO_MAX, endsLabel, progressText, stampLabel } from './activityMeta.js';
 import { EMPTY_FILTER, ReportFilterBar, filterActive, useReportSearch } from './ReportFilter.jsx';
 
@@ -162,8 +163,8 @@ export default function ActivityPage() {
           <div>
             <div className="eyebrow">{isClass ? (active ? upper(w.project) : `BİTEN ${upper(w.project)}`) : active ? 'ORTAK PROJE' : 'BİTEN PROJE'}</div>
             <h1 className="h1" style={{ overflowWrap: 'anywhere' }}>{a.title}</h1>
-            {endsLabel(a.endsOn) && active && <div className="sub">{endsLabel(a.endsOn)}</div>}
           </div>
+          {a.endsAt && active && <Countdown endsAt={a.endsAt} label={a.endsOn < a.progress.today ? `Son gün ${a.endsOn.split('-').reverse().join('.')} idi` : endsLabel(a.endsOn, a.progress.today)} />}
 
           {a.locked && <LockedBanner owner={a.owner} onRenew={() => navigate('/paketler')} />}
 

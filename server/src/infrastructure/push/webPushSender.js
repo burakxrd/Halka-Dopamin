@@ -8,12 +8,13 @@ export const makePushSender = ({ vapid, subscriptions }) => {
 
   return {
     publicKey: enabled ? vapid.publicKey : '',
-    async send(userId, payload) {
+    // ttl: telefon kapaliysa bildirim servisinin bekletecegi sure (saniye)
+    async send(userId, payload, { ttl = 60 * 60 } = {}) {
       if (!enabled) return;
       const subs = await subscriptions.listFor(userId);
       await Promise.all(
         subs.map((s) =>
-          webpush.sendNotification(s, JSON.stringify(payload), { TTL: 60 * 60, urgency: 'high' }).catch((err) => {
+          webpush.sendNotification(s, JSON.stringify(payload), { TTL: ttl, urgency: 'high' }).catch((err) => {
             // Abonelik iptal edilmis ya da suresi dolmus: kaydi sil
             if (err.statusCode === 404 || err.statusCode === 410) return subscriptions.removeEndpoint(s.endpoint);
             console.error('Bildirim gonderilemedi:', err.statusCode ?? err.message);
