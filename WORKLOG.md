@@ -25,6 +25,10 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-16 Çarşamba
 
+**Yiğit — Mor-pembe geçişlerin kaldırılması**
+- Uygulamadaki mor-pembe geçişli renkler kalktı. Düğmeler, profil resmi, paylaşım kartı ve Gelişim'deki seçili çubuk artık düz renk.
+- Hiç gradyan kalmadı: halka, düğmeler ve vurgular açık temada siyah, koyu temada beyaz.
+
 **Yiğit — Sayılı alışkanlıkta hedefi aşmayı kapatma**
 - Alışkanlık oluştururken ya da düzenlerken "Hedefi aşınca saymaya devam et" düğmesi var. Kapatılırsa hedef dolunca alışkanlık tamamlanır ve sayım hedefte durur.
 - Düğme varsayılan olarak açık, yani mevcut alışkanlıklar eskisi gibi çalışmaya devam ediyor.
