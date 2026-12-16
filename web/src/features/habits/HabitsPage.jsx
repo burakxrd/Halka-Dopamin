@@ -6,25 +6,45 @@ import { Alert, BackLink, Screen, Sheet, useToast } from '../../ui/components.js
 import { Sf } from '../../ui/sf.jsx';
 import { BulkDeleteSheet, SelectAllRow, SelectBar, SelectDot, useSelection } from './BulkSelect.jsx';
 import { HABIT_LIMIT, ICONS, listSubtitle } from './habitMeta.js';
+import { useDragSort } from './useDragSort.js';
 import { moveHabit, useHabitOrder } from './useHabitOrder.js';
 
-// Duzenlemede bir yukari / bir asagi
-function MoveButton({ up, name, target, onMove }) {
+// Duzenlemede satirin solundaki tutma yeri: basili tutup suruklenir, klavyede yukari/asagi oklariyla tasinir
+function DragHandle({ name, above, below, onPointerDown, onMove }) {
+  const key = (e) => {
+    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+    e.preventDefault();
+    const target = e.key === 'ArrowUp' ? above : below;
+    if (!target) return;
+    const el = e.currentTarget;
+    onMove(target.id);
+    requestAnimationFrame(() => el.focus()); // satir yer degistirince odak kaybolmasin
+  };
   return (
-    <button className="step-btn move-btn" aria-label={`${name}: ${up ? 'yukarı' : 'aşağı'} taşı`} disabled={!target} onClick={() => onMove(target.id)}>
-      <Sf name="chevron.down" size={16} stroke={2.4} style={up ? { transform: 'rotate(180deg)' } : undefined} />
+    <button className="drag-handle" aria-label={`${name}: sırasını değiştir, yukarı ve aşağı ok tuşlarıyla taşı`} onPointerDown={onPointerDown} onKeyDown={key} onContextMenu={(e) => e.preventDefault()}>
+      <Sf name="line.3.horizontal" size={20} stroke={2} />
     </button>
   );
 }
 
 function Section({ title, list, editing, sel, onMove }) {
+  const drag = useDragSort(onMove);
   if (!list.length) return null;
   return (
     <>
       <div className="section-label">{title}</div>
       <div className="list-card">
         {list.map((h, i) => (
-          <div key={h.id} className="list-row" style={{ cursor: 'default' }}>
+          <div key={h.id} data-sort={h.id} className="list-row" style={{ cursor: 'default' }}>
+            {editing && list.length > 1 && (
+              <DragHandle
+                name={h.name}
+                above={list[i - 1]}
+                below={list[i + 1]}
+                onMove={(to) => onMove(h.id, to)}
+                onPointerDown={(e) => drag(e, h.id, list.map((x) => x.id))}
+              />
+            )}
             {editing && <SelectDot on={sel.has(h.id)} label={`${h.name} seç`} onToggle={() => sel.toggle(h.id)} />}
             <span className="row-icon" style={{ background: h.color }}>
               <Sf name={ICONS[h.icon]} size={17} />
@@ -44,12 +64,6 @@ function Section({ title, list, editing, sel, onMove }) {
                   {listSubtitle(h)}
                 </div>
               </Link>
-            )}
-            {editing && list.length > 1 && (
-              <>
-                <MoveButton up name={h.name} target={list[i - 1]} onMove={(to) => onMove(h.id, to)} />
-                <MoveButton name={h.name} target={list[i + 1]} onMove={(to) => onMove(h.id, to)} />
-              </>
             )}
             {!editing && (
               <span style={{ color: 'var(--sub2)', display: 'flex' }}>
