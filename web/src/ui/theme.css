@@ -140,7 +140,7 @@ a:active, button:active:not(:disabled) { transform: scale(0.96); opacity: 0.85; 
 .screen { position: relative; max-width: 430px; min-height: 100dvh; margin: 0 auto; background: var(--bg); animation: hfade 0.3s ease backwards; }
 .scroll { display: flex; flex-direction: column; gap: 12px; padding: max(58px, calc(env(safe-area-inset-top) + 14px)) 16px calc(40px + env(safe-area-inset-bottom)); }
 /* Sekme cubugu icerigin sonunu ortmesin */
-.tabbed .scroll, .tabbed .pause-screen { padding-bottom: calc(130px + env(safe-area-inset-bottom)); }
+.tabbed .scroll, .tabbed .pause-screen { padding-bottom: calc(var(--tab-bottom) + 100px); }
 .top-fade { position: fixed; top: 0; left: 0; right: 0; height: max(56px, calc(env(safe-area-inset-top) + 12px)); pointer-events: none; z-index: 4; background: linear-gradient(to bottom, var(--bg), transparent); }
 .center-stack { align-items: center; gap: 10px; padding-top: 72px; }
 
@@ -283,7 +283,7 @@ a:active, button:active:not(:disabled) { transform: scale(0.96); opacity: 0.85; 
 .play-btn { width: 92px; height: 92px; border-radius: 50%; border: 0; background: radial-gradient(circle at 35% 30%, #7b7bff, #4f46e5); color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 12px 30px rgba(79, 70, 229, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
 
 /* ---- Bildirim (Geri Al) ---- */
-.toast { position: fixed; left: 50%; transform: translateX(-50%); width: min(398px, calc(100% - 32px)); bottom: calc(104px + env(safe-area-inset-bottom)); min-height: 54px; border-radius: 27px; background: #2c2c2e; color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 6px 10px 20px; font-size: 15px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); animation: hfade 0.3s ease both; z-index: 25; }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); width: min(398px, calc(100% - 32px)); bottom: calc(var(--tab-bottom) + 74px); min-height: 54px; border-radius: 27px; background: #2c2c2e; color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 6px 10px 20px; font-size: 15px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); animation: hfade 0.3s ease both; z-index: 25; }
 .toast button { height: 44px; padding: 0 14px; border: 0; background: transparent; color: #0a84ff; font-size: 15px; font-weight: 600; }
 
 /* ---- Bugun: halka karti ---- */
@@ -386,7 +386,7 @@ a:active, button:active:not(:disabled) { transform: scale(0.96); opacity: 0.85; 
 /* ---- Liste, arsiv, detay, kutuphane ---- */
 .minus-btn { width: 24px; height: 24px; border-radius: 50%; border: 0; background: var(--red); color: #fff; font-size: 18px; line-height: 1; flex: none; }
 /* Toplu secim: liste uzasa da islem dugmeleri ekranin altinda kalir */
-.select-bar { position: sticky; bottom: calc(104px + env(safe-area-inset-bottom)); z-index: 5; display: flex; gap: 10px; padding: 10px; border-radius: 16px; background: var(--card); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25); }
+.select-bar { position: sticky; bottom: calc(var(--tab-bottom) + 74px); z-index: 5; display: flex; gap: 10px; padding: 10px; border-radius: 16px; background: var(--card); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25); }
 .select-bar .btn { flex: 1; }
 .select-bar .btn:disabled { opacity: 0.45; }
 .archive-item { flex: 1; min-width: 0; display: flex; align-items: center; gap: 14px; border: 0; background: transparent; color: var(--text); font-size: 17px; text-align: left; padding: 8px 0; }
@@ -405,7 +405,7 @@ a:active, button:active:not(:disabled) { transform: scale(0.96); opacity: 0.85; 
 .scroll-x > * { flex: none; }
 .add-btn { width: 32px; height: 32px; border-radius: 50%; border: 0; background: var(--glass2); color: var(--acc); font-size: 18px; font-weight: 600; flex: none; }
 .add-btn[aria-pressed="true"] { background: var(--green); color: #fff; }
-.add-bar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(104px + env(safe-area-inset-bottom)); width: min(398px, calc(100% - 32px)); background: var(--card); border: 0.5px solid var(--line); border-radius: 26px; padding: 6px 6px 6px 18px; display: flex; align-items: center; justify-content: space-between; gap: 10px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25); z-index: 10; animation: tin 0.3s ease both; }
+.add-bar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--tab-bottom) + 74px); width: min(398px, calc(100% - 32px)); background: var(--card); border: 0.5px solid var(--line); border-radius: 26px; padding: 6px 6px 6px 18px; display: flex; align-items: center; justify-content: space-between; gap: 10px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25); z-index: 10; animation: tin 0.3s ease both; }
 
 /* ---- Anlar: kutlama, seri kirildi ---- */
 .moment { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 60px; width: 100%; }
@@ -757,14 +757,23 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .pring > svg { position: absolute; inset: 0; }
 .pring-arc { transition: stroke-dashoffset 0.4s ease, opacity 0.2s; }
 .pring-in { position: relative; display: flex; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
-/* Cam alt menu */
-.glass-tabbar { --glass-fill: var(--glass-fill-sm); position: fixed; left: 50%; transform: translateX(-50%); width: min(380px, calc(100% - 32px)); bottom: calc(30px + env(safe-area-inset-bottom)); height: 64px; border-radius: 32px; display: flex; padding: 6px; gap: 4px; z-index: 8; }
-.glass-tabbar a { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 26px; color: var(--text); font-size: 12px; font-weight: 700; transition: background 0.25s, color 0.25s; }
-.glass-tabbar a svg { width: 20px; height: 20px; flex: none; }
-.glass-tabbar a span { max-width: 100%; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.glass-tabbar a.active { background: var(--tab-on-bg); color: var(--tab-on-fg); }
+/* Alt menu: secili sekme dolu hap (simge + ad yan yana), digerleri yalnizca simge. Ad gorunmese de ekran
+   okuyucu icin yerinde durur. Renkler temaya gore: --tab-on-bg / --tab-on-fg; duz temada asagida ezilir.
+   --tab-bottom: alttan bosluk. iPhone'da cizginin hizasina iner, Android'de sistem tuslarinin ustunde kalir. */
+:root { --tab-bottom: max(14px, calc(env(safe-area-inset-bottom) - 8px)); }
+:root.android { --tab-bottom: calc(12px + env(safe-area-inset-bottom)); }
+.glass-tabbar { --glass-fill: var(--glass-fill-sm); position: fixed; left: 50%; transform: translateX(-50%); width: min(380px, calc(100% - 32px)); bottom: var(--tab-bottom); height: 64px; border-radius: 32px; display: flex; gap: 4px; z-index: 8; }
+.glass.glass-tabbar { padding: 7px !important; }
+.glass-tabbar a { position: relative; flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; border-radius: 26px; color: var(--text); font-size: 14px; font-weight: 700; transition: flex-grow 0.3s var(--ease), background 0.25s, color 0.25s; }
+.glass-tabbar a svg { width: 23px; height: 23px; flex: none; }
+.glass-tabbar a span { max-width: 0; opacity: 0; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: max-width 0.3s var(--ease), opacity 0.2s; }
+.glass-tabbar a.active { flex-grow: 1.8; gap: 7px; background: var(--tab-on-bg); color: var(--tab-on-fg); }
+.glass-tabbar a.active span { max-width: 80px; opacity: 1; }
+.glass-tabbar a:focus-visible { outline: 2px solid #b3a8ff; outline-offset: -2px; }
+@media (prefers-reduced-motion: reduce) { .glass-tabbar a, .glass-tabbar a span { transition: none; } }
 .tab-dot { position: absolute; top: 8px; right: 10px; width: 8px; height: 8px; border-radius: 50%; background: var(--grad); }
-.glass-tabbar .tab-dot { right: calc(50% - 18px); }
+.glass-tabbar .tab-dot { top: 6px; right: calc(50% - 18px); }
+.glass-tabbar a.active .tab-dot { right: 12px; }
 /* Telefonda yazarken klavyenin ustune binip alani ortmesin */
 @media (pointer: coarse) {
   .tabbed:has(textarea:focus, select:focus, input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]):focus) > .glass-tabbar { display: none; }
@@ -1124,19 +1133,9 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 :root:not([data-glass="on"]) * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 :root:not([data-glass="on"]) .glow-bg i { display: none; }
 :root:not([data-glass="on"]) .ghabit:not(.done) { background: none; border-color: color-mix(in srgb, var(--text) 14%, transparent); }
-:root:not([data-glass="on"]) .glass-tabbar { background: var(--glass-sheet); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.14); } /* altindan icerik kayar */
-/* Duz aydinlikta alt menu siyah: secili sekme beyaz hap (simge + ad yan yana), digerleri yalnizca simge.
-   Ad gorunmese de ekran okuyucu icin yerinde durur. */
-:root[data-theme="light"]:not([data-glass="on"]) .glass-tabbar { padding: 7px !important; background: var(--strong-bg); border-color: transparent; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22); }
-:root[data-theme="light"]:not([data-glass="on"]) .glass-tabbar a { flex: 1 1 0; flex-direction: row; gap: 0; color: #ffffff; font-size: 14px; transition: flex-grow 0.3s var(--ease), background 0.25s, color 0.25s; }
-:root[data-theme="light"]:not([data-glass="on"]) .glass-tabbar a svg { width: 23px; height: 23px; }
-:root[data-theme="light"]:not([data-glass="on"]) .glass-tabbar a span { max-width: 0; opacity: 0; transition: max-width 0.3s var(--ease), opacity 0.2s; }
-:root[data-theme="light"]:not([data-glass="on"]) .glass-tabbar a.active { flex-grow: 1.8; gap: 7px; background: #ffffff; color: var(--strong-bg); }
-:root[data-theme="light"]:not([data-glass="on"]) .glass-tabbar a.active span { max-width: 80px; opacity: 1; }
-:root[data-theme="light"]:not([data-glass="on"]) .glass-tabbar a:focus-visible { outline: 2px solid #b3a8ff; outline-offset: -2px; }
-@media (prefers-reduced-motion: reduce) { .glass-tabbar a, .glass-tabbar a span { transition: none !important; } }
-:root[data-theme="light"]:not([data-glass="on"]) .glass-tabbar a .tab-dot { top: 6px; }
-:root[data-theme="light"]:not([data-glass="on"]) .glass-tabbar a.active .tab-dot { right: 12px; }
+/* Duz temada alt menu her iki modda koyu, secili sekme beyaz hap; altindan icerik kayar */
+:root:not([data-glass="on"]) .glass-tabbar { --text: #ffffff; --tab-on-bg: #ffffff; --tab-on-fg: #111114; background: #111114; border-color: transparent; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22); }
+:root[data-theme="dark"]:not([data-glass="on"]) .glass-tabbar { background: #242427; border-color: var(--glass-border); }
 /* Duz temada gunun halkasi: yesil cember; aydinlikta kart siyah */
 :root:not([data-glass="on"]) .blk-ring .pring-arc { stroke: #2fb574; }
 :root[data-theme="light"]:not([data-glass="on"]) .blk-ring { --text: #ffffff; --sub: rgba(255, 255, 255, 0.74); --track: rgba(255, 255, 255, 0.22); background: var(--strong-bg); border-color: transparent; color: var(--text); }

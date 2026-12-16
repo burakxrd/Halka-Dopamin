@@ -64,7 +64,7 @@ export function ProgressRing({ value, size = 84, stroke = 10, children, classNam
   );
 }
 
-// Cam alt menu: kenarlardan 16, alttan 30, 64 yukseklik; ikon ustte, yazi altta. Secili sekme dolu kapsul.
+// Alt menu: kenarlardan 16, 64 yukseklik; secili sekme dolu hap (ikon + ad), digerleri yalnizca ikon.
 // items: [{ to, label, Icon, dot, active }]; dot: yeni bir sey var (sayi yerine gradyan nokta)
 export function GlassTabBar({ items, label = 'Sekmeler' }) {
   return (

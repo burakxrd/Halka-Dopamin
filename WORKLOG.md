@@ -29,8 +29,9 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 - Kutu artık uzun: solda günün durumu ("Bugün yarısına geldin") ve sıradaki alışkanlık, sağda yeşil halka. Düz aydınlık temada kart siyah. Cam efektinde renkler eskisi gibi.
 - Seri kutusu da varsayılan olarak uzun. Boyutunu kendisi seçenlerde seçtiği boyut kalıyor.
 
-**Yiğit — Beyaz temada siyah alt bar**
-- Düz aydınlık temada alt bar siyah oldu: seçili sekme beyaz hap içinde simge ve adıyla, diğerleri yalnızca simgeyle görünüyor. Koyu tema ve cam efekti eskisi gibi.
+**Yiğit — Yeni alt bar**
+- Seçili sekme dolu hap içinde simge ve adıyla, diğerleri yalnızca simgeyle görünüyor. Düz aydınlık temada bar siyah, düz koyu temada koyu gri; cam efektinde cam kalıyor.
+- Bar ekranın altına yaklaştı. Üstünde çıkan bildirim ve ekleme çubukları da onunla indi.
 
 **Yiğit — Bugün'de kaydırınca düğmeler**
 - Alışkanlığı sağa kaydırınca solda "Arşivle", sola kaydırınca sağda "Diğer" ve "Sil" çıkıyor; dokunana kadar açık kalıyor. "Diğer" alışkanlığın seçeneklerini açıyor.
