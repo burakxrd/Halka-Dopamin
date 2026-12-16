@@ -8,8 +8,8 @@ import { Sf } from '../../ui/sf.jsx';
 // size: varsayilan boyut. 'small' 1 sutun, 'wide' 2 sutun, 'tall' 2 sutun ve icerik kadar (yalnizca liste).
 // fixed: boyutu degismez (dar alanda kullanilamayan kutular)
 export const WIDGETS = {
-  ring: { title: 'Günün halkası', desc: 'Bugün ne kadarını tamamladığın', icon: 'target', color: '#ff6680', size: 'small' },
-  streak: { title: 'Seri', desc: 'Kaç gündür halkanı dolduruyorsun', icon: 'flame', color: '#ffa057', size: 'small' },
+  ring: { title: 'Günün halkası', desc: 'Bugün ne kadarını tamamladığın', icon: 'target', color: '#ff6680', size: 'wide' },
+  streak: { title: 'Seri', desc: 'Kaç gündür halkanı dolduruyorsun', icon: 'flame', color: '#ffa057', size: 'wide' },
   next: { title: 'Sıradaki', desc: 'Henüz yapmadığın ilk alışkanlık', icon: 'chevron.right', color: '#c47be0', size: 'wide' },
   habits: { title: 'Alışkanlıklar', desc: 'Her gün işaretlediğin alışkanlıkların', icon: 'checkmark', color: '#22c38e', size: 'tall' },
   todos: { title: 'Bana verilen işler', desc: 'Ortak projelerde senin yapacağın işler', icon: 'checkmark', color: '#2fa8ff', mod: 'modFriends', size: 'wide' },

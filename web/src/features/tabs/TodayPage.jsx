@@ -794,7 +794,7 @@ export default function TodayPage() {
 
   // Bloklar: tam genislikte mi cizildigini alanlar fonksiyon
   const blocks = {
-    ring: (wide) => <RingBlock habits={habits} wide={wide} />,
+    ring: (wide) => <RingBlock habits={habits} next={next} isToday={isToday} wide={wide} />,
     streak: (wide) => <StreakBlock streak={data.streak} wide={wide} />,
     next: (wide) => <NextBlock habit={next} wide={wide} onTap={() => next && onTap(next)} />,
     craving: (wide) => <CravingBlock wide={wide} />,
