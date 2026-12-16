@@ -1078,11 +1078,11 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 /* Alt menu sabit durur, kaydirilmaz: cam kalir */
 .android .glass.glass-tabbar { background: var(--glass-fill); -webkit-backdrop-filter: blur(26px) saturate(1.6); backdrop-filter: blur(26px) saturate(1.6); }
 
-/* ---- Cam efekti kapali (varsayilan): duz beyaz / duz siyah ----
+/* ---- Cam efekti kapali (varsayilan): acik gri zeminde beyaz kutular / duz siyah ----
    Anahtar Profil > Cam efekti; acikken <html data-glass="on"> (core/theme.js). Ayni tokenlar duz renge doner. */
 :root:not([data-glass="on"]) {
-  --bg: #ffffff;
-  --glass-solid: #f4f4f6;
+  --bg: #f0f0f4;
+  --glass-solid: #ffffff;
   --glass-base: rgba(118, 118, 128, 0.08);
   --glass-shine: linear-gradient(transparent, transparent);
   --glass-shine-sm: var(--glass-shine);
@@ -1104,6 +1104,12 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
   --poke-fill: #1c1c1e;
   --glow-2: #4a4a50;
 }
+/* Aydinlikta kutu her zaman altindaki zeminden acik: zemin ve alt pencere gri, uzerindekiler beyaz.
+   --field (giris, ikincil dugme, liste) zeminde beyaz, beyaz kutunun icinde gri. */
+:root[data-theme="light"]:not([data-glass="on"]) { --field: #ffffff; }
+:root[data-theme="light"]:not([data-glass="on"]) .sheet { --glass-base: #ffffff; --field: #ffffff; background: var(--bg); }
+:root[data-theme="light"]:not([data-glass="on"]) :is(.glass, .menu, .reminder-pop, .poke-card, .note-card, .stat, .select-bar, .add-bar, .countdown, .tip),
+:root[data-theme="light"]:not([data-glass="on"]) :is(.card, .list-card, .banner, .mini-stat, .type-tile, .choice, .row-card) > * { --field: rgba(118, 118, 128, 0.1); }
 :root:not([data-glass="on"]) * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 :root:not([data-glass="on"]) .glow-bg i { display: none; }
 :root:not([data-glass="on"]) .ghabit:not(.done) { background: none; border-color: color-mix(in srgb, var(--text) 14%, transparent); }
