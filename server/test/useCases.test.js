@@ -115,6 +115,16 @@ test('aliskanliklar: olustur, isaretle, bugun ekrani ve seri', async () => {
   assert.equal(detail.miniCount >= 0, true);
 });
 
+test('hedefi asma kapaliysa kayit hedefte durur (sunucu uygular)', async () => {
+  const { uc, user } = habitSetup();
+  const { id } = await uc.create(user, { name: 'Su', measure: 'count', target: 8, unit: 'bardak', allowOver: false });
+  const log = await uc.setLog(user, id, { value: 12, status: 'done' });
+  assert.equal(log.value, 8);
+  const open = await uc.create(user, { name: 'Sinav', measure: 'count', target: 8, unit: 'kez' });
+  assert.equal((await uc.setLog(user, open.id, { value: 12, status: 'done' })).value, 12); // acikken sayim surer
+  assert.equal((await uc.setLog(user, open.id, { value: 12, status: 'done' })).value, 12); // tekrar eden istek ayni sonuc
+});
+
 test('aliskanliklar: baskasinin kategorisine eklenemez, arsiv ve silme', async () => {
   const { uc, user } = habitSetup();
   const other = await uc.createCategory('u2', { name: 'Gizli' });

@@ -172,7 +172,8 @@ export const makeHabitUseCases = ({ habits, prefs, timezone, notifyDone = null }
       const habit = await habits.get(userId, habitId);
       if (!habit || habit.archivedAt) throw notFound();
       if (d < habit.createdDay) throw ValidationError('Bu alışkanlık o günden sonra eklendi.');
-      const log = await habits.upsertLog(userId, habitId, d, Habit.validateLog({ value, status }));
+      const valid = Habit.validateLog({ value, status });
+      const log = await habits.upsertLog(userId, habitId, d, { ...valid, value: Habit.capValue(habit, valid.value) });
       if (d === t && Habit.isSuccess(log)) notifyDone?.(userId, habitId, d); // gecmis gunu duzeltmek haber degildir
       return { value: log.value, status: log.status, updatedAt: log.updatedAt };
     },

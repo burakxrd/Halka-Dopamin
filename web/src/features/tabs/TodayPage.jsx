@@ -11,7 +11,7 @@ import { useAuth } from '../../core/AuthContext.jsx';
 import { Alert, Screen, Sheet, Skeleton, useToast } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
 import Tip, { useTips } from '../../ui/Tip.jsx';
-import { ICONS, isCounter, isShield, isSuccess, stepOf, todaySubtitle, unitOf } from '../habits/habitMeta.js';
+import { ICONS, capOf, isCounter, isShield, isSuccess, stepOf, todaySubtitle, unitOf } from '../habits/habitMeta.js';
 import { useDragSort } from '../habits/useDragSort.js';
 import { moveHabit, useHabitOrder } from '../habits/useHabitOrder.js';
 import { PROGRAM_DAYS, programState } from '../calm/programData.js';
@@ -598,7 +598,8 @@ export default function TodayPage() {
     // Sayili aliskanlik: her dokunus ekler; hedef dolunca "tamamlandi" olur ama sayim surer (30 / 20).
     // Sifirlamak icin menudeki "Sifirla" ya da "Miktarı Gir"; yeni gun zaten 0'dan baslar.
     if (isCounter(h)) {
-      const n = +(value + stepOf(h)).toFixed(1);
+      const n = capOf(h, +(value + stepOf(h)).toFixed(1));
+      if (n <= value) return toast(`${h.name} tamamlandı · ${value} / ${h.target}`); // hedefte duruyor: gereksiz istek gitmez
       const full = n >= h.target;
       const status = full ? 'done' : (h.log?.status ?? null); // tamamlanmis olan eklemeyle geri acilmaz
       const msg = full && !isSuccess(h.log) ? `${h.name} tamamlandı · ${n} / ${h.target}` : `+${stepOf(h)} ${unitOf(h)} · ${n} / ${h.target}`;
@@ -1075,9 +1076,10 @@ export default function TodayPage() {
         <ValueSheet
           h={habits.find((h) => h.id === valueFor)}
           onClose={() => setValueFor(null)}
-          onSave={(n) => {
+          onSave={(typed) => {
             const h = habits.find((x) => x.id === valueFor);
             setValueFor(null);
+            const n = capOf(h, typed);
             const status = n >= h.target ? 'done' : h.log?.status === 'mini' ? 'mini' : null;
             saveLog(h, { value: n, status }, `${h.name} · ${n} / ${h.target}`);
           }}

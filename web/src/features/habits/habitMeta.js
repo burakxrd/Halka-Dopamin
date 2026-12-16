@@ -141,6 +141,8 @@ export function listSubtitle(h) {
 export const isCounter = (h) => h.kind === 'build' && (h.measure === 'count' || h.measure === 'duration');
 // "Basardim" dugmesi
 export const isShield = (h) => h.kind === 'quit' || h.measure === 'max';
+// Hedefi asma kapaliysa miktar hedefte durur (sunucu da ayni kurali uygular)
+export const capOf = (h, n) => (isCounter(h) && h.allowOver === false ? Math.min(n, h.target) : n);
 export const stepOf = (h) => h.step || (h.measure === 'duration' ? 5 : 1);
 // Hedefe gore onerilen dokunus basina artis: hedefin yaklasik onda biri, yuvarlak bir sayi (100 -> 10, 1000 -> 100, 8 -> 1)
 export function suggestStep(target, measure) {

@@ -122,6 +122,8 @@ alter table public.habit_categories enable row level security;
 alter table public.habits enable row level security;
 -- Sayili aliskanliklarda her dokunusta eklenen miktar (bos: olcume gore varsayilan)
 alter table public.habits add column if not exists step numeric;
+-- Sayili aliskanlikta hedef dolunca sayim surer mi (varsayilan: surer, eski davranis)
+alter table public.habits add column if not exists allow_over boolean not null default true;
 -- Profil fotografi: istemcide kucultulmus resim (data:image/...;base64)
 alter table public.users add column if not exists avatar text;
 alter table public.habit_logs enable row level security;
