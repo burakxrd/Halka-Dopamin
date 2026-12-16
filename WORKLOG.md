@@ -25,6 +25,12 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-16 Çarşamba
 
+**Burak — KVKK Aydınlatma Metni ve Gizlilik Politikası**
+- Uygulamaya KVKK Aydınlatma Metni ve Gizlilik Politikası sayfaları geldi. Giriş yapmadan da açılabiliyorlar.
+- Giriş ve kayıt ekranlarının altında, ayrıca Profil'de bu sayfalara bağlantı var.
+- Kayıt ekranındaki boş "Kullanım Koşulları ve Gizlilik" yazısının yerini gerçek bağlantılar ve 18 yaş altı için veli onayı notu aldı.
+- Metinler taslak: avukat incelemesi ve veri sorumlusunun adresi bekleniyor (TODO'da).
+
 **Burak — Verilerimi sıfırla**
 - Profil'e "Verilerimi sıfırla" geldi: hesabı silmeden alışkanlıklar, işaretleme geçmişi, gün notları, "canım çekiyor" kayıtları, odak seansları ve hatırlatıcılar silinir.
 - Hesap, arkadaş grupları, sınıflar, paketler ve ayarlar yerinde kalır.

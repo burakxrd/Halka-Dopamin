@@ -52,7 +52,15 @@ export default function RegisterPage() {
       </form>
 
       <div className="small" style={{ textAlign: 'center' }}>
-        Devam ederek <span style={{ color: 'var(--acc)' }}>Kullanım Koşulları</span> ve <span style={{ color: 'var(--acc)' }}>Gizlilik</span> metnini kabul etmiş olursun.
+        Kişisel verilerinin nasıl işlendiği{' '}
+        <Link to="/kvkk" className="link">
+          KVKK Aydınlatma Metni
+        </Link>{' '}
+        ve{' '}
+        <Link to="/gizlilik" className="link">
+          Gizlilik Politikası
+        </Link>
+        ’nda. 18 yaşından küçüksen velinin onayıyla kullan.
       </div>
       <div className="sub" style={{ fontSize: 16, textAlign: 'center', marginTop: 10 }}>
         Zaten hesabın var mı?{' '}

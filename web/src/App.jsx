@@ -51,6 +51,7 @@ const NotificationsPage = lazyPage(() => import('./features/profile/Notification
 const ModulesPage = lazyPage(() => import('./features/profile/ModulesPage.jsx'));
 const ProgramPage = lazyPage(() => import('./features/calm/ProgramPage.jsx'));
 const ScreenTimePage = lazyPage(() => import('./features/calm/ScreenTimePage.jsx'));
+const LegalPage = lazyPage(() => import('./features/legal/LegalPage.jsx'));
 const PausePreviewPage = lazyPage(() => import('./features/calm/PausePreviewPage.jsx'));
 const FriendsPage = lazyPage(() => import('./features/friends/FriendsPage.jsx'));
 const GroupsPage = lazyPage(() => import('./features/friends/GroupsPage.jsx'));
@@ -142,6 +143,9 @@ export default function App() {
         <Route path="/sifremi-unuttum" element={<ForgotPasswordPage />} />
       </Route>
       <Route path="/sifre-yenile" element={<ResetPasswordPage />} />
+      {/* Hukuki metinler girissiz de acilir */}
+      <Route path="/kvkk" element={<LegalPage doc="kvkk" />} />
+      <Route path="/gizlilik" element={<LegalPage doc="gizlilik" />} />
 
       <Route element={<Private />}>
         {/* Sekme cubugu her ekranda (odak testinin olcum ekrani kendisi ustunu kaplar) */}
