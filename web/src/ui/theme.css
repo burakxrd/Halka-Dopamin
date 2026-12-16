@@ -372,9 +372,11 @@ a:active, button:active:not(:disabled) { transform: scale(0.96); opacity: 0.85; 
 .icon-pick[aria-pressed="true"] { border-color: var(--acc); box-shadow: 0 0 0 2px var(--card) inset; }
 .step-btn { width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--field); color: var(--acc); font-size: 20px; font-weight: 600; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .step-btn[aria-disabled="true"], .step-btn:disabled { opacity: 0.35; }
-.list-row .move-btn { flex: none; width: 40px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center; }
-.list-row .move-btn + .move-btn { margin-left: -8px; }
-.move-row .nav-btn:disabled { opacity: 0.35; }
+/* Siralama: satir solundaki cizgilerden (Bugun'de simgesinden) basili tutulup suruklenir */
+.drag-handle { flex: none; width: 44px; height: 48px; margin: 0 -14px 0 -14px; padding: 0; border: 0; background: none; color: var(--sub2); display: flex; align-items: center; justify-content: center; cursor: grab; touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+[data-dragging] { position: relative; z-index: 5; cursor: grabbing; }
+.list-row[data-dragging] { background: var(--card); border-radius: 12px; border-bottom-color: transparent; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22); }
+.list-row[data-dragging] .drag-handle { color: var(--text); cursor: grabbing; }
 .day-pick { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--field); color: var(--sub); font-size: 15px; font-weight: 600; }
 .day-pick[aria-pressed="true"] { background: var(--acc); color: #fff; }
 .chain-preview { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--field); border-radius: 12px; padding: 10px 12px; font-size: 15px; }
@@ -862,6 +864,9 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 @media (prefers-reduced-motion: reduce) { .ghabit-swipe > .ghabit, .ghabit-swipe-bg { transition: none; } }
 .ghabit { position: relative; display: flex; align-items: center; gap: 12px; min-height: 66px; padding: 9px 10px 9px 14px; border: 1px solid var(--glass-border); border-radius: 18px; background: var(--glass-fill-sm); box-shadow: var(--glass-hi); }
 .ghabit .ic-box { width: 26px; background: none; color: var(--text); }
+.ghabit .grab { cursor: grab; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.ghabit .grab::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 52px; } /* tutma alani: kartin butun sol kenari */
+.ghabit-swipe[data-dragging] > .ghabit { background: var(--card) !important; /* cam, duz ve Android kurallarinin hepsinde opak */ opacity: 1; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22); }
 .ghabit .pring { border-radius: 50%; }
 .ghabit .pring-arc { stroke: var(--text); }
 .ghabit .txt { flex: 1; min-width: 0; background: none; border: 0; padding: 0; text-align: left; color: var(--text); cursor: pointer; }

@@ -39,7 +39,7 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 - İstemeyen, Profil > Bildirimler'den "Proje son günü"nü kapatabiliyor.
 
 **Yiğit — Alışkanlıkların sırası değişiyor**
-- Alışkanlıklar > Düzenle'de her satırda yukarı ve aşağı okları var. Bugün ekranında da alışkanlığın adına dokununca "Yukarı Al" ve "Aşağı Al" çıkıyor; alışkanlık kendi kategorisi içinde taşınıyor.
+- Sıra, basılı tutup sürükleyerek değişiyor: Bugün ekranında alışkanlığın solundaki simgeden, Alışkanlıklar > Düzenle'de satırın solundaki çizgilerden tutuluyor. Bugün'de alışkanlık kendi kategorisi içinde taşınıyor.
 - Sıra hesapta saklanıyor, her cihazda aynı. Yeni eklenen ve arşivden dönen alışkanlıklar, sıraladıklarının altına geliyor.
 
 **Yiğit — Bugün'de "Bana verilen işler" kutusu**

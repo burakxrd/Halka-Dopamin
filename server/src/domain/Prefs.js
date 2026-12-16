@@ -71,7 +71,7 @@ const CIRCLE_NOTIFS = ['notifPoke', 'notifHabit', 'notifProject', 'notifDeadline
 // Ilk karsilasmada gosterilen ipuclari. web/src/ui/Tip.jsx'teki TIPS ile ayni olmali.
 // Kaldirilan ipucunun kimligi burada kalir: kayitli listelerde durur.
 export const TIP_IDS = Object.freeze([
-  'today-check', 'today-swipe', 'today-boxes', 'today-past',
+  'today-check', 'today-swipe', 'today-boxes', 'today-past', 'today-order',
   'habit-hold',
   'friend-poke', 'friend-privacy',
   'project-todo', 'group-submissions', 'group-managers',

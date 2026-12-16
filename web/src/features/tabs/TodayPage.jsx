@@ -12,6 +12,7 @@ import { Alert, Screen, Sheet, Skeleton, useToast } from '../../ui/components.js
 import { Sf } from '../../ui/sf.jsx';
 import Tip, { useTips } from '../../ui/Tip.jsx';
 import { ICONS, isCounter, isShield, isSuccess, stepOf, todaySubtitle, unitOf } from '../habits/habitMeta.js';
+import { useDragSort } from '../habits/useDragSort.js';
 import { moveHabit, useHabitOrder } from '../habits/useHabitOrder.js';
 import { PROGRAM_DAYS, programState } from '../calm/programData.js';
 import NewsSheet from './NewsSheet.jsx';
@@ -42,7 +43,7 @@ const LAYOUT_CACHE = 'halka.todayLayout'; // duzenin cihazdaki kopyasi (kullanic
 // ---- Aliskanlik satiri: ikon kutusu + ad + alt yazi + ilerleme halkasi ----
 // Halkaya dokun: adim kadar ilerle; sayili aliskanlik hedefi asinca da saymaya devam eder, digerleri
 // tamamsa sifirlanir ("Geri al" ile). Ada dokunmak ya da satira uzun basmak secenekleri acar.
-function HabitRow({ h, menuOpen, onMenu, onTap, onLong, onSwiped, onFull, onMini, onValue, onReset, above, below, onMove, onArchive, onDelete, chained }) {
+function HabitRow({ h, menuOpen, onMenu, onTap, onLong, onSwiped, onFull, onMini, onValue, onReset, onGrab, onArchive, onDelete, chained }) {
   const done = isSuccess(h.log);
   const counter = isCounter(h);
   const value = progressOf(h);
@@ -118,7 +119,7 @@ function HabitRow({ h, menuOpen, onMenu, onTap, onLong, onSwiped, onFull, onMini
 
   return (
     <>
-      <div className={`ghabit-swipe ${dx ? 'swiping' : ''}`}>
+      <div data-sort={h.id} className={`ghabit-swipe ${dx ? 'swiping' : ''}`}>
         {dx !== 0 && (
           <div className={`ghabit-swipe-bg ${Math.abs(dx) >= SWIPE_DELETE ? 'armed' : ''}`} style={dx > 0 ? { left: 0, width: dx, justifyContent: 'flex-start' } : { right: 0, width: -dx, justifyContent: 'flex-end' }} aria-hidden="true">
             <Sf name="trash" size={20} stroke={2.2} />
@@ -132,7 +133,8 @@ function HabitRow({ h, menuOpen, onMenu, onTap, onLong, onSwiped, onFull, onMini
         onPointerUp={swipeEnd}
         onPointerCancel={swipeEnd}
       >
-        <span className="ic-box">
+        {/* Solundan basili tutup surukleyince siralanir; kalkinca yana kaydirarak silme iptal olur */}
+        <span className="ic-box grab" onPointerDown={(e) => onGrab(e, () => (swipe.current = null))} onContextMenu={(e) => e.preventDefault()}>
           <Sf name={ICONS[h.icon]} size={20} />
         </span>
         <button className="txt" onClick={click(onMenu)} {...pressProps} aria-label={`${h.name} seçenekleri`}>
@@ -171,18 +173,6 @@ function HabitRow({ h, menuOpen, onMenu, onTap, onLong, onSwiped, onFull, onMini
             <Link className="list-row" to={`/aliskanlik/${h.id}/duzenle`}>
               Düzenle
             </Link>
-            {(above || below) && (
-              // Pencere acik kalir: art arda dokunup istenen yere getirilir
-              <div className="list-row move-row">
-                <span style={{ flex: 1 }}>Sırası</span>
-                <button className="nav-btn" disabled={!above} onClick={() => onMove(above.id)}>
-                  Yukarı Al
-                </button>
-                <button className="nav-btn" disabled={!below} onClick={() => onMove(below.id)}>
-                  Aşağı Al
-                </button>
-              </div>
-            )}
             <button className="list-row" style={{ color: 'var(--red)' }} onClick={onArchive}>
               Arşivle
             </button>
@@ -591,7 +581,9 @@ export default function TodayPage() {
     setData((d) => ({ ...d, habits: next }));
     saveOrder(next);
     play('tap');
+    markTip('today-order');
   };
+  const dragHabit = useDragSort(moveTo);
 
   // Kaydirarak ya da menuden silme: once onay, aliskanlik ve tum gecmisi kalici olarak silinir
   const [removing, setRemoving] = useState(null);
@@ -661,12 +653,8 @@ export default function TodayPage() {
     })
     .filter((g) => g.list.length); // bos kategoriler aliskanlik formunda secilir
 
-  // Sirada ustteki ve alttaki komsu. Bitenler listenin altina indigi icin (zincirli kategori haric) bitenler kendi icinde tasinir.
-  const neighbors = (g, h) => {
-    const peers = g.chain ? g.visible : g.visible.filter((x) => isSuccess(x.log) === isSuccess(h.log));
-    const i = peers.indexOf(h);
-    return { above: peers[i - 1], below: peers[i + 1] };
-  };
+  // Arasinda tasinabilecegi satirlar. Bitenler listenin altina indigi icin (zincirli kategori haric) bitenler kendi icinde tasinir.
+  const peersOf = (g, h) => (g.chain ? g.visible : g.visible.filter((x) => isSuccess(x.log) === isSuccess(h.log))).map((x) => x.id);
 
   // Kullanici duzeni: null ise hic duzenlenmemis, varsayilan pano gosterilir
   // Duzen once cihazdaki kopyadan, tercihler gelince hesaptan okunur (acilista varsayilan duzen yanip sonmesin)
@@ -877,8 +865,7 @@ export default function TodayPage() {
                       <HabitRow
                         key={h.id}
                         h={h}
-                        {...neighbors(g, h)}
-                        onMove={(to) => moveTo(h.id, to)}
+                        onGrab={(e, onLift) => dragHabit(e, h.id, peersOf(g, h), onLift)}
                         menuOpen={menu === h.id}
                         onMenu={() => setMenu(menu === h.id ? null : h.id)}
                         onTap={() => onTap(h)}
@@ -960,6 +947,7 @@ export default function TodayPage() {
             visibleItems.includes('habits') && habits.some((h) => h.kind === 'build') && 'today-check',
             layout.length > 0 && 'today-boxes',
             visibleItems.includes('habits') && habits.length > 0 && 'today-past',
+            visibleItems.includes('habits') && habits.length > 1 && 'today-order',
             visibleItems.includes('habits') && habits.length > 0 && 'today-swipe',
           ].filter(Boolean)}
         />
