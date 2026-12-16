@@ -26,7 +26,9 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 ## 2026-12-16 Çarşamba
 
 **Yiğit — Açılış animasyonu**
-- Uygulama açılırken koyu zeminde iki zincir halkası yukarıdan ve aşağıdan gelip birbirine geçiyor, logonun "h"si çiziliyor ve altından uygulama çıkıyor. Yaklaşık iki buçuk saniye.
+- Uygulama açılırken iki zincir halkası yukarıdan ve aşağıdan gelip birbirine geçiyor, logonun "h"si çiziliyor ve altından uygulama çıkıyor. Yaklaşık iki buçuk saniye.
+- Renkler temaya uyuyor: aydınlıkta açık zemin ve siyah logo, koyuda siyah zemin ve beyaz logo. Cam efekti açıksa arkada renkli ışıklar duruyor, logo da onların rengini alıyor.
+- Halkalar kenetlenirken olan anlık takılma ve alttan uygulamanın görünmesi giderildi: ekran artık hareket bitince, gizlice yükleniyor.
 - Her açılışta bir kez oynuyor, sayfa yenilenince tekrarlamıyor. Günün sözü animasyondan sonra geliyor.
 - Telefonunda "hareketi azalt" açık olanlar hareketsiz logoyu kısa süre görüyor.
 
