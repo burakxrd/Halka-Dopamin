@@ -19,6 +19,7 @@ import { AddSheet, DEFAULT_LAYOUT, EditControls, GROUPS_SLOT, TodayGrid, WIDGETS
 import {
   CravingBlock,
   HeatmapBlock,
+  MyTodosBlock,
   NextBlock,
   ProjectBlock,
   RingBlock,
@@ -651,6 +652,7 @@ export default function TodayPage() {
   const shown = (id) => {
     if (!widgetOn(p, id)) return false;
     if (id === GROUPS_SLOT) return !circleData && !circleError;
+    if (id === 'todos' && !custom) return Boolean(circleData?.groups.length); // grubu olmayana bos kutu gosterilmez; kendisi eklediyse hep durur
     if (groupIdOf(id)) return Boolean(circleOf(id) || classOf(id)) || (!groupsLoaded && !circleError && !classError);
     if (!projectIdOf(id)) return true;
     return projectData ? projectOf(id)?.status === 'active' : !projectError;
@@ -722,6 +724,7 @@ export default function TodayPage() {
     streak: (wide) => <StreakBlock streak={data.streak} wide={wide} />,
     next: (wide) => <NextBlock habit={next} wide={wide} onTap={() => next && onTap(next)} />,
     craving: (wide) => <CravingBlock wide={wide} />,
+    todos: (wide) => <MyTodosBlock wide={wide} />,
     heatmap: (wide) => <HeatmapBlock wide={wide} />,
     reminder: <ReminderBlock toast={toast} />,
     focus: shortcut('focus', '/sakinles/odak', 'Süre tut ve çalış'),

@@ -97,6 +97,7 @@ export const circleApi = {
 // Grubun ortak calisma alani
 const A = (id = '') => `/circle/activities${id && `/${encodeURIComponent(id)}`}`;
 export const activityApi = {
+  myTodos: () => request('/circle/todos/mine'), // Bugun'deki "Bana verilen isler"
   // classId (sinif, ekip...) ya da circleId (arkadas grubu) ile tek grup; ikisi de yoksa butun arkadas gruplari
   list: ({ classId, circleId } = {}) => request(classId ? `${A()}?classId=${encodeURIComponent(classId)}` : inCircle(A(), circleId)),
   create: (data) => post(A(), data),

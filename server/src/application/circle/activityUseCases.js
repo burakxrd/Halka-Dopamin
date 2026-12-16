@@ -1,4 +1,4 @@
-import { Activity, ACTIVITY_MAX_ACTIVE, TODO_MAX_OPEN } from '../../domain/Activity.js';
+import { Activity, ACTIVITY_MAX_ACTIVE, MY_TODOS_MAX, TODO_MAX_OPEN } from '../../domain/Activity.js';
 import { Classroom, CLASS_MAX_ACTIVE } from '../../domain/Classroom.js';
 import { CLASS_LOCKED } from './classUseCases.js';
 import { ConflictError, ForbiddenError, NotFoundError, TooManyRequestsError, ValidationError } from '../../domain/errors.js';
@@ -216,6 +216,11 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
         activities: list.map((a) => summarize(s, a, stats.filter((x) => x.activityId === a.id), members, userId)),
         maxActive: maxActive(s),
       };
+    },
+
+    // Bana verilen isler (Bugun'deki kutu): butun arkadas gruplarinin suren projelerinden
+    async myTodos(userId) {
+      return { todos: await activities.todosOf(userId, MY_TODOS_MAX) };
     },
 
     // classId verilirse sinifa ders acar (yalnizca ogretmen)

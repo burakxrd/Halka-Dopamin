@@ -12,6 +12,7 @@ export const DESCRIPTION_MAX = 600;
 export const NOTE_MAX = 300;
 export const ROLE_MAX = 80;
 export const TODO_MAX = 300; // yapilacaklar listesindeki bir madde (odev metni de)
+export const MY_TODOS_MAX = 50; // Bugun ekranindaki "Bana verilen isler" kutusunda okunan en fazla is
 export const TODO_MAX_OPEN = 30; // bir projede ayni anda en fazla acik madde
 export const REPORT_SEARCH_MAX = 60; // yapilanlarda metin aramasi
 export const REPORT_PAGE_MAX = 50; // yapilanlar suzgecinde bir sayfa

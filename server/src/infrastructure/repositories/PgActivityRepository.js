@@ -212,6 +212,20 @@ export const makeActivityRepository = (pool) => ({
     );
     return rows.map((r) => ({ id: r.id, userId: r.user_id, text: r.text, assigneeId: r.assignee_id, dueOn: r.due_on }));
   },
+  // Kisiye verilmis (ya da ustlendigi) acik isler: hala uyesi oldugu arkadas gruplarinin suren projelerinden.
+  // Son gunu yakin olan proje once. En fazla 5 grup x 3 proje x 30 madde; yine de sinirli okunur.
+  async todosOf(userId, limit) {
+    const { rows } = await pool.query(
+      `select t.id, t.text, a.id as activity_id, a.title, to_char(a.ends_on, 'YYYY-MM-DD') as ends_on
+         from circle_activity_todos t
+         join circle_activities a on a.id = t.activity_id and a.status = 'active'
+         join circle_members m on m.circle_id = a.circle_id and m.user_id = t.assignee_id
+        where t.assignee_id = $1
+        order by a.ends_on nulls last, t.created_at, t.id limit $2`,
+      [userId, limit],
+    );
+    return rows.map((r) => ({ id: r.id, text: r.text, activityId: r.activity_id, project: r.title, endsOn: r.ends_on }));
+  },
   // Projedeki acik madde sayisi maxOpen'in altindaysa ekler (proje basina kilit altinda); doluysa null.
   // dueOn: odevin teslim gunu (yalnizca sinifta)
   async addTodo(activityId, userId, text, maxOpen, dueOn = null) {

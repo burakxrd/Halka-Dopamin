@@ -30,6 +30,7 @@ export const makeCircleRoutes = ({ circle, activities, limit, limits }) => {
   // ?classId=... ile sinifin dersleri, ?circleId=... ile tek arkadas grubu; ikisi de yoksa butun arkadas gruplari
   r.get('/activities', async (req, res) => res.json(await act.list(req.userId, { classId: req.query.classId ?? null, circleId: req.query.circleId ?? null })));
   r.post('/activities', limits.circleWrite, async (req, res) => res.status(201).json(await act.create(req.userId, req.body)));
+  r.get('/todos/mine', async (req, res) => res.json(await act.myTodos(req.userId)));
   r.get('/activities/:id', async (req, res) => res.json(await act.get(req.userId, req.params.id)));
   r.patch('/activities/:id', limits.circleWrite, async (req, res) => ok(res, await act.update(req.userId, req.params.id, req.body)));
   r.delete('/activities/:id', limits.circleWrite, async (req, res) => ok(res, await act.remove(req.userId, req.params.id)));
