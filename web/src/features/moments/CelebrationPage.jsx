@@ -29,9 +29,8 @@ export default function CelebrationPage() {
           <svg width="150" height="150" viewBox="0 0 150 150" aria-hidden="true">
             <defs>
               <linearGradient id="kg" x1="1" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor="#b46ef0" />
-                <stop offset=".45" stopColor="#ff5f8f" />
-                <stop offset="1" stopColor="#8b7cf6" />
+                <stop offset="0" stopColor="#ff6680" />
+                <stop offset="1" stopColor="#ffa057" />
               </linearGradient>
             </defs>
             <circle cx="75" cy="75" r="62" fill="none" stroke="url(#kg)" strokeWidth="14" />

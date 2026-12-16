@@ -447,7 +447,7 @@ export default function ProgressPage() {
               <span
                 style={{
                   height: Math.max(4, Math.round(((b.value ?? 0) / max) * (hasMoods ? 88 : 96))),
-                  background: i === sel ? 'linear-gradient(180deg, #a855f7, #ff6fa8)' : b.future ? 'transparent' : 'var(--track)',
+                  background: i === sel ? 'var(--grad-b)' : b.future ? 'transparent' : 'var(--track)',
                 }}
               />
               {hasMoods && <i className="bar-mood" style={{ background: MOODS[b.mood]?.color ?? 'transparent' }} />}
