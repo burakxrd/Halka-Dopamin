@@ -390,7 +390,7 @@ a:active, button:active:not(:disabled) { transform: scale(0.96); opacity: 0.85; 
 /* ---- Gelisim ---- */
 .bar { flex: 1; height: 100%; border: 0; padding: 0; background: transparent; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; min-width: 0; }
 .bar span { width: 100%; max-width: 30px; border-radius: 6px; transition: background 0.2s, height 0.4s var(--ease); }
-.bar em { font-style: normal; font-size: 12px; white-space: nowrap; }
+.bar em { font-style: normal; font-size: 12px; min-height: 15px; white-space: nowrap; }
 .promise-card { margin-top: 4px; }
 .promise-card .tick, .promise-card .empty-circle { flex-shrink: 0; }
 .bar-mood { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; margin: -2px 0; }
@@ -812,11 +812,11 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .group-tile .project-foot { display: flex; }
 .group-tile.add { align-items: center; justify-content: center; text-align: center; border: 2px dashed var(--sub2); box-shadow: none; }
 .group-tile.add .plus { width: 48px; height: 48px; border-radius: 50%; background: var(--track); display: flex; align-items: center; justify-content: center; }
-.heat { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 5px; margin-top: auto; }
-.heat i { aspect-ratio: 1; border-radius: 5px; background: var(--track); }
-.heat i.full { background: var(--grad-b); }
-.heat i.mini { background: color-mix(in srgb, var(--grad-b) 45%, transparent); }
-.heat i.today { box-shadow: inset 0 0 0 1.5px var(--grad-b); background: transparent; }
+.blk .heat { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 5px; margin-top: auto; }
+.blk .heat i { aspect-ratio: 1; border-radius: 5px; background: var(--track); }
+.blk .heat i.full { background: var(--grad-b); }
+.blk .heat i.mini { background: color-mix(in srgb, var(--grad-b) 45%, transparent); }
+.blk .heat i.today { box-shadow: inset 0 0 0 1.5px var(--grad-b); background: transparent; }
 .blk-row { min-height: 0; flex-direction: row; align-items: center; gap: 14px; }
 .project-name { font-size: 17px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
 .project-foot { margin-top: auto; display: flex; flex-direction: column; gap: 4px; }
@@ -920,8 +920,8 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .blk-next.compact .next-title { font-size: 20px; letter-spacing: -0.4px; gap: 10px; }
 .blk-next.compact .ic-box { width: 34px; height: 34px; border-radius: 11px; }
 .blk-next.compact .grad-btn { align-self: stretch; justify-content: center; padding: 0 12px; }
-.heat.narrow { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
-.heat.narrow i { border-radius: 4px; }
+.blk .heat.narrow { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.blk .heat.narrow i { border-radius: 4px; }
 /* Uzun (iki sutunluk) kutular alcaktir: yukseklik icerik kadar, parcalar yan yana */
 .today-block:not(.half) .blk { min-height: 0; padding-top: 12px; padding-bottom: 12px; gap: 6px; }
 .today-block:not(.half) .blk.blk-ring { gap: 16px; }

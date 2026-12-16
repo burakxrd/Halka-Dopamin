@@ -85,6 +85,20 @@ function buildSheet(name, title, data) {
     chartOf('bar', 'Alışkanlık bazında tamamlama (%)', start, data.habits.map((h) => [h.name, h.rate]), '30D158', 100);
   }
 
+  const fs = data.focusSessions;
+  section('Odak seansları');
+  if (fs?.sessions) {
+    add({ v: 'Toplam (dk)', s: S.bold }, fs.minutes);
+    add({ v: 'Seans', s: S.bold }, fs.sessions);
+    add({ v: 'Önceki dönem (dk)', s: S.bold }, fs.previous);
+    blank();
+    head('Dönem', 'Odak (dk)');
+    const past = fs.bars.filter((b) => !b.future);
+    const start = rows.length + 1;
+    for (const b of past) add(b.name, b.minutes);
+    chartOf('col', 'Odak süresi (dk)', start, past.map((b) => [b.name, b.minutes]), '20B8A0');
+  } else add('Bu dönemde odak seansı yok.');
+
   section('Odak testi');
   const tests = data.focusTests ?? [];
   if (tests.length) {
@@ -189,7 +203,7 @@ function chartXml(ch) {
   const horiz = ch.kind === 'bar';
   const tick = '<c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/>';
   const catAx = `<c:catAx><c:axId val="1"/><c:scaling><c:orientation val="${horiz ? 'maxMin' : 'minMax'}"/></c:scaling><c:delete val="0"/><c:axPos val="${horiz ? 'l' : 'b'}"/><c:numFmt formatCode="General" sourceLinked="0"/>${tick}<c:crossAx val="2"/><c:crosses val="autoZero"/><c:auto val="1"/><c:lblAlgn val="ctr"/><c:lblOffset val="100"/><c:noMultiLvlLbl val="0"/></c:catAx>`;
-  const valAx = `<c:valAx><c:axId val="2"/><c:scaling><c:orientation val="minMax"/><c:max val="${ch.max}"/><c:min val="0"/></c:scaling><c:delete val="0"/><c:axPos val="${horiz ? 'b' : 'l'}"/><c:majorGridlines><c:spPr><a:ln><a:solidFill><a:srgbClr val="E5E5EA"/></a:solidFill></a:ln></c:spPr></c:majorGridlines><c:numFmt formatCode="General" sourceLinked="0"/>${tick}<c:crossAx val="1"/><c:crosses val="${horiz ? 'max' : 'autoZero'}"/><c:crossBetween val="between"/></c:valAx>`;
+  const valAx = `<c:valAx><c:axId val="2"/><c:scaling><c:orientation val="minMax"/>${ch.max ? `<c:max val="${ch.max}"/>` : ''}<c:min val="0"/></c:scaling><c:delete val="0"/><c:axPos val="${horiz ? 'b' : 'l'}"/><c:majorGridlines><c:spPr><a:ln><a:solidFill><a:srgbClr val="E5E5EA"/></a:solidFill></a:ln></c:spPr></c:majorGridlines><c:numFmt formatCode="General" sourceLinked="0"/>${tick}<c:crossAx val="1"/><c:crosses val="${horiz ? 'max' : 'autoZero'}"/><c:crossBetween val="between"/></c:valAx>`;
   const titleXml = `<c:title><c:tx><c:rich><a:bodyPr/><a:p><a:pPr><a:defRPr sz="1200" b="1"/></a:pPr><a:r><a:rPr lang="tr-TR" sz="1200" b="1"/><a:t>${esc(ch.title)}</a:t></a:r></a:p></c:rich></c:tx><c:overlay val="0"/></c:title>`;
   return `${XML}<c:chartSpace xmlns:c="${NS_C}" xmlns:a="${NS_A}" xmlns:r="${NS_REL}"><c:roundedCorners val="0"/><c:chart>${titleXml}<c:autoTitleDeleted val="0"/><c:plotArea><c:layout/>${plot}${catAx}${valAx}</c:plotArea><c:plotVisOnly val="1"/><c:dispBlanksAs val="gap"/></c:chart></c:chartSpace>`;
 }

@@ -90,7 +90,7 @@ export const makeProgressUseCases = ({ habits, cravings, focus, focusTests, time
     // yoksa pazar yapilan test pazartesi haftasi degisince kaybolurdu. Ay ve yil donemin basindan.
     const focusStart = period === 'week' ? addDays(t, -((weekday(t) + 1) % 7)) : start;
 
-    const [active, archived, logs, cravingRows, notes, tests, baseline] = await Promise.all([
+    const [active, archived, logs, cravingRows, notes, tests, baseline, focusDays] = await Promise.all([
       habits.list(userId),
       habits.list(userId, { archived: true }),
       habits.logs(userId, addDays(prevStart, -400), t),
@@ -99,6 +99,7 @@ export const makeProgressUseCases = ({ habits, cravings, focus, focusTests, time
       // Tablo henuz yoksa (migrate edilmediyse) Gelisim yine acilir
       focusTests ? focusTests.recent(userId, 60).catch(() => []) : [],
       focusTests?.getBaseline ? focusTests.getBaseline(userId).catch(() => null) : null,
+      focus.minutesByDay(userId, prevStart, t),
     ]);
     // Gunun degerlendirmesi: bugunku kayit gun icinde degisebilir, gun bitince (00.00) son hali yazilir
     const moodOf = new Map(notes.filter((n) => n.mood && n.day >= start && n.day < t).map((n) => [n.day, n.mood]));
@@ -139,6 +140,11 @@ export const makeProgressUseCases = ({ habits, cravings, focus, focusTests, time
       mood: s.from === s.to ? moodOf.get(s.from) ?? null : null,
       promise: s.from === s.to ? promiseOf.get(s.from) ?? null : null,
     }));
+    // Odak seanslari: donemin toplami, cubuklari ve bir onceki donemin toplami
+    const focusBetween = (from, to) => focusDays.filter((x) => x.day >= from && x.day <= to);
+    const sum = (rows, key) => rows.reduce((n, x) => n + x[key], 0);
+    const focusNow = focusBetween(start, t);
+
     const average = pct(avg(scoresBetween(start, t)));
     const previous = pct(avg(scoresBetween(prevStart, prevEnd)));
     const best = bars.filter((b) => b.value != null).sort((a, b) => b.value - a.value)[0];
@@ -217,6 +223,12 @@ export const makeProgressUseCases = ({ habits, cravings, focus, focusTests, time
       focusPrev: focusRow(tests.find((x) => x.day < focusStart)),
       // Hesap acilisindaki 1 dakikalik baslangic testi (gelisimin cikis noktasi)
       focusBaseline: focusRow(baseline),
+      focusSessions: {
+        minutes: sum(focusNow, 'minutes'),
+        sessions: sum(focusNow, 'sessions'),
+        previous: sum(focusBetween(prevStart, prevEnd), 'minutes'),
+        bars: slots.map((s) => ({ label: s.label, name: s.name, minutes: sum(focusBetween(s.from, s.to), 'minutes'), future: s.from > t })),
+      },
       habits: habitRows,
       insight,
       cravings: {
@@ -234,7 +246,7 @@ export const makeProgressUseCases = ({ habits, cravings, focus, focusTests, time
         .reduce((s, l) => s + Number(l.value), 0);
       result.mirror = {
         cravingsPassed: passed,
-        focusMinutes: await focus.minutesSince(userId, start),
+        focusMinutes: result.focusSessions.minutes,
         pages,
         perfectDays: scoresBetween(start, t).filter((s) => s === 1).length,
       };
