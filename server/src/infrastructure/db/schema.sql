@@ -404,11 +404,15 @@ create table if not exists public.circle_activity_todos (
   id          uuid primary key default gen_random_uuid(),
   activity_id uuid not null references public.circle_activities(id) on delete cascade,
   user_id     uuid references public.users(id) on delete set null,
-  text        text not null check (char_length(text) between 2 and 120), -- TODO_MAX
+  text        text not null check (char_length(text) between 2 and 120), -- TODO_MAX (asagida 300'e cikarildi)
   created_at  timestamptz not null default now()
 );
 create index if not exists circle_activity_todos_activity_idx on public.circle_activity_todos(activity_id, created_at);
 create index if not exists circle_activity_todos_user_idx on public.circle_activity_todos(user_id);
+-- Yapilacak madde ve odev metni sinirini 120'den 300'e cikar (TODO_MAX). Kisit gevser; mevcut satirlarin hepsi 2-120
+-- arasinda oldugu icin yeni kisit gecer. Tablodaki satir ici kisit Postgres'in verdigi adla kaldirilip adli olarak kurulur.
+alter table public.circle_activity_todos drop constraint if exists circle_activity_todos_text_check;
+alter table public.circle_activity_todos add constraint circle_activity_todos_text_check check (char_length(text) between 2 and 300);
 alter table public.circle_activity_todos enable row level security;
 
 -- Paylasimin son duzenlenme ani (hic duzenlenmediyse bos)

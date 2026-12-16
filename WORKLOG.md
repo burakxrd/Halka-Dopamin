@@ -25,6 +25,9 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-16 Çarşamba
 
+**Burak — Yapılacaklar ve ödevlerde daha uzun metin**
+- Projedeki yapılacaklar maddeleri ve sınıftaki ödev metinleri artık 120 yerine 300 karaktere kadar yazılabiliyor.
+
 **Burak — KVKK Aydınlatma Metni ve Gizlilik Politikası**
 - Uygulamaya KVKK Aydınlatma Metni ve Gizlilik Politikası sayfaları geldi. Giriş yapmadan da açılabiliyorlar.
 - Giriş ve kayıt ekranlarının altında, ayrıca Profil'de bu sayfalara bağlantı var.
