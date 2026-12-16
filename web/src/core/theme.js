@@ -13,9 +13,12 @@ function apply(pref) {
   const dark = pref === 'dark' || (pref === 'system' && media.matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   const glass = document.documentElement.dataset.glass === 'on';
-  const color = glass ? (dark ? '#060a14' : '#eef3f8') : dark ? '#000000' : '#f0f0f4';
+  const intro = document.documentElement.classList.contains('intro'); // acilis animasyonunun zemini koyu
+  const color = intro ? '#0e0e10' : glass ? (dark ? '#060a14' : '#eef3f8') : dark ? '#000000' : '#f0f0f4';
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color);
 }
+
+export const refreshTheme = () => apply(getThemePref());
 
 export function setThemePref(pref) {
   localStorage.setItem(KEY, pref);

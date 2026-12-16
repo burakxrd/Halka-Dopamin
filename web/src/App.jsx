@@ -3,6 +3,7 @@ import { Navigate, Outlet, Route, Routes, useLocation, useNavigationType } from 
 import { useAuth } from './core/AuthContext.jsx';
 import { PageErrorBoundary, withReload } from './core/chunkReload.jsx';
 import { OfflineBanner, Screen, Skeleton, Splash } from './ui/components.jsx';
+import Intro, { introPending } from './ui/Intro.jsx';
 import QuoteSplash from './ui/QuoteSplash.jsx';
 import LoginPage from './features/auth/LoginPage.jsx';
 import RegisterPage from './features/auth/RegisterPage.jsx';
@@ -115,8 +116,21 @@ const quoteSeenToday = () => {
   }
 };
 
+// Acilis animasyonu ustte oynar; Bugun altinda yuklenir, gunun sozu ise animasyon bitmeye baslayinca acilir
 export default function App() {
   const { ready } = useAuth();
+  const [intro, setIntro] = useState(() => (introPending() ? 'play' : null));
+  const leaveIntro = useCallback(() => setIntro('leave'), []);
+  const endIntro = useCallback(() => setIntro(null), []);
+  return (
+    <>
+      {intro && <Intro ready={ready} onLeave={leaveIntro} onDone={endIntro} />}
+      <AppContent ready={ready} covered={intro === 'play'} />
+    </>
+  );
+}
+
+function AppContent({ ready, covered }) {
   const [quote, setQuote] = useState(() => !quoteSeenToday());
   const endQuote = useCallback(() => {
     try {
@@ -127,6 +141,7 @@ export default function App() {
     setQuote(false);
   }, []);
 
+  if (covered && (quote || !ready)) return null;
   if (quote) return <QuoteSplash ready={ready} onDone={endQuote} />;
   if (!ready) return <Splash />;
 

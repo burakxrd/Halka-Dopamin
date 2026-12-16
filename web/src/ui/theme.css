@@ -547,6 +547,36 @@ a:active, button:active:not(:disabled) { transform: scale(0.96); opacity: 0.85; 
 .solo-stats { display: flex; justify-content: center; gap: 18px; font-size: 13px; color: var(--sub); text-align: center; }
 .solo-stats b { display: block; font-size: 22px; color: var(--text); font-variant-numeric: tabular-nums; }
 
+/* ---- Acilis animasyonu (Intro.jsx) ----
+   Duragan hal logonun kendisidir; hareket ona dogru gelir. Olculer SVG birimi (logo 788 birim = 146px). */
+html.intro, html.intro body { background: #0e0e10; overflow: hidden; }
+.intro-screen { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #0e0e10; }
+.intro-screen svg { height: 146px; width: auto; overflow: visible; }
+.intro-line { fill: none; stroke: #ffffff; stroke-width: 96; stroke-linecap: round; }
+.intro-gap { fill: #0e0e10; }
+.intro-half { opacity: 0.999; } /* yarimlar once kendi icinde cizilsin; kirpma kenarinda gri cizgi kalmasin */
+.intro-arm { stroke-dasharray: 1 2; }
+@media (prefers-reduced-motion: no-preference) {
+  .intro-top, .intro-bottom { animation: intro-link 1.12s linear both; }
+  .intro-top { --from: -1; }
+  .intro-bottom { --from: 1; }
+  .intro-mark { animation: intro-center 0.4s cubic-bezier(0.5, 0, 0.2, 1) 1.14s both; }
+  .intro-arm { animation: intro-arm 0.34s cubic-bezier(0.45, 0, 0.3, 1) 1.2s both; }
+  .intro-screen.leaving svg { animation: intro-grow 0.34s ease-in both; }
+}
+.intro-screen.leaving { opacity: 0; transition: opacity 0.32s ease-in-out; pointer-events: none; }
+/* Halkalar gelir, aralarinda kisa bosluk kalir, gecip hafifce asar ve yerine oturur */
+@keyframes intro-link {
+  0% { transform: translateY(calc(var(--from) * 2800px)); animation-timing-function: cubic-bezier(0.215, 0.61, 0.355, 1); }
+  56% { transform: translateY(calc(var(--from) * 135px)); animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0.6); }
+  84% { transform: translateY(calc(var(--from) * -22px)); animation-timing-function: ease-in-out; }
+  95% { transform: translateY(calc(var(--from) * 5px)); animation-timing-function: ease-in-out; }
+  100% { transform: none; }
+}
+@keyframes intro-center { from { transform: translateX(200px); } }
+@keyframes intro-arm { 0% { stroke-dashoffset: 1; opacity: 0; } 1% { opacity: 1; } 100% { stroke-dashoffset: 0; } }
+@keyframes intro-grow { to { transform: scale(1.14); } }
+
 /* ---- Acilis sozu ---- */
 .quote-splash { width: 100%; min-height: 100dvh; border: 0; background: transparent; color: var(--text); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; padding: 32px 28px; text-align: center; }
 .quote-splash > * { animation: tin 0.9s var(--ease) both; }
