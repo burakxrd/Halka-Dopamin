@@ -29,7 +29,8 @@ const successByHabit = (logs) => {
   return map;
 };
 
-export const makeHabitUseCases = ({ habits, prefs, timezone }) => {
+// notifyDone: bugunku aliskanlik tamamlaninca arkadaslara haber verir (habitNotifier); verilmezse bildirim yok
+export const makeHabitUseCases = ({ habits, prefs, timezone, notifyDone = null }) => {
   const today = () => todayIn(timezone);
 
   const assertEditableDay = (day, t) => {
@@ -172,6 +173,7 @@ export const makeHabitUseCases = ({ habits, prefs, timezone }) => {
       if (!habit || habit.archivedAt) throw notFound();
       if (d < habit.createdDay) throw ValidationError('Bu alışkanlık o günden sonra eklendi.');
       const log = await habits.upsertLog(userId, habitId, d, Habit.validateLog({ value, status }));
+      if (d === t && Habit.isSuccess(log)) notifyDone?.(userId, habitId, d); // gecmis gunu duzeltmek haber degildir
       return { value: log.value, status: log.status, updatedAt: log.updatedAt };
     },
 

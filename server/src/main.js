@@ -19,6 +19,7 @@ import { makeFocusTestUseCases } from './application/focusTest/focusTestUseCases
 import { makeGetFocusSummary, makeLogFocusSession, makeSetFocusTaskDone } from './application/focus/focusUseCases.js';
 import { makeHabitRepository } from './infrastructure/repositories/PgHabitRepository.js';
 import { makePrefsRepository } from './infrastructure/repositories/PgPrefsRepository.js';
+import { makeHabitNotifier } from './application/habits/habitNotifier.js';
 import { makeHabitUseCases } from './application/habits/habitUseCases.js';
 import { makeProgressUseCases } from './application/progress/progressUseCases.js';
 import { makeProfileUseCases } from './application/profile/profileUseCases.js';
@@ -98,7 +99,7 @@ const useCases = {
   setFocusTaskDone: makeSetFocusTaskDone(deps),
   getFocusSummary: makeGetFocusSummary(deps),
   focusTest: makeFocusTestUseCases(deps),
-  habits: makeHabitUseCases(deps),
+  habits: makeHabitUseCases({ ...deps, notifyDone: makeHabitNotifier(deps) }),
   progress: makeProgressUseCases(deps),
   profile: makeProfileUseCases(deps),
   circle: makeCircleUseCases(deps),

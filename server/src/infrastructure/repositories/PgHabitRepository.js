@@ -214,6 +214,17 @@ export const makeHabitRepository = (pool, { timezone }) => {
       );
       return toLog(rows[0]);
     },
+    // Tamamlanan aliskanligin bildirimi: kayit hala tamamsa ve o gun daha once bildirilmediyse isaretler.
+    // Tek ifade: ayni anda gelen iki istekten yalnizca biri alir. Donen: { status } ya da null
+    async claimNotice(userId, habitId, day) {
+      const { rows } = await pool.query(
+        `update habit_logs set notified_at = now()
+          where habit_id = $2 and user_id = $1 and day = $3 and status in ('done','mini') and notified_at is null
+          returning status`,
+        [userId, habitId, day],
+      );
+      return rows[0] ? { status: rows[0].status } : null;
+    },
     // Yalnizca basarili (tamam/mini) kayitlar, yalnizca gereken kolonlar: seri ve vade hesaplari icin
     async successLogs(userId, from, to) {
       const { rows } = await pool.query(

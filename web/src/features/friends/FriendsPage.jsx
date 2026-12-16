@@ -144,6 +144,7 @@ function SharedHabits({ value, onSave }) {
           <div className="small">Yeni eklediğin alışkanlıklar, sen burada açmadan bu grupta görünmez.</div>
         </>
       )}
+      <div className="small">Burada görünen bir alışkanlığı tamamlayınca gruptakilere bildirim gider. Bırakmak istediklerin hiç gösterilmez.</div>
     </>
   );
 }

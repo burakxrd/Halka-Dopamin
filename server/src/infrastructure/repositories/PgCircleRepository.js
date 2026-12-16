@@ -265,6 +265,29 @@ export const makeCircleRepository = (pool) => ({
     }));
   },
 
+  // Bu aliskanligi gormesine izin verilen kisiler (activityOn ile ayni gizlilik kurali) ve bildirim tercihleri.
+  // Ayni kisi birden fazla ortak gruptaysa bir kez. Ara veren (paused) uyeye gitmez.
+  async habitAudience(userId, habitId) {
+    const { rows } = await pool.query(
+      `select distinct on (o.user_id) o.user_id, o.circle_id, u.name, h.name as habit, p.data as prefs
+         from circle_members m
+         join habits h on h.id = $2 and h.user_id = m.user_id
+         join users u on u.id = m.user_id
+         join circle_members o on o.circle_id = m.circle_id and o.user_id <> m.user_id and not o.paused
+         left join user_prefs p on p.user_id = o.user_id
+        where m.user_id = $1 and m.share_habits and not m.paused
+          and (m.shared_habits is null or h.id = any(m.shared_habits))
+          and h.kind = 'build' and h.measure <> 'max' and h.archived_at is null
+        order by o.user_id, m.joined_at`,
+      [userId, habitId],
+    );
+    return {
+      name: rows[0]?.name ?? null,
+      habit: rows[0]?.habit ?? null,
+      people: rows.map((r) => ({ userId: r.user_id, circleId: r.circle_id, prefs: r.prefs ?? {} })),
+    };
+  },
+
   // ---- Durtme ----
   // Ayni kisi 30 dakikada bir durtulebilir; daha erkense null.
   // reply: ikisi arasindaki son durtme karsi taraftan geldiyse, kendisi geri durtme degilse ve son bir gunde
