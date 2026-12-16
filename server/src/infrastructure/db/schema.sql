@@ -602,3 +602,6 @@ create table if not exists public.todo_reminders (
 );
 create index if not exists todo_reminders_sent_by_idx on public.todo_reminders(sent_by);
 alter table public.todo_reminders enable row level security;
+
+-- Tamamlanan aliskanlik arkadaslara gunde bir kez bildirilir: bildirildigi an (bos: bildirilmedi)
+alter table public.habit_logs add column if not exists notified_at timestamptz;

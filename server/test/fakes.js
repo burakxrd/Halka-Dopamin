@@ -270,10 +270,17 @@ export function makeHabits() {
         .map(({ userId, habitId, day, status }) => ({ userId, habitId, day, status }));
     },
     async upsertLog(userId, habitId, day, { value, status }) {
-      const l = { habitId, userId, day, value, status, updatedAt: new Date() };
-      logs.set(`${habitId}|${day}`, l);
-      const { userId: _u, ...rest } = l;
+      const k = `${habitId}|${day}`;
+      const l = { habitId, userId, day, value, status, updatedAt: new Date(), notified: logs.get(k)?.notified ?? false };
+      logs.set(k, l);
+      const { userId: _u, notified: _n, ...rest } = l;
       return rest;
+    },
+    async claimNotice(userId, habitId, day) {
+      const l = logs.get(`${habitId}|${day}`);
+      if (!l || l.userId !== userId || l.notified || !['done', 'mini'].includes(l.status)) return null;
+      l.notified = true;
+      return { status: l.status };
     },
     async dayNotes(userId, from, to) {
       return [...notes.values()].filter((n) => n.userId === userId && n.day >= from && n.day <= to);

@@ -25,6 +25,11 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-16 Çarşamba
 
+**Yiğit — Arkadaşların alışkanlık bildirimi**
+- Bugünkü bir alışkanlığını tamamlayınca arkadaş gruplarındaki kişilere bildirim gidiyor: "Deniz bir alışkanlığını tamamladı · Kitap oku".
+- Yalnızca o grupta görünmesine izin verdiğin alışkanlıklar bildiriliyor; bırakmak istediklerin hiç gitmiyor. Aynı alışkanlık günde bir kez bildiriliyor, yanlış dokunuşu 10 saniye içinde geri alırsan hiç gitmiyor.
+- İstemeyen, Profil > Bildirimler'den "Tamamlanan alışkanlıklar"ı kapatabiliyor.
+
 **Yiğit — Odak seansları Gelişim'de**
 - Gelişim'e "Odak seansları" bölümü geldi: hafta, ay ve yıl için toplam süre, seans sayısı, gün gün çubuklar ve önceki dönemin süresi. Daha önce odak süresi yalnızca ay görünümünde tek bir sayıydı.
 - Excel dosyasına da odak süreleri eklendi.
