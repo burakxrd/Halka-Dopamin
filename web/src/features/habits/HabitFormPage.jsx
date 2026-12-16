@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { habitApi } from '../../core/api.js';
 import { Alert, Screen, Switch } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
+import Tip from '../../ui/Tip.jsx';
 import TimeSelect from '../../ui/TimeSelect.jsx';
 import { ANCHORS, FREQUENCIES, ICONS, MEASURES, PICKER, WEEKDAYS_LONG, WEEKDAYS_SHORT, frequencyText, suggestStep } from './habitMeta.js';
 
@@ -310,6 +311,7 @@ export default function HabitFormPage() {
             <Chips options={MEASURES} value={f.measure} onChange={setMeasure} />
             {f.measure !== 'check' && (
               <>
+                <Tip screen="habit-form" show={['habit-hold']} />
                 <Stepper
                   label={TARGET_LABEL[f.measure]}
                   value={f.target ?? TARGET_DEFAULT[f.measure]}

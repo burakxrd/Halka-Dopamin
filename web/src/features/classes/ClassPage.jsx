@@ -5,6 +5,7 @@ import { play } from '../../core/sound.js';
 import { usePoll } from '../../core/usePoll.js';
 import { Alert, BackLink, Screen, Sheet, Skeleton, Switch, useToast } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
+import Tip from '../../ui/Tip.jsx';
 import { CLASS_NAME_MAX, NameSheet } from '../friends/AddGroupSheet.jsx';
 import Workspace from '../workspace/Workspace.jsx';
 import LockedBanner from './LockedBanner.jsx';
@@ -129,6 +130,7 @@ export default function ClassPage() {
           {showMembers && (
             <>
               <div className="section-label">ÜYELER{others.length > 0 && ` · ${others.length}`}</div>
+              {c.owner && others.some((m) => m.role === 'student') && <Tip screen="group" show={['group-managers']} />}
               {others.length === 0 ? (
                 <div className="card sub" style={{ fontSize: 15 }}>
                   {c.locked || !manager ? 'Henüz başka üye yok.' : 'Henüz üye yok. Grup kodunu paylaş.'}

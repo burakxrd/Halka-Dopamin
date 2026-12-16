@@ -7,6 +7,7 @@ import { usePoll } from '../../core/usePoll.js';
 import { play as playSound } from '../../core/sound.js';
 import { Alert, BackLink, Screen, Sheet, Skeleton, Switch, useToast } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
+import Tip, { useTips } from '../../ui/Tip.jsx';
 import { PhotoViewer } from '../../ui/photo.jsx';
 import { GAMES } from '../games/gameMeta.js';
 import WordStartSheet, { PlayLabel } from '../games/WordStart.jsx';
@@ -280,6 +281,7 @@ function FriendGroup({ id }) {
   const [sheet, setSheet] = useState(invite ? 'invite' : null); // 'invite' | 'rename' | 'privacy' | 'leave' | oyun turu
   const [toast, toastView] = useToast();
   const { prefs, update: updatePrefs } = usePrefs();
+  const { markTip } = useTips();
   const gamesOn = useModule('modGames');
   const [perm, setPerm] = useState(pushPermission);
 
@@ -340,7 +342,14 @@ function FriendGroup({ id }) {
               <button className="avatar" aria-label="Grubun adını düzenle" onClick={() => setSheet('rename')}>
                 <Sf name="pencil" size={18} stroke={2} />
               </button>
-              <button className="avatar" aria-label="Gizlilik" onClick={() => setSheet('privacy')}>
+              <button
+                className="avatar"
+                aria-label="Gizlilik"
+                onClick={() => {
+                  setSheet('privacy');
+                  markTip('friend-privacy');
+                }}
+              >
                 <Sf name="lock" size={19} stroke={2} />
               </button>
             </>
@@ -373,6 +382,7 @@ function FriendGroup({ id }) {
             </div>
           )}
 
+          <Tip screen="friends" show={friends.length ? [friends.some((m) => !m.pokedByMe) && 'friend-poke', 'friend-privacy'].filter(Boolean) : []} />
           <div className="section-label">BUGÜN YAPILANLAR</div>
           <div className="list-card">
             {c.members.map((m, i) => (
@@ -381,12 +391,14 @@ function FriendGroup({ id }) {
                 m={m}
                 color={MEMBER_COLORS[i % MEMBER_COLORS.length]}
                 onPoke={() => poke(m)}
-                onMessage={() => setPoking(m)}
+                onMessage={() => {
+                  setPoking(m);
+                  markTip('friend-poke');
+                }}
                 onSupport={() => act(() => circleApi.support(m.id, !m.supportedByMe, id), null, m.supportedByMe ? null : 'pop')}
               />
             ))}
           </div>
-          {friends.some((m) => !m.pokedByMe) && <div className="small">İpucu: mesajla dürtmek için Dürt’e basılı tut.</div>}
           {c.spots > 0 && (
             <button className="dashed-btn" onClick={openInvite}>
               + Arkadaşını Davet Et

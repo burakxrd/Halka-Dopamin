@@ -10,6 +10,7 @@ import { usePrefs } from '../../core/PrefsContext.jsx';
 import { useAuth } from '../../core/AuthContext.jsx';
 import { Screen, Sheet, Skeleton, useToast } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
+import Tip, { useTips } from '../../ui/Tip.jsx';
 import { ICONS, isCounter, isShield, isSuccess, stepOf, todaySubtitle, unitOf } from '../habits/habitMeta.js';
 import { PROGRAM_DAYS, programState } from '../calm/programData.js';
 import NewsSheet from './NewsSheet.jsx';
@@ -39,7 +40,7 @@ const LAYOUT_CACHE = 'halka.todayLayout'; // duzenin cihazdaki kopyasi (kullanic
 // ---- Aliskanlik satiri: ikon kutusu + ad + alt yazi + ilerleme halkasi ----
 // Halkaya dokun: adim kadar ilerle; sayili aliskanlik hedefi asinca da saymaya devam eder, digerleri
 // tamamsa sifirlanir ("Geri al" ile). Ada dokunmak ya da satira uzun basmak secenekleri acar.
-function HabitRow({ h, menuOpen, onMenu, onTap, onLong, onFull, onMini, onValue, onReset, onArchive, onDelete, chained }) {
+function HabitRow({ h, menuOpen, onMenu, onTap, onLong, onSwiped, onFull, onMini, onValue, onReset, onArchive, onDelete, chained }) {
   const done = isSuccess(h.log);
   const counter = isCounter(h);
   const value = progressOf(h);
@@ -98,7 +99,9 @@ function HabitRow({ h, menuOpen, onMenu, onTap, onLong, onFull, onMini, onValue,
     swipe.current = null;
     if (!s?.on) return;
     setDx(0);
-    if (s.past) onDelete();
+    if (!s.past) return;
+    onSwiped();
+    onDelete();
   };
   const pressProps = {
     onPointerDown: down,
@@ -418,6 +421,7 @@ export default function TodayPage() {
   }, [editing]);
   const [toast, toastView] = useToast();
   const { prefs: p, loaded: prefsLoaded, update: updatePrefs } = usePrefs();
+  const { markTip } = useTips();
   const { user } = useAuth();
   const cacheKey = `${LAYOUT_CACHE}.${user.id}`;
   const [cachedLayout] = useState(() => {
@@ -600,7 +604,6 @@ export default function TodayPage() {
   }
 
   const { habits, categories } = data;
-  const done = habits.filter((h) => isSuccess(h.log)).length;
   const isToday = data.day === data.today;
   const dayMood = MOODS.find((m) => m.id === data.dayNote?.mood);
 
@@ -800,16 +803,6 @@ export default function TodayPage() {
           </div>
         )}
 
-        {/* Ilk gun ipucu: kolay hali de seriyi korur */}
-        {isToday && habits.length > 0 && done === 0 && user.createdAt?.slice(0, 10) === new Date().toISOString().slice(0, 10) && (
-          <div className="banner" style={{ alignItems: 'flex-start' }}>
-            <Sf name="lightbulb" size={20} stroke={2} style={{ color: '#ff9f0a', flex: 'none' }} />
-            <span>
-              <b>İpucu:</b> Yapınca sağdaki yuvarlağa dokun. Az vaktin varsa alışkanlığın adına dokunup “Kolay Halini Yaptım” seçeneğini kullan.
-            </span>
-          </div>
-        )}
-
         <div style={{ display: 'flex', flexDirection: 'column' }}>
           {groups.map((g) => {
             const key = g.id ?? 'other';
@@ -838,6 +831,7 @@ export default function TodayPage() {
                         onMenu={() => setMenu(menu === h.id ? null : h.id)}
                         onTap={() => onTap(h)}
                         onLong={() => setMenu(h.id)}
+                        onSwiped={() => markTip('today-swipe')}
                         onValue={() => {
                           setMenu(null);
                           setValueFor(h.id);
@@ -904,7 +898,18 @@ export default function TodayPage() {
           {dayStrip}
         </>
       )}
-      {!editing && !custom && !sizes && <p className="today-tip">İpucu: bir kutuya basılı tut, istediğin yere sürükle.</p>}
+      {/* Ilk karsilasmada, uygulamanin her acilisinda en fazla biri */}
+      {!editing && isToday && (
+        <Tip
+          screen="today"
+          show={[
+            visibleItems.includes('habits') && habits.some((h) => h.kind === 'build') && 'today-check',
+            layout.length > 0 && 'today-boxes',
+            visibleItems.includes('habits') && habits.length > 0 && 'today-past',
+            visibleItems.includes('habits') && habits.length > 0 && 'today-swipe',
+          ].filter(Boolean)}
+        />
+      )}
 
       {!isToday && (
         <div className="banner">
@@ -929,7 +934,10 @@ export default function TodayPage() {
               if (groupIdOf(id)) return circleOf(id) ? <FriendTile g={circleOf(id)} /> : classOf(id) ? <ClassTile c={classOf(id)} /> : <GlassCard className="blk" />;
               return typeof blocks[id] === 'function' ? blocks[id](wide) : blocks[id];
             }}
-            onStartEdit={() => setEditing(true)}
+            onStartEdit={() => {
+              setEditing(true);
+              markTip('today-boxes'); // basili tutmayi kendisi buldu
+            }}
             sizes={sizes}
             onChange={saveLayout}
             onResize={resize}

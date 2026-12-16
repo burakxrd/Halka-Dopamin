@@ -5,6 +5,7 @@ import { play } from '../../core/sound.js';
 import { usePoll } from '../../core/usePoll.js';
 import { Alert, BackLink, Screen, Sheet, Skeleton, useToast } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
+import Tip from '../../ui/Tip.jsx';
 import { PhotoViewer, shrinkImage } from '../../ui/photo.jsx';
 import { MEMBER_COLORS } from '../friends/FriendsPage.jsx';
 import { useAvatar } from '../friends/useAvatar.js';
@@ -185,6 +186,7 @@ export default function ActivityPage() {
           {isClass && (
             <>
               <div className="section-label">{upper(w.tasks)}{a.todos.length > 0 && ` · ${a.todos.length}`}</div>
+              {a.canManage && !a.locked && a.todos.length > 0 && <Tip screen="group-project" show={['group-submissions']} />}
               <Homework
                 a={a}
                 onAdd={(text, dueOn) => act(() => activityApi.addTodo(a.id, text, dueOn), { msg: `${w.task} verildi`, sound: 'tap', close: false })}
@@ -240,6 +242,7 @@ export default function ActivityPage() {
               {(active || a.todos.length > 0) && (
                 <>
                   <div className="section-label">YAPILACAKLAR{a.todos.length > 0 && ` · ${a.todos.length}`}</div>
+                  {active && a.todos.length > 0 && <Tip screen="project" show={['project-todo']} />}
                   <TodoList
                     todos={a.todos}
                     active={active}
