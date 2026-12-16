@@ -71,6 +71,14 @@ export function makeUsers({ resets } = {}) {
     async remove(id) {
       rows.delete(id);
     },
+    // Verileri sifirlama: Pg'de kisisel kayit tablolari tek transaction'da silinir; burada yalnizca sayilir
+    resets: new Map(),
+    resetCount(id) {
+      return this.resets.get(id) ?? 0;
+    },
+    async resetData(id) {
+      this.resets.set(id, this.resetCount(id) + 1);
+    },
   };
 }
 

@@ -6,6 +6,7 @@ const ACTIONS = {
   'totp-off': 'doğrulama uygulamasını kaldırmak',
   'email-change': 'hesabının e-posta adresini değiştirmek',
   'email-new': 'bu adresi Halka hesabına bağlamak',
+  reset: 'verilerini sıfırlamak (alışkanlıkların ve geçmişin silinir)',
 };
 // Giris kodunu sen istemediysen biri sifreni biliyor demektir
 const WARNINGS = {

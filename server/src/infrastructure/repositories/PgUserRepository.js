@@ -15,6 +15,9 @@ const toUser = (row) =>
   });
 
 /** @returns {import('../../application/ports.js').UserRepository} */
+// Sabit liste (kullanici girdisi degil); sira yabanci anahtarlara gore
+const RESET_TABLES = ['habit_logs', 'day_notes', 'habits', 'habit_categories', 'craving_notes', 'cravings', 'focus_tests', 'focus_baselines', 'focus_sessions', 'reminders'];
+
 export const makeUserRepository = (pool) => ({
   async findByEmail(email) {
     const { rows } = await pool.query('select * from users where email = $1', [email]);
@@ -66,6 +69,13 @@ export const makeUserRepository = (pool) => ({
   },
   async updateName(id, name) {
     await pool.query('update users set name = $2 where id = $1', [id, name]);
+  },
+  // Verileri sifirlama: kisisel kayit tablolari tek transaction'da bosalir; hesap, gruplar, tercihler, paketler kalir.
+  // habit_logs habits'e, habits'in category_id'si kategoriye bagli: once kayitlar, sonra aliskanliklar, en son kategoriler.
+  async resetData(id) {
+    await inTransaction(pool, async (client) => {
+      for (const table of RESET_TABLES) await client.query(`delete from ${table} where user_id = $1`, [id]);
+    });
   },
   // Tum veriler (aliskanliklar, kayitlar, durtuler, seanslar...) "on delete cascade" ile birlikte silinir
   // Hesap silme tek transaction'da: once gruplarindan ayrilir (son uyeyse grup da kalkar), sonra kullanici silinir

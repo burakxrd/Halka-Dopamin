@@ -37,6 +37,10 @@ export const makeProfileRoutes = ({ profile, twoFactor, limit = (_q, _s, n) => n
     res.setHeader('Content-Disposition', 'attachment; filename="halka-verilerim.json"');
     res.json(await profile.exportData(req.userId));
   });
+  r.post('/reset', limit, limits.passwordConfirm, async (req, res) => {
+    await profile.resetData(req.userId, req.body);
+    res.json({ ok: true });
+  });
   r.delete('/', limit, limits.passwordConfirm, async (req, res) => {
     await profile.deleteAccount(req.userId, req.body);
     res.json({ ok: true });

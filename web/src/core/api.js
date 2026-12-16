@@ -174,6 +174,8 @@ export const profileApi = {
       return r;
     }),
   exportData: () => request('/profile/export'),
+  // Hesap kalir, kisisel kayitlar silinir; silme gibi sifre ya da e-postaya gelen kodla onaylanir
+  resetData: ({ password, code }) => post('/profile/reset', { password, code }),
   // Sifresi olmayan (yalnizca Apple) hesap: silme ya da ilk sifre icin e-postaya onay kodu
   sendCode: (purpose) => post('/profile/code', { purpose }),
   // Dogrulama uygulamasi (iki adimli giris)

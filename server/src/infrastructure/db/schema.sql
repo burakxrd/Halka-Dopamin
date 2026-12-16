@@ -536,6 +536,11 @@ alter table public.email_codes add column if not exists new_email text;
 alter table public.email_codes drop constraint if exists email_codes_new_email_check;
 alter table public.email_codes add constraint email_codes_new_email_check
   check ((purpose = 'email-new') = (new_email is not null));
+-- Verileri sifirlama icin e-posta kodu amaci (EMAIL_CODE_PURPOSES 'reset'). Veri degismez; kisit yenilenir,
+-- mevcut satirlarin hepsi eski amaclardan biri oldugu icin yeni kisit gecer.
+alter table public.email_codes drop constraint if exists email_codes_purpose_check;
+alter table public.email_codes add constraint email_codes_purpose_check
+  check (purpose in ('delete', 'set-password', 'login', 'totp-off', 'email-change', 'email-new', 'reset'));
 
 -- Teslim ve paylasimlara eklenen dosyalar. Dosyanin kendisi Supabase Storage'da, herkese kapali alanda durur;
 -- burada yalnizca kaydi var. Sinirlar (paylasim basina 3, kisi 100 MB, grup 500 MB) kilit altinda sayilir.

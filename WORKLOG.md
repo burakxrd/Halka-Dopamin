@@ -25,6 +25,11 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-16 Çarşamba
 
+**Burak — Verilerimi sıfırla**
+- Profil'e "Verilerimi sıfırla" geldi: hesabı silmeden alışkanlıklar, işaretleme geçmişi, gün notları, "canım çekiyor" kayıtları, odak seansları ve hatırlatıcılar silinir.
+- Hesap, arkadaş grupları, sınıflar, paketler ve ayarlar yerinde kalır.
+- Hesap silme gibi şifreyle (şifresi olmayan hesapta e-postaya gelen kodla) onaylanır; onay ekranı neyin silineceğini tek tek yazar.
+
 **Burak — E-posta adresi değiştirilebiliyor**
 - Profil > E-posta artık çalışıyor: yeni adresi yazıp şifrenle (şifresi olmayan Apple hesabında eski adrese gelen kodla) onaylıyorsun, yeni adrese gelen kodu girince adres değişiyor.
 - Değişince diğer cihazlarda oturum kapanıyor, eski adrese gitmiş şifre sıfırlama bağlantıları geçersiz oluyor ve eski adrese "e-postan değişti" bilgisi gidiyor.

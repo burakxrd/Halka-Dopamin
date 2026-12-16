@@ -131,6 +131,15 @@ export const makeProfileUseCases = ({ users, resets, emailCodeService, mailer, h
     await users.remove(userId);
   },
 
+  // "Verilerimi sifirla": hesap, gruplar, tercihler ve paketler kalir; "Verilerimi indir"deki kisisel kayitlar
+  // (aliskanliklar, gecmis, notlar, durtuler, odak, hatirlaticilar) tek transaction'da silinir. Geri alinamaz:
+  // hesap silme gibi sifre ya da e-postaya gelen kodla onaylanir; kod amaca ozel, silme kodu burada gecmez.
+  async resetData(userId, { password, code } = {}) {
+    const user = await existing(userId);
+    await confirmIdentity(user, { password, code }, 'reset');
+    await users.resetData(userId);
+  },
+
   // "Verilerimi indir": kullanicinin tum verileri tek JSON
   async exportData(userId) {
     const t = todayIn(timezone);

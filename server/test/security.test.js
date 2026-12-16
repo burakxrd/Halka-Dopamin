@@ -247,3 +247,32 @@ test('e-posta: gelistirmede SMTP yoksa baglanti konsola yazilir', async () => {
   }
   assert.ok(logs.join('\n').includes('token=T1'));
 });
+
+test('verileri sifirlama: sifre ister, hesap kalir, kayitlar silinir', async () => {
+  const { d, profile, authenticate } = setup();
+  const { user, token } = await signUp(d, { name: 'Ece', email: 'ece@ornek.com', password: 'gizli-sifre' });
+  await assert.rejects(profile.resetData(user.id, {}), code('VALIDATION'));
+  await assert.rejects(profile.resetData(user.id, { confirm: true }), code('VALIDATION'));
+  await assert.rejects(profile.resetData(user.id, { password: 'yanlis' }), code('VALIDATION'));
+  assert.equal(d.users.resetCount(user.id), 0);
+
+  await profile.resetData(user.id, { password: 'gizli-sifre' });
+  assert.equal(d.users.resetCount(user.id), 1);
+  assert.equal(d.users.rows.has(user.id), true); // hesap yerinde
+  assert.equal(await authenticate(token), user.id); // oturum acik kalir
+});
+
+test('Apple hesabi: sifirlama kendi koduyla onaylanir, silme kodu sifirlamaya yaramaz', async () => {
+  const { d, profile } = setup();
+  const apple = await d.users.create({ name: 'Can', email: 'can@ornek.com', appleSub: 'a1' });
+  await profile.sendCode(apple.id, { purpose: 'delete' });
+  await assert.rejects(profile.resetData(apple.id, { code: sentCode(d) }), code('VALIDATION'));
+
+  await profile.sendCode(apple.id, { purpose: 'reset' });
+  const good = sentCode(d);
+  await assert.rejects(profile.deleteAccount(apple.id, { code: good }), code('VALIDATION')); // sifirlama kodu hesabi silmez
+  await profile.resetData(apple.id, { code: good });
+  assert.equal(d.users.resetCount(apple.id), 1);
+  assert.equal(d.users.rows.has(apple.id), true);
+  await assert.rejects(profile.resetData(apple.id, { code: good }), code('VALIDATION')); // tek kullanimlik
+});
