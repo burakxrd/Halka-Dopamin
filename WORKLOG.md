@@ -25,6 +25,13 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-16 Çarşamba
 
+**Yiğit — Günün halkası yenilendi**
+- Kutu artık uzun: solda günün durumu ("Bugün yarısına geldin") ve sıradaki alışkanlık, sağda yeşil halka. Düz aydınlık temada kart siyah. Cam efektinde renkler eskisi gibi.
+- Seri kutusu da varsayılan olarak uzun. Boyutunu kendisi seçenlerde seçtiği boyut kalıyor.
+
+**Yiğit — Beyaz temada siyah alt bar**
+- Düz aydınlık temada alt bar siyah oldu: seçili sekme beyaz hap içinde simge ve adıyla, diğerleri yalnızca simgeyle görünüyor. Koyu tema ve cam efekti eskisi gibi.
+
 **Yiğit — Bugün'de kaydırınca düğmeler**
 - Alışkanlığı sağa kaydırınca solda "Arşivle", sola kaydırınca sağda "Diğer" ve "Sil" çıkıyor; dokunana kadar açık kalıyor. "Diğer" alışkanlığın seçeneklerini açıyor.
 - Sonuna kadar kaydırınca düğmeye basmadan arşivleniyor ya da silme onayı geliyor. Silme yine önce soruyor, arşivleme geri alınabiliyor.

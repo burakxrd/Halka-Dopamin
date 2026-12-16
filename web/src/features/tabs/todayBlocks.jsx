@@ -25,19 +25,37 @@ const Label = ({ children, right }) => (
 );
 
 // ---- Gunun halkasi: cember ortalama ilerleme kadar dolar (yarim kalan isler dahil), icinde tamamlanan sayisi yazar ----
-export function RingBlock({ habits, wide }) {
+// Uzun halde solda gunun durumu ve siradaki aliskanlik, sagda cember; dar halde cember ustte.
+const ringTitle = (done, total, isToday) => {
+  if (!total) return 'Alışkanlık ekle';
+  if (done === total) return isToday ? 'Bugünü tamamladın' : 'Halka doldu';
+  if (!isToday) return `${total - done} alışkanlık kaldı`;
+  if (!done) return 'Güne başlama zamanı';
+  if (done * 2 === total) return 'Bugün yarısına geldin';
+  return done * 2 < total ? 'Güzel başladın, devam et' : 'Az kaldı, devam et';
+};
+export function RingBlock({ habits, next, isToday, wide }) {
   const value = habits.length ? habits.reduce((t, h) => t + progressOf(h), 0) / habits.length : 0;
   const done = habits.filter((h) => isSuccess(h.log)).length;
   const left = habits.length - done;
   const many = habits.length > 9; // "10/10" cembere sigsin
   return (
     <GlassCard className={`blk blk-ring ${wide ? 'wide' : ''}`} aria-label={`Günün halkası: ${habits.length} alışkanlıktan ${done} tamamlandı, yüzde ${pct(value)} dolu.`}>
-      <ProgressRing value={value} size={wide ? 60 : 84} stroke={wide ? 8 : 11}>
-        <span className="ring-pct" style={{ fontSize: wide ? (many ? 13 : 17) : many ? 17 : undefined }}>{habits.length ? `${done}/${habits.length}` : 0}</span>
+      <ProgressRing value={value} size={wide ? 92 : 84} stroke={11}>
+        <span className="ring-pct" style={{ fontSize: many ? 17 : undefined }}>{habits.length ? `${done}/${habits.length}` : 0}</span>
       </ProgressRing>
       <span className="blk-ring-txt">
-        <span className="blk-sub">Günün halkası</span>
-        <b>{!habits.length ? 'Alışkanlık ekle' : left ? `${left} alışkanlık kaldı` : 'Halka doldu'}</b>
+        {wide ? (
+          <>
+            <b>{ringTitle(done, habits.length, isToday)}</b>
+            <span className="blk-sub">{next ? `Sırada: ${next.name}` : 'Günün halkası'}</span>
+          </>
+        ) : (
+          <>
+            <span className="blk-sub">Günün halkası</span>
+            <b>{!habits.length ? 'Alışkanlık ekle' : left ? `${left} alışkanlık kaldı` : 'Halka doldu'}</b>
+          </>
+        )}
       </span>
     </GlassCard>
   );

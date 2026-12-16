@@ -816,7 +816,11 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .blk-ring { align-items: center; justify-content: center; text-align: center; gap: 12px; }
 .blk-ring-txt { display: flex; flex-direction: column; gap: 2px; }
 .blk-ring-txt b { font-size: 16px; font-weight: 700; }
-.blk-ring.wide { flex-direction: row; justify-content: flex-start; text-align: left; gap: 18px; }
+.blk-ring.wide { flex-direction: row-reverse; justify-content: space-between; text-align: left; gap: 18px; }
+.blk-ring.wide .blk-ring-txt { min-width: 0; gap: 6px; }
+.blk-ring.wide .blk-ring-txt b { font-size: 22px; font-weight: 800; line-height: 1.2; letter-spacing: -0.4px; text-wrap: balance; }
+.blk-ring.wide .blk-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.today-block:not(.half) .blk.blk-ring.wide { padding: 18px 20px; }
 .streak-bars { display: flex; gap: 5px; margin-top: auto; }
 .streak-bars i { flex: 1; height: 8px; border-radius: 4px; background: var(--track); }
 .streak-bars i.on { background: color-mix(in srgb, var(--grad-b) 45%, transparent); }
@@ -1121,3 +1125,18 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 :root:not([data-glass="on"]) .glow-bg i { display: none; }
 :root:not([data-glass="on"]) .ghabit:not(.done) { background: none; border-color: color-mix(in srgb, var(--text) 14%, transparent); }
 :root:not([data-glass="on"]) .glass-tabbar { background: var(--glass-sheet); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.14); } /* altindan icerik kayar */
+/* Duz aydinlikta alt menu siyah: secili sekme beyaz hap (simge + ad yan yana), digerleri yalnizca simge.
+   Ad gorunmese de ekran okuyucu icin yerinde durur. */
+:root[data-theme="light"]:not([data-glass="on"]) .glass-tabbar { padding: 7px !important; background: var(--strong-bg); border-color: transparent; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22); }
+:root[data-theme="light"]:not([data-glass="on"]) .glass-tabbar a { flex: 1 1 0; flex-direction: row; gap: 0; color: #ffffff; font-size: 14px; transition: flex-grow 0.3s var(--ease), background 0.25s, color 0.25s; }
+:root[data-theme="light"]:not([data-glass="on"]) .glass-tabbar a svg { width: 23px; height: 23px; }
+:root[data-theme="light"]:not([data-glass="on"]) .glass-tabbar a span { max-width: 0; opacity: 0; transition: max-width 0.3s var(--ease), opacity 0.2s; }
+:root[data-theme="light"]:not([data-glass="on"]) .glass-tabbar a.active { flex-grow: 1.8; gap: 7px; background: #ffffff; color: var(--strong-bg); }
+:root[data-theme="light"]:not([data-glass="on"]) .glass-tabbar a.active span { max-width: 80px; opacity: 1; }
+:root[data-theme="light"]:not([data-glass="on"]) .glass-tabbar a:focus-visible { outline: 2px solid #b3a8ff; outline-offset: -2px; }
+@media (prefers-reduced-motion: reduce) { .glass-tabbar a, .glass-tabbar a span { transition: none !important; } }
+:root[data-theme="light"]:not([data-glass="on"]) .glass-tabbar a .tab-dot { top: 6px; }
+:root[data-theme="light"]:not([data-glass="on"]) .glass-tabbar a.active .tab-dot { right: 12px; }
+/* Duz temada gunun halkasi: yesil cember; aydinlikta kart siyah */
+:root:not([data-glass="on"]) .blk-ring .pring-arc { stroke: #2fb574; }
+:root[data-theme="light"]:not([data-glass="on"]) .blk-ring { --text: #ffffff; --sub: rgba(255, 255, 255, 0.74); --track: rgba(255, 255, 255, 0.22); background: var(--strong-bg); border-color: transparent; color: var(--text); }
