@@ -260,3 +260,22 @@ test('aliskanliklar: duzenlerken baska bir aliskanligin adi verilemez', async ()
   await uc.update(user, id, { name: 'Kitap okuma' }); // kendi adini degistirmek serbest
   await assert.rejects(uc.update(user, id, { name: 'su' }), code('CONFLICT'));
 });
+
+test('aliskanlik sirasi: ekrandakiler tasinir, digerleri yerinde kalir; yeni eklenen sona gelir', async () => {
+  const { uc, user } = habitSetup();
+  const ids = [];
+  for (const name of ['A', 'B', 'C', 'D']) ids.push((await uc.create(user, { name, icon: 'book' })).id);
+  const names = async () => (await uc.list(user)).habits.map((h) => h.name).join('');
+  const [a, b, c, d] = ids;
+  await uc.reorder(user, { ids: [d, a] }); // ekranda yalnizca A ve D var: B ile C yerinde
+  assert.equal(await names(), 'DBCA');
+  await uc.reorder(user, { ids: [d, a] }); // tekrarlanan istek sirayi bozmaz
+  assert.equal(await names(), 'DBCA');
+  await uc.reorder(user, { ids: [a, b, c, d] });
+  assert.equal(await names(), 'ABCD');
+  await uc.create(user, { name: 'E', icon: 'book' });
+  assert.equal(await names(), 'ABCDE');
+  await uc.reorder('baskasi', { ids: [d, a] }); // baskasinin aliskanligina dokunamaz
+  assert.equal(await names(), 'ABCDE');
+  for (const bad of [undefined, [], ['x'], [a, a], 'abc']) await assert.rejects(uc.reorder(user, { ids: bad }), (e) => e.code === 'VALIDATION');
+});
