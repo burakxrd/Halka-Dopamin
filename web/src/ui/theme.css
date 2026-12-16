@@ -430,11 +430,8 @@ a:active, button:active:not(:disabled) { transform: scale(0.96); opacity: 0.85; 
 .split-bar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: var(--track); }
 .share-card { border-radius: 20px; padding: 22px; color: #fff; background: linear-gradient(135deg, #8b5cf6, #ff5f8f); display: flex; flex-direction: column; gap: 4px; }
 
-/* ---- Profil, bildirimler, moduller ---- */
+/* ---- Profil, bildirimler ---- */
 .profile-avatar { width: 88px; height: 88px; border-radius: 50%; background: linear-gradient(135deg, #8b5cf6, #ff5f8f); color: #fff; font-size: 38px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
-.mod-preview { background: var(--field); border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
-.mod-preview > div:not(.mod-tabs) { background: var(--card); border-radius: 8px; padding: 6px 10px; }
-.mod-tabs { display: flex; justify-content: space-around; background: var(--card); border-radius: 14px; padding: 6px; font-size: 12px; font-weight: 600; }
 .list-row[aria-pressed="true"] > .check { opacity: 1; }
 
 /* ---- Duraklama onizlemesi ---- */

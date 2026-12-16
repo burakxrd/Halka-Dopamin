@@ -126,15 +126,6 @@ export default function CalmPage() {
       )}
 
       {wordSheet && <WordStartSheet from="/sakinles" onClose={() => setWordSheet(false)} />}
-
-      {!tools.length && !on('modPrograms') && !on('modPause') && (
-        <div className="card empty">
-          <div className="sub">Bu ekrandaki bölümlerin hepsi kapalı.</div>
-          <Link to="/moduller" className="nav-btn" style={{ alignSelf: 'center' }}>
-            Bölümleri Aç
-          </Link>
-        </div>
-      )}
     </Screen>
   );
 }

@@ -48,7 +48,6 @@ const CelebrationPage = lazyPage(() => import('./features/moments/CelebrationPag
 const StreakBrokenPage = lazyPage(() => import('./features/moments/StreakBrokenPage.jsx'));
 const ProfilePage = lazyPage(() => import('./features/profile/ProfilePage.jsx'));
 const NotificationsPage = lazyPage(() => import('./features/profile/NotificationsPage.jsx'));
-const ModulesPage = lazyPage(() => import('./features/profile/ModulesPage.jsx'));
 const ProgramPage = lazyPage(() => import('./features/calm/ProgramPage.jsx'));
 const ScreenTimePage = lazyPage(() => import('./features/calm/ScreenTimePage.jsx'));
 const LegalPage = lazyPage(() => import('./features/legal/LegalPage.jsx'));
@@ -166,7 +165,6 @@ export default function App() {
           <Route path="/seri" element={<StreakBrokenPage />} />
           <Route path="/profil" element={<ProfilePage />} />
           <Route path="/bildirimler" element={<NotificationsPage />} />
-          <Route path="/moduller" element={<ModulesPage />} />
           <Route path="/program" element={<ProgramPage />} />
           <Route path="/ekran-suresi" element={<ScreenTimePage />} />
           <Route path="/duraklama" element={<PausePreviewPage />} />

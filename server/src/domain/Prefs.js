@@ -36,7 +36,8 @@ export const PREF_DEFAULTS = {
   notifHomework: true, // teslim etmedigin odev icin hatirlatma
   notifReminder: true, // kendi kurdugun hatirlaticilar
   notifCircle: true, // eski ortak ayar: yalnizca asagidaki CIRCLE_NOTIFS icin okunur
-  // Moduller (Profil > Uygulamani duzenle). Kapatilan modul her yerden kalkar, verisi silinmez.
+  // Moduller. Acip kapatan ekran kaldirildi: modGames disindakiler hep acik (bkz. withDefaults).
+  // Anahtarlar durur, yoksa eski surumu acik kalan uygulamanin kaydi hata verir.
   modCraving: true,
   modPause: true,
   modFocus: true,
@@ -124,10 +125,14 @@ const RULES = {
   hardHour: (v) => ['', 'morning', 'afternoon', 'evening', 'night'].includes(v),
 };
 
+const ALWAYS_ON = ['modCraving', 'modPause', 'modFocus', 'modFriends', 'modCategories', 'modEvening', 'modPrograms', 'modDetailed'];
+
 export const Prefs = {
   withDefaults: (data) => {
     const out = { ...PREF_DEFAULTS };
     for (const k of Object.keys(PREF_DEFAULTS)) if (k in (data ?? {})) out[k] = data[k];
+    // Ekrani kaldirilan moduller: onceden kapatmis kisi geri acamazdi, kayitli deger yok sayilir
+    for (const k of ALWAYS_ON) out[k] = true;
     // Cam anahtari gelmeden once palet secmis kisi cami kullaniyordu: kendisi kapatana kadar acik kalir
     if (!('glass' in (data ?? {})) && 'glowPalette' in (data ?? {})) out.glass = true;
     if (out.notifCircle === false) for (const k of CIRCLE_NOTIFS) if (!(k in data)) out[k] = false;
