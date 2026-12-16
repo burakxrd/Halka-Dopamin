@@ -4,9 +4,14 @@ const ACTIONS = {
   'set-password': 'hesabına şifre belirlemek',
   login: 'giriş yapmak',
   'totp-off': 'doğrulama uygulamasını kaldırmak',
+  'email-change': 'hesabının e-posta adresini değiştirmek',
+  'email-new': 'bu adresi Halka hesabına bağlamak',
 };
 // Giris kodunu sen istemediysen biri sifreni biliyor demektir
-const WARNINGS = { login: 'Giriş yapmaya çalışan sen değilsen biri şifreni biliyor: hemen şifreni değiştir.' };
+const WARNINGS = {
+  login: 'Giriş yapmaya çalışan sen değilsen biri şifreni biliyor: hemen şifreni değiştir.',
+  'email-new': 'Bu isteği sen yapmadıysan bu e-postayı yok say: kod girilmedikçe adresin hiçbir hesaba bağlanmaz.',
+};
 
 export const emailCodeEmail = (code, purpose) => {
   const action = ACTIONS[purpose] ?? 'işlemini onaylamak';

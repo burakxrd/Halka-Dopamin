@@ -44,6 +44,19 @@ export const makeUserRepository = (pool) => ({
     );
     return rows[0]?.token_version ?? 0;
   },
+  // E-posta degisikligi tek transaction'da: adres degisir, oturum surumu artar (diger cihazlar cikar) ve
+  // eski adrese gonderilmis kullanilmamis sifre sifirlama baglantilari kapanir. Yeni oturum surumunu dondurur.
+  // Adres baska hesaptaysa users.email unique kisiti 23505 hatasi verir; hicbir sey degismez.
+  async changeEmail(id, email) {
+    return inTransaction(pool, async (client) => {
+      const { rows } = await client.query(
+        'update users set email = $2, token_version = token_version + 1 where id = $1 returning token_version',
+        [id, email],
+      );
+      await client.query('update password_resets set used_at = now() where user_id = $1 and used_at is null', [id]);
+      return rows[0]?.token_version ?? 0;
+    });
+  },
   // Cikista: oturum surumu artar, eski anahtarlarin hepsi gecersiz olur (bkz. application/auth/logout.js)
   async endSessions(id) {
     await pool.query('update users set token_version = token_version + 1 where id = $1', [id]);

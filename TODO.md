@@ -32,7 +32,7 @@ Numaralar 2026-12-07 kod taramasından (4 ajan, sayfa sayfa). Küçük numara da
 - [ ] **Kaan:** Durum ve hata gösterimi (UI/UX taraması, 2026-12-15): hafta penceresi yüklenirken ve hata olunca boş liste gösteriyor; Kütüphane aramasında sonuç yoksa boş alan kalıyor ("Sonuç yok" + "Kendin oluştur"); Kütüphane ve alışkanlık formunda hata mesajı düğmeden uzakta; form "belirli günler"de gün seçilmeden kaydetmeye izin veriyor; miktar penceresi Kaydet'i nedenini söylemeden kapatıyor; odak testi yüklenirken boş ekran, hata olunca sessizce ana sayfaya dönüyor; Yapılanlar süzgecinde ilk arama hata verirse "Aranıyor…" sonsuza dek kalıyor.
 - [ ] **Yiğit:** 44 px'ten küçük dokunma alanları (görünüş aynı kalabilir, dokunma alanı büyüsün): `.step-btn`, `.add-btn`, `.shield`, `.checkbox`, `.today-date`, `.note-btn`, `.time-input`, `.cam`, tarih seçicideki ✕, "Bugün'e Dön", ekran süresi bekleme düğmeleri, programdaki "Geri Al" (UI/UX taraması, 2026-12-15).
 - [ ] **Yiğit:** Açık temada kontrast: `--sub2` küçük metinde ~3.8:1 (mini istatistik etiketleri, odak testi notları), programdaki kırmızı "Programa Ara Ver" ve "Ara Ver" düğmesi. Metinde `--sub` / `--red-text` kullan (UI/UX taraması, 2026-12-15).
-- [ ] **Kaan:** Küçükler (UI/UX taraması, 2026-12-15): alışkanlık detayının geri bağlantısı hep Alışkanlıklar'a gidiyor (Gelişim'den gelince oraya dönmeli); profildeki E-posta satırında ok var ama yalnızca "yakında" diyor; ödev teslim penceresi grubun kendi kelimesi yerine hep "Aynı görev için" yazıyor.
+- [ ] **Kaan:** Küçükler (UI/UX taraması, 2026-12-15): alışkanlık detayının geri bağlantısı hep Alışkanlıklar'a gidiyor (Gelişim'den gelince oraya dönmeli); ödev teslim penceresi grubun kendi kelimesi yerine hep "Aynı görev için" yazıyor.
 
 ## Backend (Muhammet, Caner)
 

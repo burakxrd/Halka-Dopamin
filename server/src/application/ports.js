@@ -10,6 +10,7 @@
  * @property {(data: {name: string, email: string, passwordHash?: string|null, appleSub?: string|null}) => Promise<User>} create
  * @property {(id: string, passwordHash: string) => Promise<number>} updatePassword  Oturum surumunu de artirir, yenisini dondurur.
  * @property {(id: string) => Promise<void>} endSessions  Oturum surumunu artirir: butun oturumlar kapanir (cikis).
+ * @property {(id: string, email: string) => Promise<number>} changeEmail  Tek transaction: adres degisir, oturum surumu artar, sifirlama baglantilari kapanir. Yeni surumu dondurur; adres doluysa 23505.
  *
  * @typedef {Object} CravingRepository
  * @property {(data: {userId: string, type: string, outcome: string, alternative: string|null, notifyCircle: boolean}) => Promise<void>} create
@@ -73,10 +74,11 @@
  * @typedef {Object} Mailer
  * @property {(to: string, link: string) => Promise<void>} sendPasswordReset
  * @property {(to: string, code: string, purpose: string) => Promise<void>} sendCode
+ * @property {(to: string, newEmail: string) => Promise<void>} sendEmailChanged  Eski adrese: hesabin e-postasi degisti
  *
  * @typedef {Object} EmailCodeRepository
- * @property {(data: {userId: string, purpose: string, codeHash: string, expiresAt: Date, cooldownMs: number, maxPerDay: number}) => Promise<boolean>} save  Bekleme suresi dolmadiysa ya da gunluk sinir dolduysa false.
- * @property {(data: {userId: string, purpose: string, codeHash: string, maxAttempts: number}) => Promise<boolean>} consume  Kod dogruysa siler ve true doner.
+ * @property {(data: {userId: string, purpose: string, codeHash: string, expiresAt: Date, cooldownMs: number, maxPerDay: number, newEmail?: string|null}) => Promise<boolean>} save  Bekleme suresi dolmadiysa ya da gunluk sinir dolduysa false.
+ * @property {(data: {userId: string, purpose: string, codeHash: string, maxAttempts: number}) => Promise<{newEmail: string|null}|null>} consume  Kod dogruysa siler ve { newEmail } doner, yanlista null.
  */
 
 export {};

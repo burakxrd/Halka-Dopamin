@@ -25,6 +25,11 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-16 Çarşamba
 
+**Burak — E-posta adresi değiştirilebiliyor**
+- Profil > E-posta artık çalışıyor: yeni adresi yazıp şifrenle (şifresi olmayan Apple hesabında eski adrese gelen kodla) onaylıyorsun, yeni adrese gelen kodu girince adres değişiyor.
+- Değişince diğer cihazlarda oturum kapanıyor, eski adrese gitmiş şifre sıfırlama bağlantıları geçersiz oluyor ve eski adrese "e-postan değişti" bilgisi gidiyor.
+- Yeni adres başka bir hesaptaysa kod gönderilmiyor ama ekran aynı cevabı veriyor; böylece bir adresin kayıtlı olup olmadığı buradan öğrenilemiyor.
+
 **Yiğit — Alışkanlıklar listesi yenilendi**
 - Bugün ekranındaki listede her alışkanlık artık kendi ince çerçevesinde. Simgeler, halka ve onay işareti tek renk.
 - Biten alışkanlığın üstü çizilmiyor; kartı soluklaşıyor ve işareti doluyor.

@@ -165,6 +165,14 @@ export const profileApi = {
       if (r?.token) tokenStore.set(r.token);
       return r;
     }),
+  // E-posta degisikligi: once kimlik (sifre ya da Apple hesabinda eski adrese gelen kod) + yeni adrese kod,
+  // sonra o kodla onay. Onayda diger oturumlar kapanir; sunucu bu cihaza yeni anahtar verir.
+  startEmailChange: ({ email, password, code }) => post('/profile/email', { email, password, code }),
+  confirmEmailChange: (code) =>
+    post('/profile/email/confirm', { code }).then((r) => {
+      if (r?.token) tokenStore.set(r.token);
+      return r;
+    }),
   exportData: () => request('/profile/export'),
   // Sifresi olmayan (yalnizca Apple) hesap: silme ya da ilk sifre icin e-postaya onay kodu
   sendCode: (purpose) => post('/profile/code', { purpose }),

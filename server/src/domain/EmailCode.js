@@ -1,9 +1,12 @@
 // E-postayla gelen tek kullanimlik onay kodu: sifresi olmayan (yalnizca Apple ile acilan) hesaplarda
 // geri alinamaz islemleri onaylar. Calinan bir oturum anahtari tek basina yetmez; e-postaya da erisim gerekir.
 // login: sifreyle giriste ikinci adim. totp-off: dogrulama uygulamasini kaldirma.
-export const EMAIL_CODE_PURPOSES = ['delete', 'set-password', 'login', 'totp-off'];
-// Profil ekranindan istenebilen amaclar (giris kodu yalnizca giris biletiyle gonderilir)
-export const PROFILE_CODE_PURPOSES = ['delete', 'set-password', 'totp-off'];
+// email-change: e-posta degistirirken sifresi olmayan hesabin kimligi (eski adrese gider).
+// email-new: yeni adresin sahibi oldugunu kanitlama (yeni adrese gider, yeni adres kodla ayni satirda durur).
+export const EMAIL_CODE_PURPOSES = ['delete', 'set-password', 'login', 'totp-off', 'email-change', 'email-new'];
+// Profil ekranindan istenebilen amaclar (giris kodu yalnizca giris biletiyle, yeni adres kodu yalnizca
+// e-posta degisikligi baslatilinca gonderilir)
+export const PROFILE_CODE_PURPOSES = ['delete', 'set-password', 'totp-off', 'email-change'];
 export const EMAIL_CODE_TTL_MS = 10 * 60 * 1000; // 10 dakika gecerli
 export const EMAIL_CODE_MAX_ATTEMPTS = 5; // bu kadar yanlis denemeden sonra kod yanar
 export const EMAIL_CODE_COOLDOWN_MS = 60 * 1000; // ayni amacla dakikada en fazla bir kod

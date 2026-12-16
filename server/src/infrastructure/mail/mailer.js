@@ -1,6 +1,7 @@
 import nodemailer from 'nodemailer';
 import { passwordResetEmail } from './passwordResetEmail.js';
 import { emailCodeEmail } from './emailCodeEmail.js';
+import { emailChangedEmail } from './emailChangedEmail.js';
 
 // SMTP ayarlanmamissa: gelistirmede baglanti ve kod konsola yazilir (kolaylik).
 // Uretimde yazilmaz: loglari okuyabilen herkes (barindirma paneli, log toplayici) sifre sifirlayabilir ya da
@@ -18,6 +19,9 @@ export const makeConsoleMailer = ({ production }) =>
           // Kullanici hic gelmeyecek bir kodu beklemesin: istek hata doner
           throw new Error('SMTP ayarli degil');
         },
+        async sendEmailChanged() {
+          console.warn('[mail] SMTP ayarli degil: e-posta degisikligi bilgisi gonderilmedi.');
+        },
       }
     : {
         async sendPasswordReset(to, link) {
@@ -25,6 +29,9 @@ export const makeConsoleMailer = ({ production }) =>
         },
         async sendCode(to, code, purpose) {
           console.log(`[mail] ${to} icin onay kodu (${purpose}): ${code}`);
+        },
+        async sendEmailChanged(to, newEmail) {
+          console.log(`[mail] ${to} adresine bilgi: hesabin e-postasi ${newEmail} oldu`);
         },
       };
 
@@ -49,6 +56,10 @@ export const makeMailer = (smtp, { production = process.env.NODE_ENV === 'produc
     },
     async sendCode(to, code, purpose) {
       const { subject, text, html } = emailCodeEmail(code, purpose);
+      await transport.sendMail({ from: smtp.from, to, subject, text, html });
+    },
+    async sendEmailChanged(to, newEmail) {
+      const { subject, text, html } = emailChangedEmail(newEmail);
       await transport.sendMail({ from: smtp.from, to, subject, text, html });
     },
   };
