@@ -191,6 +191,15 @@ test('Prefs: Bugun duzeni (todayLayout)', () => {
   rejects(() => Prefs.validatePatch({ todaySizes: Object.fromEntries(cok.map((id) => [id, 'small'])) }));
 });
 
+test('Prefs: cam efekti varsayilan kapali, eskiden palet secmis kiside acik', () => {
+  assert.equal(Prefs.withDefaults({}).glass, false);
+  assert.equal(Prefs.withDefaults(null).glass, false);
+  assert.equal(Prefs.withDefaults({ glowPalette: 'ocean' }).glass, true);
+  assert.equal(Prefs.withDefaults({ glowPalette: 'ocean', glass: false }).glass, false);
+  assert.deepEqual(Prefs.validatePatch({ glass: true }), { glass: true });
+  rejects(() => Prefs.validatePatch({ glass: 'on' }));
+});
+
 test('Prefs: arka plan paleti (glowPalette, glowCustom)', () => {
   assert.equal(PREF_DEFAULTS.glowPalette, 'aurora');
   assert.equal(PREF_DEFAULTS.glowCustom, null);

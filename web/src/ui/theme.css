@@ -1074,3 +1074,34 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .android .glow-bg { transform: translateZ(0); }
 /* Alt menu sabit durur, kaydirilmaz: cam kalir */
 .android .glass.glass-tabbar { background: var(--glass-fill); -webkit-backdrop-filter: blur(26px) saturate(1.6); backdrop-filter: blur(26px) saturate(1.6); }
+
+/* ---- Cam efekti kapali (varsayilan): duz beyaz / duz siyah ----
+   Anahtar Profil > Cam efekti; acikken <html data-glass="on"> (core/theme.js). Ayni tokenlar duz renge doner. */
+:root:not([data-glass="on"]) {
+  --bg: #ffffff;
+  --glass-solid: #f4f4f6;
+  --glass-base: rgba(118, 118, 128, 0.08);
+  --glass-shine: linear-gradient(transparent, transparent);
+  --glass-shine-sm: var(--glass-shine);
+  --glass-fill: var(--glass-solid);
+  --glass-fill-sm: var(--glass-solid);
+  --glass-border: rgba(0, 0, 0, 0.07);
+  --glass-hi: 0 0 0 0 transparent;
+  --glass-shadow: 0 0 0 0 transparent;
+  --glass-sheet: #ffffff;
+  --poke-fill: #ffffff;
+  --glow-2: #c4c4cc; /* iskelet parlamasi */
+}
+:root[data-theme="dark"]:not([data-glass="on"]) {
+  --bg: #000000;
+  --glass-solid: #161618;
+  --glass-base: rgba(255, 255, 255, 0.06);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-sheet: #1c1c1e;
+  --poke-fill: #1c1c1e;
+  --glow-2: #4a4a50;
+}
+:root:not([data-glass="on"]) * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+:root:not([data-glass="on"]) .glow-bg i { display: none; }
+:root:not([data-glass="on"]) .ghabit:not(.done) { background: none; border-color: color-mix(in srgb, var(--text) 14%, transparent); }
+:root:not([data-glass="on"]) .glass-tabbar { background: var(--glass-sheet); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.14); } /* altindan icerik kayar */

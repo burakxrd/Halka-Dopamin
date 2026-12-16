@@ -12,6 +12,8 @@ export const PREF_DEFAULTS = {
   todaySizes: null,
   // Gorulen kisa ipuclari (TIP_IDS): her ipucu hesap basina bir kez gosterilir
   tipsSeen: [],
+  // Cam efekti: kapaliyken duz beyaz / duz siyah tema; acikken arka plan isiklari ve palet secimi
+  glass: false,
   // Arka plan isiklarinin paleti: hazir palet adi ya da 'custom' (glowCustom kullanilir)
   glowPalette: 'aurora',
   // Ozel palet: dort isigin tonu (0-359), canlilik (15-100), parlaklik (0-100: temanin izin verdigi araliktaki konum)
@@ -126,6 +128,8 @@ export const Prefs = {
   withDefaults: (data) => {
     const out = { ...PREF_DEFAULTS };
     for (const k of Object.keys(PREF_DEFAULTS)) if (k in (data ?? {})) out[k] = data[k];
+    // Cam anahtari gelmeden once palet secmis kisi cami kullaniyordu: kendisi kapatana kadar acik kalir
+    if (!('glass' in (data ?? {})) && 'glowPalette' in (data ?? {})) out.glass = true;
     if (out.notifCircle === false) for (const k of CIRCLE_NOTIFS) if (!(k in data)) out[k] = false;
     return out;
   },

@@ -925,9 +925,11 @@ export default function TodayPage() {
                 <Sf name="plus" size={20} stroke={2.4} />
               </button>
             )}
-            <button className="glass-pill icon-pill palette-btn" aria-label="Arka plan paleti" aria-pressed={sheet === 'palette'} onClick={() => setSheet(sheet === 'palette' ? null : 'palette')}>
-              <Sf name="paintpalette" size={20} stroke={2} />
-            </button>
+            {p.glass && (
+              <button className="glass-pill icon-pill palette-btn" aria-label="Renk paleti" aria-pressed={sheet === 'palette'} onClick={() => setSheet(sheet === 'palette' ? null : 'palette')}>
+                <Sf name="paintpalette" size={20} stroke={2} />
+              </button>
+            )}
             <button
               className="grad-btn"
               onClick={() => {

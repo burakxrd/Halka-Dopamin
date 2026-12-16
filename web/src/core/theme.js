@@ -1,7 +1,9 @@
 // Tema tercihi: 'system' | 'light' | 'dark'. Sayfadaki asil tema <html data-theme="light|dark"> ile belirlenir.
 // Ilk boyamadan once ayni mantik index.html icindeki kucuk script ile de uygulanir (parlama olmasin diye).
 // Hic secim yapilmadiysa uygulama telefonun temasina uyar (sistem); kullanici Profil > Görünüm'den degistirir.
+// Cam efekti ayri bir anahtar: <html data-glass="on">. Yoksa duz beyaz / duz siyah tema (theme.css).
 const KEY = 'halka.theme';
+const GLASS_KEY = 'halka.glass'; // hesaptaki tercihin kopyasi, ilk boyama icin
 const media = window.matchMedia('(prefers-color-scheme: dark)');
 
 export const DEFAULT_THEME = 'system';
@@ -10,12 +12,21 @@ export const getThemePref = () => localStorage.getItem(KEY) || DEFAULT_THEME;
 function apply(pref) {
   const dark = pref === 'dark' || (pref === 'system' && media.matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#060a14' : '#eef3f8');
+  const glass = document.documentElement.dataset.glass === 'on';
+  const color = glass ? (dark ? '#060a14' : '#eef3f8') : dark ? '#000000' : '#ffffff';
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color);
 }
 
 export function setThemePref(pref) {
   localStorage.setItem(KEY, pref);
   apply(pref);
+}
+
+export function applyGlass(on) {
+  localStorage.setItem(GLASS_KEY, on ? '1' : '0');
+  if (on) document.documentElement.dataset.glass = 'on';
+  else delete document.documentElement.dataset.glass;
+  apply(getThemePref());
 }
 
 // "Sistem" seciliyken isletim sistemi temasi degisirse aninda uy

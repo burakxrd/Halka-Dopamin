@@ -77,7 +77,7 @@ export default function PaletteSheet({ onClose }) {
   };
 
   return (
-    <Sheet title="Arka plan paleti" action="Kapat" dim={false} onClose={done}>
+    <Sheet title="Renk paleti" action="Kapat" dim={false} onClose={done}>
       <div className="sub" style={{ marginTop: -8 }}>
         Cam kutuların arkasındaki ışıkları seç.
       </div>
