@@ -998,3 +998,11 @@ test('odev takibi: herkes teslim ettiyse hatirlatma bildirimsiz biter', async ()
   await flush();
   assert.equal(sent.length, 0);
 });
+
+test('yapilacak metni siniri: domain, yapilacak tablosu ve biten isin alintisi ayni', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const sql = await readFile(new URL('../src/infrastructure/db/schema.sql', import.meta.url), 'utf8');
+  const limit = (re) => Number(sql.match(re)?.[1]);
+  assert.equal(limit(/constraint circle_activity_todos_text_check check \(char_length\(text\) between 2 and (\d+)\)/), TODO_MAX);
+  assert.equal(limit(/constraint circle_activity_reports_todo_text_check check \(char_length\(todo_text\) <= (\d+)\)/), TODO_MAX);
+});

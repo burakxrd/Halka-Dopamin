@@ -521,7 +521,11 @@ create index if not exists user_packages_code_idx on public.user_packages(code_i
 alter table public.user_packages enable row level security;
 
 -- Yapilacaklardan bitirilen isin metni: paylasimda alinti olarak gorunur (eski ve serbest paylasimlarda bos)
-alter table public.circle_activity_reports add column if not exists todo_text text check (char_length(todo_text) <= 120); -- TODO_MAX
+alter table public.circle_activity_reports add column if not exists todo_text text;
+-- Biten isin metni yapilacaktan kopyalanir: siniri onunkiyle ayni olmali (TODO_MAX), yoksa uzun is bitirilemez.
+-- Kisit gevser (120 -> 300); mevcut satirlarin hepsi en fazla 120 oldugu icin yeni kisit gecer.
+alter table public.circle_activity_reports drop constraint if exists circle_activity_reports_todo_text_check;
+alter table public.circle_activity_reports add constraint circle_activity_reports_todo_text_check check (char_length(todo_text) <= 300);
 
 -- Iki adimli giris (2FA). Sifreyle giriste e-posta kodu (amac 'login') her zaman sorulur;
 -- dogrulama uygulamasi (TOTP) isteyene ek yoldur. Anahtarlar sunucu anahtariyla sifreli saklanir (secretBox).

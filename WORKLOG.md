@@ -25,6 +25,9 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-16 Çarşamba
 
+**Yiğit — Uzun yapılacaklar bitirilebiliyor**
+- Ortak projede 120 harften uzun bir işi "Yaptım" ile yapılanlara geçirirken "Bir şeyler ters gitti" hatası çıkıyordu; düzeldi.
+
 **Yiğit — Hata düzeltmeleri**
 - Basılı tutunca açılan pencereler (mesajlı dürtme, alışkanlık seçenekleri) parmağı kaldırınca kapanmıyor. Telefon o an takılsa bile basılı tutmak düz dürtme ya da işaretleme sayılmıyor.
 - Odak: seans sürerken süreyi değiştirince geçen dakikalar silinmiyor. "Seansı Bitir" önce soruyor; bir dakikadan kısa seans kaydedilmiyor.
