@@ -25,6 +25,11 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-16 Çarşamba
 
+**Yiğit — Odak seansları Gelişim'de**
+- Gelişim'e "Odak seansları" bölümü geldi: hafta, ay ve yıl için toplam süre, seans sayısı, gün gün çubuklar ve önceki dönemin süresi. Daha önce odak süresi yalnızca ay görünümünde tek bir sayıydı.
+- Excel dosyasına da odak süreleri eklendi.
+- Gelişim'de dağılan "Canının çektiği zamanlar" tablosu ve ay görünümünde hizasız duran çubuklar düzeldi.
+
 **Yiğit — Uzun yapılacaklar bitirilebiliyor**
 - Ortak projede 120 harften uzun bir işi "Yaptım" ile yapılanlara geçirirken "Bir şeyler ters gitti" hatası çıkıyordu; düzeldi.
 

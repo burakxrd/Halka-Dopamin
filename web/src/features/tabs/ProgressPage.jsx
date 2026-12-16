@@ -34,6 +34,59 @@ function Spark({ values, color }) {
   );
 }
 
+// Dakika: 45 dk · 2 sa 15 dk
+const duration = (m) => (m < 60 ? `${m} dk` : `${Math.floor(m / 60)} sa${m % 60 ? ` ${m % 60} dk` : ''}`);
+const PREV = { week: 'Geçen hafta', month: 'Geçen ay', year: 'Geçen yıl' };
+
+// Odak seanslari: donemdeki toplam sure; cubuga dokununca o gunun (yilda ayin) suresi
+function FocusSessions({ period, data }) {
+  const lastIdx = data.bars.reduce((acc, b, i) => (b.future ? acc : i), 0);
+  const [sel, setSel] = useState(lastIdx);
+  const max = Math.max(1, ...data.bars.map((b) => b.minutes));
+  if (!data.sessions) {
+    return (
+      <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+        <span className="sub" style={{ fontSize: 15, lineHeight: 1.4 }}>
+          {period === 'week' ? 'Bu hafta' : period === 'month' ? 'Bu ay' : 'Bu yıl'} henüz odak seansı yapmadın.
+          {data.previous > 0 && ` ${PREV[period]} ${duration(data.previous)} odaklandın.`}
+        </span>
+        <Link to="/sakinles/odak" className="link" style={{ fontSize: 15, minHeight: 36, display: 'flex', alignItems: 'center' }}>
+          Odak seansı başlat
+        </Link>
+      </div>
+    );
+  }
+  const cur = data.bars[sel] ?? data.bars[lastIdx];
+  return (
+    <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
+        <span style={{ fontSize: 34, fontWeight: 700, letterSpacing: -1, lineHeight: 1 }}>{duration(data.minutes)}</span>
+        <span className="sub">{data.sessions} seansta</span>
+      </div>
+      <div className="small">
+        {PREV[period]}: {data.previous ? duration(data.previous) : 'seans yok'}
+      </div>
+      <div className="bars" style={{ gap: period === 'month' ? 3 : 8 }}>
+        {data.bars.map((b, i) => (
+          <button key={i} className="bar" disabled={b.future} aria-label={`${b.name}: ${duration(b.minutes)}`} onClick={() => setSel(i)}>
+            <span
+              style={{
+                height: Math.max(4, Math.round((b.minutes / max) * 88)),
+                background: b.future ? 'transparent' : i === sel ? 'linear-gradient(180deg, #20b8a0, #5ac8fa)' : b.minutes ? 'color-mix(in srgb, #20b8a0 45%, var(--track))' : 'var(--track)',
+              }}
+            />
+            <em style={{ color: i === sel ? 'var(--text)' : 'var(--sub)', fontWeight: i === sel ? 700 : 500 }}>{b.label}</em>
+          </button>
+        ))}
+      </div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 15 }}>
+        <span className="sub">{cur.name}</span>
+        <b>{cur.minutes ? duration(cur.minutes) : 'seans yok'}</b>
+      </div>
+    </div>
+  );
+}
+
 // Haftalik odak testi (pazar gunleri). Hafta: o haftanin tek sonucu. Ay / Yil: donemdeki testlerin cizgisi.
 const shortDate = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 const FOCUS_TEXT = {
@@ -187,6 +240,7 @@ function InfoSheet({ onClose }) {
   const rows = [
     ['Ortalama tamamlama', 'Yapman gereken alışkanlıkların ne kadarını yaptığını gösterir. Bir alışkanlığın kolay halini yaparsan yarım sayılır.'],
     ['Seri', 'Üst üste kaç gün en az bir alışkanlık yaptığını gösterir. Dün işaretlemeyi unuttuysan ayda bir kez sonradan işaretleyebilirsin.'],
+    ['Odak seansları', 'Odak ekranında bitirdiğin seansların toplam süresidir. Bir dakikadan kısa seanslar kaydedilmez.'],
     ['Odak puanı', 'Pazar günleri yapılan 3 dakikalık tepki testinden (PVT-B) gelir. 355 ms ve üstü tepkiler ile erken dokunmalar puanı düşürür. Kendi haftalık değişimini görmen içindir, tanı aracı değildir.'],
     ['Canının çektiği zamanlar', '“Canım Çekiyor” düğmesini hangi gün ve saatte kullandığını ve kaç kez vazgeçtiğini gösterir.'],
   ];
@@ -248,7 +302,7 @@ function ExportSheet({ busy, onExport, onClose }) {
     <Sheet title="Excel'e aktar" onClose={onClose}>
       <div style={{ fontSize: 16, lineHeight: 1.45 }}>Haftalık, aylık ve yıllık istatistiklerin grafikli bir Excel dosyası olarak cihazına iner.</div>
       <div className="sub" style={{ fontSize: 15, lineHeight: 1.45 }}>
-        Dosyada her dönem için ayrı bir sayfa var: tamamlama oranların, alışkanlıkların, odak testi puanların, canının çektiği zamanlar ve sözlerin.
+        Dosyada her dönem için ayrı bir sayfa var: tamamlama oranların, alışkanlıkların, odak seansların, odak testi puanların, canının çektiği zamanlar ve sözlerin.
       </div>
       <div className="small" style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
         <Sf name="square.and.arrow.up" size={15} stroke={2} style={{ flexShrink: 0, marginTop: 1 }} />
@@ -301,6 +355,7 @@ export default function ProgressPage() {
   const [sheet, setSheet] = useState(null);
   const [dismissed, setDismissed] = useState(() => localStorage.getItem(DISMISSED));
   const [toast, toastView] = useToast();
+  const focusOn = useModule('modFocus');
   const detailed = useModule('modDetailed'); // kapaliysa yalnizca ana kart gorunur
 
   const [exporting, setExporting] = useState(false);
@@ -440,6 +495,13 @@ export default function ProgressPage() {
           </div>
         )}
       </div>
+
+      {detailed && focusOn && data?.focusSessions && (
+        <>
+          <h2 className="h2">Odak seansları</h2>
+          <FocusSessions key={period} period={period} data={data.focusSessions} />
+        </>
+      )}
 
       {detailed && data && (
         <>

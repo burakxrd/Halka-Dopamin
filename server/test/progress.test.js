@@ -25,7 +25,7 @@ test('gelisim: donemdeki sozler gun, metin ve tutuldu bilgisiyle listelenir', as
   await habits.upsertDayNote('u', addDays(t, -3), { intention: 'Erken kalk', intentionDone: true });
   await habits.upsertDayNote('u', addDays(t, -2), { intention: 'Telefonsuz aksam', intentionDone: false });
   await habits.upsertDayNote('u', addDays(t, -1), { intention: 'Bugun yuru', intentionDone: false }); // bugun bitmedi, sayilmaz
-  const progress = makeProgressUseCases({ habits, cravings: { listSince: async () => [] }, focus: { minutesSince: async () => 0 }, timezone: TZ });
+  const progress = makeProgressUseCases({ habits, cravings: { listSince: async () => [] }, focus: { minutesByDay: async () => [] }, timezone: TZ });
   const r = await progress.progress('u', 'month');
   const start = `${t.slice(0, 7)}-01`;
   const expected = [
@@ -48,7 +48,7 @@ test('gelisim: haftalik odak testi pazardan bir sonraki pazara kadar gorunur', a
     const progress = makeProgressUseCases({
       habits: makeHabits(),
       cravings: { listSince: async () => [] },
-      focus: { minutesSince: async () => 0 },
+      focus: { minutesByDay: async () => [] },
       focusTests: { recent: async () => tests, getBaseline: async () => null },
       timezone: TZ,
     });
@@ -61,4 +61,26 @@ test('gelisim: haftalik odak testi pazardan bir sonraki pazara kadar gorunur', a
   await run('2026-12-07T12:00:00Z', '2026-12-06', '2026-11-29'); // pazartesi: dunku test hala gorunur
   await run('2026-12-12T12:00:00Z', '2026-12-06', '2026-11-29'); // cumartesi
   await run('2026-12-13T12:00:00Z', null, '2026-12-06'); // yeni pazar: test henuz yapilmadi
+});
+
+test('gelisim: odak seanslari hafta, ay ve yilda gorunur; onceki donem ayri sayilir', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: new Date('2026-12-16T12:00:00Z') }); // carsamba
+  const rows = [
+    { day: '2026-12-14', minutes: 25, sessions: 1 },
+    { day: '2026-12-16', minutes: 65, sessions: 2 },
+    { day: '2026-12-10', minutes: 50, sessions: 1 }, // gecen hafta, bu ay
+    { day: '2026-11-20', minutes: 15, sessions: 1 }, // gecen ay, bu yil
+    { day: '2025-12-31', minutes: 30, sessions: 1 }, // gecen yil
+  ];
+  const focus = { minutesByDay: async (_u, from, to) => rows.filter((r) => r.day >= from && r.day <= to) };
+  const uc = makeProgressUseCases({ habits: makeHabits(), cravings: { listSince: async () => [] }, focus, timezone: TZ });
+  const w = (await uc.progress('u', 'week')).focusSessions;
+  assert.deepEqual([w.minutes, w.sessions, w.previous], [90, 3, 50]);
+  assert.deepEqual(w.bars.map((b) => b.minutes), [25, 0, 65, 0, 0, 0, 0]);
+  assert.equal(w.bars[3].future, true);
+  const m = await uc.progress('u', 'month');
+  assert.deepEqual([m.focusSessions.minutes, m.focusSessions.previous, m.mirror.focusMinutes], [140, 15, 140]);
+  const y = (await uc.progress('u', 'year')).focusSessions;
+  assert.deepEqual([y.minutes, y.previous, y.bars[10].minutes, y.bars[11].minutes], [155, 30, 15, 140]);
+  t.mock.timers.reset();
 });

@@ -41,13 +41,16 @@ export const makeFocusRepository = (pool, { timezone }) => ({
     return rows;
   },
 
-  async minutesSince(userId, fromDay) {
+  // Gun gun odak dakikasi ve seans sayisi (from ve to dahil; Gelisim icin en fazla iki yil)
+  async minutesByDay(userId, from, to) {
     const { rows } = await pool.query(
-      `select coalesce(sum(actual_minutes), 0)::int as m from focus_sessions
-        where user_id = $1 and (started_at at time zone $3)::date >= $2`,
-      [userId, fromDay, timezone],
+      `select to_char((started_at at time zone $4)::date, 'YYYY-MM-DD') as day, sum(actual_minutes)::int as minutes, count(*)::int as sessions
+         from focus_sessions
+        where user_id = $1 and started_at >= ($2::date)::timestamp at time zone $4 and started_at < ($3::date + 1)::timestamp at time zone $4
+        group by 1 order by 1`,
+      [userId, from, to, timezone],
     );
-    return rows[0].m;
+    return rows;
   },
 
   // Gun ve hafta kullanicinin saat dilimine gore; en verimli saat son 30 gunden
