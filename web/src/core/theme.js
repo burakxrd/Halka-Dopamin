@@ -1,7 +1,7 @@
 // Tema tercihi: 'system' | 'light' | 'dark'. Sayfadaki asil tema <html data-theme="light|dark"> ile belirlenir.
 // Ilk boyamadan once ayni mantik index.html icindeki kucuk script ile de uygulanir (parlama olmasin diye).
 // Hic secim yapilmadiysa uygulama telefonun temasina uyar (sistem); kullanici Profil > Görünüm'den degistirir.
-// Cam efekti ayri bir anahtar: <html data-glass="on">. Yoksa duz beyaz / duz siyah tema (theme.css).
+// Cam efekti ayri bir anahtar: <html data-glass="on">. Yoksa duz tema: acik gri zeminde beyaz kutular / siyah (theme.css).
 const KEY = 'halka.theme';
 const GLASS_KEY = 'halka.glass'; // hesaptaki tercihin kopyasi, ilk boyama icin
 const media = window.matchMedia('(prefers-color-scheme: dark)');
@@ -13,7 +13,7 @@ function apply(pref) {
   const dark = pref === 'dark' || (pref === 'system' && media.matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   const glass = document.documentElement.dataset.glass === 'on';
-  const color = glass ? (dark ? '#060a14' : '#eef3f8') : dark ? '#000000' : '#ffffff';
+  const color = glass ? (dark ? '#060a14' : '#eef3f8') : dark ? '#000000' : '#f0f0f4';
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color);
 }
 

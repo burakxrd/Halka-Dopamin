@@ -34,7 +34,7 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 - Yeni paylaşımda işin kendisi ve kimin yaptığı görünüyor; "yapıldı" gibi kısa notlar alıntılanmıyor. Asıl paylaşım yerinde kalıyor; sonradan silinse de alıntısı duruyor.
 
 **Yiğit — Cam efekti isteğe bağlı**
-- Profil'e "Cam efekti" anahtarı geldi. Kapalıyken uygulama düz beyaz ya da düz siyah; açınca renkli cam görünüm ve altında "Renk paleti" satırı geliyor.
+- Profil'e "Cam efekti" anahtarı geldi. Kapalıyken uygulama düz: aydınlıkta açık gri zemin üstünde beyaz kutular, koyuda siyah; açınca renkli cam görünüm ve altında "Renk paleti" satırı geliyor.
 - Varsayılan kapalı. Daha önce palet seçmiş olanlarda cam açık kalıyor. Tercih hesapta saklanıyor, her cihazda aynı.
 
 **Yiğit — Proje son günü: sayaç ve bildirim**
