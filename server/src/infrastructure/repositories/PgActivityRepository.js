@@ -135,23 +135,25 @@ export const makeActivityRepository = (pool) => ({
   // Son paylasimlar (varsayilan 50). users verilirse yalnizca o kisilerin paylasimlari (sinifta ogrenci gorunumu).
   // Suzgecler: q (not ya da bitirilen isin metninde, buyuk/kucuk harf duyarsiz), from/to (gun), before (sayfa).
   // (activity_id, created_at desc) index'i kullanilir; proje basina satir sayisi sinirli oldugu icin ilike yeterli.
-  async reports(activityId, { users = null, q = null, from = null, to = null, before = null, limit = 50 } = {}) {
+  async reports(activityId, { users = null, q = null, topic = null, from = null, to = null, before = null, limit = 50 } = {}) {
     const like = q ? `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%` : null;
     const { rows } = await pool.query(
-      `select r.id, r.user_id, u.name, to_char(r.day, 'YYYY-MM-DD') as day, r.note, r.created_at, r.edited_at, r.photo is not null as has_photo, r.todo_id, r.todo_text, r.quoted_user_id, qu.name as quoted_name
+      `select r.id, r.user_id, u.name, to_char(r.day, 'YYYY-MM-DD') as day, r.note, r.created_at, r.edited_at, r.photo is not null as has_photo, r.todo_id, r.todo_text, r.topic, r.quoted_user_id, qu.name as quoted_name
          from circle_activity_reports r join users u on u.id = r.user_id left join users qu on qu.id = r.quoted_user_id
         where r.activity_id = $1 and ($2::uuid[] is null or r.user_id = any($2::uuid[]))
           and ($4::text is null or r.note ilike $4 or r.todo_text ilike $4)
           and ($5::date is null or r.day >= $5::date) and ($6::date is null or r.day <= $6::date)
           and ($7::timestamptz is null or r.created_at < $7::timestamptz)
+          and ($8::text is null or r.topic = $8)
         order by r.created_at desc limit $3`,
-      [activityId, users, Math.min(Number(limit) || 50, 200), like, from, to, before],
+      [activityId, users, Math.min(Number(limit) || 50, 200), like, from, to, before, topic],
     );
     return rows.map((r) => ({
       id: r.id,
       userId: r.user_id,
       todoId: r.todo_id,
       todoText: r.todo_text,
+      topic: r.topic,
       quotedUserId: r.quoted_user_id,
       quotedName: r.quoted_name,
       name: r.name,
@@ -170,17 +172,19 @@ export const makeActivityRepository = (pool) => ({
     try {
       await client.query('begin');
       let todoText = quoted?.text ?? null;
+      let topic = quoted?.topic ?? null;
       if (todoId) {
-        const { rows: [t] } = await client.query('delete from circle_activity_todos where id = $1 and activity_id = $2 returning text', [todoId, activityId]);
+        const { rows: [t] } = await client.query('delete from circle_activity_todos where id = $1 and activity_id = $2 returning text, topic', [todoId, activityId]);
         if (!t) {
           await client.query('rollback');
           return null;
         }
         todoText = t.text;
+        topic = t.topic;
       }
       const { rows } = await client.query(
-        'insert into circle_activity_reports (activity_id, user_id, day, note, photo, from_todo, todo_text, quoted_user_id) values ($1, $2, $3, $4, $5, $6, $7, $8) returning id',
-        [activityId, userId, day, note, photo, Boolean(todoId), todoText, quoted?.userId ?? null],
+        'insert into circle_activity_reports (activity_id, user_id, day, note, photo, from_todo, todo_text, quoted_user_id, topic) values ($1, $2, $3, $4, $5, $6, $7, $8, $9) returning id',
+        [activityId, userId, day, note, photo, Boolean(todoId), todoText, quoted?.userId ?? null, topic],
       );
       await client.query('commit');
       return { id: rows[0].id, todoText };
@@ -240,11 +244,11 @@ export const makeActivityRepository = (pool) => ({
   // Acik yapilacaklar, eklenme sirasiyla (sayisi TODO_MAX_OPEN ile sinirli)
   async todos(activityId) {
     const { rows } = await pool.query(
-      `select id, user_id, text, assignee_id, to_char(due_on, 'YYYY-MM-DD') as due_on
+      `select id, user_id, text, topic, assignee_id, to_char(due_on, 'YYYY-MM-DD') as due_on
          from circle_activity_todos where activity_id = $1 order by created_at, id limit 100`,
       [activityId],
     );
-    return rows.map((r) => ({ id: r.id, userId: r.user_id, text: r.text, assigneeId: r.assignee_id, dueOn: r.due_on }));
+    return rows.map((r) => ({ id: r.id, userId: r.user_id, text: r.text, topic: r.topic, assigneeId: r.assignee_id, dueOn: r.due_on }));
   },
   // Kisiye verilmis (ya da ustlendigi) acik isler: hala uyesi oldugu arkadas gruplarinin suren projelerinden.
   // Son gunu yakin olan proje once. En fazla 5 grup x 3 proje x 30 madde; yine de sinirli okunur.
@@ -262,13 +266,13 @@ export const makeActivityRepository = (pool) => ({
   },
   // Projedeki acik madde sayisi maxOpen'in altindaysa ekler (proje basina kilit altinda); doluysa null.
   // dueOn: odevin teslim gunu (yalnizca sinifta)
-  async addTodo(activityId, userId, text, maxOpen, dueOn = null) {
+  async addTodo(activityId, userId, text, maxOpen, dueOn = null, topic = null) {
     return withLock(pool, `todo|${activityId}`, async (client) => {
       const { rows: [{ n }] } = await client.query('select count(*)::int as n from circle_activity_todos where activity_id = $1', [activityId]);
       if (n >= maxOpen) return null;
       const { rows } = await client.query(
-        'insert into circle_activity_todos (activity_id, user_id, text, due_on) values ($1, $2, $3, $4) returning id',
-        [activityId, userId, text, dueOn],
+        'insert into circle_activity_todos (activity_id, user_id, text, due_on, topic) values ($1, $2, $3, $4, $5) returning id',
+        [activityId, userId, text, dueOn, topic],
       );
       return rows[0].id;
     });
@@ -291,8 +295,12 @@ export const makeActivityRepository = (pool) => ({
     return rowCount > 0;
   },
   // Madde bu arada yapildi ya da silindiyse false
-  async updateTodoText(id, text) {
-    const { rowCount } = await pool.query('update circle_activity_todos set text = $2 where id = $1', [id, text]);
+  // topic undefined ise baslik degismez, null ise kaldirilir
+  async updateTodoText(id, text, topic) {
+    const { rowCount } = await pool.query(
+      'update circle_activity_todos set text = $2, topic = case when $3 then $4 else topic end where id = $1',
+      [id, text, topic !== undefined, topic ?? null],
+    );
     return rowCount > 0;
   },
   async removeTodo(id) {
@@ -305,14 +313,26 @@ export const makeActivityRepository = (pool) => ({
   },
   async getReport(id) {
     if (!okId(id)) return null;
-    const { rows } = await pool.query('select id, activity_id, user_id, note, todo_text, quoted_user_id from circle_activity_reports where id = $1', [id]);
+    const { rows } = await pool.query('select id, activity_id, user_id, note, todo_text, topic, quoted_user_id from circle_activity_reports where id = $1', [id]);
     const r = rows[0];
-    return r ? { id: r.id, activityId: r.activity_id, userId: r.user_id, note: r.note, todoText: r.todo_text, quotedUserId: r.quoted_user_id } : null;
+    return r ? { id: r.id, activityId: r.activity_id, userId: r.user_id, note: r.note, todoText: r.todo_text, topic: r.topic, quotedUserId: r.quoted_user_id } : null;
   },
   // patch: { note } ya da { note, photo }; photo alani yoksa fotografa dokunulmaz
   async updateReport(id, { note, photo }) {
     if (photo === undefined) await pool.query('update circle_activity_reports set note = $2, edited_at = now() where id = $1', [id, note]);
     else await pool.query('update circle_activity_reports set note = $2, photo = $3, edited_at = now() where id = $1', [id, note, photo]);
+  },
+  // Projede kullanilan basliklar, son kullanilan once
+  async topics(activityId) {
+    const { rows } = await pool.query(
+      `select topic from circle_activity_reports where activity_id = $1 and topic is not null
+        group by topic order by max(created_at) desc limit 50`,
+      [activityId],
+    );
+    return rows.map((r) => r.topic);
+  },
+  async setReportTopic(id, topic) {
+    await pool.query('update circle_activity_reports set topic = $2 where id = $1', [id, topic]);
   },
   async removeReport(id) {
     await pool.query('delete from circle_activity_reports where id = $1', [id]);

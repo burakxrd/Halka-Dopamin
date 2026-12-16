@@ -80,6 +80,7 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
       me: r.userId === userId,
       day: r.day,
       quote: r.todoText ?? null, // yapilacaklardan bitirilen isin ya da alintilanan paylasimin metni
+      topic: r.topic ?? null,
       // Yapilanlardan alintiysa sahibi; bitirilen iste bos
       quotedBy: r.quotedUserId ? { name: names.get(r.quotedUserId) ?? firstName(r.quotedName), me: r.quotedUserId === userId } : null,
       note: r.note,
@@ -247,13 +248,15 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
       // Gizli grupta (shareReports kapali) uye yalnizca kendi ve yoneticilerin paylasimlarini gorur
       const student = isStudent(s);
       const hidden = student && !group?.shareReports;
-      const [stats, roles, reports, todos, subs] = await Promise.all([
+      const [stats, roles, reports, todos, subs, topics] = await Promise.all([
+
         activities.stats([a.id]),
         activities.roles(a.id),
         // Sinifta 40 kisinin teslimi 50'lik pencereye sigmaz; ogretmen daha fazlasini gorur
         activities.reports(a.id, hidden ? { users: [userId, ...teacherIds] } : s.isClass ? { limit: 200 } : undefined),
         activities.todos(a.id),
         s.isClass ? activities.submissions(a.id) : [],
+        s.isClass ? [] : activities.topics(a.id), // suzgec ve baslik secimi icin (sinifta baslik yok)
       ]);
       const reminded = isTeacher(s) ? await activities.remindedOn(a.id, today()) : [];
       // Teslim gunu gectikten sonra yapilan teslim gec sayilir (gun, sunucunun "bugun"uyle yazilir)
@@ -263,6 +266,7 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
       const visible = hidden ? members.filter((p) => p.role === 'teacher' || p.userId === userId) : members;
       return {
         ...summarize(s, a, stats, members, userId),
+        topics,
         isClass: s.isClass,
         filesEnabled: Boolean(storage?.enabled), // dosya eklenebilir mi (depolama ayarli mi)
         ...(!s.isClass && { circleId: a.circleId }),
@@ -292,6 +296,7 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
         todos: todos.map((t) => ({
           id: t.id,
           text: t.text,
+          topic: t.topic ?? null,
           name: names.get(t.userId) ?? null,
           me: t.userId === userId,
           canRemove: s.isClass ? manages : true, // arkadas grubunda herkes siler
@@ -326,7 +331,7 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
       if (f.user && !members.some((p) => p.userId === f.user)) return { reports: [], more: false };
       if (f.user) users = users ? users.filter((u) => u === f.user) : [f.user];
       if (users && !users.length) return { reports: [], more: false };
-      const rows = await activities.reports(a.id, { users, q: f.q, from: f.from, to: f.to, before: f.before, limit: f.limit + 1 });
+      const rows = await activities.reports(a.id, { users, q: f.q, topic: f.topic, from: f.from, to: f.to, before: f.before, limit: f.limit + 1 });
       const names = new Map(members.map((p) => [p.userId, firstName(p.name)]));
       return { reports: await reportViews(s, userId, rows.slice(0, f.limit), names), more: rows.length > f.limit };
     },
@@ -403,7 +408,8 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
       requireActive(a);
       const text = Activity.validateTodo(input);
       const dueOn = s.isClass ? Classroom.validateDue(input.dueOn, today()) : null;
-      const tid = await activities.addTodo(a.id, userId, text, TODO_MAX_OPEN, dueOn); // sayim kilit altinda
+      const topic = s.isClass ? null : Activity.validateTopic(input);
+      const tid = await activities.addTodo(a.id, userId, text, TODO_MAX_OPEN, dueOn, topic); // sayim kilit altinda
       if (!tid) throw TooManyRequestsError(`Yapılacaklar listesinde en fazla ${TODO_MAX_OPEN} madde olabilir. Önce birini yap ya da sil.`);
       return { id: tid };
     },
@@ -425,12 +431,14 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
       await requireOpen(s);
       requireActive(a);
       const text = Activity.validateTodo(input);
+      // Baslik gonderilmediyse oldugu gibi kalir (eski surumdeki istemci)
+      const topic = s.isClass || input.topic === undefined ? undefined : Activity.validateTopic(input);
       const t = await activities.getTodo(todoId);
       if (!t || t.activityId !== a.id) throw NotFoundError('Bu madde listede yok.');
       if (!s.isClass && t.userId !== userId && !canManage(s, a, userId, await circles.members(s.circleId))) {
         throw ForbiddenError('Bunu yalnızca ekleyen ya da projeyi açan kişi düzenleyebilir.');
       }
-      if (!(await activities.updateTodoText(t.id, text))) throw NotFoundError('Bu madde listede yok.');
+      if (!(await activities.updateTodoText(t.id, text, topic))) throw NotFoundError('Bu madde listede yok.');
     },
 
     // Yaptigini paylasir. todoId verilirse o madde ayni islemde yapilacaklardan cikar, metni paylasimda alinti olarak kalir.
@@ -453,7 +461,7 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
         // Alintinin alintisinda da ilk is ve sahibi kalir. Serbest paylasimda notun kendisi.
         const text = q.todoText ?? q.note;
         if (!text) throw ValidationError('Bu paylaşımda alıntılanacak yazı yok.');
-        quoted = { text, userId: q.quotedUserId ?? q.userId };
+        quoted = { text, userId: q.quotedUserId ?? q.userId, topic: q.topic ?? null };
       }
       let saved;
       if (s.isClass && todoId) {
@@ -550,6 +558,19 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
     },
 
     // Yalnizca kendi paylasimini silebilir
+    // Sonradan baslik verme (bos: kaldirir): paylasimin sahibi ya da projeyi yoneten. Yalnizca arkadas grubunda.
+    async setReportTopic(userId, id, reportId, input = {}) {
+      const { s, a } = await load(userId, id);
+      if (s.isClass) throw ForbiddenError('Başlık yalnızca arkadaş grubu projelerinde kullanılır.');
+      const topic = Activity.validateTopic(input);
+      const r = await activities.getReport(reportId);
+      if (!r || r.activityId !== a.id) throw NotFoundError('Paylaşım bulunamadı.');
+      if (r.userId !== userId && !canManage(s, a, userId, await circles.members(s.circleId))) {
+        throw ForbiddenError('Bunu yalnızca paylaşan ya da projeyi açan kişi yapabilir.');
+      }
+      await activities.setReportTopic(r.id, topic);
+    },
+
     async removeReport(userId, id, reportId) {
       const { a } = await load(userId, id);
       const r = await activities.getReport(reportId);

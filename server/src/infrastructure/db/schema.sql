@@ -530,6 +530,10 @@ alter table public.circle_activity_reports add constraint circle_activity_report
 alter table public.circle_activity_reports add column if not exists quoted_user_id uuid references public.users(id) on delete set null;
 create index if not exists circle_activity_reports_quoted_user_idx on public.circle_activity_reports(quoted_user_id) where quoted_user_id is not null;
 
+-- Yapilacagin istege bagli basligi (TOPIC_MAX); is bitince paylasima kopyalanir. Yeni sutunlar bos, kisit gecer.
+alter table public.circle_activity_todos add column if not exists topic text check (char_length(topic) <= 30);
+alter table public.circle_activity_reports add column if not exists topic text check (char_length(topic) <= 30);
+
 -- Iki adimli giris (2FA). Sifreyle giriste e-posta kodu (amac 'login') her zaman sorulur;
 -- dogrulama uygulamasi (TOTP) isteyene ek yoldur. Anahtarlar sunucu anahtariyla sifreli saklanir (secretBox).
 alter table public.users add column if not exists totp_secret text;     -- etkin anahtar (sifreli)

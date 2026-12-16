@@ -45,6 +45,7 @@ export const makeCircleRoutes = ({ circle, activities, limit, limits }) => {
   r.get('/activities/:id/reports', async (req, res) => res.json(await act.findReports(req.userId, req.params.id, req.query)));
   r.post('/activities/:id/reports', limits.reportCreate, async (req, res) => res.status(201).json(await act.report(req.userId, req.params.id, req.body)));
   r.patch('/activities/:id/reports/:rid', limits.reportCreate, async (req, res) => ok(res, await act.editReport(req.userId, req.params.id, req.params.rid, req.body)));
+  r.put('/activities/:id/reports/:rid/topic', limits.circleWrite, async (req, res) => ok(res, await act.setReportTopic(req.userId, req.params.id, req.params.rid, req.body)));
   r.delete('/activities/:id/reports/:rid', limits.circleWrite, async (req, res) => ok(res, await act.removeReport(req.userId, req.params.id, req.params.rid)));
   r.get('/activities/:id/reports/:rid/photo', async (req, res) => {
     // Tarayici onbellegi oturuma bakmaz: ayni cihazda hesap degisirse fotograf baskasina gitmesin (istemci bellekte tutar)

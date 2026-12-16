@@ -107,12 +107,13 @@ export const activityApi = {
   remove: (id) => request(A(id), { method: 'DELETE' }),
   setRole: (id, uid, role) => request(`${A(id)}/roles/${encodeURIComponent(uid)}`, { method: 'PUT', body: { role } }),
   // dueOn: odevin teslim gunu (yalnizca sinifta)
-  addTodo: (id, text, dueOn = null) => post(`${A(id)}/todos`, { text, dueOn }),
+  addTodo: (id, text, dueOn = null, topic = null) => post(`${A(id)}/todos`, { text, dueOn, topic }),
   // from: ekranda gorunen sahip (bosta ise null); to: yeni sahip, null bosa cikarir
   assignTodo: (id, tid, from, to) => request(`${A(id)}/todos/${encodeURIComponent(tid)}/assignee`, { method: 'PUT', body: { from, to } }),
   // Yonetici: gorevi teslim etmeyenlere hatirlatma (ayni gorev icin gunde bir kez)
   remind: (id, tid) => post(`${A(id)}/todos/${encodeURIComponent(tid)}/remind`),
-  editTodo: (id, tid, text) => request(`${A(id)}/todos/${encodeURIComponent(tid)}`, { method: 'PUT', body: { text } }),
+  editTodo: (id, tid, text, topic) => request(`${A(id)}/todos/${encodeURIComponent(tid)}`, { method: 'PUT', body: { text, topic } }),
+  setReportTopic: (id, rid, topic) => request(`${A(id)}/reports/${encodeURIComponent(rid)}/topic`, { method: 'PUT', body: { topic } }),
   // Yapilanlarda arama; bos alanlar gonderilmez
   findReports: (id, params) => request(`${A(id)}/reports?${new URLSearchParams(Object.entries(params).filter(([, v]) => v))}`),
   removeTodo: (id, tid) => request(`${A(id)}/todos/${encodeURIComponent(tid)}`, { method: 'DELETE' }),

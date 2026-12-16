@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { Activity } from '../src/domain/Activity.js';
 import { headToHead, scoreboard } from '../src/domain/games/score.js';
 import { makeActivityUseCases } from '../src/application/circle/activityUseCases.js';
-import { ROLE_MAX, TODO_MAX, TODO_MAX_OPEN } from '../src/domain/Activity.js';
+import { ROLE_MAX, TODO_MAX, TOPIC_MAX, TODO_MAX_OPEN } from '../src/domain/Activity.js';
 import { makeGameUseCases } from '../src/application/games/gameUseCases.js';
 import { makeHabitUseCases } from '../src/application/habits/habitUseCases.js';
 import { HABIT_LIMIT } from '../src/domain/Habit.js';
@@ -66,10 +66,11 @@ function makeActivities() {
       return true;
     },
     // Gercek sorgu gibi: yeniden eskiye, kisi / metin / gun araligi / sayfa (before) suzgecleri, limit
-    reports: async (id, { users = null, q = null, from = null, to = null, before = null, limit = 50 } = {}) =>
+    reports: async (id, { users = null, q = null, topic = null, from = null, to = null, before = null, limit = 50 } = {}) =>
       reports
         .filter((r) => r.activityId === id && (!users || users.includes(r.userId)))
         .filter((r) => !q || [r.note, r.todoText].some((x) => x?.toLocaleLowerCase('tr').includes(q.toLocaleLowerCase('tr'))))
+        .filter((r) => !topic || r.topic === topic)
         .filter((r) => (!from || r.day >= from) && (!to || r.day <= to) && (!before || r.createdAt < new Date(before)))
         .sort((x, y) => y.createdAt - x.createdAt)
         .slice(0, limit)
@@ -92,21 +93,26 @@ function makeActivities() {
     remindedOn: async (id, day) => reminders.filter((x) => x.day === day && todos.some((t) => t.id === x.todoId && t.activityId === id)).map((x) => x.todoId),
     addReport: async (id, userId, { quoted = null, ...r }) => {
       let todoText = quoted?.text ?? null;
+      let topic = quoted?.topic ?? null;
       if (r.todoId) {
         const i = todos.findIndex((t) => t.id === r.todoId && t.activityId === id);
         if (i < 0) return null;
-        todoText = todos.splice(i, 1)[0].text;
+        const [t] = todos.splice(i, 1);
+        todoText = t.text;
+        topic = t.topic ?? null;
       }
       const rid = `r${++n}`;
-      reports.push({ id: rid, activityId: id, userId, ...r, todoText, quotedUserId: quoted?.userId ?? null, createdAt: new Date(Date.UTC(2026, 0, 1, 0, 0, n)) });
+      reports.push({ id: rid, activityId: id, userId, ...r, todoText, topic, quotedUserId: quoted?.userId ?? null, createdAt: new Date(Date.UTC(2026, 0, 1, 0, 0, n)) });
       return { id: rid, todoText };
     },
+    topics: async (id) => [...new Set(reports.filter((r) => r.activityId === id && r.topic).map((r) => r.topic))],
+    setReportTopic: async (rid, topic) => Object.assign(reports.find((r) => r.id === rid), { topic }),
     getReport: async (rid) => reports.find((r) => r.id === rid) ?? null,
     todos: async (id) => todos.filter((t) => t.activityId === id),
-    addTodo: async (id, userId, text, maxOpen, dueOn = null) => {
+    addTodo: async (id, userId, text, maxOpen, dueOn = null, topic = null) => {
       if (todos.filter((t) => t.activityId === id).length >= maxOpen) return null;
       const tid = `t${++n}`;
-      todos.push({ id: tid, activityId: id, userId, text, assigneeId: null, dueOn });
+      todos.push({ id: tid, activityId: id, userId, text, assigneeId: null, dueOn, topic });
       return tid;
     },
     getTodo: async (tid) => todos.find((t) => t.id === tid) ?? null,
@@ -117,7 +123,7 @@ function makeActivities() {
       return true;
     },
     removeTodo: async (tid) => todos.splice(todos.findIndex((t) => t.id === tid), 1),
-    updateTodoText: async (tid, text) => Object.assign(todos.find((t) => t.id === tid) ?? {}, { text }),
+    updateTodoText: async (tid, text, topic) => Object.assign(todos.find((t) => t.id === tid) ?? {}, { text }, topic !== undefined && { topic }),
     reportPhoto: async (rid) => reports.find((r) => r.id === rid)?.photo ?? null,
     updateReport: async (rid, patch) => Object.assign(reports.find((r) => r.id === rid), patch, { editedAt: new Date('2026-01-02T10:00:00Z') }),
     removeReport: async (rid) => reports.splice(reports.findIndex((r) => r.id === rid), 1),
@@ -264,7 +270,7 @@ test('yapilacaklar: herkes ekler; yapilan madde listeden cikip yapilanlara gecer
   const { id } = await uc.create('a', { title: 'Geri dönüşüm haritası', description: DESC });
   const { id: tid } = await uc.addTodo('b', id, { text: '  Afiş   tasarla ' });
   const todo = (await uc.get('a', id)).todos[0];
-  assert.deepEqual(todo, { id: tid, text: 'Afiş tasarla', name: 'Burak', me: false, canRemove: true, canEdit: true, assignee: null }); // a projeyi yonetir
+  assert.deepEqual(todo, { id: tid, text: 'Afiş tasarla', topic: null, name: 'Burak', me: false, canRemove: true, canEdit: true, assignee: null }); // a projeyi yonetir
   assert.equal((await uc.get('b', id)).todos[0].me, true);
   const seenByC = (await uc.get('c', id)).todos[0]; // ne ekledi ne yonetiyor: siler ama metnini degistiremez
   assert.deepEqual([seenByC.canRemove, seenByC.canEdit], [true, false]);
@@ -1041,4 +1047,40 @@ test('bana verilen isler: siniri use case belirler, kisi yalnizca kendininkini s
   const uc = makeActivityUseCases({ circles: {}, activities: { todosOf: async (...a) => (asked.push(a), todos) }, timezone: TZ });
   assert.deepEqual(await uc.myTodos('b'), { today: todayIn(TZ), todos });
   assert.deepEqual(asked, [['b', 50]]);
+});
+
+test('ortak proje: yapilacak basligi', async () => {
+  const { uc } = workspace();
+  const { id } = await uc.create('a', { title: 'Geri dönüşüm haritası', description: DESC });
+  const { id: tid } = await uc.addTodo('a', id, { text: 'Afiş tasarla', topic: '  Tasarım   işleri ' });
+  await assert.rejects(uc.addTodo('a', id, { text: 'Yer bul', topic: 'x'.repeat(TOPIC_MAX + 1) }), code('VALIDATION'));
+  await assert.rejects(uc.addTodo('a', id, { text: 'Yer bul', topic: 5 }), code('VALIDATION'));
+  await uc.addTodo('a', id, { text: 'Yer bul', topic: '🎨'.repeat(TOPIC_MAX) }); // emoji tek karakter
+  const topics = async () => (await uc.get('a', id)).todos.map((t) => t.topic);
+  await uc.editTodo('a', id, tid, { text: 'Afişi bas' }); // baslik gonderilmezse kalir
+  assert.equal((await topics())[0], 'Tasarım işleri');
+  await uc.editTodo('a', id, tid, { text: 'Afişi bas', topic: '' }); // bos: basligi kaldir
+  assert.equal((await topics())[0], null);
+  await uc.editTodo('a', id, tid, { text: 'Afişi bas', topic: 'Sunum' });
+  const { id: rid } = await uc.report('a', id, { todoId: tid }); // bitince baslik paylasima gecer
+  await uc.report('b', id, { note: 'Revize edildi', quoteId: rid }); // alinti da ayni baslikta
+  await uc.report('c', id, { note: 'Serbest paylaşım' });
+  assert.deepEqual((await uc.get('a', id)).reports.map((r) => r.topic).sort(), ['Sunum', 'Sunum', null].sort());
+});
+
+test('yapilanlar: basliga gore suzulur, eski kayda baslik atanir', async () => {
+  const { uc } = workspace();
+  const { id } = await uc.create('a', { title: 'Geri dönüşüm haritası', description: DESC });
+  const { id: r1 } = await uc.report('b', id, { note: 'Adresleri topladım' });
+  await uc.report('b', id, { note: 'Taslağı çizdim' });
+  await uc.setReportTopic('b', id, r1, { topic: '  Araştırma ' }); // sahibi
+  await uc.setReportTopic('a', id, r1, { topic: 'Saha' }); // projeyi yoneten
+  await assert.rejects(uc.setReportTopic('c', id, r1, { topic: 'X' }), code('FORBIDDEN'));
+  await assert.rejects(uc.setReportTopic('x', id, r1, { topic: 'X' }), code('NOT_FOUND'));
+  await assert.rejects(uc.setReportTopic('b', id, 'yok', { topic: 'X' }), code('NOT_FOUND'));
+  await assert.rejects(uc.setReportTopic('b', id, r1, { topic: 'x'.repeat(TOPIC_MAX + 1) }), code('VALIDATION'));
+  assert.deepEqual((await uc.get('a', id)).topics, ['Saha']);
+  assert.deepEqual((await uc.findReports('c', id, { topic: 'Saha' })).reports.map((r) => r.note), ['Adresleri topladım']);
+  await uc.setReportTopic('b', id, r1, { topic: '' }); // bos: basligi kaldir
+  assert.deepEqual((await uc.get('a', id)).topics, []);
 });

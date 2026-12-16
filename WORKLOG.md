@@ -25,6 +25,11 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-16 Çarşamba
 
+**Yiğit — Yapılacaklara başlık**
+- Grup projelerinde bir işe isteğe bağlı başlık (konu) verilebiliyor; yapılacaklar başlığa göre gruplanıyor.
+- İş bitince başlık, Yapılanlar'da küçük bir etiket olarak görünüyor. Eski kayıtlara da sonradan başlık verilebiliyor.
+- Yapılanlar başlığa göre süzülebiliyor.
+
 **Yiğit — Doğrulama kodu ekranı yenilendi**
 - Kod altı ayrı kutuya yazılıyor, üstte kalkan var. "Doğrula" düğmesi kontrol sırasında dönen daireye dönüşüyor.
 - Kod doğruysa kalkan yeşile dönüyor, halkalar yayılıyor ve "Devam Et" çıkıyor. Yanlışsa kırmızı olup sallanıyor, kutular boşalıyor.
