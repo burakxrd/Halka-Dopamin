@@ -90,15 +90,15 @@ function makeActivities() {
       return true;
     },
     remindedOn: async (id, day) => reminders.filter((x) => x.day === day && todos.some((t) => t.id === x.todoId && t.activityId === id)).map((x) => x.todoId),
-    addReport: async (id, userId, r) => {
-      let todoText = null;
+    addReport: async (id, userId, { quoted = null, ...r }) => {
+      let todoText = quoted?.text ?? null;
       if (r.todoId) {
         const i = todos.findIndex((t) => t.id === r.todoId && t.activityId === id);
         if (i < 0) return null;
         todoText = todos.splice(i, 1)[0].text;
       }
       const rid = `r${++n}`;
-      reports.push({ id: rid, activityId: id, userId, ...r, todoText, createdAt: new Date(Date.UTC(2026, 0, 1, 0, 0, n)) });
+      reports.push({ id: rid, activityId: id, userId, ...r, todoText, quotedUserId: quoted?.userId ?? null, createdAt: new Date(Date.UTC(2026, 0, 1, 0, 0, n)) });
       return { id: rid, todoText };
     },
     getReport: async (rid) => reports.find((r) => r.id === rid) ?? null,
@@ -326,6 +326,34 @@ test('yapilacaklar: biten is paylasimda alinti olur, not istege baglidir', async
   assert.deepEqual((await view())[2], ['Afiş tasarla', null]);
   await assert.rejects(uc.editReport('b', id, r3, { note: '' }), bad);
   await assert.rejects(uc.report('b', id, { note: '' }), bad);
+});
+
+test('yapilanlar: baska bir paylasim alintilanir, asli degismez', async () => {
+  const { uc } = workspace();
+  const { id } = await uc.create('a', { title: 'Geri dönüşüm haritası', description: DESC });
+  const { id: other } = await uc.create('a', { title: 'Başka proje', description: DESC });
+  const { id: r1 } = await uc.report('b', id, { note: 'Afiş hazır' });
+  const { id: tid } = await uc.addTodo('a', id, { text: 'Adresleri topla' });
+  const { id: r2 } = await uc.report('b', id, { note: 'Yapıldı', todoId: tid });
+  const { id: q1 } = await uc.report('a', id, { note: 'Revize edildi', quoteId: r1 });
+  await uc.report('b', id, { note: 'Revize edildi', quoteId: r2 }); // "Yapıldı" degil, isin metni
+  await uc.report('c', id, { note: 'Yeniden bakıldı', quoteId: q1 }); // alintinin alintisi: yine ilk is ve sahibi
+  const list = (await uc.get('b', id)).reports;
+  assert.deepEqual(list.map((r) => [r.quote, r.note, r.quotedBy?.me ?? null]), [
+    ['Afiş hazır', 'Yeniden bakıldı', true],
+    ['Adresleri topla', 'Revize edildi', true],
+    ['Afiş hazır', 'Revize edildi', true],
+    ['Adresleri topla', 'Yapıldı', null],
+    [null, 'Afiş hazır', null],
+  ]);
+  await assert.rejects(uc.report('a', id, { note: '', quoteId: r1 }), bad); // not zorunlu
+  await assert.rejects(uc.editReport('a', id, q1, { note: '' }), bad);
+  await assert.rejects(uc.report('a', id, { note: 'Revize edildi', quoteId: 5 }), bad);
+  await assert.rejects(uc.report('a', id, { note: 'Revize edildi', quoteId: r1, todoId: 't1' }), bad);
+  await assert.rejects(uc.report('a', other, { note: 'Revize edildi', quoteId: r1 }), code('NOT_FOUND')); // baska proje
+  await uc.removeReport('b', id, r1);
+  assert.ok((await uc.get('a', id)).reports.some((r) => r.quote === 'Afiş hazır')); // asli silinse de alinti durur
+  await assert.rejects(uc.report('a', id, { note: 'Revize edildi', quoteId: r1 }), code('NOT_FOUND'));
 });
 
 test('yapilacaklar: metin ve acik madde siniri', async () => {

@@ -140,6 +140,8 @@ export default function ActivityPage() {
   const active = a?.status === 'active';
   // Grup projesi (ders, modul, etkinlik): roller ve is atama yok; yapilacaklar gorev/odevdir, yoneticiler yonetir
   const isClass = Boolean(a?.isClass);
+  // Yapilanlari alintilama: arkadas grubunun acik projesinde, yazisi olan her paylasim
+  const canQuote = (r) => active && !isClass && Boolean(r.note || r.quote);
   const w = wordsFor(a?.type);
   const back = isClass ? `/siniflar/${a.classId}` : a?.circleId ? `/arkadaslar/grup/${a.circleId}` : '/arkadaslar';
   const colorOf = (userId) => MEMBER_COLORS[Math.max(0, a.tasks.findIndex((t) => t.id === userId)) % MEMBER_COLORS.length];
@@ -302,7 +304,7 @@ export default function ActivityPage() {
                         {w.task}: {a.todos.find((t) => t.id === r.todoId).text}
                       </span>
                     )}
-                    {r.quote && <Quote>{r.quote}</Quote>}
+                    {r.quote && <Quote by={r.quotedBy}>{r.quote}</Quote>}
                     {r.note && <span style={{ display: 'block', fontSize: 16, overflowWrap: 'anywhere', whiteSpace: 'pre-line' }}>{r.note}</span>}
                     {r.hasPhoto && <ReportPhoto activityId={a.id} report={r} />}
                     {r.files?.length > 0 && <ReportFiles activityId={a.id} report={r} onError={toast} />}
@@ -311,7 +313,7 @@ export default function ActivityPage() {
                       {r.editedAt && ' · mesaj düzenlendi'}
                     </span>
                   </span>
-                  {r.me && (
+                  {(r.me || canQuote(r)) && (
                     <button className="report-more" aria-haspopup="dialog" aria-label="Paylaşım seçenekleri" onClick={() => setSheet({ more: r })}>
                       <Sf name="ellipsis" size={20} stroke={3} />
                     </button>
@@ -345,6 +347,17 @@ export default function ActivityPage() {
           onSave={(d) => saveReport(d, { todoId: sheet.todo.id }, 'Yapılanlara geçti')}
         />
       )}
+      {sheet?.quote && (
+        <ReportSheet
+          title="Alıntıla"
+          quote={sheet.quote.quote ?? sheet.quote.note} // sunucudaki kuralla ayni: not degil, isin kendisi
+          quotedBy={sheet.quote.quotedBy ?? { name: sheet.quote.name, me: sheet.quote.me }}
+          initialNote="Revize edildi"
+          filesEnabled={a.filesEnabled}
+          onClose={() => setSheet(null)}
+          onSave={(d) => saveReport(d, { quoteId: sheet.quote.id }, 'Paylaşımın eklendi')}
+        />
+      )}
       {sheet?.submit && (
         <ReportSheet
           title="Teslim et"
@@ -356,16 +369,26 @@ export default function ActivityPage() {
         />
       )}
       {sheet?.more && (
-        <Sheet title="Paylaşımın" action="Vazgeç" onClose={() => setSheet(null)}>
+        <Sheet title={sheet.more.me ? 'Paylaşımın' : `${sheet.more.name} paylaştı`} action="Vazgeç" onClose={() => setSheet(null)}>
           <div className="list-card">
-            <button className="list-row" onClick={() => setSheet({ edit: sheet.more })}>
-              <Sf name="pencil" size={20} />
-              Düzenle
-            </button>
-            <button className="list-row" style={{ color: 'var(--red)' }} onClick={() => setSheet({ remove: sheet.more })}>
-              <Sf name="trash" size={20} />
-              Sil
-            </button>
+            {canQuote(sheet.more) && (
+              <button className="list-row" onClick={() => setSheet({ quote: sheet.more })}>
+                <Sf name="text.quote" size={20} />
+                Alıntıla
+              </button>
+            )}
+            {sheet.more.me && (
+              <>
+                <button className="list-row" onClick={() => setSheet({ edit: sheet.more })}>
+                  <Sf name="pencil" size={20} />
+                  Düzenle
+                </button>
+                <button className="list-row" style={{ color: 'var(--red)' }} onClick={() => setSheet({ remove: sheet.more })}>
+                  <Sf name="trash" size={20} />
+                  Sil
+                </button>
+              </>
+            )}
           </div>
         </Sheet>
       )}
@@ -375,6 +398,7 @@ export default function ActivityPage() {
           activityId={a.id}
           report={sheet.edit}
           quote={sheet.edit.quote}
+          quotedBy={sheet.edit.quotedBy}
           initialNote={sheet.edit.note ?? ''}
           submitLabel="Kaydet"
           busyLabel="Kaydediliyor…"
@@ -682,13 +706,19 @@ function ReportFiles({ activityId, report, onError }) {
   );
 }
 
-// Yapilacaklardan bitirilen isin metni, paylasimin ustunde alinti olarak
-const Quote = ({ children }) => <blockquote className="report-quote">{children}</blockquote>;
+// Paylasimin ustundeki alinti: yapilacaklardan bitirilen isin ya da (by verilirse) baska bir paylasimin metni
+const Quote = ({ by, children }) => (
+  <blockquote className="report-quote">
+    {by && <b>{by.me ? 'Sen' : by.name}</b>}
+    {children}
+  </blockquote>
+);
 
-// Yeni paylasim ya da (report verilirse) var olanin duzenlenmesi. quote varsa not bos birakilabilir.
+// Yeni paylasim ya da (report verilirse) var olanin duzenlenmesi. quote varsa not bos birakilabilir; quotedBy varsa (paylasim alintisi) birakilamaz.
 function ReportSheet({
   title = 'Ne yaptın?',
   quote = null,
+  quotedBy = null,
   initialNote = '',
   submitLabel = 'Paylaş',
   busyLabel = 'Paylaşılıyor…',
@@ -743,12 +773,12 @@ function ReportSheet({
   };
   return (
     <Sheet title={title} action="Vazgeç" onClose={onClose}>
-      {quote && <Quote>{quote}</Quote>}
+      {quote && <Quote by={quotedBy}>{quote}</Quote>}
       <textarea
         className="input-plain"
         style={{ height: 110, padding: 12, resize: 'none', lineHeight: 1.35 }}
         aria-label="Ne yaptığını kısaca yaz"
-        placeholder={quote ? 'Not ekle (isteğe bağlı): sorun çözüldü…' : 'Ne yaptığını birkaç cümleyle yaz'}
+        placeholder={quotedBy ? 'Ne değişti? Kısaca yaz' : quote ? 'Not ekle (isteğe bağlı): sorun çözüldü…' : 'Ne yaptığını birkaç cümleyle yaz'}
         maxLength={300}
         autoFocus
         value={note}
@@ -843,7 +873,7 @@ function ReportSheet({
           ? 'Fotoğraf ve dosyalar isteğe bağlı; yalnızca grubundakiler görür. PDF, Word, Excel, PowerPoint ya da resim, en fazla 3 dosya, her biri 10 MB.'
           : 'Fotoğraf isteğe bağlı; yalnızca grubundakiler görür.'}
       </div>
-      <button className="btn btn-primary" disabled={(note.trim().length < 2 && !(quote && !note.trim())) || busy} onClick={save}>
+      <button className="btn btn-primary" disabled={(note.trim().length < 2 && !(quote && !quotedBy && !note.trim())) || busy} onClick={save}>
         {busy ? busyLabel : submitLabel}
       </button>
     </Sheet>
