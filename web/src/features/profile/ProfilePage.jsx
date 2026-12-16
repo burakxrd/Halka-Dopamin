@@ -365,10 +365,17 @@ export default function ProfilePage() {
       <div className="list-card">
         <Row icon="arrow.down.to.line" label="Verilerimi indir" value={downloading ? 'Hazırlanıyor…' : null} onClick={download} />
         <Row icon="archivebox" label="Verilerimi sıfırla" danger onClick={() => setSheet('reset')} />
-        <Row icon="rectangle.portrait.and.arrow.right" label="Çıkış Yap" onClick={() => setSheet('logout')} />
+        <Row icon="trash" label="Hesabı Sil" danger onClick={() => setSheet('delete')} />
+      </div>
+
+      <div className="section-label">YASAL</div>
+      <div className="list-card">
         <Row icon="hand.raised" label="Gizlilik Politikası" to="/gizlilik" />
         <Row icon="book" label="KVKK Aydınlatma Metni" to="/kvkk" />
-        <Row icon="trash" label="Hesabı Sil" danger onClick={() => setSheet('delete')} />
+      </div>
+
+      <div className="list-card">
+        <Row icon="rectangle.portrait.and.arrow.right" label="Çıkış Yap" onClick={() => setSheet('logout')} />
       </div>
       <div className="small" style={{ textAlign: 'center' }}>
         Halka · sürüm 1.0
