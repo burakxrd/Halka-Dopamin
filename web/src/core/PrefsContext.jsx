@@ -3,6 +3,7 @@ import { prefsApi } from './api.js';
 import { useAuth } from './AuthContext.jsx';
 import { setSoundEnabled } from './sound.js';
 import { applyGlow } from './glow.js';
+import { applyGlass } from './theme.js';
 
 // Kullanici tercihleri (Bugun'u duzenle, moduller, bildirimler). Tum ekranlar buradan okur.
 const PrefsContext = createContext(null);
@@ -19,6 +20,7 @@ export function PrefsProvider({ children }) {
   // Arka plan paleti: hesaptaki secim gelince (ve her degisince) uygulanir, cihaza da yazilir
   useEffect(() => {
     if (prefs && 'glowPalette' in prefs) applyGlow(prefs);
+    if (prefs && 'glass' in prefs) applyGlass(prefs.glass);
   }, [prefs]);
 
   // Iyimser guncelleme; sunucu reddederse sunucudaki hale doner

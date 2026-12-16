@@ -341,7 +341,14 @@ export default function ProfilePage() {
       <div className="list-card">
         <Row icon="list.bullet" label="Alışkanlıklar" value={s?.habitCount} to="/aliskanliklar" />
         <Row icon="sun.max" label="Görünüm" value={THEMES.find((t) => t.id === theme).label} onClick={() => setSheet('theme')} />
-        <Row icon="paintpalette" label="Arka plan paleti" value={paletteLabel(prefs)} onClick={() => setSheet('palette')} />
+        <div className="list-row">
+          <span className="row-icon" style={{ background: 'var(--glass2)', color: 'var(--text)' }}>
+            <Sf name="sparkles" size={16} stroke={2} />
+          </span>
+          <span style={{ flex: 1 }}>Cam efekti</span>
+          <Switch checked={Boolean(prefs.glass)} label="Cam efekti" onChange={(v) => update({ glass: v })} />
+        </div>
+        {prefs.glass && <Row icon="paintpalette" label="Renk paleti" value={paletteLabel(prefs)} onClick={() => setSheet('palette')} />}
         <div className="list-row">
           <span className="row-icon" style={{ background: 'var(--glass2)', color: 'var(--text)' }}>
             <Sf name={prefs.sounds === false ? 'speaker.slash' : 'speaker.wave.2'} size={16} stroke={2} />

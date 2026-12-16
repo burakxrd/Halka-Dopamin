@@ -25,6 +25,10 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-16 Çarşamba
 
+**Yiğit — Cam efekti isteğe bağlı**
+- Profil'e "Cam efekti" anahtarı geldi. Kapalıyken uygulama düz beyaz ya da düz siyah; açınca renkli cam görünüm ve altında "Renk paleti" satırı geliyor.
+- Varsayılan kapalı. Daha önce palet seçmiş olanlarda cam açık kalıyor. Tercih hesapta saklanıyor, her cihazda aynı.
+
 **Yiğit — Proje son günü: sayaç ve bildirim**
 - Bitiş tarihi olan projelerin sayfasında gün, saat, dakika ve saniye sayan bir sayaç var; proje kartlarında ve Bugün'deki proje kutusunda da kalan süre yazıyor. Son üç günde turuncu, son günde kırmızı oluyor.
 - Son güne 3 gün ve 1 gün kala, bir de son gün sabahı gruptakilere bildirim gidiyor. Tarih değişirse yeni tarihe göre yeniden hatırlatılıyor; 21.00-09.00 arasında bildirim gitmiyor.

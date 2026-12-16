@@ -23,6 +23,7 @@
         var p = localStorage.getItem('halka.theme') || 'system'; // varsayilan: telefonun temasi (theme.js DEFAULT_THEME)
         var dark = p === 'dark' || (p === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
         document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        if (localStorage.getItem('halka.glass') === '1') document.documentElement.dataset.glass = 'on';
       })();
     </script>
     <!-- Onest uygulamaya gomulu (public/fonts, SIL Open Font License 1.1) -->
