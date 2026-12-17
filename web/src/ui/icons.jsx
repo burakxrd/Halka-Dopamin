@@ -55,56 +55,6 @@ export const CheckIcon = (p) => (
   </Icon>
 );
 
-// Canim cekiyor: durtu turleri ve alternatifler
-export const WavesIcon = (p) => (
-  <Icon size={18} stroke={2} {...p}>
-    <path d="M3 9.5c3-3 6 3 9 0s6 3 9 0M3 15c3-3 6 3 9 0s6 3 9 0" />
-  </Icon>
-);
-export const IphoneIcon = (p) => (
-  <Icon size={17} stroke={2} {...p}>
-    <rect x="7" y="2.5" width="10" height="19" rx="2.5" />
-    <path d="M11 18h2" />
-  </Icon>
-);
-export const BagIcon = (p) => (
-  <Icon size={17} stroke={2} {...p}>
-    <path d="M5 8h14l-1.2 13H6.2zM9 8V6.5a3 3 0 0 1 6 0V8" />
-  </Icon>
-);
-export const PlayRectIcon = (p) => (
-  <Icon size={17} stroke={2} {...p}>
-    <rect x="3" y="5" width="18" height="14" rx="2.5" />
-    <path d="M10 9.2l5 2.8-5 2.8z" />
-  </Icon>
-);
-export const SmokeIcon = (p) => (
-  <Icon size={17} stroke={2} {...p}>
-    <path d="M3 15h14v3.5H3zM19.5 15v3.5M17.5 11c0-2 2-2 2-4.5" />
-  </Icon>
-);
-export const EllipsisIcon = (p) => (
-  <Icon size={17} stroke={2} {...p}>
-    <path d="M6 12h.01M12 12h.01M18 12h.01" strokeWidth="3" />
-  </Icon>
-);
-export const WalkIcon = (p) => (
-  <Icon size={17} stroke={2.1} {...p}>
-    <circle cx="13" cy="4.5" r="1.8" />
-    <path d="M10 21l2-6 3 3v3M8 12l3.5-3.5 3 2.5 3 1M12 9l-1.5 6" />
-  </Icon>
-);
-export const BookIcon = (p) => (
-  <Icon size={17} stroke={2.1} {...p}>
-    <path d="M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3zM21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7z" />
-  </Icon>
-);
-export const DropIcon = (p) => (
-  <Icon size={17} stroke={2.1} {...p}>
-    <path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z" />
-  </Icon>
-);
-
 // Odak
 export const ChevronRightIcon = (p) => (
   <Icon size={16} stroke={2.2} {...p}>
@@ -127,11 +77,6 @@ export const TargetIcon = (p) => (
   <Icon size={22} stroke={1.9} {...p}>
     <circle cx="12" cy="12" r="9" />
     <circle cx="12" cy="12" r="4" />
-  </Icon>
-);
-export const WindIcon = (p) => (
-  <Icon size={22} stroke={2} {...p}>
-    <path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7" />
   </Icon>
 );
 export const FriendsIcon = (p) => (

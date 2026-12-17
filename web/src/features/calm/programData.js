@@ -11,7 +11,7 @@ export const PROGRAM_DAYS = [
   ['Siyah beyaz ekran', 'Telefonunu bir gün boyunca siyah beyaz kullan.'],
   ['Zaman sınırı', 'Bir sosyal medya uygulamasına günlük 30 dk sınır koy.'],
   ['Yemekte telefon yok', 'Bugünkü öğünlerde telefon masada olmasın.'],
-  ['Canım Çekiyor’u dene', 'Canın telefona bakmak istediğinde “Canım Çekiyor” düğmesine dokun.'],
+  ['Dürtüyü ertele', 'Canın telefona bakmak istediğinde 10 dakika bekle, sonra hâlâ istiyor musun bak.'],
   ['Bir uygulamayı sil', 'Sana en az faydası olan uygulamayı bir haftalığına sil.'],
   ['İkinci haftayı değerlendir', 'Ekran süreni ilk haftayla karşılaştır.'],
   ['Telefonsuz bir alışkanlık', 'Kitap okumak, yürümek ya da çizim yapmak gibi bir alışkanlık ekle.'],
