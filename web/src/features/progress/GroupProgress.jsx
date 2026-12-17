@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { activityApi } from '../../core/api.js';
 import { useQuery } from '../../core/useQuery.js';
+import { Skeleton } from '../../ui/components.jsx';
 import { AVATAR_COLORS, CircleAvatar } from '../tabs/todayBlocks.jsx';
 
 const COLORED = 5; // en cok kullanilan bu kadar baslik kendi rengini alir, kalani "Diğer"
@@ -100,14 +101,21 @@ export default function GroupProgress({ period }) {
     return (
       <>
         {title}
+        {!error ? (
+          <div role="status" aria-label="Grup gelişimi yükleniyor" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <Skeleton height={140} />
+            <Skeleton height={72} count={2} />
+          </div>
+        ) : (
         <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <span className="sub">{error || 'Yükleniyor…'}</span>
+          <span className="sub">{error}</span>
           {error && (
             <button className="nav-btn" style={{ alignSelf: 'flex-start', fontSize: 'var(--fs-16)' }} onClick={() => (project ? setProject(null) : reload())}>
               Tekrar dene
             </button>
           )}
         </div>
+        )}
       </>
     );
   }
