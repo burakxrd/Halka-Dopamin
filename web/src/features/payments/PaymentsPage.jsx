@@ -8,7 +8,8 @@ import { useQuery } from '../../core/useQuery.js';
 import { BackLink, Screen, Sheet, Skeleton } from '../../ui/components.jsx';
 import { GlassCard } from '../../ui/glass.jsx';
 import { Sf } from '../../ui/sf.jsx';
-import { CATEGORIES, KINDS, LEADS, PAYMENT_LIMIT, PAYMENT_NAME_MAX, SERVICES, badgeOf, leftText, monthlyTotal, tl } from './paymentData.js';
+import { ServiceIcon } from './ServiceIcon.jsx';
+import { CATEGORIES, KINDS, LEADS, PAYMENT_LIMIT, PAYMENT_NAME_MAX, SERVICES, leftText, monthlyTotal, tl } from './paymentData.js';
 
 // Duzenli odemeler: kira, fatura, taksit, aidat ve abonelikler. Veri hesapta; gunu yaklasinca sunucu bildirim yollar.
 
@@ -19,20 +20,11 @@ const ErrorText = ({ children }) =>
     </div>
   ) : null;
 
-const Badge = ({ item }) => {
-  const b = badgeOf(item);
-  return (
-    <span className="ic-box" style={{ '--c': b.color, fontWeight: 800 }} aria-hidden="true">
-      {b.glyph}
-    </span>
-  );
-};
-
 function Row({ p, onOpen }) {
   const soon = p.daysLeft <= 3;
   return (
     <button className="reminder-note reminder-row" style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', textAlign: 'left' }} onClick={() => onOpen(p)}>
-      <Badge item={p} />
+      <ServiceIcon service={p.service} kind={p.kind} name={p.name} />
       <span style={{ flex: 1, minWidth: 0 }}>
         <span style={{ display: 'block', fontWeight: 600 }}>{p.name}</span>
         <span className="small">
@@ -130,6 +122,8 @@ function PaymentSheet({ item, onClose, onSaved }) {
   const [category, setCategory] = useState(item?.category ?? 'entertainment');
   const [leads, setLeads] = useState(item?.leads ?? [3, 1, 0]);
   const [confirm, setConfirm] = useState(false);
+  const [find, setFind] = useState('');
+  const [more, setMore] = useState(false);
   const [perm, setPerm] = useState(pushPermission);
   const { prefs } = usePrefs();
 
@@ -140,6 +134,10 @@ function PaymentSheet({ item, onClose, onSaved }) {
       setCategory(SERVICES[id].category);
     }
   };
+  // Ilk 8 servis gorunur; aramada hepsi taranir, "Daha fazla" hepsini acar
+  const q = find.trim().toLocaleLowerCase('tr');
+  const all = Object.entries(SERVICES);
+  const services = q ? all.filter(([, s]) => s.name.toLocaleLowerCase('tr').includes(q)) : more ? all : all.slice(0, 8);
   const toggleLead = (n) => setLeads((l) => (l.includes(n) ? l.filter((x) => x !== n) : [...l, n]));
 
   const save = useAction(async () => {
@@ -178,14 +176,22 @@ function PaymentSheet({ item, onClose, onSaved }) {
         ))}
       </div>
       {kind === 'subscription' && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8 }}>
-          {[...Object.entries(SERVICES), [null, { name: 'Diğer', color: '#8e8e93', glyph: '•' }]].map(([id, s]) => (
-            <button key={id ?? 'diger'} className="chip" aria-pressed={service === id} onClick={() => pick(id)} style={{ flexDirection: 'column', height: 'auto', padding: '8px 2px', gap: 4, fontSize: 11 }}>
-              <span className="ic-box" style={{ '--c': s.color, width: 34, height: 34, fontWeight: 800 }}>{s.glyph}</span>
-              {s.name}
+        <>
+          <input className="input-plain" style={{ height: 44 }} aria-label="Servis ara" placeholder="Servis ara (örn. Claude)" value={find} onChange={(e) => setFind(e.target.value)} />
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8, maxHeight: 240, overflowY: 'auto' }}>
+            {[...services, [null, { name: 'Diğer' }]].map(([id, s]) => (
+              <button key={id ?? 'diger'} className="svc-tile" aria-pressed={service === id} onClick={() => pick(id)}>
+                {id ? <ServiceIcon service={id} size={40} /> : <ServiceIcon kind="other" size={40} />}
+                <span>{s.name}</span>
+              </button>
+            ))}
+          </div>
+          {!q && !more && (
+            <button className="btn btn-soft" style={{ height: 40 }} onClick={() => setMore(true)}>
+              Daha fazla servis ({all.length - 8})
             </button>
-          ))}
-        </div>
+          )}
+        </>
       )}
       <input className="input-plain" aria-label="Ad" placeholder="Ad (örn. Kira)" maxLength={PAYMENT_NAME_MAX} value={name} onChange={(e) => setName(e.target.value)} />
       <div style={{ display: 'flex', gap: 8 }}>

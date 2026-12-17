@@ -13,6 +13,33 @@ export const SERVICES = {
   icloud: { name: 'iCloud', color: '#3693f3', glyph: '☁', category: 'storage' },
   google: { name: 'Google One', color: '#4285f4', glyph: 'G', category: 'storage' },
   chatgpt: { name: 'ChatGPT', color: '#10a37f', glyph: '✦', category: 'ai' },
+  claude: { name: 'Claude', color: '#d97757', category: 'ai' },
+  gemini: { name: 'Gemini', color: '#4285f4', category: 'ai' },
+  copilot: { name: 'GitHub Copilot', color: '#24292f', category: 'ai' },
+  perplexity: { name: 'Perplexity', color: '#20808d', category: 'ai' },
+  youtubemusic: { name: 'YouTube Music', color: '#ff0033', category: 'music' },
+  deezer: { name: 'Deezer', color: '#a238ff', category: 'music' },
+  amazonmusic: { name: 'Amazon Music', color: '#25d1da', category: 'music' },
+  audible: { name: 'Audible', color: '#f8991c', category: 'music' },
+  hbo: { name: 'HBO Max', color: '#5822b4', category: 'entertainment' },
+  exxen: { name: 'Exxen', color: '#ffc400', category: 'entertainment' },
+  tabii: { name: 'Tabii', color: '#00b2a9', category: 'entertainment' },
+  gain: { name: 'Gain', color: '#ff3d6b', category: 'entertainment' },
+  appletv: { name: 'Apple TV+', color: '#1c1c1e', category: 'entertainment' },
+  twitch: { name: 'Twitch', color: '#9146ff', category: 'entertainment' },
+  discord: { name: 'Discord Nitro', color: '#5865f2', category: 'entertainment' },
+  xbox: { name: 'Xbox Game Pass', color: '#107c10', category: 'entertainment' },
+  playstation: { name: 'PlayStation Plus', color: '#0070d1', category: 'entertainment' },
+  duolingo: { name: 'Duolingo', color: '#58cc02', category: 'other' },
+  strava: { name: 'Strava', color: '#fc4c02', category: 'other' },
+  linkedin: { name: 'LinkedIn Premium', color: '#0a66c2', category: 'other' },
+  x: { name: 'X Premium', color: '#14171a', category: 'other' },
+  snapchat: { name: 'Snapchat+', color: '#fffc00', category: 'other' },
+  microsoft365: { name: 'Microsoft 365', color: '#d83b01', category: 'storage' },
+  dropbox: { name: 'Dropbox', color: '#0061ff', category: 'storage' },
+  adobe: { name: 'Adobe', color: '#fa0f00', category: 'other' },
+  canva: { name: 'Canva', color: '#00c4cc', category: 'other' },
+  notion: { name: 'Notion', color: '#2b2b2b', category: 'other' },
 };
 
 export const KINDS = {
@@ -33,9 +60,6 @@ export const LEADS = [
   [1, '1 gün önce'],
   [0, 'O gün'],
 ];
-
-// Rozet: listedeki servisse markanin rengi, degilse turun rengi
-export const badgeOf = (p) => (p.service && SERVICES[p.service] ? SERVICES[p.service] : p.kind === 'subscription' ? { color: '#8e8e93', glyph: p.name.slice(0, 1).toLocaleUpperCase('tr') } : KINDS[p.kind]);
 
 export const tl = (n) => `${n.toLocaleString('tr-TR', { maximumFractionDigits: 2 })} ₺`;
 export const monthlyTotal = (list) => list.reduce((s, p) => s + p.amount, 0);
