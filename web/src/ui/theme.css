@@ -1197,8 +1197,8 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 :root[data-theme="dark"]:not([data-glass="on"]) .glass-tabbar { background: #f5f5f7; border-color: transparent; }
 /* Cam alt menu: govde yari saydam cam, dis cerceve govdeden daha uclarda (koyuda daha acik, aciktta daha koyu).
    Secili sekme saydam pencere: arkadaki zemin gorunur. */
-:root[data-glass="on"] .glass-tabbar { --glass-fill: transparent; --tab-fill: rgba(44, 44, 50, 0.9); --tab-on-bg: transparent; --tab-on-fg: #111114; overflow: hidden; border: 2px solid rgba(0, 0, 0, 0.92); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 10px 28px rgba(0, 0, 0, 0.28); }
-:root[data-glass="on"][data-theme="dark"] .glass-tabbar { --tab-fill: rgba(240, 240, 246, 0.9); --tab-on-fg: #ffffff; border: 2px solid #ffffff; box-shadow: inset 0 1px 0 #ffffff, 0 10px 28px rgba(0, 0, 0, 0.45); }
+:root[data-glass="on"] .glass-tabbar { --glass-fill: transparent; --tab-fill: rgba(44, 44, 50, 0.9); --tab-on-bg: transparent; --tab-on-fg: #111114; overflow: hidden; border: 2px solid rgba(0, 0, 0, 0.38); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 10px 28px rgba(0, 0, 0, 0.28); }
+:root[data-glass="on"][data-theme="dark"] .glass-tabbar { --tab-fill: rgba(240, 240, 246, 0.9); --tab-on-fg: #ffffff; border: 2px solid rgba(255, 255, 255, 0.45); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 10px 28px rgba(0, 0, 0, 0.45); }
 /* Cam: gövde dolgusunu seçili sekmenin dev gölgesi çizer, sekmenin kendisi boş kalır: arka plan içinden görünür (pencere) */
 :root[data-glass="on"] .glass-tabbar a { z-index: 1; }
 :root[data-glass="on"] .glass-tabbar a.active { z-index: 0; box-shadow: 0 0 0 400px var(--tab-fill); }
