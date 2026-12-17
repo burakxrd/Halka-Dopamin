@@ -177,7 +177,7 @@ export default function HabitFormPage() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    habitApi.categories().then(setCategories).catch(() => {});
+    habitApi.categories().then(setCategories).catch((e) => setError(`Kategoriler yüklenemedi: ${e.message}`));
     if (editing) {
       habitApi
         .detail(id)

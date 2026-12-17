@@ -28,7 +28,7 @@ export default function TabsLayout() {
   const [news, setNews] = useState(NO_NEWS);
   const refresh = useCallback(() => {
     if (!friends) return setNews(NO_NEWS);
-    circleApi.news().then(setNews).catch(() => {});
+    circleApi.news().then(setNews).catch((e) => console.error('Haberler alinamadi:', e.message)); // yalnizca sekmedeki sayi; 30 sn sonra yeniden denenir
   }, [friends]);
   usePoll(refresh, 30_000);
   // Dürtü bildirimi kapaninca ya da geri dürtülünce nokta hemen guncellensin

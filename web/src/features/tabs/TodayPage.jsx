@@ -127,7 +127,7 @@ export default function TodayPage() {
         localStorage.setItem(STREAK_SEEN, today);
         if (s.broken) navigate('/seri', { replace: true });
       })
-      .catch(() => {});
+      .catch((e) => console.error('Seri kontrolu:', e.message)); // gorulduk isareti yazilmadi: sonraki acilista yeniden sorulur
   }, [pastDay, navigate]);
 
   const patchHabit = (id, log) => setData((d) => ({ ...d, habits: d.habits.map((h) => (h.id === id ? { ...h, log } : h)) }));
