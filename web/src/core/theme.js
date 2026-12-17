@@ -18,7 +18,8 @@ function apply(pref) {
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   const glass = document.documentElement.dataset.glass === 'on';
   const intro = document.documentElement.classList.contains('intro'); // animasyonun zemini duz koyu temada tam siyah degil (theme.css --intro-bg)
-  const color = inverseTop && !glass && !intro ? (dark ? '#ffffff' : '#111114') : glass ? (dark ? '#060a14' : '#eef3f8') : dark ? (intro ? '#0e0e10' : '#000000') : '#f0f0f4';
+  const story = intro && document.documentElement.classList.contains('story') && !dark && !glass; // acik duz temada oturumsuz acilis siyah zeminde (introStory.css)
+  const color = story ? '#111114' : inverseTop && !glass && !intro ? (dark ? '#ffffff' : '#111114') : glass ? (dark ? '#060a14' : '#eef3f8') : dark ? (intro ? '#0e0e10' : '#000000') : '#f0f0f4';
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color);
 }
 
@@ -28,6 +29,7 @@ export const refreshTheme = () => apply(getThemePref());
 export function useInverseTop(on) {
   useLayoutEffect(() => {
     inverseTop = on;
+    document.documentElement.classList.remove('story');
     refreshTheme();
     return () => {
       inverseTop = false;

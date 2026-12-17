@@ -1,5 +1,9 @@
 /* ---- Oturumsuz acilis (IntroStory.jsx). Duragan hal: kucuk logo ve altinda isim; hareket oraya gelir ---- */
 html.intro .story-screen { visibility: visible; }
+/* Duz acik temada acilis siyah zeminde beyaz: giris ekraninin siyah ust kismina kesintisiz gecer (auth.css) */
+:root.story[data-theme="light"]:not([data-glass="on"]) { --intro-bg: #111114; --intro-gap: #111114; --intro-ink-1: #ffffff; --intro-ink-2: #ffffff; }
+:root.story[data-theme="light"]:not([data-glass="on"]), :root.story[data-theme="light"]:not([data-glass="on"]) .glow-bg { background: #111114; }
+:root.story[data-theme="light"]:not([data-glass="on"]) .story-screen { --text: #ffffff; --sub: rgba(255, 255, 255, 0.76); }
 .story-screen { position: fixed; inset: 0 0 auto; height: 100vh; height: 100lvh; z-index: 1000; overflow: hidden; background: var(--intro-bg); color: var(--text); }
 .story-mark { mix-blend-mode: var(--intro-blend, normal); position: absolute; left: 50%; top: 50%; width: 146px; height: 146px; margin: -73px; display: grid; place-items: center; transform: translateY(-46px) scale(0.68); }
 .story-mark svg { width: 125px; height: 146px; overflow: visible; }

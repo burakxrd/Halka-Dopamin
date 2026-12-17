@@ -33,7 +33,7 @@ export default function IntroStory({ onLeave, onDone }) {
   }, []);
   useEffect(() => {
     if (phase !== 'leave') return undefined;
-    document.documentElement.classList.remove('intro', 'story');
+    document.documentElement.classList.remove('intro'); // 'story' giris sayfasi gelince kalkar (theme.js useInverseTop): arada acik zemin parlamasin
     refreshTheme();
     onLeave();
     const id = setTimeout(onDone, FADE_MS);
