@@ -50,16 +50,30 @@ export const BackLink = ({ to = '/giris', children = 'Giriş' }) => (
   </Link>
 );
 
-export function Field({ label, icon, trailing, ...inputProps }) {
+// Acilip kapanan hata yazisi: yuksekligi yumusakca degisir, altindakiler sicramaz.
+// Hep ekranda durur (ekran okuyucu degisikligi duyurur). gap: icinde durdugu kutunun araligi; kapaliyken bosluk birakmaz
+export function Reveal({ children, gap = 8, id }) {
+  const [last, setLast] = useState(children);
+  if (children && children !== last) setLast(children); // kapanirken yazi hemen kaybolmasin
+  return (
+    <div id={id} className={`reveal ${children ? 'open' : ''}`} style={{ '--gap': `${gap}px` }} role="alert">
+      <div>{children || last}</div>
+    </div>
+  );
+}
+
+// error verilirse (bos da olsa) alanin altinda hata yazisina yer acilir
+export function Field({ label, icon, trailing, error, ...inputProps }) {
   const id = useId();
   return (
     <div className="field">
       <label htmlFor={id}>{label}</label>
-      <div className="input">
+      <div className={`input ${error ? 'bad' : ''}`}>
         {icon && <span style={{ display: 'flex' }}>{icon}</span>}
-        <input id={id} {...inputProps} />
+        <input id={id} aria-invalid={error ? true : undefined} aria-describedby={error ? `${id}-error` : undefined} {...inputProps} />
         {trailing}
       </div>
+      {error !== undefined && <Reveal id={`${id}-error`}>{error}</Reveal>}
     </div>
   );
 }

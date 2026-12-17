@@ -23,6 +23,15 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ---
 
+## 2026-12-18 Cuma
+
+**Yiğit — Yeni giriş ve kayıt ekranları**
+- Açılışta halkanın zincirleri birleşip logoya dönüşüyor, ardından giriş ekranı aşağıdan kayarak geliyor.
+- Giriş ve kayıt tek ekranda, sekmeyle geçiliyor. Logo gönderirken dönüyor, hatada sallanıyor, başarıda kenetleniyor; logodan dışarı halkalar yayılıyor.
+- Doğrulama kodunda yanlış kod kırmızıyla sallanıyor, doğru kod yeşil onayla geçiyor.
+- Girişten sonra uygulama ekranlarından oluşan bir tanıtım ekranı "Halkan seni bekliyor." diyerek karşılıyor.
+- Dört görünüme de uyuyor (düz/cam, açık/koyu); hareket azaltma açıksa animasyonlar duruyor. Google ve Apple düğmeleri sunucu tarafı hazır olana kadar canlıda gizli.
+
 ## 2026-12-17 Perşembe
 
 **Yiğit — Seri boş günlerde kopmuyor**

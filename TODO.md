@@ -49,6 +49,7 @@ Numaralar 2026-12-07 kod taramasından (4 ajan, sayfa sayfa). Küçük numara da
 
 - [ ] **Burak:** **#17** (kalan) Oturum anahtarı 30 gün geçerli ve `localStorage`'da. Süreyi kısaltmayı ya da yenileme anahtarına geçmeyi düşün. (Çıkışta sunucuda iptal, CSP/HSTS ve canlıda e-posta loglarının kapanması 2026-12-13'te yapıldı.)
 - [ ] **Burak:** Dosya eklerinde PDF/JPEG ile HTML karışımı (polyglot) dosya kabul ediliyor; dosya Supabase adresinden `download=` ile ek olarak iniyor. Canlı Supabase'in `X-Content-Type-Options: nosniff` gönderip göndermediğini ve `download` parametresi silinince dosyayı nasıl sunduğunu kendi test dosyanla kontrol et (güvenlik testi, 2026-12-14, doğrulanmadı).
+- [ ] **Burak:** Google ve Apple ile giriş: yeni giriş ekranında düğmeler hazır ama canlıda gizli (`VITE_SOCIAL_LOGIN`). Sunucuda Google girişi yok; Apple girişi hesap ele geçirme riski yüzünden kaldırılmıştı (#85). Güvenli bir sunucu akışı kurulunca düğmeler açılır. (Yiğit, 2026-12-18)
 
 ---
 

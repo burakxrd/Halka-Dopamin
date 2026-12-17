@@ -28,6 +28,7 @@
         if (!sessionStorage.getItem('halka.intro')) {
           sessionStorage.setItem('halka.intro', '1');
           document.documentElement.classList.add('intro');
+          if (!localStorage.getItem('halka.token')) document.documentElement.classList.add('story'); // oturumsuz: src/ui/IntroStory.jsx
         }
       })();
     </script>

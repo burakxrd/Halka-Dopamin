@@ -25,6 +25,35 @@ const GAP_LEFT = 'M312 668A176 176 0 0 1 136 492V0H312Z';
 const Top = () => <path className="intro-top intro-line" d={RING_TOP} stroke={INK} />;
 const Bottom = () => <path className="intro-bottom intro-line" d={RING_BOTTOM} stroke={INK} />;
 
+// Birbirine gecen halkalar ve "h"nin kolu; oturumsuz acilis (IntroStory.jsx) da bunu kullanir
+export const IntroMark = () => (
+  <svg viewBox="176 118 672 788" aria-hidden="true">
+    <defs>
+      <linearGradient id="intro-ink" gradientUnits="userSpaceOnUse" x1="176" y1="118" x2="848" y2="906">
+        <stop className="intro-ink-1" offset="0" />
+        <stop className="intro-ink-2" offset="1" />
+      </linearGradient>
+      {/* Iki yari 2 birim ust uste biner; ortada ince cizgi kalmasin */}
+      <clipPath id="intro-right"><rect x="310" y="-4000" width="400" height="9000" /></clipPath>
+      <clipPath id="intro-left"><rect x="0" y="-4000" width="314" height="9000" /></clipPath>
+    </defs>
+    <g className="intro-mark">
+      {/* Sagda alt halka onde, solda ust halka onde: halkalar boylece ic ice gecer */}
+      <g className="intro-half" clipPath="url(#intro-right)">
+        <Top />
+        <path className="intro-bottom intro-gap" d={GAP_RIGHT} />
+        <Bottom />
+      </g>
+      <g className="intro-half" clipPath="url(#intro-left)">
+        <Bottom />
+        <path className="intro-top intro-gap" d={GAP_LEFT} />
+        <Top />
+      </g>
+      <path className="intro-arm intro-line" d="M400 718A200 200 0 0 1 800 718V858" stroke={INK} pathLength="1" />
+    </g>
+  </svg>
+);
+
 // ready: oturum belli oldu. onSettled: hareket bitti, logo duruyor. onLeave: altindaki ekran gorunmeye basliyor, onDone: animasyon bitti
 export default function Intro({ ready, onSettled, onLeave, onDone }) {
   const [played, setPlayed] = useState(false);
@@ -51,31 +80,7 @@ export default function Intro({ ready, onSettled, onLeave, onDone }) {
   return (
     <div className={`intro-screen ${leaving ? 'leaving' : ''}`} role="status" aria-label="Halka açılıyor">
       <GlowBackground />
-      <svg viewBox="176 118 672 788" aria-hidden="true">
-        <defs>
-          <linearGradient id="intro-ink" gradientUnits="userSpaceOnUse" x1="176" y1="118" x2="848" y2="906">
-            <stop className="intro-ink-1" offset="0" />
-            <stop className="intro-ink-2" offset="1" />
-          </linearGradient>
-          {/* Iki yari 2 birim ust uste biner; ortada ince cizgi kalmasin */}
-          <clipPath id="intro-right"><rect x="310" y="-4000" width="400" height="9000" /></clipPath>
-          <clipPath id="intro-left"><rect x="0" y="-4000" width="314" height="9000" /></clipPath>
-        </defs>
-        <g className="intro-mark">
-          {/* Sagda alt halka onde, solda ust halka onde: halkalar boylece ic ice gecer */}
-          <g className="intro-half" clipPath="url(#intro-right)">
-            <Top />
-            <path className="intro-bottom intro-gap" d={GAP_RIGHT} />
-            <Bottom />
-          </g>
-          <g className="intro-half" clipPath="url(#intro-left)">
-            <Bottom />
-            <path className="intro-top intro-gap" d={GAP_LEFT} />
-            <Top />
-          </g>
-          <path className="intro-arm intro-line" d="M400 718A200 200 0 0 1 800 718V858" stroke={INK} pathLength="1" />
-        </g>
-      </svg>
+      <IntroMark />
     </div>
   );
 }

@@ -1,6 +1,6 @@
 /* ---- Dogrulama kodu ekrani (TwoFactorStep.jsx): kalkan, alti kutu, daireye donen dugme ---- */
-.tf { --tf: #3b7bf6; align-self: stretch; margin-top: 14px; padding: 24px 18px 14px; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; transition: box-shadow 0.4s; }
-.tf[data-state="ok"], .tf[data-state="done"] { --tf: #22b357; }
+.tf { --tf: var(--stage-blue); --tf-fg: #ffffff; align-self: stretch; margin-top: 14px; padding: 24px 18px 14px; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; transition: box-shadow 0.4s; }
+.tf[data-state="ok"] { --tf: #22b357; }
 .tf[data-state="fail"] { --tf: #e0394a; }
 .tf[data-state="ok"], .tf[data-state="fail"] { box-shadow: 0 0 34px color-mix(in srgb, var(--tf) 45%, transparent); }
 .tf-head { animation: tin 0.35s var(--ease) both; }
@@ -10,17 +10,12 @@
 .tf-shield::after { content: ""; position: absolute; left: 18px; right: 18px; bottom: -10px; height: 12px; border-radius: 50%; background: var(--tf); filter: blur(9px); opacity: 0.45; }
 .tf-shield svg { position: relative; z-index: 1; width: 100%; height: 100%; filter: drop-shadow(0 8px 12px color-mix(in srgb, var(--tf) 40%, transparent)); }
 .tf-body { fill: var(--tf); transition: fill 0.35s; }
-.tf-mark { fill: none; stroke: #fff; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transform-origin: 48px 50px; }
+.tf-mark { fill: none; stroke: var(--tf-fg); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transform-origin: 48px 50px; }
 .tf-lock path { stroke-width: 5; }
-.tf-lock rect { stroke: none; }
+.tf-lock rect { stroke: none; fill: var(--tf-fg); }
 .tf[data-state="idle"] .tf-lock, .tf[data-state="checking"] .tf-lock { opacity: 1; }
-.tf[data-state="ok"] .tf-check, .tf[data-state="done"] .tf-check, .tf[data-state="fail"] .tf-cross { opacity: 1; animation: tf-pop 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+.tf[data-state="ok"] .tf-check, .tf[data-state="fail"] .tf-cross { opacity: 1; animation: tf-pop 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
 .tf[data-state="checking"] .tf-shield svg { animation: tf-breathe 0.9s ease-in-out infinite; }
-.tf-ring { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--tf); opacity: 0; }
-.tf-dot { position: absolute; left: 39px; top: 39px; width: 6px; height: 6px; border-radius: 50%; background: var(--tf); opacity: 0; }
-.tf[data-state="ok"] .tf-ring { animation: tf-ring 1s ease-out both; }
-.tf[data-state="ok"] .tf-ring.late { animation-delay: 0.22s; }
-.tf[data-state="ok"] .tf-dot { animation: tf-dot 0.95s cubic-bezier(0.2, 0.7, 0.3, 1) both; }
 
 .tf-code { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 46px)); justify-content: center; gap: 8px; width: 100%; }
 .tf-code span { height: 54px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--field); display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s; }
@@ -34,19 +29,15 @@
 .tf-code input { position: absolute; inset: 0; width: 100%; border: 0; padding: 0; opacity: 0; font-size: 16px; }
 
 .tf .tf-go { max-width: 100%; transition: max-width 0.4s var(--ease), background 0.35s, opacity 0.2s; flex: none; }
-.tf[data-state="idle"] .tf-go:not(:disabled), .tf .tf-go { background: var(--tf); box-shadow: 0 8px 22px color-mix(in srgb, var(--tf) 35%, transparent); }
+.tf[data-state="idle"] .tf-go:not(:disabled), .tf .tf-go { background: var(--tf); color: var(--tf-fg); box-shadow: 0 8px 22px color-mix(in srgb, var(--tf) 35%, transparent); }
 .tf .tf-go:disabled { box-shadow: none; }
 .tf[data-state="checking"] .tf-go, .tf[data-state="ok"] .tf-go, .tf[data-state="fail"] .tf-go { max-width: 54px; pointer-events: none; }
-.tf-spin { width: 22px; height: 22px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, 0.4); border-top-color: #fff; animation: tf-spin 0.8s linear infinite; }
+.tf-spin { width: 22px; height: 22px; border-radius: 50%; border: 3px solid color-mix(in srgb, currentColor 35%, transparent); border-top-color: currentColor; animation: tf-spin 0.8s linear infinite; }
 .tf-link { min-height: 40px; font-size: 14px; margin-top: -8px; }
 .tf-link:disabled { color: var(--sub); }
-.tf-accepted { width: 100%; padding: 14px; border-radius: 16px; font-weight: 700; color: var(--green); border: 1px solid color-mix(in srgb, var(--tf) 35%, transparent); background: color-mix(in srgb, var(--tf) 10%, transparent); animation: tin 0.45s var(--ease) both; }
-.tf-accepted i { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; margin-right: 6px; border-radius: 50%; background: var(--tf); color: #fff; font-style: normal; font-size: 13px; }
 
 @keyframes tf-pop { from { opacity: 0; transform: scale(0.3); } }
 @keyframes tf-breathe { 50% { transform: scale(0.93); } }
-@keyframes tf-ring { from { opacity: 0.9; transform: scale(0.6); } to { opacity: 0; transform: scale(2.6); } }
-@keyframes tf-dot { 0% { opacity: 1; transform: rotate(var(--a)) translateX(20px); } 100% { opacity: 0; transform: rotate(var(--a)) translateX(var(--r)); } }
 @keyframes tf-digit { from { transform: scale(0.85); } }
 @keyframes tf-caret { 50% { opacity: 0; } }
 @keyframes tf-hop { 40% { transform: translateY(-7px); } }

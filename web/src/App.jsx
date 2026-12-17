@@ -5,26 +5,30 @@ import { tokenStore } from './core/api.js';
 import { PageErrorBoundary, withReload } from './core/chunkReload.jsx';
 import { OfflineBanner, Screen, Skeleton, Splash } from './ui/components.jsx';
 import Intro, { introPending } from './ui/Intro.jsx';
+import IntroStory from './ui/IntroStory.jsx';
 import QuoteSplash from './ui/QuoteSplash.jsx';
 import TabsLayout from './features/tabs/TabsLayout.jsx';
 import { ReminderPopup } from './features/reminder/Reminder.jsx';
 import PokeBanner from './features/friends/PokeBanner.jsx';
 import TodayPage from './features/tabs/TodayPage.jsx';
+import { GlowBackground } from './ui/glass.jsx';
 import { localDay } from './core/localTime.js';
 
 // Ilk acilista yalnizca giris ekranlari ve Bugun yuklenir; diger sayfalar (oyunlar, arkadaslar...)
 // acildiklari an ayri dosya olarak indirilir. Inerken sayfanin yerinde iskelet gorunur.
-function lazyPage(load) {
+function lazyPage(load, fallback) {
   const Page = lazy(withReload(load)); // yeni surum yayina ciktiysa eski dosya yerine sayfa yenilenir
   return function LazyPage(props) {
     return (
       <PageErrorBoundary>
         <Suspense
           fallback={
-            <Screen>
-              <Skeleton height={44} />
-              <Skeleton height={96} count={3} />
-            </Screen>
+            fallback ?? (
+              <Screen>
+                <Skeleton height={44} />
+                <Skeleton height={96} count={3} />
+              </Screen>
+            )
           }
         >
           <Page {...props} />
@@ -35,9 +39,8 @@ function lazyPage(load) {
 }
 
 // Giris ekranlari yalnizca oturumsuz acilista gerekir; oturum acik kullanicinin ilk indirmesine girmez
-const loadLogin = () => import('./features/auth/LoginPage.jsx');
-const LoginPage = lazyPage(loadLogin);
-const RegisterPage = lazyPage(() => import('./features/auth/RegisterPage.jsx'));
+const loadLogin = () => import('./features/auth/AuthPage.jsx');
+const AuthPage = lazyPage(loadLogin, <GlowBackground />); // inerken yalnizca zemin durur, iskelet parlamasin
 const ForgotPasswordPage = lazyPage(() => import('./features/auth/ForgotPasswordPage.jsx'));
 const ResetPasswordPage = lazyPage(() => import('./features/auth/ResetPasswordPage.jsx'));
 // Oturumsuz acilista giris ekrani acilis animasyonu oynarken iner; ekran gelince bekletmez
@@ -125,13 +128,15 @@ const quoteSeenToday = () => {
 export default function App() {
   const { ready } = useAuth();
   const [animated] = useState(introPending);
+  const [story] = useState(() => document.documentElement.classList.contains('story')); // oturumsuz acilis: uzun hikaye
   const [intro, setIntro] = useState(animated ? 'play' : null);
   const settleIntro = useCallback(() => setIntro('settled'), []);
   const leaveIntro = useCallback(() => setIntro('leave'), []);
   const endIntro = useCallback(() => setIntro(null), []);
   return (
     <>
-      {intro && <Intro ready={ready} onSettled={settleIntro} onLeave={leaveIntro} onDone={endIntro} />}
+      {intro && story && <IntroStory onLeave={leaveIntro} onDone={endIntro} />}
+      {intro && !story && <Intro ready={ready} onSettled={settleIntro} onLeave={leaveIntro} onDone={endIntro} />}
       {intro !== 'play' && <AppContent ready={ready} covered={intro === 'settled'} skipQuote={animated} />}
     </>
   );
@@ -158,8 +163,11 @@ function AppContent({ ready, covered, skipQuote }) {
     <OfflineBanner />
     <Routes>
       <Route element={<GuestOnly />}>
-        <Route path="/giris" element={<LoginPage />} />
-        <Route path="/kayit" element={<RegisterPage />} />
+        {/* Ikisi ayni sahne: sekme degisince ekran yeniden kurulmaz */}
+        <Route element={<AuthPage />}>
+          <Route path="/giris" element={null} />
+          <Route path="/kayit" element={null} />
+        </Route>
         <Route path="/sifremi-unuttum" element={<ForgotPasswordPage />} />
       </Route>
       <Route path="/sifre-yenile" element={<ResetPasswordPage />} />

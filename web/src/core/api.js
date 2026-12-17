@@ -3,10 +3,22 @@ export const SESSION_EXPIRED = 'halka:session-expired';
 // Web'de bos (Vite /api'yi yonlendirir). Telefon uygulamasinda sunucunun tam adresi: VITE_API_URL=https://...
 const API_BASE = import.meta.env.VITE_API_URL ?? '';
 
+// "Oturumum acik kalsin" isaretliyse (varsayilan) anahtar cihazda kalir, degilse uygulama kapaninca silinir.
+let keep = null; // giriste secilir; sifre degisikligi gibi yenilemelerde anahtar nerede duruyorsa orada kalir
 export const tokenStore = {
-  get: () => localStorage.getItem(TOKEN_KEY),
-  set: (token) => localStorage.setItem(TOKEN_KEY, token),
-  clear: () => localStorage.removeItem(TOKEN_KEY),
+  get: () => sessionStorage.getItem(TOKEN_KEY) ?? localStorage.getItem(TOKEN_KEY),
+  set: (token) => {
+    const store = (keep ?? sessionStorage.getItem(TOKEN_KEY) === null) ? localStorage : sessionStorage;
+    tokenStore.clear();
+    store.setItem(TOKEN_KEY, token);
+  },
+  clear: () => {
+    sessionStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(TOKEN_KEY);
+  },
+  setKeep: (value) => {
+    keep = value;
+  },
 };
 
 export class ApiError extends Error {
