@@ -19,11 +19,11 @@ export default function LegalPage({ doc }) {
       </div>
       <div className="sub">{intro}</div>
       {sections.map((s) => (
-        <section key={s.title} className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <h2 style={{ fontSize: 17, fontWeight: 700 }}>{s.title}</h2>
+        <section key={s.title} className="card" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <h2 style={{ fontSize: 'var(--fs-16)', fontWeight: 600 }}>{s.title}</h2>
           {s.body.map((p, i) =>
             Array.isArray(p) ? (
-              <ul key={i} className="sub" style={{ paddingLeft: 20, display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <ul key={i} className="sub" style={{ paddingLeft: 20, display: 'flex', flexDirection: 'column', gap: 8 }}>
                 {p.map((item) => (
                   <li key={item}>{item}</li>
                 ))}

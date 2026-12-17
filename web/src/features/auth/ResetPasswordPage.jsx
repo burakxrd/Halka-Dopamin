@@ -39,7 +39,7 @@ export default function ResetPasswordPage() {
           <PasswordField label="Yeni şifre (tekrar)" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} required />
           <PasswordRule password={password} confirm={confirm} />
           <Alert>{error}</Alert>
-          <button className="btn btn-primary" style={{ marginTop: 6 }} disabled={!passwordReady(password, confirm) || busy}>
+          <button className="btn btn-primary" style={{ marginTop: 8 }} disabled={!passwordReady(password, confirm) || busy}>
             {busy ? 'Kaydediliyor…' : 'Şifreyi Güncelle'}
           </button>
         </form>
@@ -51,7 +51,7 @@ export default function ResetPasswordPage() {
             <span className="badge" style={{ width: 36, height: 36, borderRadius: 10, background: 'var(--green)' }}>
               <CheckIcon size={19} />
             </span>
-            <div style={{ fontSize: 17, fontWeight: 600 }}>Şifren güncellendi</div>
+            <div style={{ fontSize: 'var(--fs-16)', fontWeight: 600 }}>Şifren güncellendi</div>
           </div>
           <Link to="/giris" className="btn btn-primary">
             Giriş Yap

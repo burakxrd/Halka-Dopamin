@@ -132,7 +132,7 @@ export default function ClassPage() {
               <div className="section-label">ÜYELER{others.length > 0 && ` · ${others.length}`}</div>
               {c.owner && others.some((m) => m.role === 'student') && <Tip screen="group" show={['group-managers']} />}
               {others.length === 0 ? (
-                <div className="card sub" style={{ fontSize: 15 }}>
+                <div className="card sub" style={{ fontSize: 'var(--fs-16)' }}>
                   {c.locked || !manager ? 'Henüz başka üye yok.' : 'Henüz üye yok. Grup kodunu paylaş.'}
                 </div>
               ) : (
@@ -160,7 +160,7 @@ export default function ClassPage() {
                     );
                   })}
                   {others.length > MEMBER_PREVIEW && (
-                    <button className="nav-btn" style={{ fontSize: 15, padding: '0 16px' }} onClick={() => setAllMembers((v) => !v)}>
+                    <button className="nav-btn" style={{ fontSize: 'var(--fs-16)', padding: '0 16px' }} onClick={() => setAllMembers((v) => !v)}>
                       {allMembers ? 'Daha az göster' : `Tümünü göster (${others.length})`}
                     </button>
                   )}
@@ -293,7 +293,7 @@ function CodeCard({ code, onRenew }) {
     }
   };
   return (
-    <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+    <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
       <div className="small">Üyeler bu kodla katılır. Kod birden çok kişi tarafından kullanılabilir.</div>
       <div className="invite-code">{code}</div>
       <div style={{ display: 'flex', gap: 8 }}>
@@ -307,7 +307,7 @@ function CodeCard({ code, onRenew }) {
           </button>
         )}
       </div>
-      <button className="nav-btn" style={{ alignSelf: 'center', fontSize: 15 }} onClick={onRenew}>
+      <button className="nav-btn" style={{ alignSelf: 'center', fontSize: 'var(--fs-16)' }} onClick={onRenew}>
         Kodu Yenile
       </button>
     </div>

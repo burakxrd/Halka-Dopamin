@@ -79,7 +79,7 @@ export default function LibraryPage() {
         <span className="eyebrow" style={{ color: 'var(--acc)' }}>
           PROGRAM
         </span>
-        <b style={{ fontSize: 17 }}>21 günde daha az telefon</b>
+        <b style={{ fontSize: 'var(--fs-16)' }}>21 günde daha az telefon</b>
         <span className="small">21 gün · her gün küçük bir görev</span>
       </Link>
 
@@ -92,14 +92,14 @@ export default function LibraryPage() {
       </div>
 
       {!sections.length && (
-        <div className="card sub" style={{ fontSize: 15 }}>
+        <div className="card sub" style={{ fontSize: 'var(--fs-16)' }}>
           Bu aramaya uyan öneri yok. Yukarıdaki “Kendin oluştur” ile ekleyebilirsin.
         </div>
       )}
       {sections.map((s) => (
         <div key={s.name} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', padding: '0 4px' }}>
-            <b style={{ fontSize: 19 }}>{s.name}</b>
+            <b style={{ fontSize: 'var(--fs-20)' }}>{s.name}</b>
             <span className="small">{LIBRARY[s.name].length} öneri</span>
           </div>
           <div className="list-card">
@@ -138,7 +138,7 @@ export default function LibraryPage() {
           <span>
             <b>{count} alışkanlık</b> eklenecek
           </span>
-          <button className="btn btn-primary" style={{ width: 'auto', height: 44, padding: '0 18px' }} disabled={busy} onClick={addAll}>
+          <button className="btn btn-primary" style={{ width: 'auto', height: 44, padding: '0 16px' }} disabled={busy} onClick={addAll}>
             Bugün’e Ekle
           </button>
         </div>

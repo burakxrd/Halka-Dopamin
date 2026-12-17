@@ -26,12 +26,12 @@ export default function ProgramPage() {
       <BackLink to="/">Bugün</BackLink>
       <div>
         <div className="sub">Program</div>
-        <h1 className="h1" style={{ fontSize: 30 }}>
+        <h1 className="h1" style={{ fontSize: 'var(--fs-28)' }}>
           21 günde daha az telefon
         </h1>
       </div>
 
-      <div className="card" style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
+      <div className="card" style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
         <span style={{ position: 'relative', width: 120, height: 120, flex: 'none' }}>
           <svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
             <circle cx="60" cy="60" r="52" fill="none" stroke="var(--track)" strokeWidth="12" />
@@ -50,7 +50,7 @@ export default function ProgramPage() {
             />
           </svg>
           <span style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-            <b style={{ fontSize: 30 }}>{p.finished ? 21 : p.index + 1}</b>
+            <b style={{ fontSize: 'var(--fs-28)' }}>{p.finished ? 21 : p.index + 1}</b>
             <span className="small">/ 21 gün</span>
           </span>
         </span>
@@ -58,7 +58,7 @@ export default function ProgramPage() {
           <span className="eyebrow" style={{ color: 'var(--acc)' }}>
             {week[0].toLocaleUpperCase('tr-TR')}
           </span>
-          <b style={{ fontSize: 20 }}>{week[1]}</b>
+          <b style={{ fontSize: 'var(--fs-20)' }}>{week[1]}</b>
           <span className="sub">{week[2]}</span>
         </span>
       </div>
@@ -67,10 +67,10 @@ export default function ProgramPage() {
         <span className="eyebrow" style={{ color: 'var(--sub)' }}>
           {p.finished ? 'PROGRAM TAMAM' : `BUGÜN · GÜN ${p.index + 1}`}
         </span>
-        <b style={{ fontSize: 20 }}>{p.finished ? 'Tebrikler' : title}</b>
+        <b style={{ fontSize: 'var(--fs-20)' }}>{p.finished ? 'Tebrikler' : title}</b>
         <span className="sub">{p.finished ? '21 günlük programı tamamladın.' : text}</span>
         {!p.finished && !p.doneToday && (
-          <div style={{ display: 'flex', gap: 8, marginTop: 6 }}>
+          <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
             <button className="btn btn-primary" style={{ height: 46 }} onClick={markDone}>
               Yaptım
             </button>
@@ -80,19 +80,19 @@ export default function ProgramPage() {
           </div>
         )}
         {easier && !p.doneToday && (
-          <div className="sub" style={{ fontSize: 15 }}>
+          <div className="sub" style={{ fontSize: 'var(--fs-16)' }}>
             <b style={{ color: 'var(--text)' }}>Kolay görev:</b> {EASIER[p.index] ?? 'Görevin yarısını yapman yeterli.'}
           </div>
         )}
         {p.doneToday && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 15 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 'var(--fs-16)' }}>
             <span style={{ color: 'var(--green)', display: 'flex' }}>
               <Sf name="checkmark" size={16} stroke={2.6} />
             </span>
             <span style={{ flex: 1 }}>
               Gün {p.index + 1} tamam.{p.done < 21 ? ` Yarın: ${PROGRAM_DAYS[p.done][0]}` : ''}
             </span>
-            <button className="nav-btn" style={{ fontSize: 15, minHeight: 32 }} onClick={undo}>
+            <button className="nav-btn" style={{ fontSize: 'var(--fs-16)', minHeight: 32 }} onClick={undo}>
               Geri Al
             </button>
           </div>
@@ -100,7 +100,7 @@ export default function ProgramPage() {
       </div>
 
       <h2 className="h2">Bütün günler</h2>
-      <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
         {PROGRAM_WEEKS.map((w, wi) => {
           const days = [0, 1, 2, 3, 4, 5, 6].map((j) => wi * 7 + j);
           return (

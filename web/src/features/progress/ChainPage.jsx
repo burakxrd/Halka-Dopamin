@@ -88,7 +88,7 @@ export default function ChainPage() {
             </span>
           </div>
 
-          <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }} role="img" aria-label={`${data.year}: ${data.rings} gün alışkanlık yapıldı`}>
+          <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 16 }} role="img" aria-label={`${data.year}: ${data.rings} gün alışkanlık yapıldı`}>
             {months.map((m) => (
               <div key={m.name} style={{ '--m': m.color }}>
                 <div className="chain-month">{m.name}</div>

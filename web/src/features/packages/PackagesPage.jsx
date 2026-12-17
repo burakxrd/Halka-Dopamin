@@ -49,16 +49,16 @@ export default function PackagesPage() {
                 <Sf name={info.icon} size={16} stroke={2} />
               </span>
               <span style={{ flex: 1, minWidth: 0 }}>
-                <b style={{ display: 'block', fontSize: 17 }}>{info.name}</b>
+                <b style={{ display: 'block', fontSize: 'var(--fs-16)' }}>{info.name}</b>
                 <span className="small" style={{ color: p.active ? 'var(--green)' : undefined }}>
                   {packageState(p)}
                 </span>
               </span>
             </div>
-            <div className="sub" style={{ fontSize: 15 }}>
+            <div className="sub" style={{ fontSize: 'var(--fs-16)' }}>
               {info.pitch}
             </div>
-            <ul className="small" style={{ margin: 0, paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <ul className="small" style={{ margin: 0, paddingLeft: 16, display: 'flex', flexDirection: 'column', gap: 4 }}>
               {info.features.map((f) => (
                 <li key={f}>{f}</li>
               ))}
@@ -74,7 +74,7 @@ export default function PackagesPage() {
               </button>
             )}
             {p.active && p.expiresAt && (
-              <button className="nav-btn" style={{ alignSelf: 'center', fontSize: 15 }} onClick={() => setRedeem(true)}>
+              <button className="nav-btn" style={{ alignSelf: 'center', fontSize: 'var(--fs-16)' }} onClick={() => setRedeem(true)}>
                 Süreyi yeni kodla uzat
               </button>
             )}

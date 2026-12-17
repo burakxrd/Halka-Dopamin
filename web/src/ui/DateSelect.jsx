@@ -51,7 +51,7 @@ export default function DateSelect({ value, onChange, min, optional = false, lab
       <b aria-hidden="true">.</b>
       {box('y', years, 'yyyy', 'yıl')}
       {optional && (parts.d || parts.m || parts.y) && (
-        <button type="button" className="nav-btn" style={{ color: 'var(--sub)', fontSize: 15, minWidth: 32 }} aria-label={`${label}: temizle`} onClick={() => set({ d: '', m: '', y: '' })}>
+        <button type="button" className="nav-btn" style={{ color: 'var(--sub)', fontSize: 'var(--fs-16)', minWidth: 32 }} aria-label={`${label}: temizle`} onClick={() => set({ d: '', m: '', y: '' })}>
           ✕
         </button>
       )}

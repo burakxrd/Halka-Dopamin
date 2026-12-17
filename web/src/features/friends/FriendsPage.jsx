@@ -129,7 +129,7 @@ function SharedHabits({ value, onSave }) {
         <>
           <div className="list-card" style={{ background: 'var(--field)' }}>
             {list.map((h) => (
-              <div key={h.id} className="setting-row" style={{ padding: '10px 16px' }}>
+              <div key={h.id} className="setting-row" style={{ padding: '8px 16px' }}>
                 <span style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
                   <span className="row-icon" style={{ background: h.color }}>
                     <Sf name={ICONS[h.icon]} size={17} />
@@ -217,14 +217,14 @@ function Friend({ m, color, onPoke, onMessage, onSupport }) {
             </span>
           </button>
         ) : (
-          <span className="row-icon" style={{ background: color, borderRadius: '50%', fontWeight: 700, width: 38, height: 38 }}>
+          <span className="row-icon" style={{ background: color, borderRadius: '50%', fontWeight: 600, width: 38, height: 38 }}>
             {initial(m.name)}
           </span>
         )}
         {viewing && <PhotoViewer src={avatar} name={m.me ? 'Sen' : m.name} onClose={() => setViewing(false)} />}
         <span style={{ flex: 1, minWidth: 0 }}>
-          <b style={{ display: 'block', fontSize: 17 }}>{m.me ? 'Sen' : m.name}</b>
-          <span className="small" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          <b style={{ display: 'block', fontSize: 'var(--fs-16)' }}>{m.me ? 'Sen' : m.name}</b>
+          <span className="small" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <i className="dot" style={{ background: STATUS_COLOR[m.status.kind] }} />
             {m.status.label}
           </span>
@@ -364,7 +364,7 @@ function FriendGroup({ id }) {
       {c === undefined && !error && <Skeleton height={110} count={3} />}
       {c === null && (
         <div className="card empty">
-          <div style={{ fontSize: 17, fontWeight: 600 }}>Grup bulunamadı</div>
+          <div style={{ fontSize: 'var(--fs-16)', fontWeight: 600 }}>Grup bulunamadı</div>
           <div className="sub">Bu gruptan ayrılmış olabilirsin.</div>
         </div>
       )}
@@ -374,7 +374,7 @@ function FriendGroup({ id }) {
           {prefs.notifPoke && perm === 'default' && (
             <div className="banner">
               <span>Dürtüldüğünde telefonuna bildirim gelsin mi?</span>
-              <button className="nav-btn" style={{ fontSize: 15 }} onClick={() => enablePush().then(setPerm).catch((e) => toast(e.message))}>
+              <button className="nav-btn" style={{ fontSize: 'var(--fs-16)' }} onClick={() => enablePush().then(setPerm).catch((e) => toast(e.message))}>
                 İzin Ver
               </button>
             </div>
@@ -435,7 +435,7 @@ function FriendGroup({ id }) {
                         <span style={{ display: 'block' }}>{GAMES[g.type].name}</span>
                         <span className="small">Rakibin: {g.friend.name}</span>
                       </span>
-                      <span style={{ fontSize: 15, fontWeight: 600, color: g.myTurn ? 'var(--acc)' : 'var(--sub)' }}>
+                      <span style={{ fontSize: 'var(--fs-16)', fontWeight: 600, color: g.myTurn ? 'var(--acc)' : 'var(--sub)' }}>
                         {g.active ? (g.myTurn ? 'Sıra sende' : 'Sıra rakibinde') : { won: 'Kazandın', lost: 'Kaybettin', draw: 'Berabere' }[g.result]}
                       </span>
                       <Sf name="chevron.right" size={14} stroke={2.2} style={{ color: 'var(--sub2)' }} />
@@ -484,7 +484,7 @@ function FriendGroup({ id }) {
               )}
             </>
           ) : (
-            <div className="card sub" style={{ fontSize: 15 }}>
+            <div className="card sub" style={{ fontSize: 'var(--fs-16)' }}>
               Oyunlar kapalı. Arkadaşların sana yeni oyun açamaz, süren oyunlarınız onlardan da gizlenir. Hiçbir oyun ve skor silinmez, açınca geri gelir.
             </div>
           )}
@@ -560,7 +560,7 @@ function FriendGroup({ id }) {
               ['notifyStruggle', 'Zorlandığımı göster', 'Üst üste birkaç gün az alışkanlık yaparsan adının altında yazar.'],
               ['paused', 'Ara ver', 'Adının altında yalnızca “Ara verdi” yazar.'],
             ].map(([key, t, d]) => (
-              <div key={key} className="setting-row" style={{ padding: '10px 16px' }}>
+              <div key={key} className="setting-row" style={{ padding: '8px 16px' }}>
                 <span>
                   <span style={{ display: 'block' }}>{t}</span>
                   <span className="small">{d}</span>

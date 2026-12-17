@@ -39,12 +39,12 @@ export default function PausePreviewPage() {
           <div className="pause-orb" aria-hidden="true">
             <span />
           </div>
-          <div style={{ fontSize: 30, fontWeight: 700, lineHeight: 1.2 }}>
+          <div style={{ fontSize: 'var(--fs-28)', fontWeight: 800, lineHeight: 1.2 }}>
             Bu uygulamayı açmak
             <br />
             istediğine emin misin?
           </div>
-          <div className="sub" style={{ fontSize: 17, minHeight: 24 }} aria-live="polite">
+          <div className="sub" style={{ fontSize: 'var(--fs-16)', minHeight: 24 }} aria-live="polite">
             {ready ? 'Ne yapmak istersin?' : HINTS[Math.min(t, 4)]}
           </div>
           {!ready && (
@@ -56,7 +56,7 @@ export default function PausePreviewPage() {
             </div>
           )}
           {ready && (
-            <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 10, animation: 'tin .3s ease both' }}>
+            <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 8, animation: 'tin .3s ease both' }}>
               <button className="btn btn-primary" onClick={() => setResult('skip')}>
                 Açma
               </button>
@@ -76,8 +76,8 @@ export default function PausePreviewPage() {
           <span className="badge badge-mono" style={{ width: 64, height: 64, borderRadius: 20 }}>
             <Sf name="checkmark" size={30} stroke={2.6} />
           </span>
-          <div style={{ fontSize: 28, fontWeight: 700 }}>{r[0]}</div>
-          <div className="sub" style={{ fontSize: 16, textAlign: 'center' }}>
+          <div style={{ fontSize: 'var(--fs-28)', fontWeight: 800 }}>{r[0]}</div>
+          <div className="sub" style={{ fontSize: 'var(--fs-16)', textAlign: 'center' }}>
             {r[1]}
           </div>
           <Link to="/ekran-suresi" className="btn btn-primary" style={{ marginTop: 8 }}>

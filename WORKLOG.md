@@ -25,6 +25,10 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-17 Perşembe
 
+**Yiğit — Görsel tutarlılık**
+- Uygulamanın tamamında yazı boyutları ve kalınlıkları sadeleştirildi: aynı yerler artık aynı boyutta ve daha düzenli görünüyor.
+- Boşluklar tek bir düzene oturtuldu, küçük düğmelerin ve çiplerin dokunma alanı büyüdü, soluk yazılar biraz daha okunur oldu.
+
 **Yiğit — Düzenli ödemeler**
 - Kira, fatura, taksit, aidat ve abonelikleri (Spotify, Netflix, Claude, ChatGPT ve 30’dan fazla popüler servis, kendi çizimimiz ikonlarla; listede yoksa özel ad) takip eden yeni bir sayfa eklendi.
 - Her ödeme için ad, tutar, ayın günü ve istenirse hangi günler önce bildirim geleceği seçilir; aylık ve yıllık toplam, yaklaşan ödemeler görünür.

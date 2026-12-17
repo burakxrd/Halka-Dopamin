@@ -28,7 +28,7 @@ const initial = (name) => name.charAt(0).toLocaleUpperCase('tr-TR');
 function MemberAvatar({ id, avatarKey, name, color }) {
   const src = useAvatar(id, avatarKey);
   return (
-    <span className="row-icon" style={{ background: color, borderRadius: '50%', fontWeight: 700, color: '#fff', overflow: 'hidden' }}>
+    <span className="row-icon" style={{ background: color, borderRadius: '50%', fontWeight: 600, color: '#fff', overflow: 'hidden' }}>
       {src ? <img className="friend-photo" src={src} alt="" /> : initial(name)}
     </span>
   );
@@ -175,7 +175,7 @@ export default function ActivityPage() {
             {a.description ? (
               <p className="activity-desc full">{a.description}</p>
             ) : (
-              <div className="sub" style={{ fontSize: 15 }}>
+              <div className="sub" style={{ fontSize: 'var(--fs-16)' }}>
                 Bu projenin tanımı yok. “Düzenle”den birkaç cümleyle anlatabilirsin.
               </div>
             )}
@@ -232,7 +232,7 @@ export default function ActivityPage() {
                     {active && (
                       <button
                         className="nav-btn"
-                        style={{ fontSize: 15 }}
+                        style={{ fontSize: 'var(--fs-16)' }}
                         aria-label={t.me ? (t.role ? 'Rolünü değiştir' : 'Rol al') : t.role ? `${t.name} adlı kişinin rolünü değiştir` : `${t.name} kişisine rol ver`}
                         onClick={() => setSheet({ role: t })}
                       >
@@ -266,7 +266,7 @@ export default function ActivityPage() {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div className="section-label">{isClass ? (a.role === 'teacher' || a.shareReports ? 'TESLİMLER VE DUYURULAR' : 'TESLİMLERİN VE DUYURULAR') : 'YAPILANLAR'}</div>
             {(a.reports.length > 0 || filterActive(filter)) && (
-              <button className="nav-btn" style={{ fontSize: 15 }} aria-expanded={filterOpen} onClick={() => setFilterOpen((v) => !v)}>
+              <button className="nav-btn" style={{ fontSize: 'var(--fs-16)' }} aria-expanded={filterOpen} onClick={() => setFilterOpen((v) => !v)}>
                 <Sf name="magnifyingglass" size={15} stroke={2.2} /> {filterActive(filter) ? 'Filtre açık' : 'Filtrele'}
               </button>
             )}
@@ -287,10 +287,10 @@ export default function ActivityPage() {
           {(() => {
             // Filtre aciksa sunucudan gelen sonuc, degilse sayfadaki son kayitlar
             const list = search ? search.list : a.reports.slice(0, reportCount);
-            if (search && !list) return <div className="card sub" style={{ fontSize: 15 }}>Aranıyor…</div>;
+            if (search && !list) return <div className="card sub" style={{ fontSize: 'var(--fs-16)' }}>Aranıyor…</div>;
             if (!list.length)
               return (
-                <div className="card sub" style={{ fontSize: 15 }}>
+                <div className="card sub" style={{ fontSize: 'var(--fs-16)' }}>
                   {search ? 'Bu filtreye uyan kayıt yok.' : isClass ? 'Henüz teslim ya da duyuru yok.' : 'Henüz yapılan bir şey yok. Projede ne yaptığını ilk sen yaz.'}
                 </div>
               );
@@ -308,7 +308,7 @@ export default function ActivityPage() {
                     )}
                     {r.topic && <span className="topic-tag">{r.topic}</span>}
                     {r.quote && <Quote by={r.quotedBy}>{r.quote}</Quote>}
-                    {r.note && <span style={{ display: 'block', fontSize: 16, overflowWrap: 'anywhere', whiteSpace: 'pre-line' }}>{r.note}</span>}
+                    {r.note && <span style={{ display: 'block', fontSize: 'var(--fs-16)', overflowWrap: 'anywhere', whiteSpace: 'pre-line' }}>{r.note}</span>}
                     {r.hasPhoto && <ReportPhoto activityId={a.id} report={r} />}
                     {r.files?.length > 0 && <ReportFiles activityId={a.id} report={r} onError={toast} />}
                     <span className="small">
@@ -324,12 +324,12 @@ export default function ActivityPage() {
                 </div>
                 ))}
                 {search?.more && (
-                  <button className="nav-btn" style={{ fontSize: 15, padding: '0 16px' }} disabled={search.busy} onClick={search.loadMore}>
+                  <button className="nav-btn" style={{ fontSize: 'var(--fs-16)', padding: '0 16px' }} disabled={search.busy} onClick={search.loadMore}>
                     {search.busy ? 'Yükleniyor…' : 'Daha fazla göster'}
                   </button>
                 )}
                 {!search && a.reports.length > reportCount && (
-                  <button className="nav-btn" style={{ fontSize: 15, padding: '0 16px' }} onClick={() => setReportCount((n) => n + REPORT_PAGE)}>
+                  <button className="nav-btn" style={{ fontSize: 'var(--fs-16)', padding: '0 16px' }} onClick={() => setReportCount((n) => n + REPORT_PAGE)}>
                     Daha fazla göster ({a.reports.length - reportCount})
                   </button>
                 )}
@@ -472,7 +472,7 @@ export default function ActivityPage() {
       )}
       {sheet?.assign && (
         <Sheet title="Kim yapsın?" action="Vazgeç" onClose={() => setSheet(null)}>
-          <div className="sub" style={{ fontSize: 15, overflowWrap: 'anywhere' }}>
+          <div className="sub" style={{ fontSize: 'var(--fs-16)', overflowWrap: 'anywhere' }}>
             {sheet.assign.text}
           </div>
           <div className="list-card">
@@ -639,7 +639,7 @@ function TodoList({ todos, active, avatar, onAdd, onDone, onTake, onAssign, onEd
   return (
     <div className="todo-block">
       {todos.length === 0 ? (
-        <div className="card sub" style={{ fontSize: 15 }}>
+        <div className="card sub" style={{ fontSize: 'var(--fs-16)' }}>
           Listede iş yok. İlk fikri sen ekle.
         </div>
       ) : (
@@ -654,7 +654,7 @@ function TodoList({ todos, active, avatar, onAdd, onDone, onTake, onAssign, onEd
                 </button>
               )}
               <span style={{ flex: 1, minWidth: 0, paddingLeft: active ? 0 : 8 }}>
-                <span style={{ display: 'block', fontSize: 16, overflowWrap: 'anywhere' }}>{t.text}</span>
+                <span style={{ display: 'block', fontSize: 'var(--fs-16)', overflowWrap: 'anywhere' }}>{t.text}</span>
                 {!t.assignee && (t.me || t.name) && <span className="small">{t.me ? 'Sen ekledin' : `${t.name} ekledi`}</span>}
                 {(active || t.assignee || t.canRemove) && (
                   <span className="todo-actions">
@@ -704,7 +704,7 @@ function TodoList({ todos, active, avatar, onAdd, onDone, onTake, onAssign, onEd
             </Fragment>
           ))}
           {todos.length > TODO_PREVIEW && (
-            <button className="nav-btn" style={{ fontSize: 15, padding: '0 16px' }} onClick={() => setAll((v) => !v)}>
+            <button className="nav-btn" style={{ fontSize: 'var(--fs-16)', padding: '0 16px' }} onClick={() => setAll((v) => !v)}>
               {all ? 'Daha az göster' : `+${todos.length - TODO_PREVIEW} daha`}
             </button>
           )}
@@ -909,7 +909,7 @@ function ReportSheet({
         onChange={(e) => setNote(e.target.value)}
       />
       {topics && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <span className="small">Başlık (isteğe bağlı)</span>
           <TopicPicker topics={topics} value={topic} onChange={setTopic} />
         </div>
@@ -919,7 +919,7 @@ function ReportSheet({
           {shown ? (
             <img src={shown} alt="Paylaşımın fotoğrafı" />
           ) : current.failed ? (
-            <div className="small" style={{ padding: '18px 54px 18px 14px' }}>
+            <div className="small" style={{ padding: '16px 56px 16px 16px' }}>
               Fotoğraf şu an gösterilemiyor. Kaydedersen olduğu gibi kalır.
             </div>
           ) : (
@@ -998,7 +998,7 @@ function ReportSheet({
           )}
         </>
       )}
-      <div className="small" style={{ marginTop: -6 }}>
+      <div className="small" style={{ marginTop: -8 }}>
         {filesEnabled
           ? 'Fotoğraf ve dosyalar isteğe bağlı; yalnızca grubundakiler görür. PDF, Word, Excel, PowerPoint ya da resim, en fazla 3 dosya, her biri 10 MB.'
           : 'Fotoğraf isteğe bağlı; yalnızca grubundakiler görür.'}

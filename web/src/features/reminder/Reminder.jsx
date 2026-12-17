@@ -52,8 +52,8 @@ export function ReminderBlock({ toast }) {
           <Sf name="bell" size={20} />
         </span>
         <span style={{ flex: 1, minWidth: 0 }}>
-          <span style={{ display: 'block', fontSize: 19, fontWeight: 600 }}>Hatırlat</span>
-          <span className="sub" style={{ display: 'block', fontSize: 14 }}>
+          <span style={{ display: 'block', fontSize: 'var(--fs-20)', fontWeight: 600 }}>Hatırlat</span>
+          <span className="sub" style={{ display: 'block', fontSize: 'var(--fs-14)' }}>
             {full ? `En fazla ${REMINDER_LIMIT} hatırlatıcın olabilir` : 'Neyi, ne zaman hatırlamak istiyorsun?'}
           </span>
         </span>
@@ -139,7 +139,7 @@ function ReminderSheet({ item, toast, onClose }) {
       />
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
         <span>
-          <span style={{ display: 'block', fontSize: 17 }}>Her gün tekrarla</span>
+          <span style={{ display: 'block', fontSize: 'var(--fs-16)' }}>Her gün tekrarla</span>
           <span className="small">Sen silene kadar her gün aynı saatte</span>
         </span>
         <Switch checked={daily} onChange={setDaily} label="Her gün tekrarla" />
@@ -154,7 +154,7 @@ function ReminderSheet({ item, toast, onClose }) {
         </div>
       )}
       {/* Tarih gg.aa.yyyy, saat 24 saatlik: tarayici alanlari cihaz diline gore aa/gg ve AM/PM gosterebiliyor */}
-      <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+      <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
         {!daily && <DateSelect label="Hatırlatma tarihi" value={when.slice(0, 10)} onChange={(d) => setWhen(`${d}T${when.slice(11, 16)}`)} />}
         <TimeSelect label="Hatırlatma saati" value={when.slice(11, 16)} onChange={(t) => setWhen(`${when.slice(0, 10)}T${t}`)} />
       </div>
@@ -230,7 +230,7 @@ export function ReminderPopup() {
         <span className="reminder-bell" aria-hidden="true">
           <Sf name="bell" size={30} stroke={2.2} />
         </span>
-        <div id="hatirlat-baslik" className="small" style={{ fontWeight: 700, letterSpacing: 0.6, color: '#ff9f0a' }}>
+        <div id="hatirlat-baslik" className="small" style={{ fontWeight: 600, letterSpacing: 0.6, color: '#ff9f0a' }}>
           HATIRLATMA
         </div>
         <div id="hatirlat-not" className="reminder-pop-text">
@@ -245,7 +245,7 @@ export function ReminderPopup() {
         {due.daily ? (
           <div className="small">Her gün bu saatte hatırlatmaya devam edeceğim.</div>
         ) : (
-          <div style={{ display: 'flex', gap: 18, justifyContent: 'center' }}>
+          <div style={{ display: 'flex', gap: 16, justifyContent: 'center' }}>
             <button className="nav-btn" disabled={finish.busy} onClick={() => finish.run(new Date(Date.now() + 3_600_000).toISOString())}>
               1 saat sonra
             </button>

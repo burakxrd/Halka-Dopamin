@@ -100,10 +100,10 @@ export default function GroupProgress({ period }) {
     return (
       <>
         {title}
-        <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+        <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <span className="sub">{error || 'Yükleniyor…'}</span>
           {error && (
-            <button className="nav-btn" style={{ alignSelf: 'flex-start', fontSize: 15 }} onClick={() => (project ? setProject(null) : reload())}>
+            <button className="nav-btn" style={{ alignSelf: 'flex-start', fontSize: 'var(--fs-16)' }} onClick={() => (project ? setProject(null) : reload())}>
               Tekrar dene
             </button>
           )}
@@ -115,9 +115,9 @@ export default function GroupProgress({ period }) {
     return (
       <>
         {title}
-        <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+        <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <span className="sub">Grubunla ortak bir proje açtığında kimin neye katkı sağladığını burada göreceksin.</span>
-          <Link to="/arkadaslar" className="link" style={{ fontSize: 15, minHeight: 36, display: 'flex', alignItems: 'center' }}>
+          <Link to="/arkadaslar" className="link" style={{ fontSize: 'var(--fs-16)', minHeight: 36, display: 'flex', alignItems: 'center' }}>
             Gruplarına git
           </Link>
         </div>
@@ -157,8 +157,8 @@ export default function GroupProgress({ period }) {
         )}
         {error && <span className="small">Güncellenemedi: {error}</span>}
         {data.total ? (
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
-            <span style={{ fontSize: 34, fontWeight: 700, letterSpacing: -1, lineHeight: 1 }}>{data.total}</span>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
+            <span style={{ fontSize: 'var(--fs-36)', fontWeight: 800, letterSpacing: -1, lineHeight: 1 }}>{data.total}</span>
             <span className="sub">paylaşım · {WHEN[period].toLocaleLowerCase('tr-TR')}</span>
           </div>
         ) : (
@@ -184,7 +184,7 @@ export default function GroupProgress({ period }) {
               ))}
             </div>
             {data.members.length > shown && (
-              <button className="nav-btn" style={{ alignSelf: 'flex-start', fontSize: 15 }} onClick={() => setShown((n) => n + PAGE * 2)}>
+              <button className="nav-btn" style={{ alignSelf: 'flex-start', fontSize: 'var(--fs-16)' }} onClick={() => setShown((n) => n + PAGE * 2)}>
                 Daha fazla göster ({data.members.length - shown})
               </button>
             )}
@@ -200,7 +200,7 @@ export default function GroupProgress({ period }) {
             )}
           </>
         )}
-        <Link to={`/arkadaslar/aktivite/${current}`} className="link" style={{ fontSize: 15, minHeight: 36, display: 'flex', alignItems: 'center' }}>
+        <Link to={`/arkadaslar/aktivite/${current}`} className="link" style={{ fontSize: 'var(--fs-16)', minHeight: 36, display: 'flex', alignItems: 'center' }}>
           Projeyi aç
         </Link>
       </div>

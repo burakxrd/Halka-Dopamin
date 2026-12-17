@@ -68,7 +68,7 @@ function AvatarPicker({ user, onSaved, toast }) {
       </span>
       <input ref={input} type="file" accept="image/*" hidden onChange={pick} />
       {user.avatar && (
-        <button className="text-btn" style={{ fontSize: 14, minHeight: 44, color: 'var(--sub)' }} disabled={busy} onClick={() => setRemoving(true)}>
+        <button className="text-btn" style={{ fontSize: 'var(--fs-14)', minHeight: 44, color: 'var(--sub)' }} disabled={busy} onClick={() => setRemoving(true)}>
           Fotoğrafı kaldır
         </button>
       )}
@@ -304,11 +304,11 @@ export default function ProfilePage() {
     <Screen>
       <PageHeader title="Profil" profile={false} />
 
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, margin: '6px 0' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, margin: '8px 0' }}>
         <AvatarPicker user={user} onSaved={updateUser} toast={toast} />
-        <div style={{ fontSize: 22, fontWeight: 700, marginTop: 6, maxWidth: '100%', overflowWrap: 'anywhere', textAlign: 'center' }}>{user.name}</div>
+        <div style={{ fontSize: 'var(--fs-24)', fontWeight: 800, marginTop: 8, maxWidth: '100%', overflowWrap: 'anywhere', textAlign: 'center' }}>{user.name}</div>
         <div className="sub" style={{ maxWidth: '100%', overflowWrap: 'anywhere', textAlign: 'center' }}>{user.email}</div>
-        <Link to="/bahce" className="link" style={{ display: 'flex', alignItems: 'center', gap: 4, minHeight: 36, fontSize: 15 }}>
+        <Link to="/bahce" className="link" style={{ display: 'flex', alignItems: 'center', gap: 4, minHeight: 36, fontSize: 'var(--fs-16)' }}>
           {s?.rings ?? 0} gün alışkanlık yaptın
           <Sf name="chevron.right" size={14} stroke={2.2} />
         </Link>

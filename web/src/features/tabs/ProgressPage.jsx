@@ -47,12 +47,12 @@ function FocusSessions({ period, data }) {
   const max = Math.max(1, ...data.bars.map((b) => b.minutes));
   if (!data.sessions) {
     return (
-      <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-        <span className="sub" style={{ fontSize: 15, lineHeight: 1.4 }}>
+      <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <span className="sub" style={{ fontSize: 'var(--fs-16)', lineHeight: 1.4 }}>
           {period === 'week' ? 'Bu hafta' : period === 'month' ? 'Bu ay' : 'Bu yıl'} henüz odak seansı yapmadın.
           {data.previous > 0 && ` ${PREV[period]} ${duration(data.previous)} odaklandın.`}
         </span>
-        <Link to="/odak-seansi" className="link" style={{ fontSize: 15, minHeight: 36, display: 'flex', alignItems: 'center' }}>
+        <Link to="/odak-seansi" className="link" style={{ fontSize: 'var(--fs-16)', minHeight: 36, display: 'flex', alignItems: 'center' }}>
           Odak seansı başlat
         </Link>
       </div>
@@ -60,9 +60,9 @@ function FocusSessions({ period, data }) {
   }
   const cur = data.bars[sel] ?? data.bars[lastIdx];
   return (
-    <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-      <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
-        <span style={{ fontSize: 34, fontWeight: 700, letterSpacing: -1, lineHeight: 1 }}>{duration(data.minutes)}</span>
+    <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
+        <span style={{ fontSize: 'var(--fs-36)', fontWeight: 800, letterSpacing: -1, lineHeight: 1 }}>{duration(data.minutes)}</span>
         <span className="sub">{data.sessions} seansta</span>
       </div>
       <div className="small">
@@ -81,7 +81,7 @@ function FocusSessions({ period, data }) {
           </button>
         ))}
       </div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 15 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--fs-16)' }}>
         <span className="sub">{cur.name}</span>
         <b>{cur.minutes ? duration(cur.minutes) : 'seans yok'}</b>
       </div>
@@ -99,7 +99,7 @@ const FOCUS_TEXT = {
 
 function FocusDetail({ t }) {
   return (
-    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 15, gap: 8 }}>
+    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--fs-16)', gap: 8 }}>
       <span className="sub">{shortDate(t.day)}</span>
       <span>
         <b>{t.score} puan</b>
@@ -118,7 +118,7 @@ function FocusEmpty({ text }) {
       <span className="badge badge-mono" style={{ width: 32, height: 32, borderRadius: 9, flexShrink: 0 }}>
         <Sf name="target" size={18} stroke={2} />
       </span>
-      <span className="sub" style={{ fontSize: 15, lineHeight: 1.4 }}>
+      <span className="sub" style={{ fontSize: 'var(--fs-16)', lineHeight: 1.4 }}>
         {text}
       </span>
     </div>
@@ -129,7 +129,7 @@ function FocusEmpty({ text }) {
 function FocusBaseline({ baseline, last }) {
   if (!baseline) {
     return (
-      <Link to="/odak-testi?baslangic=1" className="link" style={{ fontSize: 15, minHeight: 36, display: 'flex', alignItems: 'center' }}>
+      <Link to="/odak-testi?baslangic=1" className="link" style={{ fontSize: 'var(--fs-16)', minHeight: 36, display: 'flex', alignItems: 'center' }}>
         Başlangıç testini yap (1 dakika)
       </Link>
     );
@@ -161,12 +161,12 @@ function FocusTestSection({ period, tests, prev, baseline }) {
   const diff = before ? last.score - before.score : null;
 
   return (
-    <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-      <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
-        <span style={{ fontSize: 34, fontWeight: 700, letterSpacing: -1, lineHeight: 1 }}>{last.score}</span>
+    <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
+        <span style={{ fontSize: 'var(--fs-36)', fontWeight: 800, letterSpacing: -1, lineHeight: 1 }}>{last.score}</span>
         <span className="sub">{period === 'week' ? 'bu haftanın odak puanı' : text.title}</span>
         <span style={{ flex: 1 }} />
-        {diff != null && <span style={{ fontSize: 14, fontWeight: 600, color: diff > 0 ? 'var(--green)' : 'var(--sub)' }}>{change(diff)}</span>}
+        {diff != null && <span style={{ fontSize: 'var(--fs-14)', fontWeight: 600, color: diff > 0 ? 'var(--green)' : 'var(--sub)' }}>{change(diff)}</span>}
       </div>
       {period === 'week' ? (
         <>
@@ -270,7 +270,7 @@ function PromiseGroup({ title, items, done }) {
         {title} ({items.length})
       </b>
       {items.slice(0, shown).map((x) => (
-        <div key={x.day} style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 15 }}>
+        <div key={x.day} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 'var(--fs-16)' }}>
           <Sf name={done ? 'checkmark' : 'nosign'} size={14} stroke={2.4} style={{ color: done ? 'var(--green)' : 'var(--sub2)', flexShrink: 0 }} />
           <span className="sub" style={{ width: 52, flexShrink: 0 }}>
             {shortDate(x.day)}
@@ -279,7 +279,7 @@ function PromiseGroup({ title, items, done }) {
         </div>
       ))}
       {items.length > shown && (
-        <button className="nav-btn" style={{ alignSelf: 'flex-start', fontSize: 15 }} onClick={() => setShown((n) => n + PROMISE_PAGE * 3)}>
+        <button className="nav-btn" style={{ alignSelf: 'flex-start', fontSize: 'var(--fs-16)' }} onClick={() => setShown((n) => n + PROMISE_PAGE * 3)}>
           Daha fazla göster ({items.length - shown})
         </button>
       )}
@@ -302,8 +302,8 @@ function PromisesSheet({ promises, title, onClose }) {
 function ExportSheet({ busy, onExport, onClose }) {
   return (
     <Sheet title="Excel'e aktar" onClose={onClose}>
-      <div style={{ fontSize: 16, lineHeight: 1.45 }}>Haftalık, aylık ve yıllık istatistiklerin grafikli bir Excel dosyası olarak cihazına iner.</div>
-      <div className="sub" style={{ fontSize: 15, lineHeight: 1.45 }}>
+      <div style={{ fontSize: 'var(--fs-16)', lineHeight: 1.45 }}>Haftalık, aylık ve yıllık istatistiklerin grafikli bir Excel dosyası olarak cihazına iner.</div>
+      <div className="sub" style={{ fontSize: 'var(--fs-16)', lineHeight: 1.45 }}>
         Dosyada her dönem için ayrı bir sayfa var: tamamlama oranların, alışkanlıkların, odak seansların, odak testi puanların ve sözlerin. Grup gelişimi sayfasında ortak projelerde kimin neye katkı sağladığı da yer alır.
       </div>
       <div className="small" style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
@@ -446,19 +446,19 @@ export default function ProgressPage() {
 
       {/* Veri yokken sayi yerine durum yazilir: bos kart "kayitlarim silindi" sandirmasin */}
       {!data ? (
-        <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 6 }} role={error ? 'alert' : 'status'}>
+        <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 8 }} role={error ? 'alert' : 'status'}>
           <span className="sub">{error ? `Gelişimin yüklenemedi. ${error}` : 'Yükleniyor…'}</span>
           {error && (
-            <button className="nav-btn" style={{ alignSelf: 'flex-start', fontSize: 15 }} onClick={reload}>
+            <button className="nav-btn" style={{ alignSelf: 'flex-start', fontSize: 'var(--fs-16)' }} onClick={reload}>
               Tekrar dene
             </button>
           )}
         </div>
       ) : (
-        <div className="card" style={{ padding: '18px 16px 14px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <div className="card" style={{ padding: '16px 16px 16px', display: 'flex', flexDirection: 'column', gap: 12 }}>
           {error && <span className="small">Güncellenemedi: {error}</span>}
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
-            <span style={{ fontSize: 48, fontWeight: 700, letterSpacing: -1.5, lineHeight: 1 }}>{pctText(data?.average)}</span>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
+            <span style={{ fontSize: 48, fontWeight: 800, letterSpacing: -1.5, lineHeight: 1 }}>{pctText(data?.average)}</span>
             <span className="sub" style={{ whiteSpace: 'nowrap' }}>
               ortalama tamamlama
             </span>
@@ -469,10 +469,10 @@ export default function ProgressPage() {
               <b style={{ color: data.change > 0 ? 'var(--green)' : 'var(--sub)' }}>{data.change ? `${change(data.change)} puan` : 'değişmedi'}</b>
             </div>
           )}
-          <div style={{ fontSize: 16, lineHeight: 1.4 }}>
+          <div style={{ fontSize: 'var(--fs-16)', lineHeight: 1.4 }}>
             {data?.average == null ? 'Alışkanlıklarını işaretledikçe gelişimini burada göreceksin.' : `Alışkanlıklarını ortalama %${data.average} oranında tamamladın. En iyi ${p.noun} ${data.best?.toLocaleLowerCase('tr-TR')}.`}
           </div>
-          <div className="small" style={{ marginTop: -6, color: 'var(--sub2)' }}>
+          <div className="small" style={{ marginTop: -8, color: 'var(--sub2)' }}>
             {period === 'year' ? 'Bir aya' : 'Bir güne'} ait oranı görmek için çubuğuna dokun.
           </div>
           <div className="bars" style={{ gap: period === 'month' ? 3 : 8 }}>
@@ -490,7 +490,7 @@ export default function ProgressPage() {
             ))}
           </div>
           {bars[sel] && (
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 15 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--fs-16)' }}>
               <span className="sub">
                 {bars[sel].name}
                 {MOODS[bars[sel].mood] && <span style={{ color: MOODS[bars[sel].mood].color, fontWeight: 600 }}> · {MOODS[bars[sel].mood].text}</span>}
@@ -499,20 +499,20 @@ export default function ProgressPage() {
             </div>
           )}
           {bars[sel]?.promise && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 15, marginTop: -4 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 'var(--fs-16)', marginTop: -4 }}>
               <Sf name="target" size={16} stroke={2} style={{ color: bars[sel].promise.done ? 'var(--green)' : 'var(--sub2)', flexShrink: 0 }} />
               <span style={{ flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{bars[sel].promise.text}</span>
               <b style={{ color: bars[sel].promise.done ? 'var(--green)' : 'var(--sub)' }}>{bars[sel].promise.done ? 'Sözünü tuttun' : 'Yapılmadı'}</b>
             </div>
           )}
           {data?.promises?.total > 0 && (
-            <div className="small" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <div className="small" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <Sf name="target" size={14} stroke={2} />
               <span style={{ flex: 1 }}>
                 {period === 'week' ? 'Bu hafta' : period === 'month' ? 'Bu ay' : 'Bu yıl'} kendine verdiğin {data.promises.total} sözden {data.promises.kept} tanesini tuttun.
               </span>
               {period !== 'week' && data.promises.items && (
-                <button className="nav-btn" style={{ fontSize: 14, fontWeight: 600, whiteSpace: 'nowrap' }} onClick={() => setSheet('promises')}>
+                <button className="nav-btn" style={{ fontSize: 'var(--fs-14)', fontWeight: 600, whiteSpace: 'nowrap' }} onClick={() => setSheet('promises')}>
                   Sözleri gör
                 </button>
               )}
@@ -555,15 +555,15 @@ export default function ProgressPage() {
               <span className="badge badge-mono" style={{ width: 32, height: 32, borderRadius: 9 }}>
                 <Sf name="lightbulb" size={18} stroke={2} />
               </span>
-              <div style={{ fontSize: 16, lineHeight: 1.4 }}>{insight.text}</div>
+              <div style={{ fontSize: 'var(--fs-16)', lineHeight: 1.4 }}>{insight.text}</div>
             </div>
             <div style={{ display: 'flex', gap: 8 }}>
-              <Link to={`/aliskanlik/${insight.habitId}/duzenle`} className="btn btn-primary" style={{ height: 44, fontSize: 15 }}>
+              <Link to={`/aliskanlik/${insight.habitId}/duzenle`} className="btn btn-primary" style={{ height: 44, fontSize: 'var(--fs-16)' }}>
                 {insight.action}
               </Link>
               <button
                 className="btn"
-                style={{ height: 44, fontSize: 15, background: 'var(--field)', color: 'var(--text)' }}
+                style={{ height: 44, fontSize: 'var(--fs-16)', background: 'var(--field)', color: 'var(--text)' }}
                 onClick={() => {
                   localStorage.setItem(DISMISSED, insight.text);
                   setDismissed(insight.text);
@@ -632,7 +632,7 @@ export default function ProgressPage() {
         </>
       )}
 
-      <button className="nav-btn" style={{ alignSelf: 'center', fontSize: 15 }} onClick={() => setSheet('info')}>
+      <button className="nav-btn" style={{ alignSelf: 'center', fontSize: 'var(--fs-16)' }} onClick={() => setSheet('info')}>
         Bu sayılar nasıl hesaplanıyor?
       </button>
 

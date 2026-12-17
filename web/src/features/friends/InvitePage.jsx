@@ -38,7 +38,7 @@ export default function InvitePage() {
       <BackLink to="/arkadaslar">Gruplar</BackLink>
       {error && !invite && (
         <div className="card empty">
-          <div style={{ fontSize: 17, fontWeight: 600 }}>Davet açılamadı</div>
+          <div style={{ fontSize: 'var(--fs-16)', fontWeight: 600 }}>Davet açılamadı</div>
           <div className="sub">{error}</div>
         </div>
       )}
@@ -46,16 +46,16 @@ export default function InvitePage() {
         <>
           <div className="avatars" style={{ margin: '16px 0 4px' }} aria-hidden="true">
             {invite.members.slice(0, 4).map((m, i) => (
-              <span key={m + i} style={{ width: 52, height: 52, fontSize: 20, background: MEMBER_COLORS[i] }}>
+              <span key={m + i} style={{ width: 52, height: 52, fontSize: 'var(--fs-20)', background: MEMBER_COLORS[i] }}>
                 {m.charAt(0).toLocaleUpperCase('tr-TR')}
               </span>
             ))}
-            <span style={{ width: 52, height: 52, fontSize: 20, background: 'var(--glass2)', color: 'var(--text)' }}>+</span>
+            <span style={{ width: 52, height: 52, fontSize: 'var(--fs-20)', background: 'var(--glass2)', color: 'var(--text)' }}>+</span>
           </div>
-          <h1 className="h1" style={{ fontSize: 30 }}>
+          <h1 className="h1" style={{ fontSize: 'var(--fs-28)' }}>
             {invite.inviter} seni arkadaş grubuna davet etti
           </h1>
-          <div className="sub" style={{ fontSize: 16 }}>
+          <div className="sub" style={{ fontSize: 'var(--fs-16)' }}>
             Gruptakiler: {[invite.inviter, ...others].join(', ')}
           </div>
           <div className="list-card">

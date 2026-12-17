@@ -60,11 +60,11 @@ export default function StreakBrokenPage() {
         Kapat
       </Link>
       <div className="broken-ring" aria-hidden="true" />
-      <h1 style={{ fontSize: 30, fontWeight: 700 }}>Dün hiçbir alışkanlığını işaretlemedin.</h1>
-      <div className="sub" style={{ fontSize: 17, lineHeight: 1.45 }}>
+      <h1 style={{ fontSize: 'var(--fs-28)', fontWeight: 800 }}>Dün hiçbir alışkanlığını işaretlemedin.</h1>
+      <div className="sub" style={{ fontSize: 'var(--fs-16)', lineHeight: 1.45 }}>
         Sorun değil. {prev ? `${prev} günlük serin bitti.` : 'Serin bitti.'} Bugün bir alışkanlığını yaparsan yeni bir seri başlar.
       </div>
-      <Link to="/" replace className="btn btn-primary" style={{ height: 56, borderRadius: 28, marginTop: 6 }}>
+      <Link to="/" replace className="btn btn-primary" style={{ height: 56, borderRadius: 28, marginTop: 8 }}>
         Bugünden Başla
       </Link>
       {(s.canRepair || repaired) && (
@@ -83,7 +83,7 @@ export default function StreakBrokenPage() {
         </>
       )}
 
-      <div className="section-label" style={{ marginTop: 10 }}>
+      <div className="section-label" style={{ marginTop: 8 }}>
         NEDEN YAPAMADIN? (İSTEĞE BAĞLI)
       </div>
       <div className="chips">

@@ -32,7 +32,7 @@ function Row({ p, onOpen }) {
         </span>
       </span>
       <span style={{ textAlign: 'right' }}>
-        <span style={{ display: 'block', fontWeight: 700 }}>{tl(p.amount)}</span>
+        <span style={{ display: 'block', fontWeight: 600 }}>{tl(p.amount)}</span>
         <span className="small" style={soon ? { color: p.daysLeft === 0 ? 'var(--red-text)' : 'var(--late-text)', fontWeight: 600 } : undefined}>
           {leftText(p.daysLeft)}
         </span>
@@ -44,7 +44,7 @@ function Row({ p, onOpen }) {
 const Section = ({ title, items, onOpen }) =>
   items.length > 0 && (
     <>
-      <div className="small" style={{ fontWeight: 700, letterSpacing: 0.4, textTransform: 'uppercase', margin: '8px 4px 0' }}>{title}</div>
+      <div className="small" style={{ fontWeight: 600, letterSpacing: 0.4, textTransform: 'uppercase', margin: '8px 4px 0' }}>{title}</div>
       <GlassCard>
         {items.map((p) => (
           <Row key={p.id} p={p} onOpen={onOpen} />
@@ -81,11 +81,11 @@ export default function PaymentsPage() {
             <div style={{ display: 'flex', gap: 12 }}>
               <div style={{ flex: 1 }}>
                 <div className="small">Aylık toplam</div>
-                <div style={{ fontSize: 26, fontWeight: 800 }}>{tl(month)}</div>
+                <div style={{ fontSize: 'var(--fs-28)', fontWeight: 800 }}>{tl(month)}</div>
               </div>
               <div style={{ flex: 1 }}>
                 <div className="small">Yıllık toplam</div>
-                <div style={{ fontSize: 26, fontWeight: 800 }}>{tl(month * 12)}</div>
+                <div style={{ fontSize: 'var(--fs-28)', fontWeight: 800 }}>{tl(month * 12)}</div>
               </div>
             </div>
           </GlassCard>

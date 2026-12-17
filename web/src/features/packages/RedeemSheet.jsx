@@ -28,7 +28,7 @@ export default function RedeemSheet({ onDone, onClose }) {
   return (
     <Sheet title="Lisans Kodu" action="Vazgeç" onClose={onClose}>
       <form style={{ display: 'flex', flexDirection: 'column', gap: 12 }} onSubmit={save}>
-        <div className="sub" style={{ fontSize: 15 }}>
+        <div className="sub" style={{ fontSize: 'var(--fs-16)' }}>
           Kurumundan ya da satın alımdan sonra sana verilen kodu yaz. Kod hesabına bağlanır ve paket hemen açılır.
         </div>
         <input

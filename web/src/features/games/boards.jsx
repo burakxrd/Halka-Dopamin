@@ -142,7 +142,7 @@ export function WordBoard({ view, friend, disabled, onMove }) {
         </div>
       ) : (
         <form
-          style={{ display: 'flex', flexDirection: 'column', gap: 10 }}
+          style={{ display: 'flex', flexDirection: 'column', gap: 8 }}
           onSubmit={async (e) => {
             e.preventDefault();
             if (await onMove({ guess })) setGuess('');

@@ -29,7 +29,7 @@ export default function NotificationsPage() {
       </div>
       <div className="list-card">
         {items.map(([key, name, when]) => (
-          <div key={key} className="setting-row" style={{ padding: '10px 16px' }}>
+          <div key={key} className="setting-row" style={{ padding: '8px 16px' }}>
             <span>
               <span style={{ display: 'block' }}>{name}</span>
               <span className="small">{when}</span>
