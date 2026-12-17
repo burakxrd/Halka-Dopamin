@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
 import { activityApi, circleApi, classApi, dayApi, focusTestApi, habitApi } from '../../core/api.js';
 import { wordsFor } from '../classes/groupTypes.js';
@@ -15,7 +15,6 @@ import { ICONS, capOf, isCounter, isShield, isSuccess, stepOf, todaySubtitle, un
 import { useDragSort } from '../habits/useDragSort.js';
 import { moveHabit, useHabitOrder } from '../habits/useHabitOrder.js';
 import { PROGRAM_DAYS, programState } from '../calm/programData.js';
-import NewsSheet from './NewsSheet.jsx';
 import { DayStrip, TodayHead } from './TodayHead.jsx';
 import { AddSheet, DEFAULT_LAYOUT, EditControls, GROUPS_SLOT, TodayGrid, WIDGETS, move, resizable, groupIdOf, groupWidget, projectIdOf, projectWidget, sizeOf, toSaved, widgetOf, widgetOn, withGroups } from './todayLayout.jsx';
 import {
@@ -30,7 +29,16 @@ import {
 } from './todayBlocks.jsx';
 import { GlassCard, ProgressRing } from '../../ui/glass.jsx';
 import { ReminderBlock } from '../reminder/Reminder.jsx';
-import PaletteSheet from '../appearance/PaletteSheet.jsx';
+import { PageErrorBoundary, withReload } from '../../core/chunkReload.jsx';
+
+// Seyrek acilan sayfalar ilk indirmeye girmez, dokununca iner (inerken bir an hicbir sey gorunmez)
+const NewsSheet = lazy(withReload(() => import('./NewsSheet.jsx')));
+const PaletteSheet = lazy(withReload(() => import('../appearance/PaletteSheet.jsx')));
+const LazySheet = ({ children }) => (
+  <PageErrorBoundary>
+    <Suspense fallback={null}>{children}</Suspense>
+  </PageErrorBoundary>
+);
 
 const STREAK_SEEN = 'halka.streakSeen';
 const LONG_PRESS_MS = 450;
@@ -1097,7 +1105,7 @@ export default function TodayPage() {
           }}
         />
       )}
-      {sheet === 'news' && <NewsSheet onClose={() => setSheet(null)} />}
+      {sheet === 'news' && <LazySheet><NewsSheet onClose={() => setSheet(null)} /></LazySheet>}
       {sheet === 'week' && (
         <WeekSheet
           onClose={() => setSheet(null)}
@@ -1127,7 +1135,7 @@ export default function TodayPage() {
           onClose={() => setBlockMenu(null)}
         />
       )}
-      {sheet === 'palette' && <PaletteSheet onClose={() => setSheet(null)} />}
+      {sheet === 'palette' && <LazySheet><PaletteSheet onClose={() => setSheet(null)} /></LazySheet>}
       {sheet === 'reset' && (
         <Sheet title="Varsayılan düzene dönülsün mü?" action="Vazgeç" onClose={() => setSheet(null)}>
           <div className="sub">Kutuların sırası, boyutları ve eklediğin ya da kaldırdığın kutular sıfırlanır. Alışkanlıkların ve kayıtların silinmez.</div>

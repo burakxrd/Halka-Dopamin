@@ -1,14 +1,11 @@
 import { Suspense, lazy, useCallback, useLayoutEffect, useState } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
 import { useAuth } from './core/AuthContext.jsx';
+import { tokenStore } from './core/api.js';
 import { PageErrorBoundary, withReload } from './core/chunkReload.jsx';
 import { OfflineBanner, Screen, Skeleton, Splash } from './ui/components.jsx';
 import Intro, { introPending } from './ui/Intro.jsx';
 import QuoteSplash from './ui/QuoteSplash.jsx';
-import LoginPage from './features/auth/LoginPage.jsx';
-import RegisterPage from './features/auth/RegisterPage.jsx';
-import ForgotPasswordPage from './features/auth/ForgotPasswordPage.jsx';
-import ResetPasswordPage from './features/auth/ResetPasswordPage.jsx';
 import TabsLayout from './features/tabs/TabsLayout.jsx';
 import { ReminderPopup } from './features/reminder/Reminder.jsx';
 import PokeBanner from './features/friends/PokeBanner.jsx';
@@ -36,6 +33,14 @@ function lazyPage(load) {
   };
 }
 
+// Giris ekranlari yalnizca oturumsuz acilista gerekir; oturum acik kullanicinin ilk indirmesine girmez
+const loadLogin = () => import('./features/auth/LoginPage.jsx');
+const LoginPage = lazyPage(loadLogin);
+const RegisterPage = lazyPage(() => import('./features/auth/RegisterPage.jsx'));
+const ForgotPasswordPage = lazyPage(() => import('./features/auth/ForgotPasswordPage.jsx'));
+const ResetPasswordPage = lazyPage(() => import('./features/auth/ResetPasswordPage.jsx'));
+// Oturumsuz acilista giris ekrani acilis animasyonu oynarken iner; ekran gelince bekletmez
+if (!tokenStore.get()) loadLogin().catch(() => {}); // inemezse ekran acilinca lazyPage yeniden dener ve hatayi gosterir
 const ProgressPage = lazyPage(() => import('./features/tabs/ProgressPage.jsx'));
 const FocusPage = lazyPage(() => import('./features/focus/FocusPage.jsx'));
 const HabitsPage = lazyPage(() => import('./features/habits/HabitsPage.jsx'));
