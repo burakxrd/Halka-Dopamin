@@ -36,6 +36,7 @@ function Spark({ values, color }) {
 
 // Dakika: 45 dk · 2 sa 15 dk
 const duration = (m) => (m < 60 ? `${m} dk` : `${Math.floor(m / 60)} sa${m % 60 ? ` ${m % 60} dk` : ''}`);
+const THAN = { week: 'Geçen haftaya', month: 'Geçen aya', year: 'Geçen yıla' };
 const PREV = { week: 'Geçen hafta', month: 'Geçen ay', year: 'Geçen yıl' };
 
 // Odak seanslari: donemdeki toplam sure; cubuga dokununca o gunun (yilda ayin) suresi
@@ -302,7 +303,7 @@ function ExportSheet({ busy, onExport, onClose }) {
     <Sheet title="Excel'e aktar" onClose={onClose}>
       <div style={{ fontSize: 16, lineHeight: 1.45 }}>Haftalık, aylık ve yıllık istatistiklerin grafikli bir Excel dosyası olarak cihazına iner.</div>
       <div className="sub" style={{ fontSize: 15, lineHeight: 1.45 }}>
-        Dosyada her dönem için ayrı bir sayfa var: tamamlama oranların, alışkanlıkların, odak seansların, odak testi puanların, canının çektiği zamanlar ve sözlerin.
+        Dosyada her dönem için ayrı bir sayfa var: tamamlama oranların, alışkanlıkların, odak seansların, odak testi puanların ve sözlerin.
       </div>
       <div className="small" style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
         <Sf name="square.and.arrow.up" size={15} stroke={2} style={{ flexShrink: 0, marginTop: 1 }} />
@@ -350,7 +351,7 @@ function ShareSheet({ data, period, onClose, onShared }) {
 
 export default function ProgressPage() {
   const [period, setPeriod] = useState('week');
-  const { data } = useQuery(`progress:${period}`, () => progressApi.get(period));
+  const { data, error, reload } = useQuery(`progress:${period}`, () => progressApi.get(period));
   const [selected, setSelected] = useState(null);
   const [sheet, setSheet] = useState(null);
   const [dismissed, setDismissed] = useState(() => localStorage.getItem(DISMISSED));
@@ -395,7 +396,6 @@ export default function ProgressPage() {
   const bars = data?.bars ?? [];
   const lastIdx = bars.reduce((acc, b, i) => (b.value != null ? i : acc), bars.length - 1);
   const sel = selected ?? lastIdx;
-  const max = Math.max(1, ...bars.map((b) => b.value ?? 0));
   const hasMoods = bars.some((b) => b.mood);
   const insight = data?.insight && dismissed !== data.insight.text ? data.insight : null;
 
@@ -424,75 +424,92 @@ export default function ProgressPage() {
         ))}
       </div>
 
-      <div className="card" style={{ padding: '18px 16px 14px', display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
-          <span style={{ fontSize: 48, fontWeight: 700, letterSpacing: -1.5, lineHeight: 1 }}>{pctText(data?.average)}</span>
-          <span className="sub" style={{ whiteSpace: 'nowrap' }}>
-            ortalama tamamlama
-          </span>
-          <span style={{ flex: 1 }} />
-          <span style={{ fontSize: 14, color: data?.change > 0 ? 'var(--green)' : 'var(--sub)', fontWeight: 600 }}>{change(data?.change)}</span>
-        </div>
-        <div style={{ fontSize: 16, lineHeight: 1.4 }}>
-          {data?.average == null ? 'Alışkanlıklarını işaretledikçe gelişimini burada göreceksin.' : `Alışkanlıklarını ortalama %${data.average} oranında tamamladın. En iyi ${p.noun} ${data.best?.toLocaleLowerCase('tr-TR')}.`}
-        </div>
-        <div className="small" style={{ marginTop: -6, color: 'var(--sub2)' }}>
-          Bir güne ait oranı görmek için çubuğuna dokun.
-        </div>
-        <div className="bars" style={{ gap: period === 'month' ? 3 : 8 }}>
-          {bars.map((b, i) => (
-            <button key={i} className="bar" aria-label={`${b.name} ${pctText(b.value)}${b.mood ? ` · ${MOODS[b.mood]?.text}` : ''}`} onClick={() => setSelected(i)}>
-              <span
-                style={{
-                  height: Math.max(4, Math.round(((b.value ?? 0) / max) * (hasMoods ? 88 : 96))),
-                  background: i === sel ? 'var(--grad-b)' : b.future ? 'transparent' : 'var(--track)',
-                }}
-              />
-              {hasMoods && <i className="bar-mood" style={{ background: MOODS[b.mood]?.color ?? 'transparent' }} />}
-              <em style={{ color: i === sel ? 'var(--text)' : 'var(--sub)', fontWeight: i === sel ? 700 : 500 }}>{b.label}</em>
+      {/* Veri yokken sayi yerine durum yazilir: bos kart "kayitlarim silindi" sandirmasin */}
+      {!data ? (
+        <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 6 }} role={error ? 'alert' : 'status'}>
+          <span className="sub">{error ? `Gelişimin yüklenemedi. ${error}` : 'Yükleniyor…'}</span>
+          {error && (
+            <button className="nav-btn" style={{ alignSelf: 'flex-start', fontSize: 15 }} onClick={reload}>
+              Tekrar dene
             </button>
-          ))}
+          )}
         </div>
-        {bars[sel] && (
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 15 }}>
-            <span className="sub">
-              {bars[sel].name}
-              {MOODS[bars[sel].mood] && <span style={{ color: MOODS[bars[sel].mood].color, fontWeight: 600 }}> · {MOODS[bars[sel].mood].text}</span>}
+      ) : (
+        <div className="card" style={{ padding: '18px 16px 14px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {error && <span className="small">Güncellenemedi: {error}</span>}
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
+            <span style={{ fontSize: 48, fontWeight: 700, letterSpacing: -1.5, lineHeight: 1 }}>{pctText(data?.average)}</span>
+            <span className="sub" style={{ whiteSpace: 'nowrap' }}>
+              ortalama tamamlama
             </span>
-            <b>{bars[sel].value == null ? 'veri yok' : `%${bars[sel].value} tamamlandı`}</b>
           </div>
-        )}
-        {bars[sel]?.promise && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 15, marginTop: -4 }}>
-            <Sf name="target" size={16} stroke={2} style={{ color: bars[sel].promise.done ? 'var(--green)' : 'var(--sub2)', flexShrink: 0 }} />
-            <span style={{ flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{bars[sel].promise.text}</span>
-            <b style={{ color: bars[sel].promise.done ? 'var(--green)' : 'var(--sub)' }}>{bars[sel].promise.done ? 'Sözünü tuttun' : 'Yapılmadı'}</b>
+          {data.change != null && (
+            <div className="small" style={{ marginTop: -4 }}>
+              {THAN[period]} göre{' '}
+              <b style={{ color: data.change > 0 ? 'var(--green)' : 'var(--sub)' }}>{data.change ? `${change(data.change)} puan` : 'değişmedi'}</b>
+            </div>
+          )}
+          <div style={{ fontSize: 16, lineHeight: 1.4 }}>
+            {data?.average == null ? 'Alışkanlıklarını işaretledikçe gelişimini burada göreceksin.' : `Alışkanlıklarını ortalama %${data.average} oranında tamamladın. En iyi ${p.noun} ${data.best?.toLocaleLowerCase('tr-TR')}.`}
           </div>
-        )}
-        {data?.promises?.total > 0 && (
-          <div className="small" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <Sf name="target" size={14} stroke={2} />
-            <span style={{ flex: 1 }}>
-              {period === 'week' ? 'Bu hafta' : period === 'month' ? 'Bu ay' : 'Bu yıl'} kendine verdiğin {data.promises.total} sözden {data.promises.kept} tanesini tuttun.
-            </span>
-            {period !== 'week' && data.promises.items && (
-              <button className="nav-btn" style={{ fontSize: 14, fontWeight: 600, whiteSpace: 'nowrap' }} onClick={() => setSheet('promises')}>
-                Sözleri gör
+          <div className="small" style={{ marginTop: -6, color: 'var(--sub2)' }}>
+            {period === 'year' ? 'Bir aya' : 'Bir güne'} ait oranı görmek için çubuğuna dokun.
+          </div>
+          <div className="bars" style={{ gap: period === 'month' ? 3 : 8 }}>
+            {bars.map((b, i) => (
+              <button key={i} className="bar" aria-label={`${b.name} ${pctText(b.value)}${b.mood ? ` · ${MOODS[b.mood]?.text}` : ''}`} onClick={() => setSelected(i)}>
+                <span
+                  style={{
+                    height: Math.max(4, Math.round(((b.value ?? 0) / 100) * (hasMoods ? 88 : 96))), // tam boy = %100
+                    background: i === sel ? 'var(--grad-b)' : b.future ? 'transparent' : 'var(--track)',
+                  }}
+                />
+                {hasMoods && <i className="bar-mood" style={{ background: MOODS[b.mood]?.color ?? 'transparent' }} />}
+                <em style={{ color: i === sel ? 'var(--text)' : 'var(--sub)', fontWeight: i === sel ? 700 : 500 }}>{b.label}</em>
               </button>
-            )}
-          </div>
-        )}
-        {hasMoods && (
-          <div className="mood-legend">
-            {Object.values(MOODS).map((m) => (
-              <span key={m.text}>
-                <i className="bar-mood" style={{ background: m.color }} />
-                {m.text.replace(' geçti', '')}
-              </span>
             ))}
           </div>
-        )}
-      </div>
+          {bars[sel] && (
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 15 }}>
+              <span className="sub">
+                {bars[sel].name}
+                {MOODS[bars[sel].mood] && <span style={{ color: MOODS[bars[sel].mood].color, fontWeight: 600 }}> · {MOODS[bars[sel].mood].text}</span>}
+              </span>
+              <b>{bars[sel].value == null ? 'veri yok' : `%${bars[sel].value} tamamlandı`}</b>
+            </div>
+          )}
+          {bars[sel]?.promise && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 15, marginTop: -4 }}>
+              <Sf name="target" size={16} stroke={2} style={{ color: bars[sel].promise.done ? 'var(--green)' : 'var(--sub2)', flexShrink: 0 }} />
+              <span style={{ flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{bars[sel].promise.text}</span>
+              <b style={{ color: bars[sel].promise.done ? 'var(--green)' : 'var(--sub)' }}>{bars[sel].promise.done ? 'Sözünü tuttun' : 'Yapılmadı'}</b>
+            </div>
+          )}
+          {data?.promises?.total > 0 && (
+            <div className="small" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <Sf name="target" size={14} stroke={2} />
+              <span style={{ flex: 1 }}>
+                {period === 'week' ? 'Bu hafta' : period === 'month' ? 'Bu ay' : 'Bu yıl'} kendine verdiğin {data.promises.total} sözden {data.promises.kept} tanesini tuttun.
+              </span>
+              {period !== 'week' && data.promises.items && (
+                <button className="nav-btn" style={{ fontSize: 14, fontWeight: 600, whiteSpace: 'nowrap' }} onClick={() => setSheet('promises')}>
+                  Sözleri gör
+                </button>
+              )}
+            </div>
+          )}
+          {hasMoods && (
+            <div className="mood-legend">
+              {Object.values(MOODS).map((m) => (
+                <span key={m.text}>
+                  <i className="bar-mood" style={{ background: m.color }} />
+                  {m.text.replace(' geçti', '')}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       {detailed && <GroupProgress period={period} />}
 

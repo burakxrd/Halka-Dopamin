@@ -63,6 +63,9 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 - "Yaptığımı Paylaş" ile paylaşırken artık başlık da seçilebiliyor ya da yenisi yazılabiliyor.
 - Yapılacaklardan bitirilen bir iş Yapılanlar'dan silinince kaybolmuyor, silen kişinin üzerinde yapılacaklara geri dönüyor. Liste doluysa dönemiyor ve bu ekranda söyleniyor.
 
+**Muhammet — Gelişim ekranı daha doğru**
+- Çubuklar artık gerçek orana göre çiziliyor, değişimin neye göre olduğu yazıyor. Veriler yüklenemezse boş kart yerine hata ve "Tekrar dene" çıkıyor.
+
 ## 2026-12-16 Çarşamba
 
 **Yiğit — Mor-pembe geçişlerin kaldırılması**
