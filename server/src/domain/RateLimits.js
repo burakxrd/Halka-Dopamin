@@ -23,6 +23,7 @@ export const USER_RATE_LIMITS = Object.freeze({
   fileOpen: { windowMs: HOUR, max: 300 }, // indirme baglantisi (her biri depolamaya bir imza istegi)
   reportCreate: { windowMs: HOUR, max: 30 }, // paylasim (fotograf tasiyabilir); gunluk sinir yok, seri istegi bu durdurur
   reminderWrite: { windowMs: HOUR, max: 60 }, // hatirlatici ekle/duzenle/sil
+  paymentWrite: { windowMs: HOUR, max: 60 }, // duzenli odeme ekle/duzenle/sil
   habitLog: { windowMs: MINUTE, max: 120 }, // isaretleme: sayacli aliskanlikta art arda dokunulur
   habitWrite: { windowMs: HOUR, max: 120 }, // aliskanlik/kategori/gun/seri/tercih yazma
   cravingWrite: { windowMs: HOUR, max: 60 },

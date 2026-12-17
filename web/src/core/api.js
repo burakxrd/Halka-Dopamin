@@ -214,6 +214,13 @@ export const prefsApi = {
   update: (patch) => request('/prefs', { method: 'PATCH', body: patch }),
 };
 
+export const paymentsApi = {
+  list: () => request('/payments'),
+  create: (body) => post('/payments', body),
+  update: (id, body) => request(`/payments/${id}`, { method: 'PATCH', body }),
+  remove: (id) => request(`/payments/${id}`, { method: 'DELETE' }),
+};
+
 export const remindersApi = {
   list: () => request('/reminders'),
   create: (body) => post('/reminders', body),
