@@ -124,7 +124,7 @@ export default function ActivityPage() {
   const saveReport = (d, extra, msg) =>
     act(
       async () => {
-        const { id: rid } = await activityApi.report(a.id, { note: d.note, photo: d.photo, ...extra });
+        const { id: rid } = await activityApi.report(a.id, { note: d.note, photo: d.photo, topic: d.topic, ...extra });
         return sendFiles(rid, d);
       },
       { msg, sound: 'done' },
@@ -339,12 +339,21 @@ export default function ActivityPage() {
         </>
       )}
 
-      {sheet === 'report' && a && <ReportSheet filesEnabled={a.filesEnabled} onClose={() => setSheet(null)} onSave={(d) => saveReport(d, {}, 'Paylaşımın eklendi')} />}
+      {sheet === 'report' && a && (
+        <ReportSheet
+          topics={isClass ? null : allTopics(a)}
+          filesEnabled={a.filesEnabled}
+          onClose={() => setSheet(null)}
+          onSave={(d) => saveReport(d, {}, 'Paylaşımın eklendi')}
+        />
+      )}
       {sheet?.todo && (
         <ReportSheet
           title="Yapılanlara geçsin mi?"
           quote={sheet.todo.text}
           submitLabel="Yaptım"
+          topics={isClass ? null : allTopics(a)}
+          initialTopic={sheet.todo.topic ?? ''}
           filesEnabled={a.filesEnabled}
           onClose={() => setSheet(null)}
           onSave={(d) => saveReport(d, { todoId: sheet.todo.id }, 'Yapılanlara geçti')}
@@ -356,6 +365,8 @@ export default function ActivityPage() {
           quote={sheet.quote.quote ?? sheet.quote.note} // sunucudaki kuralla ayni: not degil, isin kendisi
           quotedBy={sheet.quote.quotedBy ?? { name: sheet.quote.name, me: sheet.quote.me }}
           initialNote="Revize edildi"
+          topics={allTopics(a)}
+          initialTopic={sheet.quote.topic ?? ''}
           filesEnabled={a.filesEnabled}
           onClose={() => setSheet(null)}
           onSave={(d) => saveReport(d, { quoteId: sheet.quote.id }, 'Paylaşımın eklendi')}
@@ -493,7 +504,16 @@ export default function ActivityPage() {
           <div className="sub" style={{ overflowWrap: 'anywhere' }}>
             {removeText(sheet.remove)}
           </div>
-          <button className="btn" style={{ background: 'var(--red)', color: '#fff' }} disabled={busy} onClick={() => act(() => activityApi.removeReport(a.id, sheet.remove.id), { sound: 'undo' })}>
+          <button className="btn" style={{ background: 'var(--red)', color: '#fff' }} disabled={busy} onClick={() =>
+              act(
+                async () => {
+                  const { todo } = await activityApi.removeReport(a.id, sheet.remove.id);
+                  if (todo === 'full') return 'Paylaşım silindi. Yapılacaklar dolu olduğu için iş listeye dönmedi.';
+                  return todo === 'restored' ? 'İş yapılacaklara döndü' : undefined;
+                },
+                { sound: 'undo' },
+              )
+            }>
             Paylaşımı Sil
           </button>
         </Sheet>
@@ -518,7 +538,7 @@ export default function ActivityPage() {
 function removeText(r) {
   const note = r.note ? ` (“${r.note.length > 80 ? `${r.note.slice(0, 80)}…` : r.note}”)` : '';
   const extra = [r.hasPhoto && 'fotoğrafı', r.files?.length > 0 && `${r.files.length} dosyası`].filter(Boolean).join(' ve ');
-  return `Paylaşımın${note}${extra ? `, ${extra} ile birlikte` : ''} silinir. Bu geri alınamaz.`;
+  return `Paylaşımın${note}${extra ? `, ${extra} ile birlikte` : ''} silinir. Bu geri alınamaz.${r.quote && !r.quotedBy ? ` “${r.quote}” işi yeniden yapılacaklara eklenir.` : ''}`;
 }
 
 // Yapilacaklar en fazla bu kadar gorunur, gerisi "+N daha" ile acilir
@@ -821,6 +841,8 @@ function ReportSheet({
   quote = null,
   quotedBy = null,
   initialNote = '',
+  topics = null, // secilebilecek basliklar; null ise baslik alani gorunmez (sinif, duzenleme)
+  initialTopic = '',
   submitLabel = 'Paylaş',
   busyLabel = 'Paylaşılıyor…',
   activityId,
@@ -830,6 +852,7 @@ function ReportSheet({
   onClose,
 }) {
   const [note, setNote] = useState(initialNote);
+  const [topic, setTopic] = useState(initialTopic);
   // Dosyalar: kept = paylasimda duranlar (kaldirilmayanlar), files = yeni secilenler. Kaydedince gonderilir.
   const [removed, setRemoved] = useState([]);
   const [files, setFiles] = useState([]);
@@ -870,7 +893,7 @@ function ReportSheet({
   };
   const save = async () => {
     setBusy(true);
-    if (!(await onSave({ note, photo, files, removed }))) setBusy(false);
+    if (!(await onSave({ note, photo, files, removed, topic: topics ? topic : undefined }))) setBusy(false);
   };
   return (
     <Sheet title={title} action="Vazgeç" onClose={onClose}>
@@ -885,6 +908,12 @@ function ReportSheet({
         value={note}
         onChange={(e) => setNote(e.target.value)}
       />
+      {topics && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <span className="small">Başlık (isteğe bağlı)</span>
+          <TopicPicker topics={topics} value={topic} onChange={setTopic} />
+        </div>
+      )}
       {shown || keeping ? (
         <div className="report-photo-preview">
           {shown ? (

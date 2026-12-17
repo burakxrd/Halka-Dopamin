@@ -58,12 +58,12 @@ export const makeClassRepository = (pool) => ({
 
   async members(circleId) {
     const { rows } = await pool.query(
-      `select m.user_id, u.name, m.role, m.user_id = c.created_by as owner
+      `select m.user_id, u.name, m.role, m.joined_at, m.user_id = c.created_by as owner
          from class_members m join users u on u.id = m.user_id join circles c on c.id = m.circle_id
         where m.circle_id = $1 order by owner desc, m.role = 'teacher' desc, m.joined_at limit 120`,
       [circleId],
     );
-    return rows.map((r) => ({ userId: r.user_id, name: r.name, role: r.role, owner: Boolean(r.owner) }));
+    return rows.map((r) => ({ userId: r.user_id, name: r.name, role: r.role, owner: Boolean(r.owner), joinedAt: r.joined_at }));
   },
 
   async get(circleId) {
@@ -93,7 +93,7 @@ export const makeClassRepository = (pool) => ({
   // Kisinin gruplari (en fazla OWNER_MAX_GROUPS + MEMBER_MAX_GROUPS)
   async listFor(userId) {
     const { rows } = await pool.query(
-      `select c.id, c.name, c.join_code, c.group_type, me.role, c.created_by = $1 as owner, ${OPEN_SQL} as open, ${MEMBERS_SQL} as students
+      `select c.id, c.name, c.join_code, c.group_type, c.share_reports, me.role, c.created_by = $1 as owner, ${OPEN_SQL} as open, ${MEMBERS_SQL} as students
          from class_members me join circles c on c.id = me.circle_id
         where me.user_id = $1 order by owner desc, me.role = 'teacher' desc, me.joined_at limit 50`,
       [userId],
@@ -103,6 +103,7 @@ export const makeClassRepository = (pool) => ({
       name: r.name,
       code: r.join_code,
       type: r.group_type,
+      shareReports: r.share_reports,
       role: r.role,
       owner: Boolean(r.owner),
       open: r.open,

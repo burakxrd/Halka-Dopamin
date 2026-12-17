@@ -110,6 +110,8 @@ export const circleApi = {
 // Grubun ortak calisma alani
 const A = (id = '') => `/circle/activities${id && `/${encodeURIComponent(id)}`}`;
 export const activityApi = {
+  // Gelisim > Grup gelisimi; project verilmezse en son paylasim yapilan proje
+  contributions: (period, project) => request(`/circle/contributions?period=${period}${project ? `&project=${encodeURIComponent(project)}` : ''}`),
   myTodos: () => request('/circle/todos/mine'), // Bugun'deki "Bana verilen isler"
   // classId (sinif, ekip...) ya da circleId (arkadas grubu) ile tek grup; ikisi de yoksa butun arkadas gruplari
   list: ({ classId, circleId } = {}) => request(classId ? `${A()}?classId=${encodeURIComponent(classId)}` : inCircle(A(), circleId)),

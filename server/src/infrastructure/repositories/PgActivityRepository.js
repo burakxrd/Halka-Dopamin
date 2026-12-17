@@ -115,6 +115,24 @@ export const makeActivityRepository = (pool) => ({
     return rows.map((r) => ({ activityId: r.activity_id, userId: r.user_id, count: r.count, lastDay: r.last_day }));
   },
 
+  // Grup gelisimi: uye ve baslik basina paylasim sayisi. total: butun zamanlar, count: from-to arasi,
+  // done: bunlardan yapilacaklar listesinden bitirilen is ya da gorev teslimi olanlar.
+  // days: kisinin o aralikta paylasim yaptigi gun sayisi (butun basliklar birlikte; kisinin her satirinda ayni).
+  // (activity_id, created_at) index'i ile tek projenin satirlari okunur; sayim SQL'de.
+  async contributions(activityId, from, to) {
+    const { rows } = await pool.query(
+      `with rep as (select user_id, topic, day, from_todo, todo_id from circle_activity_reports where activity_id = $1),
+            active as (select user_id, count(distinct day)::int as days from rep where day between $2::date and $3::date group by user_id)
+       select r.user_id, u.name, r.topic, coalesce(d.days, 0) as days, count(*)::int as total,
+              count(*) filter (where r.day between $2::date and $3::date)::int as count,
+              count(*) filter (where r.day between $2::date and $3::date and (r.from_todo or r.todo_id is not null))::int as done
+         from rep r join users u on u.id = r.user_id left join active d on d.user_id = r.user_id
+        group by r.user_id, u.name, r.topic, d.days order by total desc limit 5000`,
+      [activityId, from, to],
+    );
+    return rows.map((r) => ({ userId: r.user_id, name: r.name, topic: r.topic, total: r.total, count: r.count, done: r.done, days: r.days }));
+  },
+
   async roles(activityId) {
     const { rows } = await pool.query('select user_id, role from circle_activity_roles where activity_id = $1', [activityId]);
     return rows.map((r) => ({ userId: r.user_id, role: r.role }));
@@ -165,8 +183,9 @@ export const makeActivityRepository = (pool) => ({
     }));
   },
   // todoId verilirse madde ayni islemde yapilacaklardan silinir, metni paylasima yazilir; madde yoksa
-  // (ayni anda baskasi yapti ya da sildi) hicbir sey yazilmaz, null doner. quoted: yapilanlardan alintilanan { text, userId }. Sonuc: { id, todoText }
-  async addReport(activityId, userId, { day, note, photo = null, todoId = null, quoted = null }) {
+  // (ayni anda baskasi yapti ya da sildi) hicbir sey yazilmaz, null doner. quoted: yapilanlardan alintilanan { text, userId }.
+  // topic: undefined ise isin ya da alintinin basligi, null ise basliksiz. Sonuc: { id, todoText }
+  async addReport(activityId, userId, { day, note, photo = null, todoId = null, quoted = null, topic: chosen }) {
     if (todoId && !okId(todoId)) return null;
     const client = await pool.connect();
     try {
@@ -182,6 +201,7 @@ export const makeActivityRepository = (pool) => ({
         todoText = t.text;
         topic = t.topic;
       }
+      if (chosen !== undefined) topic = chosen;
       const { rows } = await client.query(
         'insert into circle_activity_reports (activity_id, user_id, day, note, photo, from_todo, todo_text, quoted_user_id, topic) values ($1, $2, $3, $4, $5, $6, $7, $8, $9) returning id',
         [activityId, userId, day, note, photo, Boolean(todoId), todoText, quoted?.userId ?? null, topic],
@@ -334,7 +354,24 @@ export const makeActivityRepository = (pool) => ({
   async setReportTopic(id, topic) {
     await pool.query('update circle_activity_reports set topic = $2 where id = $1', [id, topic]);
   },
-  async removeReport(id) {
-    await pool.query('delete from circle_activity_reports where id = $1', [id]);
+  // Yapilacaklardan bitirilen isin paylasimi silinince is, silen kisinin uzerinde listeye doner (ayni islemde).
+  // Listede maxOpen madde varsa paylasim yine silinir, is donmez. Sonuc: 'restored' | 'full' | null (listeden gelmemis)
+  async removeReport(id, activityId, maxOpen) {
+    return withLock(pool, `todo|${activityId}`, async (client) => {
+      const { rows: [r] } = await client.query(
+        'delete from circle_activity_reports where id = $1 and activity_id = $2 returning user_id, from_todo, todo_text, topic',
+        [id, activityId],
+      );
+      if (!r?.from_todo || !r.todo_text) return null;
+      const { rows: [{ n }] } = await client.query('select count(*)::int as n from circle_activity_todos where activity_id = $1', [activityId]);
+      if (n >= maxOpen) return 'full';
+      await client.query('insert into circle_activity_todos (activity_id, user_id, assignee_id, text, topic) values ($1, $2, $2, $3, $4)', [
+        activityId,
+        r.user_id,
+        r.todo_text,
+        r.topic,
+      ]);
+      return 'restored';
+    });
   },
 });

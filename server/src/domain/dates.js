@@ -15,6 +15,8 @@ export const diffDays = (a, b) => Math.round((toMs(a) - toMs(b)) / DAY_MS); // a
 export const weekday = (day) => (new Date(toMs(day)).getUTCDay() + 6) % 7;
 export const weekStart = (day) => addDays(day, -weekday(day));
 export const monthStart = (day) => day.slice(0, 8) + '01';
+// Icinde bulunulan haftanin, ayin ya da yilin ilk gunu
+export const periodStart = (period, day) => (period === 'week' ? weekStart(day) : period === 'month' ? monthStart(day) : `${day.slice(0, 4)}-01-01`);
 export const daysInMonth = (month) => {
   const [y, m] = month.split('-').map(Number);
   return new Date(Date.UTC(y, m, 0)).getUTCDate();

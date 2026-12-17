@@ -7,7 +7,7 @@ const TOPICS = [
   { icon: 'target', color: '#5e5ce6', title: 'Bugün', text: 'Alışkanlıkların burada listelenir. Yaptıkça yuvarlağa dokunup işaretlersin, günlük halkan dolar. Yeni alışkanlığı da buradan eklersin.', to: '/' },
   { icon: 'list.bullet', color: '#30c48d', title: 'Gelişim', text: 'Serini, haftalık ilerlemeni ve vazgeçtiğin anları görürsün. Verini Excel olarak da indirebilirsin.', to: '/gelisim' },
   { icon: 'hand.point', color: '#20b8a0', title: 'Gruplar', text: 'Arkadaşlarını davet et. Birbirinizin yaptıklarını görün, dürtün ve satranç gibi oyunlar oynayın.', to: '/arkadaslar' },
-  { icon: 'clock', color: '#ff9500', title: 'Odak testi', text: '1 dakikalık test dikkat süreni ölçer. İstediğin zaman tekrarlayıp değişimi izleyebilirsin.', to: '/odak-testi' },
+  { icon: 'clock', color: '#ff9500', title: 'Odak testi', text: 'Her pazar 3 dakikalık testle dikkatini ölçersin. Puanının haftadan haftaya değişimini Gelişim’de görürsün.', to: '/odak-testi' },
   { icon: 'iphone', color: '#0a84ff', title: 'Ekran süresi ve duraklama', text: 'Seçtiğin uygulama açılmadan önce Halka araya girer, bir nefes alıp vazgeçebilir ya da yerine başka bir şey seçebilirsin.', to: '/ekran-suresi' },
 ];
 

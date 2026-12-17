@@ -53,6 +53,16 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 - Yeni hesap açanlar artık 3 kısa tanıtım ekranı görüyor: Halka ne işe yarar, her gün küçük adım, zorlandığında yardım.
 - Profil'deki "Uygulama tanıtımı" artık açılır kapanır bir özellik rehberi. Her bölümün ne işe yaradığı yazıyor ve "Git" ile o ekrana gidiliyor.
 
+**Muhammet — Gelişim'e grup gelişimi**
+- Gelişim ekranında yeni "Grup gelişimi" bölümü var: seçilen ortak projede kimin kaç paylaşım yaptığı ve hangi başlıklara katkı verdiği renkli çubuklarla görünüyor.
+- Hafta, Ay ve Yıl seçimi bu bölümü de değiştiriyor.
+- Üyeye dokununca gruba katıldığı tarih, paylaşımlardaki payı ve etkin olduğu günlerin oranı yüzde olarak çıkıyor.
+- Üyelerin birbirinin teslimini göremediği gruplarda bu bölümü yalnızca yöneticiler görüyor.
+
+**Muhammet — Ortak projede paylaşım ve yapılacaklar**
+- "Yaptığımı Paylaş" ile paylaşırken artık başlık da seçilebiliyor ya da yenisi yazılabiliyor.
+- Yapılacaklardan bitirilen bir iş Yapılanlar'dan silinince kaybolmuyor, silen kişinin üzerinde yapılacaklara geri dönüyor. Liste doluysa dönemiyor ve bu ekranda söyleniyor.
+
 ## 2026-12-16 Çarşamba
 
 **Yiğit — Mor-pembe geçişlerin kaldırılması**

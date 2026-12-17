@@ -6,7 +6,7 @@ const okId = (id) => typeof id === 'string' && UUID_RE.test(id);
 const userKey = (userId) => `circle-user|${userId}`;
 const countFor = async (client, userId) =>
   (await client.query('select count(*)::int as n from circle_members where user_id = $1', [userId])).rows[0].n;
-const toMember = (x) => ({ userId: x.user_id, name: x.name, avatarKey: x.avatar_key, paused: x.paused, notifyStruggle: x.notify_struggle, gamesOn: x.games_on });
+const toMember = (x) => ({ userId: x.user_id, name: x.name, avatarKey: x.avatar_key, paused: x.paused, notifyStruggle: x.notify_struggle, gamesOn: x.games_on, joinedAt: x.joined_at });
 
 /** @returns {import('../../application/ports.js').CircleRepository} */
 // Bir transaction icinde (client) gruptan ayrilma adimlari. Hesap silme de bunu kullanir.
@@ -65,7 +65,7 @@ export const makeCircleRepository = (pool) => ({
   // Kisinin butun gruplari ve uyeleri tek sorguda (en fazla CIRCLE_MAX_PER_USER x CIRCLE_MAX_MEMBERS satir)
   async groupsOf(userId) {
     const { rows } = await pool.query(
-      `select me.circle_id, c.name as circle_name, m.user_id, u.name, md5(u.avatar) as avatar_key, m.paused, m.notify_struggle,
+      `select me.circle_id, c.name as circle_name, m.user_id, u.name, md5(u.avatar) as avatar_key, m.paused, m.notify_struggle, m.joined_at,
               coalesce(p.data->>'modGames', 'true') <> 'false' as games_on
          from circle_members me
          join circles c on c.id = me.circle_id
