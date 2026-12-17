@@ -206,14 +206,6 @@ export const Switch = ({ checked, onChange, label }) => (
   </button>
 );
 
-export const Divider = ({ children }) => (
-  <div className="divider">
-    <span />
-    {children}
-    <span />
-  </div>
-);
-
 export const Alert = ({ children }) =>
   children ? (
     <div className="alert" role="alert">

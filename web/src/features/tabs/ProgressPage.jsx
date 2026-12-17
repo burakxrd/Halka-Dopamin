@@ -241,7 +241,6 @@ function InfoSheet({ onClose }) {
     ['Seri', 'Üst üste kaç gün en az bir alışkanlık yaptığını gösterir. Dün işaretlemeyi unuttuysan ayda bir kez sonradan işaretleyebilirsin.'],
     ['Odak seansları', 'Odak ekranında bitirdiğin seansların toplam süresidir. Bir dakikadan kısa seanslar kaydedilmez.'],
     ['Odak puanı', 'Pazar günleri yapılan 3 dakikalık tepki testinden (PVT-B) gelir. 355 ms ve üstü tepkiler ile erken dokunmalar puanı düşürür. Kendi haftalık değişimini görmen içindir, tanı aracı değildir.'],
-    ['Canının çektiği zamanlar', '“Canım Çekiyor” düğmesini hangi gün ve saatte kullandığını ve kaç kez vazgeçtiğini gösterir.'],
   ];
   return (
     <Sheet title="Nasıl hesaplanıyor?" onClose={onClose}>

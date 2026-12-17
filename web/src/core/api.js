@@ -238,12 +238,6 @@ export const pushApi = {
   unsubscribe: (endpoint) => post('/push/unsubscribe', { endpoint }),
 };
 
-export const cravingApi = {
-  summary: () => request('/cravings/summary'),
-  log: (body) => post('/cravings', body),
-  saveNote: (note) => request('/cravings/note', { method: 'PUT', body: { note } }),
-};
-
 export const authApi = {
   // Sifre dogruysa { twoFactor: { ticket, methods, email } } doner; oturum verify2fa ile acilir
   login: (body) => post('/auth/login', body),

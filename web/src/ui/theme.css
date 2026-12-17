@@ -174,8 +174,6 @@ a:active, button:active:not(:disabled) { transform: scale(0.96); opacity: 0.85; 
 .btn-soft { background: var(--glass2); border: 1px solid var(--edge); color: var(--text); font-size: 16px; }
 .btn-plain { background: var(--card); color: var(--acc); }
 .btn-plain:disabled { color: var(--sub2); opacity: 1; }
-.divider { display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--sub); }
-.divider span { flex: 1; height: 1px; background: var(--line); }
 .back { align-self: flex-start; min-height: 44px; display: flex; align-items: center; gap: 2px; color: var(--acc); font-size: 17px; margin-left: -6px; }
 
 .wordmark { font-size: 36px; font-weight: 700; letter-spacing: -0.5px; margin-top: 6px; }
