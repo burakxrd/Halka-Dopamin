@@ -12,7 +12,6 @@ const PERIODS = [
   { id: 'month', label: 'Ay', noun: 'günün', title: 'BU AY' },
   { id: 'year', label: 'Yıl', noun: 'ayın', title: String(new Date().getFullYear()) },
 ];
-const CRAVING_LABELS = { social: 'Sosyal medya', snack: 'Atıştırmalık', video: 'Video / oyun', shopping: 'Alışveriş', smoking: 'Sigara', other: 'Başka bir şey' };
 const DISMISSED = 'halka.insightDismissed';
 // "Gunu degerlendir"de o gun en son kaydedilen durum (gun bitince yazilir)
 const MOODS = {
@@ -50,7 +49,7 @@ function FocusSessions({ period, data }) {
           {period === 'week' ? 'Bu hafta' : period === 'month' ? 'Bu ay' : 'Bu yıl'} henüz odak seansı yapmadın.
           {data.previous > 0 && ` ${PREV[period]} ${duration(data.previous)} odaklandın.`}
         </span>
-        <Link to="/sakinles/odak" className="link" style={{ fontSize: 15, minHeight: 36, display: 'flex', alignItems: 'center' }}>
+        <Link to="/odak-seansi" className="link" style={{ fontSize: 15, minHeight: 36, display: 'flex', alignItems: 'center' }}>
           Odak seansı başlat
         </Link>
       </div>
@@ -398,8 +397,6 @@ export default function ProgressPage() {
   const max = Math.max(1, ...bars.map((b) => b.value ?? 0));
   const hasMoods = bars.some((b) => b.mood);
   const insight = data?.insight && dismissed !== data.insight.text ? data.insight : null;
-  const heatMax = Math.max(1, ...(data?.cravings.heat.flatMap((r) => r.cells) ?? [0]));
-  const typeMax = Math.max(1, ...(data?.cravings.types.map((t) => t.count) ?? [0]));
 
   return (
     <Screen>
@@ -562,66 +559,11 @@ export default function ProgressPage() {
         </>
       )}
 
-      {detailed && (
-      <>
-      <h2 className="h2">Canının çektiği zamanlar</h2>
-      <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-        <div style={{ fontSize: 15, lineHeight: 1.45 }}>
-          {data?.cravings.total ? (
-            <>
-              <b>Canın en çok {data.cravings.peak} bir şey çekiyor.</b>{' '}
-              <span className="sub">
-                {data.cravings.total} kez canın bir şey çekti, {data.cravings.passed} kez vazgeçtin.
-              </span>
-            </>
-          ) : (
-            <span className="sub">“Canım Çekiyor” düğmesini kullandıkça canının en çok ne zaman bir şey çektiğini burada göreceksin.</span>
-          )}
-        </div>
-        <div className="heat">
-          <span />
-          {['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz'].map((d) => (
-            <span key={d} className="cal-head">
-              {d}
-            </span>
-          ))}
-          {(data?.cravings.heat ?? []).map((r) => (
-            <HeatRow key={r.label} row={r} max={heatMax} />
-          ))}
-        </div>
-        {data?.cravings.types.length > 0 && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            {data.cravings.types.map((t) => (
-              <div key={t.type} style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14 }}>
-                  <span>{CRAVING_LABELS[t.type]}</span>
-                  <span className="sub">
-                    {t.count} kez · {t.passed} kez vazgeçtin
-                  </span>
-                </div>
-                <div className="split-bar">
-                  <span style={{ width: `${(t.passed / typeMax) * 100}%`, background: 'var(--green)' }} />
-                  <span style={{ width: `${((t.count - t.passed) / typeMax) * 100}%`, background: 'var(--off)' }} />
-                </div>
-              </div>
-            ))}
-            <div className="cal-legend" style={{ '--c': 'var(--green)' }}>
-              <span className="done">vazgeçtin</span>
-              <span>vazgeçmedin</span>
-            </div>
-          </div>
-        )}
-      </div>
-
-      </>
-      )}
-
       {detailed && data?.mirror && (
         <>
           <h2 className="h2">Bu ayın özeti</h2>
           <div className="tile-grid">
             {[
-              [data.mirror.cravingsPassed, 'kez vazgeçtin'],
               [`${Math.round(data.mirror.focusMinutes / 6) / 10} sa`.replace('.', ','), 'odaklandın'],
               [data.mirror.pages, 'sayfa okudun'],
               [data.mirror.perfectDays, 'gün hepsini yaptın'],
@@ -662,26 +604,5 @@ export default function ProgressPage() {
       {sheet === 'export' && <ExportSheet busy={exporting} onExport={exportExcel} onClose={() => setSheet(null)} />}
       {toastView}
     </Screen>
-  );
-}
-
-function HeatRow({ row, max }) {
-  return (
-    <>
-      <span className="small" style={{ textAlign: 'left' }}>
-        {row.label}
-      </span>
-      {row.cells.map((n, i) => (
-        <span
-          key={i}
-          role="img"
-          aria-label={`${n} kez`}
-          className="heat-cell"
-          style={{ background: `rgba(90,200,250,${n === 0 ? 0.08 : Math.min(0.95, 0.15 + (n / max) * 0.8).toFixed(2)})`, color: n / max > 0.6 ? '#fff' : 'var(--text)' }}
-        >
-          {n || ''}
-        </span>
-      ))}
-    </>
   );
 }

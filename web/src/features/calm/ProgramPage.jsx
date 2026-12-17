@@ -21,7 +21,7 @@ export default function ProgramPage() {
 
   return (
     <Screen>
-      <BackLink to="/sakinles">Sakinleş</BackLink>
+      <BackLink to="/">Bugün</BackLink>
       <div>
         <div className="sub">Program</div>
         <h1 className="h1" style={{ fontSize: 30 }}>
@@ -157,7 +157,7 @@ export default function ProgramPage() {
             style={{ background: 'var(--red)', color: '#fff' }}
             onClick={() => {
               update({ programPaused: true });
-              navigate('/sakinles');
+              navigate('/');
             }}
           >
             Ara Ver
