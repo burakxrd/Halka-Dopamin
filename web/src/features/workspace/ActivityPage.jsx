@@ -182,6 +182,14 @@ export default function ActivityPage() {
             <div className="small">{progressText(a.progress)}</div>
           </div>
 
+          {active && !a.locked && (
+            <div className="share-bar">
+              <button className="btn btn-primary" onClick={() => setSheet('report')}>
+                {isClass && a.role === 'teacher' ? 'Duyuru Yaz' : isClass ? 'Not Yaz' : 'Yaptığımı Paylaş'}
+              </button>
+            </div>
+          )}
+
           {isClass && (
             <>
               <div className="section-label">{upper(w.tasks)}{a.todos.length > 0 && ` · ${a.todos.length}`}</div>
@@ -331,13 +339,6 @@ export default function ActivityPage() {
               </div>
             );
           })()}
-          {active && !a.locked && (
-            <div className="share-bar">
-              <button className="btn btn-primary" onClick={() => setSheet('report')}>
-                {isClass && a.role === 'teacher' ? 'Duyuru Yaz' : isClass ? 'Not Yaz' : 'Yaptığımı Paylaş'}
-              </button>
-            </div>
-          )}
         </>
       )}
 
