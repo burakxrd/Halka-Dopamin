@@ -162,7 +162,7 @@ export function PhotoCropper({ file, onCancel, onSave, busy }) {
           Vazgeç
         </button>
         <b>Fotoğrafı Kırp</b>
-        <button className="nav-btn" style={{ fontWeight: 700 }} disabled={!img || busy} onClick={save}>
+        <button className="nav-btn" style={{ fontWeight: 600 }} disabled={!img || busy} onClick={save}>
           Kaydet
         </button>
       </div>

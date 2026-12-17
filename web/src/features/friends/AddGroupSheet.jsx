@@ -161,7 +161,7 @@ export function NameSheet({ title, text, sample, max, initial = '', button = 'Gr
         }}
       >
         {text && (
-          <div className="sub" style={{ fontSize: 15 }}>
+          <div className="sub" style={{ fontSize: 'var(--fs-16)' }}>
             {text}
           </div>
         )}
@@ -205,7 +205,7 @@ function JoinSheet({ onClose }) {
           if (ready) submit();
         }}
       >
-        <div className="sub" style={{ fontSize: 15 }}>
+        <div className="sub" style={{ fontSize: 'var(--fs-16)' }}>
           Sana gönderilen kodu baştaki harfleriyle yaz. Arkadaş grubu kodları HLK, diğer gruplar GRP ile başlar.
         </div>
         <input
@@ -233,10 +233,10 @@ function PackageSheet({ onUnlock, onClose }) {
   const info = PACKAGE_INFO.classroom;
   return (
     <Sheet title={info.name} action="Kapat" onClose={onClose}>
-      <div className="sub" style={{ fontSize: 15 }}>
+      <div className="sub" style={{ fontSize: 'var(--fs-16)' }}>
         Sınıf, iş ekibi, kurs ya da topluluk kurmak için {info.name} gerekir. Arkadaş grubu kurmak ve kodla katılmak ücretsizdir.
       </div>
-      <ul className="small" style={{ margin: 0, paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 4 }}>
+      <ul className="small" style={{ margin: 0, paddingLeft: 16, display: 'flex', flexDirection: 'column', gap: 4 }}>
         {info.features.map((f) => (
           <li key={f}>{f}</li>
         ))}

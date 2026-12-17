@@ -31,7 +31,7 @@ export default function WordStartSheet({ friends = [], from, circleId, onClose }
 
   return (
     <Sheet title="Gizli Kelime" action="Vazgeç" onClose={onClose}>
-      <div className="sub" style={{ fontSize: 15 }}>
+      <div className="sub" style={{ fontSize: 'var(--fs-16)' }}>
         Kelime kaç harfli olsun?
       </div>
       <div className="segmented" role="group" aria-label="Harf sayısı">
@@ -44,7 +44,7 @@ export default function WordStartSheet({ friends = [], from, circleId, onClose }
       <button className="btn btn-primary" disabled={busy} onClick={() => start(null)}>
         Tek Başına Oyna
       </button>
-      <div className="small" style={{ textAlign: 'center', marginTop: -6 }}>
+      <div className="small" style={{ textAlign: 'center', marginTop: -8 }}>
         Tek başına 6 tahmin hakkın var.
       </div>
       {friends.length > 0 && (

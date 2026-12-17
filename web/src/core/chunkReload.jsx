@@ -43,8 +43,8 @@ export class PageErrorBoundary extends Component {
     const update = isChunkError(this.state.error);
     return (
       <div className="card" role="alert" style={{ margin: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <b style={{ fontSize: 17 }}>{update ? 'Uygulamanın yeni sürümü hazır' : 'Bu sayfa açılamadı'}</b>
-        <div className="sub" style={{ fontSize: 15 }}>
+        <b style={{ fontSize: 'var(--fs-16)' }}>{update ? 'Uygulamanın yeni sürümü hazır' : 'Bu sayfa açılamadı'}</b>
+        <div className="sub" style={{ fontSize: 'var(--fs-16)' }}>
           {update ? 'Devam etmek için uygulamayı yenile.' : 'Bir şeyler ters gitti. Yenilemek çoğu zaman düzeltir.'}
         </div>
         <button className="btn btn-primary" onClick={() => location.reload()}>

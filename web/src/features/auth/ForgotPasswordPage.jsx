@@ -44,7 +44,7 @@ export default function ForgotPasswordPage() {
         <Field label="E-posta" type="email" autoComplete="email" placeholder="ornek@eposta.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
         <Alert>{error}</Alert>
         {!sent && (
-          <button className="btn btn-primary" style={{ marginTop: 6 }} disabled={busy}>
+          <button className="btn btn-primary" style={{ marginTop: 8 }} disabled={busy}>
             {busy ? 'Gönderiliyor…' : 'Bağlantı Gönder'}
           </button>
         )}
@@ -57,7 +57,7 @@ export default function ForgotPasswordPage() {
               <EnvelopeIcon stroke={2.1} />
             </span>
             <div>
-              <div style={{ fontSize: 17, fontWeight: 600 }}>Bağlantı gönderildi</div>
+              <div style={{ fontSize: 'var(--fs-16)', fontWeight: 600 }}>Bağlantı gönderildi</div>
               <div className="sub" style={{ marginTop: 2 }}>
                 {sentTo} adresine bak. Gelmediyse spam klasörünü kontrol et.
               </div>
@@ -66,7 +66,7 @@ export default function ForgotPasswordPage() {
           <button className="btn btn-plain" disabled={left > 0 || busy} onClick={() => run()}>
             {left > 0 ? `Tekrar Gönder · ${left} sn` : 'Tekrar Gönder'}
           </button>
-          <Link to="/giris" className="link" style={{ alignSelf: 'center', fontSize: 16, minHeight: 44, display: 'flex', alignItems: 'center' }}>
+          <Link to="/giris" className="link" style={{ alignSelf: 'center', fontSize: 'var(--fs-16)', minHeight: 44, display: 'flex', alignItems: 'center' }}>
             Girişe Dön
           </Link>
         </div>

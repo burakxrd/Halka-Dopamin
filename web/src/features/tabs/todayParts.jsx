@@ -68,12 +68,12 @@ export function FocusTestCard() {
   const diff = done && prev ? done.score - prev.score : null;
   return (
     <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 4 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
         <span className="badge badge-mono">
           <Sf name="target" size={20} />
         </span>
         <span style={{ flex: 1, minWidth: 0 }}>
-          <span style={{ display: 'block', fontSize: 19, fontWeight: 600 }}>Haftalık odak testi</span>
+          <span style={{ display: 'block', fontSize: 'var(--fs-20)', fontWeight: 600 }}>Haftalık odak testi</span>
           <span className="sub" style={{ display: 'block' }}>
             {done
               ? `Bu haftanın puanı ${done.score}${diff == null ? '' : diff > 0 ? ` · ${than} +${diff}` : diff < 0 ? ` · ${than} −${-diff}` : ` · ${than} değişmedi`}`
@@ -87,7 +87,7 @@ export function FocusTestCard() {
         )}
       </div>
       {!done && (
-        <Link to="/odak-testi" className="btn btn-primary" style={{ height: 48, borderRadius: 24, fontSize: 17 }}>
+        <Link to="/odak-testi" className="btn btn-primary" style={{ height: 48, borderRadius: 24, fontSize: 'var(--fs-16)' }}>
           Odak Testine Başla
         </Link>
       )}
@@ -123,7 +123,7 @@ export function CloseDaySheet({ day, initial, onClose, onSaved }) {
   };
   return (
     <Sheet title="Günü Değerlendir" onClose={onClose}>
-      <div className="sub" style={{ fontSize: 16 }}>
+      <div className="sub" style={{ fontSize: 'var(--fs-16)' }}>
         Bugün nasıl geçti?
       </div>
       <div style={{ display: 'flex', gap: 8 }}>
@@ -134,12 +134,12 @@ export function CloseDaySheet({ day, initial, onClose, onSaved }) {
           </button>
         ))}
       </div>
-      <label htmlFor="niyet" className="sub" style={{ fontSize: 16 }}>
+      <label htmlFor="niyet" className="sub" style={{ fontSize: 'var(--fs-16)' }}>
         Yarın yapmak istediğin en önemli şey
       </label>
       <input id="niyet" className="input-plain" maxLength={100} placeholder="Örn. 10 sayfa kitap okumak" value={intention} onChange={(e) => setIntention(e.target.value)} />
       {error && (
-        <div role="alert" style={{ color: 'var(--red)', fontSize: 15 }}>
+        <div role="alert" style={{ color: 'var(--red)', fontSize: 'var(--fs-16)' }}>
           {error}
         </div>
       )}
@@ -171,7 +171,7 @@ export function WeekSheet({ onClose, onEdit }) {
             <span>{label(d.day, i)}</span>
             <b>{d.total ? `%${Math.round((d.done / d.total) * 100)}` : '—'}</b>
             {d.editable && (
-              <button className="nav-btn" style={{ fontSize: 15 }} onClick={() => onEdit(d.day)}>
+              <button className="nav-btn" style={{ fontSize: 'var(--fs-16)' }} onClick={() => onEdit(d.day)}>
                 Düzenle
               </button>
             )}

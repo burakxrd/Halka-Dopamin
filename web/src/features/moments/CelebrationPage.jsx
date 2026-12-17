@@ -37,8 +37,8 @@ export default function CelebrationPage() {
             )}
           </svg>
         </div>
-        <div style={{ fontSize: 30, fontWeight: 700 }}>{m.title}</div>
-        <div className="sub" style={{ fontSize: 17, textAlign: 'center', maxWidth: 300 }}>
+        <div style={{ fontSize: 'var(--fs-28)', fontWeight: 800 }}>{m.title}</div>
+        <div className="sub" style={{ fontSize: 'var(--fs-16)', textAlign: 'center', maxWidth: 300 }}>
           {m.text}
         </div>
         <Link to="/" replace className="btn btn-primary" style={{ marginTop: 16, height: 56, borderRadius: 28 }}>

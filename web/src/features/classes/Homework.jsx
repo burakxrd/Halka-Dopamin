@@ -38,7 +38,7 @@ export default function Homework({ a, onAdd, onSubmit, onRemove, onRemind }) {
   return (
     <div className="todo-block">
       {a.todos.length === 0 ? (
-        <div className="card sub" style={{ fontSize: 15 }}>
+        <div className="card sub" style={{ fontSize: 'var(--fs-16)' }}>
           {teacher ? `Henüz ${lower(w.task)} yok. Aşağıdan ${lower(w.task)} ver; istersen teslim günü seç.` : `Henüz ${lower(w.task)} yok.`}
         </div>
       ) : (
@@ -102,7 +102,7 @@ export default function Homework({ a, onAdd, onSubmit, onRemove, onRemind }) {
             );
           })}
           {a.todos.length > PREVIEW && (
-            <button className="nav-btn" style={{ fontSize: 15, padding: '0 16px' }} onClick={() => setAll((v) => !v)}>
+            <button className="nav-btn" style={{ fontSize: 'var(--fs-16)', padding: '0 16px' }} onClick={() => setAll((v) => !v)}>
               {all ? 'Daha az göster' : `+${a.todos.length - PREVIEW} daha`}
             </button>
           )}
@@ -180,7 +180,7 @@ function Submissions({ todo, students, canRemind, onRemind, onClose }) {
   };
   return (
     <Sheet title={`${done.length}/${students.length} teslim`} onClose={onClose}>
-      <div className="sub" style={{ fontSize: 15, overflowWrap: 'anywhere' }}>
+      <div className="sub" style={{ fontSize: 'var(--fs-16)', overflowWrap: 'anywhere' }}>
         {todo.text}
       </div>
       <div className="section-label">TESLİM EDENLER</div>
@@ -192,7 +192,7 @@ function Submissions({ todo, students, canRemind, onRemind, onClose }) {
           <button className="btn btn-primary" disabled={busy || todo.remindedToday} onClick={remind}>
             {todo.remindedToday ? 'Bugün hatırlatıldı' : busy ? 'Gönderiliyor…' : `${waiting.length} kişiye hatırlat`}
           </button>
-          <div className="small" style={{ marginTop: -6 }}>
+          <div className="small" style={{ marginTop: -8 }}>
             Yalnızca henüz teslim etmeyenlere bildirim gider. Aynı görev için günde bir kez gönderilebilir.
           </div>
         </>

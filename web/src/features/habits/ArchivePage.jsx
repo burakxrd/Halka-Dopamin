@@ -146,7 +146,7 @@ export default function ArchivePage() {
       {list && !list.length && (
         <div className="card empty">
           <Sf name="archivebox" size={28} stroke={2} style={{ alignSelf: 'center', color: 'var(--sub2)' }} />
-          <div style={{ fontSize: 17, fontWeight: 600 }}>Arşiv boş</div>
+          <div style={{ fontSize: 'var(--fs-16)', fontWeight: 600 }}>Arşiv boş</div>
           <div className="sub">Arşivlediğin alışkanlıkları burada görürsün.</div>
         </div>
       )}

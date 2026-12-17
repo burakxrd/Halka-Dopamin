@@ -125,10 +125,10 @@ function Stepper({ label, value, onChange, step, min, max = 100000, suffix }) {
   };
   return (
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-      <span className="sub" style={{ fontSize: 15 }}>
+      <span className="sub" style={{ fontSize: 'var(--fs-16)' }}>
         {label}
       </span>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
         <HoldButton label="Azalt" disabled={value <= min} onStep={() => onChange(Math.max(min, +(value - step).toFixed(1)))}>
           −
         </HoldButton>
@@ -144,7 +144,7 @@ function Stepper({ label, value, onChange, step, min, max = 100000, suffix }) {
             onKeyDown={(e) => e.key === 'Enter' && e.target.blur()}
             style={{ width: `${Math.max(2, String(draft ?? fmt(value)).length) + 1}ch` }}
           />
-          {suffix && <b style={{ fontSize: 17 }}>{suffix}</b>}
+          {suffix && <b style={{ fontSize: 'var(--fs-16)' }}>{suffix}</b>}
         </span>
         <HoldButton label="Arttır" disabled={value >= max} onStep={() => onChange(Math.min(max, +(value + step).toFixed(1)))}>
           +
@@ -289,7 +289,7 @@ export default function HabitFormPage() {
         <>
           <div className="section-label">İKON</div>
           <div className="card form-card">
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           {PICKER.map((p) => (
             <button
               key={p.icon}
@@ -377,7 +377,7 @@ export default function HabitFormPage() {
                 )}
               </>
             )}
-            <div className="sub" style={{ fontSize: 14 }}>
+            <div className="sub" style={{ fontSize: 'var(--fs-14)' }}>
               {MEASURE_HELP[f.measure]}
               {hasStep && (f.allowOver ? ' Hedef dolunca da sayım sürer (30 / 20 gibi).' : ' Hedef dolunca alışkanlık tamamlanır, sayım orada durur.')}
             </div>
@@ -414,7 +414,7 @@ export default function HabitFormPage() {
             onChange={(v) => set({ freqCount: v })}
           />
         )}
-        <div className="sub" style={{ fontSize: 14 }}>
+        <div className="sub" style={{ fontSize: 'var(--fs-14)' }}>
           {noDay ? 'En az bir gün seç.' : `${frequencyText(f)} · ${FREQ_HELP[f.frequency]}`}
         </div>
 
@@ -429,7 +429,7 @@ export default function HabitFormPage() {
                   <span>→</span>
                   <span>{f.name || 'bu alışkanlık'}</span>
                 </div>
-                <div className="sub" style={{ fontSize: 14 }}>
+                <div className="sub" style={{ fontSize: 'var(--fs-14)' }}>
                   Alışkanlıkların Bugün ekranında bu sıraya göre dizilir.
                 </div>
               </>
@@ -442,14 +442,14 @@ export default function HabitFormPage() {
 
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
               <span className="form-label">Saat</span>
-              <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 {f.reminderTime && (
                   <TimeSelect value={f.reminderTime} onChange={(t) => set({ reminderTime: t })} />
                 )}
                 <Switch checked={Boolean(f.reminderTime)} onChange={toggleReminder} label="Saat" />
               </span>
             </div>
-            <div className="sub" style={{ fontSize: 14 }}>
+            <div className="sub" style={{ fontSize: 'var(--fs-14)' }}>
               Seçtiğin saat Bugün ekranında yazar. Bildirim gönderme özelliği henüz hazır değil.
             </div>
           </>

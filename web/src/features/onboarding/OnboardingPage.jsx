@@ -158,7 +158,7 @@ export default function OnboardingPage() {
       {slide && (
         <div key={step} className="phase intro">
           <div className="intro-art">{slide.art}</div>
-          <h1 className="h1" style={{ fontSize: 30 }}>
+          <h1 className="h1" style={{ fontSize: 'var(--fs-28)' }}>
             {slide.title}
           </h1>
           <div className="sub">{slide.text}</div>
@@ -168,10 +168,10 @@ export default function OnboardingPage() {
       {stage === 0 && (
         <div className="phase">
           <div>
-            <h1 className="h1" style={{ fontSize: 30 }}>
+            <h1 className="h1" style={{ fontSize: 'var(--fs-28)' }}>
               Hedefin ne?
             </h1>
-            <div className="sub" style={{ fontSize: 16, marginTop: 4 }}>
+            <div className="sub" style={{ fontSize: 'var(--fs-16)', marginTop: 4 }}>
               Bir ya da iki hedef seç. Sana uygun alışkanlıklar önereceğiz.
             </div>
           </div>
@@ -191,10 +191,10 @@ export default function OnboardingPage() {
       {stage === 1 && (
         <div className="phase">
           <div>
-            <h1 className="h1" style={{ fontSize: 30 }}>
+            <h1 className="h1" style={{ fontSize: 'var(--fs-28)' }}>
               Sana önerdiğimiz alışkanlıklar
             </h1>
-            <div className="sub" style={{ fontSize: 16, marginTop: 4 }}>
+            <div className="sub" style={{ fontSize: 'var(--fs-16)', marginTop: 4 }}>
               İstemediğinin işaretini kaldır. Daha sonra yenilerini ekleyebilirsin.
             </div>
           </div>
@@ -210,7 +210,7 @@ export default function OnboardingPage() {
                   onClick={() => setOff((o) => (on ? [...o, s.name] : o.filter((x) => x !== s.name)))}
                 >
                   <span style={{ width: 4, alignSelf: 'stretch', margin: '8px 0', borderRadius: 2, background: s.color }} />
-                  <span style={{ flex: 1, padding: '10px 0' }}>
+                  <span style={{ flex: 1, padding: '8px 0' }}>
                     <span style={{ display: 'block' }}>{s.name}</span>
                     <span className="small">{s.sub}</span>
                   </span>

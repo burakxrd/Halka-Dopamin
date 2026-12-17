@@ -79,12 +79,12 @@ export default function HabitDetailPage() {
         </Link>
       </div>
 
-      <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
+      <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
         <span className="badge" style={{ background: h.color, width: 52, height: 52, borderRadius: 14 }}>
           <Sf name={ICONS[h.icon]} size={26} />
         </span>
         <div style={{ minWidth: 0 }}>
-          <h1 className="h1" style={{ fontSize: 28, overflowWrap: 'anywhere' }}>
+          <h1 className="h1" style={{ fontSize: 'var(--fs-28)', overflowWrap: 'anywhere' }}>
             {h.name}
           </h1>
           <div className="sub">{listSubtitle(h)}</div>
@@ -145,7 +145,7 @@ export default function HabitDetailPage() {
       </div>
 
       {data.miniCount > 0 || data.weakestWeekday != null ? (
-        <div className="card sub" style={{ fontSize: 15, lineHeight: 1.45 }}>
+        <div className="card sub" style={{ fontSize: 'var(--fs-16)', lineHeight: 1.45 }}>
           {data.miniCount > 0 && (
             <>
               Bu ay <b style={{ color: 'var(--text)' }}>{data.miniCount} kez</b> kolay halini yaptın.{' '}

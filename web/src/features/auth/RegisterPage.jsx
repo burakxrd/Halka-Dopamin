@@ -33,7 +33,7 @@ export default function RegisterPage() {
       </div>
 
       <form
-        style={{ display: 'flex', flexDirection: 'column', gap: 14 }}
+        style={{ display: 'flex', flexDirection: 'column', gap: 16 }}
         onSubmit={(e) => {
           e.preventDefault();
           run();
@@ -46,7 +46,7 @@ export default function RegisterPage() {
         <PasswordRule password={form.password} confirm={form.confirm} />
 
         <Alert>{error}</Alert>
-        <button className="btn btn-primary" style={{ marginTop: 6 }} disabled={!filled || busy}>
+        <button className="btn btn-primary" style={{ marginTop: 8 }} disabled={!filled || busy}>
           {busy ? 'Oluşturuluyor…' : 'Hesap Oluştur'}
         </button>
       </form>
@@ -62,7 +62,7 @@ export default function RegisterPage() {
         </Link>
         ’nda. 18 yaşından küçüksen velinin onayıyla kullan.
       </div>
-      <div className="sub" style={{ fontSize: 16, textAlign: 'center', marginTop: 10 }}>
+      <div className="sub" style={{ fontSize: 'var(--fs-16)', textAlign: 'center', marginTop: 8 }}>
         Zaten hesabın var mı?{' '}
         <Link to="/giris" className="link" style={{ fontWeight: 600 }}>
           Giriş Yap

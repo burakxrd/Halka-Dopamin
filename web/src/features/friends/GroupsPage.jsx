@@ -56,7 +56,7 @@ export default function GroupsPage() {
         </div>
       )}
       {ready && circles.data.groups.length + classes.data.classes.length === 0 && (
-        <div className="sub" style={{ fontSize: 15 }}>
+        <div className="sub" style={{ fontSize: 'var(--fs-16)' }}>
           Arkadaşlarınla bir grup kur: birbirinizin gününü görün, dürtün, birlikte proje yapın ve oyun oynayın.
         </div>
       )}

@@ -64,7 +64,7 @@ export function AddSheet({ options, onAdd, onClose }) {
       {options.length ? (
         <div className="list-card" style={{ background: 'var(--field)' }}>
           {options.map((w) => (
-            <button key={w.id} className="list-row" style={{ gap: 12, padding: '10px 16px' }} onClick={() => onAdd(w.id)}>
+            <button key={w.id} className="list-row" style={{ gap: 12, padding: '8px 16px' }} onClick={() => onAdd(w.id)}>
               <Badge icon={w.icon} />
               <span style={{ flex: 1, minWidth: 0, textAlign: 'left' }}>
                 <span style={{ display: 'block', fontWeight: 600, overflowWrap: 'anywhere' }}>{w.title}</span>
@@ -433,7 +433,7 @@ export function EditControls({ items, canAdd, showCompleted, onAdd, onShowComple
           </div>
         </div>
       )}
-      <button className="link" style={{ alignSelf: 'center', fontSize: 16, minHeight: 44, background: 'none', border: 0 }} onClick={onReset}>
+      <button className="link" style={{ alignSelf: 'center', fontSize: 'var(--fs-16)', minHeight: 44, background: 'none', border: 0 }} onClick={onReset}>
         Varsayılan Düzene Dön
       </button>
     </div>

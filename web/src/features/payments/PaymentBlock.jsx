@@ -12,7 +12,7 @@ export function PaymentBlock({ wide }) {
   const next = list?.[0];
   return (
     <GlassCard as={Link} to="/odemeler" className={`blk ${wide ? 'blk-row' : ''}`}>
-      {next ? <ServiceIcon service={next.service} kind={next.kind} name={next.name} /> : <span className="ic-box" style={{ '--c': '#7c6cff', fontWeight: 800 }}>₺</span>}
+      {next ? <ServiceIcon service={next.service} kind={next.kind} name={next.name} /> : <span className="ic-box" style={{ '--c': '#7c6cff', fontWeight: 600 }}>₺</span>}
       <span style={{ minWidth: 0, flex: 1 }}>
         <span className="blk-strong" style={{ display: 'block' }}>
           {next ? next.name : 'Düzenli ödemeler'}

@@ -152,7 +152,7 @@ export function ReportFilterBar({ filter, onChange, people, avatar, today, topic
           }}
         />
         {filterActive(filter) && (
-          <button type="button" className="nav-btn" style={{ fontSize: 15, marginLeft: 'auto' }} onClick={() => onChange(EMPTY_FILTER)}>
+          <button type="button" className="nav-btn" style={{ fontSize: 'var(--fs-16)', marginLeft: 'auto' }} onClick={() => onChange(EMPTY_FILTER)}>
             Filtreyi temizle
           </button>
         )}

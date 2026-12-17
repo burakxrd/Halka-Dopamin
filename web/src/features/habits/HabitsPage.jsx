@@ -216,7 +216,7 @@ export default function HabitsPage() {
       <Alert>{error}</Alert>
       {data && !list.length && (
         <div className="card empty">
-          <div style={{ fontSize: 17, fontWeight: 600 }}>Henüz alışkanlık yok</div>
+          <div style={{ fontSize: 'var(--fs-16)', fontWeight: 600 }}>Henüz alışkanlık yok</div>
           <div className="sub">Aşağıdan ilk alışkanlığını ekle.</div>
         </div>
       )}
@@ -226,18 +226,18 @@ export default function HabitsPage() {
       {editing && <Categories list={categories} habits={list} onRemove={setRemoveCat} />}
 
       {list.length >= HABIT_LIMIT ? (
-        <div className="card sub" style={{ fontSize: 15, marginTop: 6 }}>
+        <div className="card sub" style={{ fontSize: 'var(--fs-16)', marginTop: 8 }}>
           En fazla {HABIT_LIMIT} alışkanlık takip edebilirsin. Yenisini eklemek için birini arşivle ya da sil; az ama düzenli alışkanlık daha kalıcı olur.
         </div>
       ) : (
-        <Link to="/aliskanlik/yeni" className="row-card" style={{ color: 'var(--acc)', fontSize: 17, marginTop: 6 }}>
+        <Link to="/aliskanlik/yeni" className="row-card" style={{ color: 'var(--acc)', fontSize: 'var(--fs-16)', marginTop: 8 }}>
           <Sf name="plus" size={18} stroke={2.2} />
           Yeni Alışkanlık
         </Link>
       )}
-      <Link to="/aliskanliklar/arsiv" className="row-card" style={{ justifyContent: 'space-between', fontSize: 17 }}>
+      <Link to="/aliskanliklar/arsiv" className="row-card" style={{ justifyContent: 'space-between', fontSize: 'var(--fs-16)' }}>
         <span>Arşiv</span>
-        <span className="sub" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+        <span className="sub" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           {archivedCount}
           <Sf name="chevron.right" size={16} stroke={2.2} />
         </span>

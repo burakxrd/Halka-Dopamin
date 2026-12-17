@@ -70,7 +70,7 @@ export default function ScreenTimePage() {
       {usage && (
         <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
           <span className="small">Bugünkü ekran süren</span>
-          <span style={{ fontSize: 34, fontWeight: 700 }}>{formatMinutes(usage.totalMinutes)}</span>
+          <span style={{ fontSize: 'var(--fs-36)', fontWeight: 800 }}>{formatMinutes(usage.totalMinutes)}</span>
         </div>
       )}
       {usage?.apps.length > 0 && (
@@ -90,7 +90,7 @@ export default function ScreenTimePage() {
       {buttonLabel && (
         <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           {!granted && (
-            <div className="sub" style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 15 }}>
+            <div className="sub" style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 'var(--fs-16)' }}>
               <span>• Bugünkü ekran süreni ve en çok kullandığın uygulamaları görürsün.</span>
               <span>• Seçtiğin saatlerde uygulamalar kilitlenir; kilidi sen açarsın.</span>
               <span>• Halka hangi uygulamayı ne kadar kullandığını sunucuya göndermez.</span>
@@ -106,7 +106,7 @@ export default function ScreenTimePage() {
       )}
 
       <div className="section-label">UYGULAMA AÇILMADAN ÖNCE BEKLE</div>
-      <div className="small" style={{ padding: '0 4px', marginTop: -6 }}>
+      <div className="small" style={{ padding: '0 4px', marginTop: -8 }}>
         Seçtiğin uygulamayı açtığında birkaç saniye beklersin. Sonra açıp açmayacağına karar verirsin.
       </div>
       <div className="list-card">
@@ -120,7 +120,7 @@ export default function ScreenTimePage() {
           <span>Bekleme süresi</span>
           <div className="segmented" style={{ width: 170 }}>
             {[3, 5, 10].map((s) => (
-              <button key={s} style={{ height: 30, fontSize: 14 }} aria-pressed={prefs.pauseWait === s} onClick={() => update({ pauseWait: s })}>
+              <button key={s} style={{ height: 30, fontSize: 'var(--fs-14)' }} aria-pressed={prefs.pauseWait === s} onClick={() => update({ pauseWait: s })}>
                 {s} sn
               </button>
             ))}
@@ -133,14 +133,14 @@ export default function ScreenTimePage() {
 
       <div className="section-label">SINIRLAR</div>
       <div className="list-card">
-        <div className="setting-row" style={{ padding: '10px 16px' }}>
+        <div className="setting-row" style={{ padding: '8px 16px' }}>
           <span>
             <span style={{ display: 'block' }}>22:00’den sonra sosyal medyayı kilitle</span>
             <span className="small">Sabaha kadar kilitli kalır</span>
           </span>
           <Switch checked={Boolean(prefs.nightLock)} onChange={(v) => update({ nightLock: v })} label="Gece kilidi" />
         </div>
-        <div className="setting-row" style={{ padding: '10px 16px' }}>
+        <div className="setting-row" style={{ padding: '8px 16px' }}>
           <span>
             <span style={{ display: 'block' }}>Odak seansında bildirimleri sustur</span>
             <span className="small">Seans bitince yeniden açılır</span>

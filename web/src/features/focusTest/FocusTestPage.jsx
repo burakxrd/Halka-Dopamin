@@ -27,8 +27,8 @@ function Intro({ status, baseline, onStart }) {
       <span className="badge badge-mono" style={{ width: 56, height: 56, borderRadius: 16 }}>
         <Sf name="target" size={30} />
       </span>
-      <h1 style={{ fontSize: 30, fontWeight: 700 }}>{baseline ? 'Başlangıç Odak Testi' : 'Haftalık Odak Testi'}</h1>
-      <div className="sub" style={{ fontSize: 17, lineHeight: 1.45 }}>
+      <h1 style={{ fontSize: 'var(--fs-28)', fontWeight: 800 }}>{baseline ? 'Başlangıç Odak Testi' : 'Haftalık Odak Testi'}</h1>
+      <div className="sub" style={{ fontSize: 'var(--fs-16)', lineHeight: 1.45 }}>
         Ekranın ortasında bir sayaç belirecek. <b style={{ color: 'var(--text)' }}>Görür görmez ekrana dokun.</b> Sayaç belirmeden dokunma. Test {baseline ? '1 dakika' : '3 dakika'} sürer.
       </div>
       <div className="list-card">
@@ -219,8 +219,8 @@ function Result({ status, baseline }) {
   const diff = prev ? r.score - prev.score : null;
   return (
     <>
-      <h1 style={{ fontSize: 30, fontWeight: 700, marginTop: 24 }}>{baseline ? 'Başlangıç odak puanın' : 'Bu haftanın odak puanı'}</h1>
-      <div className="card" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, padding: 24 }}>
+      <h1 style={{ fontSize: 'var(--fs-28)', fontWeight: 800, marginTop: 24 }}>{baseline ? 'Başlangıç odak puanın' : 'Bu haftanın odak puanı'}</h1>
+      <div className="card" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, padding: 24 }}>
         <b style={{ fontSize: 64, letterSpacing: -2, lineHeight: 1 }}>{r.score}</b>
         <span className="sub">100 üzerinden</span>
         {diff != null && (
@@ -243,11 +243,11 @@ function Result({ status, baseline }) {
           <span>erken dokunma</span>
         </div>
       </div>
-      <div className="sub" style={{ fontSize: 15, lineHeight: 1.45 }}>
+      <div className="sub" style={{ fontSize: 'var(--fs-16)', lineHeight: 1.45 }}>
         {r.stimuli} sayaçtan {r.lapses} tanesinde geç kaldın (355 ms ve üstü). Puan; geç kalma ve erken dokunmalar azaldıkça yükselir. Uykusuzluk ve yorgunluk puanı düşürür.
         {baseline && ' Bu senin başlangıç noktan; her pazar 3 dakikalık haftalık testle gelişimini Gelişim sayfasında göreceksin.'}
       </div>
-      <Link to="/" className="btn btn-primary" style={{ height: 56, borderRadius: 28, marginTop: 6 }}>
+      <Link to="/" className="btn btn-primary" style={{ height: 56, borderRadius: 28, marginTop: 8 }}>
         Bugün’e Dön
       </Link>
     </>
@@ -315,8 +315,8 @@ export default function FocusTestPage() {
       {phase === 'result' && <Result status={status} baseline={baseline} />}
       {phase === 'aborted' && (
         <>
-          <h1 style={{ fontSize: 28, fontWeight: 700, marginTop: 40 }}>Test yarıda kaldı</h1>
-          <div className="sub" style={{ fontSize: 17, lineHeight: 1.45 }}>
+          <h1 style={{ fontSize: 'var(--fs-28)', fontWeight: 800, marginTop: 40 }}>Test yarıda kaldı</h1>
+          <div className="sub" style={{ fontSize: 'var(--fs-16)', lineHeight: 1.45 }}>
             {quit ? 'Testi bitirmeden çıktın, sonuç kaydedilmedi.' : 'Uygulamadan çıktığın için ölçüm geçersiz oldu.'}{' '}
             {baseline ? 'Testi istediğin zaman baştan yapabilirsin.' : 'Bugün gün bitene kadar testi istediğin zaman baştan yapabilirsin.'}
           </div>
@@ -330,8 +330,8 @@ export default function FocusTestPage() {
       )}
       {phase === 'error' && (
         <>
-          <h1 style={{ fontSize: 28, fontWeight: 700, marginTop: 40 }}>Sonuç kaydedilemedi</h1>
-          <div className="sub" style={{ fontSize: 17 }}>{error}</div>
+          <h1 style={{ fontSize: 'var(--fs-28)', fontWeight: 800, marginTop: 40 }}>Sonuç kaydedilemedi</h1>
+          <div className="sub" style={{ fontSize: 'var(--fs-16)' }}>{error}</div>
           <button className="btn btn-primary" onClick={() => save(pending.current)}>
             Tekrar Dene
           </button>

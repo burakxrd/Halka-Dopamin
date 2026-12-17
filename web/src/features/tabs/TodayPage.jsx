@@ -411,10 +411,10 @@ export default function TodayPage() {
               <Sf name="target" size={20} />
             </span>
             <span style={{ flex: 1, minWidth: 0 }}>
-              <span className="sub" style={{ display: 'block', fontSize: 14 }}>
+              <span className="sub" style={{ display: 'block', fontSize: 'var(--fs-14)' }}>
                 {isToday ? 'Dün' : 'Önceki gün'} kendine söz verdin
               </span>
-              <span style={{ display: 'block', fontSize: 17, fontWeight: 600, textDecoration: data.promise.done ? 'line-through' : 'none' }}>{data.promise.text}</span>
+              <span style={{ display: 'block', fontSize: 'var(--fs-16)', fontWeight: 600, textDecoration: data.promise.done ? 'line-through' : 'none' }}>{data.promise.text}</span>
             </span>
             {data.promise.done ? (
               <span className="tick" style={{ background: 'var(--green)' }}>
@@ -432,10 +432,10 @@ export default function TodayPage() {
               <Sf name="moon" size={20} />
             </span>
             <span style={{ flex: 1 }}>
-              <span style={{ display: 'block', fontSize: 19, fontWeight: 600 }}>Günü değerlendir</span>
+              <span style={{ display: 'block', fontSize: 'var(--fs-20)', fontWeight: 600 }}>Günü değerlendir</span>
               <span className="sub" style={{ display: 'block' }}>
                 {dayMood ? (
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--text)', fontWeight: 500 }}>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, color: 'var(--text)', fontWeight: 500 }}>
                     <i style={{ width: 10, height: 10, borderRadius: '50%', background: dayMood.color, flexShrink: 0 }} />
                     {dayMood.text}
                   </span>
@@ -468,7 +468,7 @@ export default function TodayPage() {
 
         {!habits.length && (
           <div className="empty" style={{ gap: 8, display: 'flex', flexDirection: 'column' }}>
-            <div style={{ fontSize: 20, fontWeight: 700 }}>{isToday ? 'Henüz alışkanlık eklemedin' : 'Bu gün için alışkanlık yok'}</div>
+            <div style={{ fontSize: 'var(--fs-20)', fontWeight: 600 }}>{isToday ? 'Henüz alışkanlık eklemedin' : 'Bu gün için alışkanlık yok'}</div>
             <div className="sub">Örneğin su içmek, kitap okumak ya da yürümek. Eklediğin alışkanlıkları her gün burada işaretlersin.</div>
             <Link to="/aliskanlik/yeni" className="grad-btn" style={{ marginTop: 8, justifyContent: 'center' }}>
               İlk Alışkanlığını Ekle
@@ -530,7 +530,7 @@ export default function TodayPage() {
             );
           })}
           {prefs.categories && (
-            <button className="dashed-btn" style={{ marginTop: 10 }} onClick={() => setSheet('category')}>
+            <button className="dashed-btn" style={{ marginTop: 8 }} onClick={() => setSheet('category')}>
               + Yeni Kategori
             </button>
           )}
@@ -594,7 +594,7 @@ export default function TodayPage() {
       {!isToday && (
         <div className="banner">
           <span>Bu günü düzenliyorsun.</span>
-          <button className="nav-btn" style={{ fontSize: 15, minHeight: 32 }} onClick={() => setParams({})}>
+          <button className="nav-btn" style={{ fontSize: 'var(--fs-16)', minHeight: 32 }} onClick={() => setParams({})}>
             Bugün’e Dön
           </button>
         </div>

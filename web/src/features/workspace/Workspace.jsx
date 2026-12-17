@@ -43,7 +43,7 @@ export default function Workspace({ classId = null, circleId = null, type = 'cla
     <>
       <div className="section-label">{isClass ? upper(w.projects) : 'ORTAK PROJELER'}</div>
       {open.length === 0 && (
-        <div className="card sub" style={{ fontSize: 15 }}>
+        <div className="card sub" style={{ fontSize: 'var(--fs-16)' }}>
           {!isClass
             ? 'Grupça bir konu üzerinde birlikte çalışın. Projeyi birkaç cümleyle anlatın, herkes bir rol alsın ve yaptığını paylaşsın.'
             : locked
@@ -67,7 +67,7 @@ export default function Workspace({ classId = null, circleId = null, type = 'cla
           </div>
         ))}
       {done.length > 0 && (
-        <button className="nav-btn" style={{ alignSelf: 'center', fontSize: 15 }} onClick={() => setShowDone(!showDone)}>
+        <button className="nav-btn" style={{ alignSelf: 'center', fontSize: 'var(--fs-16)' }} onClick={() => setShowDone(!showDone)}>
           {showDone ? 'Bitenleri gizle' : `Biten ${isClass ? lower(w.projects) : 'projeler'} (${done.length})`}
         </button>
       )}
@@ -111,7 +111,7 @@ function ProjectCard({ a, onOpen }) {
           <Sf name="lightbulb" size={16} stroke={2} />
         </span>
         <span style={{ flex: 1, minWidth: 0 }}>
-          <b style={{ display: 'block', fontSize: 17, overflowWrap: 'anywhere' }}>{a.title}</b>
+          <b style={{ display: 'block', fontSize: 'var(--fs-16)', overflowWrap: 'anywhere' }}>{a.title}</b>
           {ends && (
             <span className="small">
               {ends}
@@ -155,7 +155,7 @@ function NewProjectSheet({ classId = null, circleId = null, w, onClose, onCreate
 
   return (
     <Sheet title={classId ? `Yeni ${w.project}` : 'Yeni Ortak Proje'} action="Vazgeç" onClose={onClose}>
-      <div className="sub" style={{ fontSize: 15 }}>
+      <div className="sub" style={{ fontSize: 'var(--fs-16)' }}>
         {classId
           ? `Konuyu yaz ve birkaç cümleyle anlat. ${w.tasks} buradan verilir.`
           : 'Grupça üzerinde çalışacağınız bir konu seçin ve projeyi birkaç cümleyle anlatın. Sonra herkes bir rol alır.'}

@@ -108,7 +108,7 @@ export default function NewsSheet({ onClose }) {
           Yeni bir şey yok. Dürtmeler ve sıranın sende olduğu oyunlar burada görünür.
         </div>
       )}
-      <Link to="/bildirimler" className="link" style={{ alignSelf: 'center', minHeight: 44, display: 'flex', alignItems: 'center', fontSize: 16 }}>
+      <Link to="/bildirimler" className="link" style={{ alignSelf: 'center', minHeight: 44, display: 'flex', alignItems: 'center', fontSize: 'var(--fs-16)' }}>
         Bildirim Ayarları
       </Link>
     </Sheet>

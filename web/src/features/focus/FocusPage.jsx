@@ -34,9 +34,9 @@ const durationOptions = DURATIONS.map((m) => ({ value: m, label: `${m} dk` }));
 // Hazirlik: gorev + sure + istatistikler + son seanslar
 function ReadyView({ timer, summary }) {
   return (
-    <div className="phase" style={{ marginTop: 6 }}>
-      <div className="card" style={{ padding: '20px 16px', display: 'flex', flexDirection: 'column', gap: 14 }}>
-        <label htmlFor="gorev" style={{ fontSize: 20, fontWeight: 700 }}>
+    <div className="phase" style={{ marginTop: 8 }}>
+      <div className="card" style={{ padding: '20px 16px', display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <label htmlFor="gorev" style={{ fontSize: 'var(--fs-20)', fontWeight: 600 }}>
           Ne üzerinde çalışacaksın?
         </label>
         <input
@@ -49,7 +49,7 @@ function ReadyView({ timer, summary }) {
         />
         <div className="sub">Süre</div>
         <Segmented value={timer.minutes} onChange={timer.setMinutes} options={durationOptions} />
-        <div className="sub" style={{ fontSize: 14, lineHeight: 1.45 }}>
+        <div className="sub" style={{ fontSize: 'var(--fs-14)', lineHeight: 1.45 }}>
           Uygulama açıkken süre bitince ses çalar ve telefonun titrer. Rahatsız edilmemek için bildirimlerini sessize al.
         </div>
       </div>
@@ -57,7 +57,7 @@ function ReadyView({ timer, summary }) {
         Odaklanmayı Başlat
       </button>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 6 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 8 }}>
         <div className="stat3">
           <div className="mini-stat">
             <b>{summary ? `${summary.todayMinutes} dk` : '—'}</b>
@@ -81,10 +81,10 @@ function ReadyView({ timer, summary }) {
             summary.recent.map((r) => (
               <div key={r.id} className="session-row">
                 <span className="session-dot" />
-                <span style={{ flex: 1, fontSize: 16, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                <span style={{ flex: 1, fontSize: 'var(--fs-16)', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {r.task || TASK_FALLBACK}
                 </span>
-                <span style={{ fontSize: 14, color: 'var(--sub2)', whiteSpace: 'nowrap' }}>
+                <span style={{ fontSize: 'var(--fs-14)', color: 'var(--sub2)', whiteSpace: 'nowrap' }}>
                   {clock(r.startedAt)} · {r.minutes} dk
                 </span>
               </div>
@@ -105,8 +105,8 @@ function RunningView({ timer, sessionIndex, onEditTask, onFinish }) {
   const a = frac * 2 * Math.PI;
 
   return (
-    <div className="phase" style={{ gap: 18 }}>
-      <div className="card" style={{ padding: '26px 16px 18px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16, marginTop: 6 }}>
+    <div className="phase" style={{ gap: 16 }}>
+      <div className="card" style={{ padding: '24px 16px 16px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16, marginTop: 8 }}>
         <div className="focus-ring">
           <svg width="236" height="236" viewBox="0 0 236 236" aria-hidden="true">
             <defs>
@@ -178,10 +178,10 @@ function DoneView({ timer, onRetrySave }) {
   }, [r.id, r.answer, r.sent, r.retry]);
   const retry = () => (r.id ? setResult({ error: '', retry: (r.retry ?? 0) + 1 }) : onRetrySave(r.session));
   return (
-    <div className="card phase" style={{ padding: 22, marginTop: 10 }}>
-      <div style={{ fontSize: 13, color: '#6f8cff', fontWeight: 700, letterSpacing: 0.4 }}>SEANS TAMAM</div>
-      <div style={{ fontSize: 28, fontWeight: 700, lineHeight: 1.2 }}>{timer.result?.minutes} dakika odaklandın.</div>
-      <div className="sub" style={{ fontSize: 16 }}>
+    <div className="card phase" style={{ padding: 24, marginTop: 8 }}>
+      <div style={{ fontSize: 'var(--fs-14)', color: '#6f8cff', fontWeight: 600, letterSpacing: 0.4 }}>SEANS TAMAM</div>
+      <div style={{ fontSize: 'var(--fs-28)', fontWeight: 800, lineHeight: 1.2 }}>{timer.result?.minutes} dakika odaklandın.</div>
+      <div className="sub" style={{ fontSize: 'var(--fs-16)' }}>
         {timer.task ? `“${timer.task}” bitti mi?` : 'Görevin bitti mi?'}
       </div>
       <Segmented
@@ -204,7 +204,7 @@ function DoneView({ timer, onRetrySave }) {
       <button className="btn btn-indigo" style={{ marginTop: 4 }} onClick={timer.reset}>
         Yeni Seans Hazırla
       </button>
-      <Link to="/gelisim" className="link" style={{ alignSelf: 'center', fontSize: 16, minHeight: 40, display: 'flex', alignItems: 'center' }}>
+      <Link to="/gelisim" className="link" style={{ alignSelf: 'center', fontSize: 'var(--fs-16)', minHeight: 40, display: 'flex', alignItems: 'center' }}>
         Gelişim’de Gör
       </Link>
     </div>

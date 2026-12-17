@@ -22,7 +22,7 @@ export default function LoginPage() {
         <>
           <LogoMark size={92} />
           <div className="wordmark">halka</div>
-          <div className="sub" style={{ fontSize: 16 }}>İyi alışkanlıklar kazan, telefonda daha az vakit geçir.</div>
+          <div className="sub" style={{ fontSize: 'var(--fs-16)' }}>İyi alışkanlıklar kazan, telefonda daha az vakit geçir.</div>
         </>
       )}
 
@@ -37,7 +37,7 @@ export default function LoginPage() {
       ) : (
         <form
           className="card"
-          style={{ alignSelf: 'stretch', marginTop: 14, padding: '22px 20px', display: 'flex', flexDirection: 'column', gap: 16 }}
+          style={{ alignSelf: 'stretch', marginTop: 16, padding: '24px 20px', display: 'flex', flexDirection: 'column', gap: 16 }}
           onSubmit={(e) => {
             e.preventDefault();
             run();
@@ -45,7 +45,7 @@ export default function LoginPage() {
         >
           <div>
             <div className="title">Tekrar hoş geldin</div>
-            <div className="sub" style={{ fontSize: 16, marginTop: 2 }}>Devam etmek için giriş yap.</div>
+            <div className="sub" style={{ fontSize: 'var(--fs-16)', marginTop: 2 }}>Devam etmek için giriş yap.</div>
           </div>
 
           <Field
@@ -60,7 +60,7 @@ export default function LoginPage() {
           />
           <PasswordField autoComplete="current-password" placeholder="••••••••" value={form.password} onChange={set('password')} required />
 
-          <Link to="/sifremi-unuttum" className="link" style={{ alignSelf: 'flex-end', fontSize: 14, marginTop: -14, marginBottom: -8, minHeight: 44, display: 'flex', alignItems: 'center' }}>
+          <Link to="/sifremi-unuttum" className="link" style={{ alignSelf: 'flex-end', fontSize: 'var(--fs-14)', marginTop: -16, marginBottom: -8, minHeight: 44, display: 'flex', alignItems: 'center' }}>
             Şifremi Unuttum
           </Link>
 
