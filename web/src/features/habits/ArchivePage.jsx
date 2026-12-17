@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { habitApi } from '../../core/api.js';
+import { Link } from 'react-router-dom';
 import { Alert, BackLink, Screen, Sheet, Skeleton, useToast } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
 import { BulkDeleteSheet, SelectAllRow, SelectBar, SelectDot, useSelection } from './BulkSelect.jsx';
@@ -149,6 +150,9 @@ export default function ArchivePage() {
           <Sf name="archivebox" size={28} stroke={2} style={{ alignSelf: 'center', color: 'var(--sub2)' }} />
           <div style={{ fontSize: 'var(--fs-16)', fontWeight: 600 }}>Arşiv boş</div>
           <div className="sub">Arşivlediğin alışkanlıkları burada görürsün.</div>
+          <Link to="/aliskanliklar" className="btn btn-soft" style={{ marginTop: 8 }}>
+            Alışkanlıklarıma dön
+          </Link>
         </div>
       )}
 

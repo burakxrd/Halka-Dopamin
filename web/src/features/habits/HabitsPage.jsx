@@ -218,7 +218,10 @@ export default function HabitsPage() {
       {data && !list.length && (
         <div className="card empty">
           <div style={{ fontSize: 'var(--fs-16)', fontWeight: 600 }}>Henüz alışkanlık yok</div>
-          <div className="sub">Aşağıdan ilk alışkanlığını ekle.</div>
+          <div className="sub">Küçük bir adımla başla: günde bir kez yapabileceğin bir şey seç.</div>
+          <Link to="/aliskanlik/yeni" className="btn btn-strong" style={{ marginTop: 8 }}>
+            <Sf name="plus" size={18} /> İlk alışkanlığını ekle
+          </Link>
         </div>
       )}
       {editing && list.length > 0 && <SelectAllRow sel={sel} allIds={list.map((h) => h.id)} />}
