@@ -1,6 +1,6 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
@@ -16,6 +16,9 @@ const auth = { Authorization: `Bearer ${tokens.sign(USER, 0)}` };
 const staticDir = mkdtempSync(join(tmpdir(), 'halka-web-'));
 const INLINE = "document.documentElement.dataset.theme = 'light';";
 writeFileSync(join(staticDir, 'index.html'), `<!doctype html><title>halka</title><script>${INLINE}</script><script type="module" src="/a.js"></script>`);
+mkdirSync(join(staticDir, 'assets'));
+writeFileSync(join(staticDir, 'assets', 'index-abc123.js'), 'console.log(1)');
+writeFileSync(join(staticDir, 'sw.js'), '// sw');
 const loggedOut = [];
 
 const useCases = {
@@ -181,4 +184,15 @@ test('guvenlik basliklari: CSP satir ici tema betigine yalnizca ozetiyle izin ve
   const api = await call('/api/health');
   assert.ok(api.headers.get('content-security-policy'));
   assert.ok(api.headers.get('strict-transport-security'));
+});
+
+test('onbellek: adi ozetli /assets dosyalari bir yil degismez, digerleri kisa sure saklanir', async () => {
+  const asset = await call('/assets/index-abc123.js');
+  assert.equal(asset.status, 200);
+  assert.match(asset.headers.get('cache-control'), /max-age=31536000.*immutable/);
+  const sw = await call('/sw.js');
+  assert.equal(sw.headers.get('cache-control'), 'public, max-age=3600');
+  // Olmayan bir asset uzun sure saklanmamali (eski surumden kalan istek index.html'e duser)
+  const missing = await call('/assets/yok.js');
+  assert.doesNotMatch(missing.headers.get('cache-control') ?? '', /immutable/);
 });
