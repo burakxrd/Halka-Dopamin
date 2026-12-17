@@ -1191,9 +1191,9 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 :root:not([data-glass="on"]) .ghabit:not(.done) { background: none; border-color: color-mix(in srgb, var(--text) 14%, transparent); }
 /* Alt menu temanin karsit rengi: aydinlikta siyah, karanlikta beyaz; secili sekme ters renkli hap.
    Duz temada opak, camda yari saydam (--glass-fill ezilir, bulaniklik .glass'tan gelir). */
-:root .glass-tabbar { --text: #ffffff; --tab-on-bg: #ffffff; --tab-on-fg: #111114; --glass-fill: rgba(17, 17, 20, 0.78); border-color: rgba(255, 255, 255, 0.14); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22); }
+:root .glass-tabbar { --text: #ffffff; --tab-on-bg: #ffffff; --tab-on-fg: #111114; --glass-fill: linear-gradient(180deg, rgba(60, 60, 66, 0.96), rgba(17, 17, 20, 0.96) 60%); border-color: rgba(255, 255, 255, 0.16); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 10px 28px rgba(0, 0, 0, 0.28); }
 :root:not([data-glass="on"]) .glass-tabbar { background: #111114; border-color: transparent; }
-:root[data-theme="dark"] .glass-tabbar { --text: #111114; --tab-on-bg: #111114; --tab-on-fg: #ffffff; --glass-fill: rgba(245, 245, 247, 0.82); border-color: rgba(0, 0, 0, 0.08); }
+:root[data-theme="dark"] .glass-tabbar { --text: #111114; --tab-on-bg: #111114; --tab-on-fg: #ffffff; --glass-fill: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(226, 226, 232, 0.96)); border-color: rgba(255, 255, 255, 0.9); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), 0 10px 28px rgba(0, 0, 0, 0.4); }
 :root[data-theme="dark"]:not([data-glass="on"]) .glass-tabbar { background: #f5f5f7; border-color: transparent; }
 /* Duz temada gunun halkasi: yesil cember; aydinlikta kart siyah */
 :root:not([data-glass="on"]) .blk-ring .pring-arc { stroke: #2fb574; }
