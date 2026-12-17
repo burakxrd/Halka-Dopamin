@@ -229,7 +229,8 @@ export default function HabitsPage() {
       <Section title="BIRAKMAK İSTEDİKLERİM" list={list.filter((h) => h.kind === 'quit')} editing={editing} sel={sel} onMove={move} />
       {editing && <Categories list={categories} habits={list} onRemove={setRemoveCat} />}
 
-      {list.length >= HABIT_LIMIT ? (
+      {/* Liste bosken ekleme dugmesi yukaridaki kartta */}
+      {data && !list.length ? null : list.length >= HABIT_LIMIT ? (
         <div className="card sub" style={{ fontSize: 'var(--fs-16)', marginTop: 8 }}>
           En fazla {HABIT_LIMIT} alışkanlık takip edebilirsin. Yenisini eklemek için birini arşivle ya da sil; az ama düzenli alışkanlık daha kalıcı olur.
         </div>

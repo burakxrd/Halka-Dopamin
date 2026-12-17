@@ -8,7 +8,7 @@ const TOPICS = [
   { icon: 'list.bullet', color: '#30c48d', title: 'Gelişim', text: 'Serini, haftalık ilerlemeni ve grubunda kimin neye katkı sağladığını görürsün. Verini Excel olarak da indirebilirsin.', to: '/gelisim' },
   { icon: 'hand.point', color: '#20b8a0', title: 'Gruplar', text: 'Arkadaşlarını davet et. Birbirinizin yaptıklarını görün, dürtün ve satranç gibi oyunlar oynayın.', to: '/arkadaslar' },
   { icon: 'clock', color: '#ff9500', title: 'Odak testi', text: 'Her pazar 3 dakikalık testle dikkatini ölçersin. Puanının haftadan haftaya değişimini Gelişim’de görürsün.', to: '/odak-testi' },
-  { icon: 'iphone', color: '#0a84ff', title: 'Ekran süresi ve duraklama', text: 'Seçtiğin uygulama açılmadan önce Halka araya girer, bir nefes alıp vazgeçebilir ya da yerine başka bir şey seçebilirsin.', to: '/ekran-suresi' },
+  { icon: 'iphone', color: '#0a84ff', title: 'Ekran süresi', text: 'Telefon uygulamasında bugünkü ekran süreni görürsün. Uygulama açılmadan önce bekleme özelliği yakında; örneğini şimdiden deneyebilirsin.', to: '/ekran-suresi' },
 ];
 
 export default function GuidePage() {

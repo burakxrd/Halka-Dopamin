@@ -416,6 +416,7 @@ a:active, button:active:not(:disabled) { transform: scale(0.96); opacity: 0.85; 
 .cal-day { aspect-ratio: 1; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: var(--fs-14); color: var(--sub); border: 2px solid var(--track); }
 .cal-day.done { background: var(--c); border-color: var(--c); color: #fff; }
 .cal-day.mini { border-color: var(--c); }
+.cal-day.off { border-color: transparent; } /* planda yok: "Yapilmadi" degil */
 .cal-day.future { opacity: 0.35; }
 .cal-legend { display: flex; gap: 16px; justify-content: center; font-size: var(--fs-14); color: var(--sub); }
 .cal-legend span { display: flex; align-items: center; gap: 8px; }

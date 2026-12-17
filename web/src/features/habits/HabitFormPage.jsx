@@ -451,14 +451,14 @@ export default function HabitFormPage() {
               </span>
             </div>
             <div className="sub" style={{ fontSize: 'var(--fs-14)' }}>
-              Seçtiğin saat Bugün ekranında yazar. Bildirim gönderme özelliği henüz hazır değil.
+              Seçtiğin saat Bugün ekranında yazar. Bildirim gelmez; bildirim istersen Bugün ekranına “Hatırlat” kutusunu ekleyip her gün tekrarlanan bir hatırlatıcı kur.
             </div>
           </>
         )}
       </div>
 
       <button className="nav-btn" style={{ alignSelf: 'center', fontWeight: 600 }} aria-expanded={more} onClick={() => setMore(!more)}>
-        {more ? 'Daha Az Seçenek' : 'Ölçüm, ikon, hatırlatma ve daha fazlası'}
+        {more ? 'Daha Az Seçenek' : 'Ölçüm, ikon, saat ve daha fazlası'}
       </button>
     </Screen>
   );

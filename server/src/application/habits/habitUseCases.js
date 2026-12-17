@@ -238,9 +238,11 @@ export const makeHabitUseCases = ({ habits, prefs, timezone, notifyDone = null }
         const d = `${m}-${String(i).padStart(2, '0')}`;
         const future = d > t;
         const st = future ? 'future' : status.get(d) === 'done' ? 'done' : status.get(d) === 'mini' ? 'mini' : 'none';
-        days.push({ day: d, status: st });
-        if (future || !Habit.isDue(habit, d, success)) continue;
-        if (d === t && st === 'none') continue; // bugun henuz bitmedi
+        const planned = !future && Habit.isDue(habit, d, success);
+        // 'off': planda olmayan ya da eklenmeden onceki gun ve henuz bitmemis bugun; "Yapilmadi" sayilmaz
+        const open = st === 'none' && (!planned || d === t);
+        days.push({ day: d, status: open ? 'off' : st });
+        if (!planned || open) continue;
         due++;
         if (st === 'done' || st === 'mini') hit++;
         else missByWeekday[weekday(d)]++;
@@ -354,12 +356,14 @@ export const makeHabitUseCases = ({ habits, prefs, timezone, notifyDone = null }
       return {
         current: overallStreak(counted, t),
         broken,
+        yesterday: y, // istemci bu gunu acip isaretletir
         previous: broken ? overallStreak(counted, addDays(y, -1)) : 0,
         canRepair: broken && repairs < 1, // ayda bir kez
         missReason: notes[0]?.missReason ?? null,
       };
     },
 
+    // Yalnizca eski surumu acik kalan istemciler cagirir: yeni surum dunu acip isaretletir (ayda bir siniri olmadan)
     async repairYesterday(userId) {
       const s = await api.streakStatus(userId);
       if (!s.canRepair) throw ValidationError('Dünü yalnızca ayda bir kez sonradan işaretleyebilirsin.');

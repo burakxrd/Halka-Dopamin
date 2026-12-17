@@ -25,6 +25,13 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-17 Perşembe
 
+**Yiğit — Kafa karıştıran yerler düzeltildi**
+- Yeni üye tanıtımda seçtiği alışkanlıkları artık Bugün ekranında hemen görüyor; önceden ekran boş açılıyordu.
+- Seri bitince "Dünü Aç ve İşaretle" düğmesi dünkü listeyi açıyor; "ayda bir kez" sınırı kalktı, çünkü son iki gün zaten düzeltilebiliyordu.
+- Alışkanlık takviminde planda olmayan günler artık "Yapılmadı" görünmüyor; takvime Bugün'deki menüden de gidiliyor.
+- Ekran süresindeki henüz çalışmayan ayarlar kaldırıldı, "Yakında" diye yazıyor.
+- 21 günlük programda ara verince "Devam Et" çıkıyor; odak testi pazar dışında neden kapalı olduğunu söylüyor.
+
 **Yiğit — Düzenli ödemeler düzeltmeleri**
 - "1.250" yazınca tutar 1,25 ₺ kaydediliyordu; artık 1.250 ₺ olarak okunuyor ve kaydetmeden önce tutar ekranda gösteriliyor. Alışkanlıkta elle girilen miktar da aynı şekilde düzeldi. Daha önce noktayla girilmiş tutarlar yanlış kalmış olabilir, kontrol edin.
 - Taksitte kaç ay kaldığı yazılabiliyor; son taksitten sonra bildirim gelmiyor ve toplamdan çıkıyor.

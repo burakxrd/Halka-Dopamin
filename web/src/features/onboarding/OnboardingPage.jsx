@@ -120,8 +120,8 @@ export default function OnboardingPage() {
       await update({ onboarded: true });
       return navigate('/', { replace: true });
     }
-    // Ilk kez: Bugun bos baslar (kullanici bloklari kendi ekler), ardindan 1 dakikalik baslangic odak testi
-    await update({ onboarded: true, todayLayout: [] });
+    // Ilk kez: Bugun sade baslar: gunun halkasi ve sectigi aliskanliklar (digerlerini kendi ekler), ardindan 1 dakikalik baslangic odak testi
+    await update({ onboarded: true, todayLayout: ['ring', 'habits'] });
     navigate('/odak-testi?baslangic=1', { replace: true });
   };
 

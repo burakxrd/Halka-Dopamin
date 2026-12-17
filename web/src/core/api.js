@@ -69,7 +69,6 @@ export const dayApi = {
   close: (body) => request('/days/close', { method: 'PUT', body }),
   setPromise: (day, done) => request('/days/promise', { method: 'PUT', body: { day, done } }),
   streak: () => request('/streak'),
-  repair: () => post('/streak/repair'),
   setReason: (reason) => request('/streak/reason', { method: 'PUT', body: { reason } }),
 };
 

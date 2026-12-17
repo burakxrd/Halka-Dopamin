@@ -258,7 +258,7 @@ export default function FocusTestPage() {
   const navigate = useNavigate();
   const baseline = useSearchParams()[0].has('baslangic');
   const [status, setStatus] = useState(null);
-  const [phase, setPhase] = useState('intro'); // intro | run | saving | result | aborted | error
+  const [phase, setPhase] = useState('intro'); // intro | closed (pazar degil) | run | saving | result | aborted | error
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
   const pending = useRef(null);
@@ -267,8 +267,8 @@ export default function FocusTestPage() {
     focusTestApi
       .status()
       .then((st) => {
-        if (!baseline && !st.available) return navigate('/', { replace: true });
         setStatus(st);
+        if (!baseline && !st.available) return setPhase('closed');
         if (baseline ? st.baseline : st.done) setPhase('result');
       })
       .catch(() => navigate('/', { replace: true }));
@@ -310,6 +310,20 @@ export default function FocusTestPage() {
             setPhase('run');
           }}
         />
+      )}
+      {phase === 'closed' && (
+        <>
+          <h1 style={{ fontSize: 'var(--fs-28)', fontWeight: 800, marginTop: 40 }}>Odak testi pazar günü açılır</h1>
+          <div className="sub" style={{ fontSize: 'var(--fs-16)', lineHeight: 1.45 }}>
+            Haftalar birbiriyle karşılaştırılabilsin diye test haftada bir, pazar günü yapılır. O gün Bugün ekranında kendiliğinden çıkar.
+          </div>
+          <Link to="/gelisim" className="btn btn-primary">
+            Önceki Puanlarımı Gör
+          </Link>
+          <Link to="/" className="nav-btn" style={{ alignSelf: 'center', display: 'flex', alignItems: 'center' }}>
+            Bugün’e Dön
+          </Link>
+        </>
       )}
       {phase === 'saving' && <div className="sub" style={{ marginTop: 80, textAlign: 'center' }}>Sonuç hesaplanıyor…</div>}
       {phase === 'result' && <Result status={status} baseline={baseline} />}

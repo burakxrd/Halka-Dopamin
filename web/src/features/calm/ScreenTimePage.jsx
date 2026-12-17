@@ -1,20 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { usePrefs } from '../../core/PrefsContext.jsx';
 import { formatMinutes, screenTime, screenTimePlatform } from '../../core/screenTime.js';
-import { Alert, BackLink, Screen, Sheet, Switch } from '../../ui/components.jsx';
+import { Alert, BackLink, Screen, Sheet } from '../../ui/components.jsx';
 
-const APPS = [
-  ['pauseInstagram', 'Instagram'],
-  ['pauseTiktok', 'TikTok'],
-  ['pauseYoutube', 'YouTube'],
-  ['pauseX', 'X'],
+const SOON = [
+  ['Uygulama açılmadan önce bekleme', 'Seçtiğin uygulamadan önce birkaç saniye durup açıp açmayacağına karar verirsin.'],
+  ['Gece kilidi', '22:00’den sonra sosyal medya sabaha kadar kilitli kalır.'],
+  ['Odakta sessizlik', 'Odak seansı sürerken bildirimler susar.'],
 ];
 
 // Ekran Suresi telefonun kendi API'siyle okunur (Android: Kullanim erisimi, iPhone: Screen Time).
-// Web'de baglanilamaz; ayarlar hesaba kaydedilir, telefon uygulamasi bunlari kullanir.
+// Web'de baglanilamaz.
 export default function ScreenTimePage() {
-  const { prefs, update } = usePrefs();
   const [info, setInfo] = useState(false);
   const [granted, setGranted] = useState(false);
   const [usage, setUsage] = useState(null); // yalnizca Android
@@ -57,7 +54,7 @@ export default function ScreenTimePage() {
 
   return (
     <Screen>
-      <BackLink to="/profil">Profil</BackLink>
+      <BackLink to="/rehber">Uygulama tanıtımı</BackLink>
       <div>
         <h1 className="h1">Ekran Süresi</h1>
         <div className="sub">
@@ -92,7 +89,6 @@ export default function ScreenTimePage() {
           {!granted && (
             <div className="sub" style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 'var(--fs-16)' }}>
               <span>• Bugünkü ekran süreni ve en çok kullandığın uygulamaları görürsün.</span>
-              <span>• Seçtiğin saatlerde uygulamalar kilitlenir; kilidi sen açarsın.</span>
               <span>• Halka hangi uygulamayı ne kadar kullandığını sunucuya göndermez.</span>
               {screenTimePlatform === 'android' && (
                 <span>• Açılan listede Halka’yı bul ve “Kullanım erişimi”ne izin ver, sonra geri dön.</span>
@@ -105,58 +101,26 @@ export default function ScreenTimePage() {
         </div>
       )}
 
-      <div className="section-label">UYGULAMA AÇILMADAN ÖNCE BEKLE</div>
-      <div className="small" style={{ padding: '0 4px', marginTop: -8 }}>
-        Seçtiğin uygulamayı açtığında birkaç saniye beklersin. Sonra açıp açmayacağına karar verirsin.
-      </div>
+      {/* Telefon tarafi henuz yok: calismayan anahtar gosterilmez. Hazir olunca prefs.pause*, nightLock, focusMute kullanilir. */}
+      <div className="section-label">YAKINDA</div>
       <div className="list-card">
-        {APPS.map(([k, name]) => (
-          <div key={k} className="setting-row">
-            <span>{name}</span>
-            <Switch checked={Boolean(prefs[k])} onChange={(v) => update({ [k]: v })} label={`${name} için bekleme`} />
+        {SOON.map(([title, text]) => (
+          <div key={title} className="setting-row" style={{ padding: '8px 16px' }}>
+            <span>
+              <span style={{ display: 'block' }}>{title}</span>
+              <span className="small">{text}</span>
+            </span>
           </div>
         ))}
-        <div className="setting-row">
-          <span>Bekleme süresi</span>
-          <div className="segmented" style={{ width: 170 }}>
-            {[3, 5, 10].map((s) => (
-              <button key={s} style={{ height: 30, fontSize: 'var(--fs-14)' }} aria-pressed={prefs.pauseWait === s} onClick={() => update({ pauseWait: s })}>
-                {s} sn
-              </button>
-            ))}
-          </div>
-        </div>
       </div>
       <Link to="/duraklama" className="nav-btn" style={{ alignSelf: 'center', display: 'flex', alignItems: 'center' }}>
-        Örneğini Gör
+        Beklemenin Örneğini Gör
       </Link>
-
-      <div className="section-label">SINIRLAR</div>
-      <div className="list-card">
-        <div className="setting-row" style={{ padding: '8px 16px' }}>
-          <span>
-            <span style={{ display: 'block' }}>22:00’den sonra sosyal medyayı kilitle</span>
-            <span className="small">Sabaha kadar kilitli kalır</span>
-          </span>
-          <Switch checked={Boolean(prefs.nightLock)} onChange={(v) => update({ nightLock: v })} label="Gece kilidi" />
-        </div>
-        <div className="setting-row" style={{ padding: '8px 16px' }}>
-          <span>
-            <span style={{ display: 'block' }}>Odak seansında bildirimleri sustur</span>
-            <span className="small">Seans bitince yeniden açılır</span>
-          </span>
-          <Switch checked={Boolean(prefs.focusMute)} onChange={(v) => update({ focusMute: v })} label="Odak modu" />
-        </div>
-      </div>
-      <div className="small" style={{ padding: '0 4px' }}>
-        Bu ayarlar hesabına kaydedilir; telefon uygulamasında Ekran Süresi’ne bağlandığında uygulanır.
-      </div>
 
       {info && (
         <Sheet title="Telefon uygulaması gerekli" onClose={() => setInfo(false)}>
           <div className="sub">
-            Ekran süresi telefonun kendi izniyle okunur; web’den bağlanılamaz. Halka’nın Android ya da iPhone uygulamasında bu düğme gerekli izni ister ve buradaki
-            ayarlarını kullanır.
+            Ekran süresi telefonun kendi izniyle okunur; web’den bağlanılamaz. Halka’nın Android ya da iPhone uygulamasında bu düğme gerekli izni ister.
           </div>
         </Sheet>
       )}

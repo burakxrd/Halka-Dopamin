@@ -180,6 +180,21 @@ test('aliskanliklar: toplu ekleme kategoriyi adla olusturur', async () => {
   await assert.rejects(uc.createMany(user, { items: [] }), code('VALIDATION'));
 });
 
+test('detay takvimi: planda olmayan, eklenmeden onceki ve bitmemis gun "yapilmadi" sayilmaz', async () => {
+  const { uc, habits, user, today } = habitSetup();
+  const day = addDays(today, -40);
+  const { id } = await uc.create(user, { name: 'Su', frequency: 'days', freqDays: [0] }); // yalnizca pazartesi
+  habits.habits[0].createdDay = day;
+  const { days } = await uc.detail(user, id, day.slice(0, 7));
+  for (const d of days) {
+    const planned = d.day >= day && new Date(`${d.day}T00:00:00Z`).getUTCDay() === 1;
+    assert.equal(d.status, d.day > today ? 'future' : planned ? 'none' : 'off', d.day);
+  }
+  habits.habits[0].frequency = 'daily';
+  const now = await uc.detail(user, id);
+  assert.equal(now.days.find((d) => d.day === today).status, 'off');
+});
+
 test('seri kirildi: ayda bir kez kurtarma', async () => {
   const { uc, habits, user, today } = habitSetup();
   const { id } = await uc.create(user, { name: 'Su' });
@@ -189,6 +204,7 @@ test('seri kirildi: ayda bir kez kurtarma', async () => {
   const s = await uc.streakStatus(user);
   assert.equal(s.broken, true);
   assert.equal(s.previous, 1);
+  assert.equal(s.yesterday, addDays(today, -1));
   // Kurtarma hakki, bu ay daha once kullanilmadiysa vardir
   if (s.canRepair) {
     assert.deepEqual(await uc.repairYesterday(user), { streak: 2 });

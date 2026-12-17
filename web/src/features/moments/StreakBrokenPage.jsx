@@ -14,7 +14,6 @@ const REASONS = [
 export default function StreakBrokenPage() {
   const navigate = useNavigate();
   const [s, setS] = useState(null);
-  const [repaired, setRepaired] = useState(null);
   const [reason, setReason] = useState(null);
   const [toast, toastView] = useToast();
 
@@ -27,20 +26,6 @@ export default function StreakBrokenPage() {
       })
       .catch(() => navigate('/', { replace: true }));
   }, [navigate]);
-
-  const [busy, setBusy] = useState(false);
-  const repair = async () => {
-    setBusy(true);
-    try {
-      const { streak } = await dayApi.repair();
-      setRepaired(streak);
-      toast(`Dün işaretlendi · serin ${streak} gün`);
-    } catch (e) {
-      toast(e.message);
-    } finally {
-      setBusy(false);
-    }
-  };
 
   const pick = (id) => {
     const prev = reason;
@@ -67,21 +52,12 @@ export default function StreakBrokenPage() {
       <Link to="/" replace className="btn btn-primary" style={{ height: 56, borderRadius: 28, marginTop: 8 }}>
         Bugünden Başla
       </Link>
-      {(s.canRepair || repaired) && (
-        <>
-          <button
-            className="btn btn-glass"
-            style={{ color: repaired ? 'var(--green)' : 'var(--acc)' }}
-            disabled={busy || Boolean(repaired)}
-            onClick={repair}
-          >
-            {repaired ? `Dün İşaretlendi · Serin ${repaired} Gün` : 'Dünü Yapıldı Olarak İşaretle'}
-          </button>
-          <div className="small" style={{ textAlign: 'center' }}>
-            Dün yaptıysan ama işaretlemeyi unuttuysan kullan. Ayda bir kez kullanabilirsin.
-          </div>
-        </>
-      )}
+      <Link to={`/?gun=${s.yesterday}`} replace className="btn btn-glass" style={{ color: 'var(--acc)' }}>
+        Dünü Aç ve İşaretle
+      </Link>
+      <div className="small" style={{ textAlign: 'center' }}>
+        Dün yaptıysan ama işaretlemeyi unuttuysan kullan; serin kaldığı yerden sürer.
+      </div>
 
       <div className="section-label" style={{ marginTop: 8 }}>
         NEDEN YAPAMADIN? (İSTEĞE BAĞLI)
