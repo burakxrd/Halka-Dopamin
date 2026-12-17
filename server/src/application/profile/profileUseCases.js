@@ -1,5 +1,5 @@
 import { User } from '../../domain/User.js';
-import { Habit, longestRun } from '../../domain/Habit.js';
+import { Habit, longestRun, restDays, successByHabit } from '../../domain/Habit.js';
 import { ConflictError, TooManyRequestsError, UnauthorizedError, ValidationError } from '../../domain/errors.js';
 import { PROFILE_CODE_PURPOSES } from '../../domain/EmailCode.js';
 import { todayIn } from '../../domain/dates.js';
@@ -34,9 +34,10 @@ export const makeProfileUseCases = ({ users, resets, emailCodeService, mailer, h
   // Profil ekranindaki sayilar
   async summary(userId) {
     const t = todayIn(timezone);
-    const [user, active, logs, cravingList, focusList] = await Promise.all([
+    const [user, active, archived, logs, cravingList, focusList] = await Promise.all([
       users.findById(userId),
       habits.list(userId),
+      habits.list(userId, { archived: true }),
       habits.logs(userId, EPOCH, t),
       cravings.listAll(userId),
       focus.listAll(userId),
@@ -44,7 +45,7 @@ export const makeProfileUseCases = ({ users, resets, emailCodeService, mailer, h
     const counted = new Set(logs.filter(Habit.isSuccess).map((l) => l.day));
     return {
       rings: counted.size,
-      longestStreak: longestRun(counted),
+      longestStreak: longestRun(counted, restDays([...active, ...archived], successByHabit(logs))),
       focusMinutes: focusList.reduce((s, f) => s + f.actual_minutes, 0),
       cravingsPassed: cravingList.filter((c) => c.outcome === 'passed').length,
       habitCount: active.length,

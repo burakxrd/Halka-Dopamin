@@ -1,4 +1,4 @@
-import { Habit, overallStreak } from '../../domain/Habit.js';
+import { Habit, overallStreak, restDays, successByHabit } from '../../domain/Habit.js';
 import { ValidationError } from '../../domain/errors.js';
 import { HISTORY_DAYS } from '../habits/habitUseCases.js';
 import { addDays, daysInMonth, monthStart, todayIn, weekday, weekStart } from '../../domain/dates.js';
@@ -15,6 +15,7 @@ const focusRow = (x) => (x ? { day: x.day, score: x.score, medianRt: x.medianRt,
 
 export const makeProgressUseCases = ({ habits, cravings, focus, focusTests, timezone }) => ({
   // "Zinciri kirma": yilin her gunu bir halka. full = en az bir tam, mini = yalnizca mini hal, missed = kacan gun
+  // (off: o gun planli aliskanlik yoktu, seri bozulmaz; eski istemci off'u bilmez, missed cizer)
   async chain(userId) {
     const t = todayIn(timezone);
     const year = t.slice(0, 4);
@@ -22,11 +23,14 @@ export const makeProgressUseCases = ({ habits, cravings, focus, focusTests, time
     // Halkalar yalnizca bu yil; genel seri ise Bugun ekranindaki gibi son HISTORY_DAYS gunden ve
     // kurtarilan gunlerle hesaplanir (yoksa her 1 Ocak'ta sifirlanmis gorunurdu)
     const from = addDays(t, -HISTORY_DAYS);
-    const [logs, history, notes] = await Promise.all([
+    const [logs, history, notes, active, archived] = await Promise.all([
       habits.logs(userId, start, t),
       habits.successLogs(userId, from, t),
       habits.dayNotes(userId, from, t),
+      habits.list(userId),
+      habits.list(userId, { archived: true }),
     ]);
+    const isRest = restDays([...active, ...archived], successByHabit(history));
     const streakDays = new Set(history.map((l) => l.day));
     for (const n of notes) if (n.repaired) streakDays.add(n.day);
     const byDay = new Map();
@@ -40,9 +44,10 @@ export const makeProgressUseCases = ({ habits, cravings, focus, focusTests, time
     let run = 0;
     for (let d = start; d.startsWith(year); d = addDays(d, 1)) {
       const status = d > t ? 'future' : byDay.get(d) ?? (d < first ? 'before' : d === t ? 'today' : 'missed');
-      days.push({ day: d, status });
+      const off = status === 'missed' && isRest(d);
+      days.push(off ? { day: d, status, off } : { day: d, status });
       if (status === 'full' || status === 'mini') longest = Math.max(longest, ++run);
-      else if (status === 'missed') run = 0;
+      else if (status === 'missed' && !off) run = 0;
     }
     const counted = new Set(byDay.keys());
     return {
@@ -52,7 +57,7 @@ export const makeProgressUseCases = ({ habits, cravings, focus, focusTests, time
       rings: counted.size,
       miniSaved: [...byDay.values()].filter((s) => s === 'mini').length,
       longest,
-      streak: overallStreak(streakDays, t),
+      streak: overallStreak(streakDays, t, isRest),
       remaining: days.filter((d) => d.status === 'future').length,
     };
   },
@@ -253,7 +258,7 @@ export const makeProgressUseCases = ({ habits, cravings, focus, focusTests, time
     }
     if (period === 'year') {
       const counted = new Set(logs.filter(Habit.isSuccess).map((l) => l.day));
-      result.chain = { daysThisYear: [...counted].filter((d) => d >= start).length, streak: overallStreak(counted, t) };
+      result.chain = { daysThisYear: [...counted].filter((d) => d >= start).length, streak: overallStreak(counted, t, restDays(all, success)) };
     }
     return result;
   },
