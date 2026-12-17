@@ -487,11 +487,13 @@ a:active, button:active:not(:disabled) { transform: scale(0.96); opacity: 0.85; 
 .link-ring { width: 18px; height: 18px; border-radius: 50%; display: inline-block; border: 3px solid var(--m, var(--acc)); box-sizing: border-box; }
 .link-ring.mini { border-width: 1.5px; }
 .link-ring.missed { border: 1.5px dashed var(--sub2); }
+.link-ring.off { border: 5px solid transparent; background: var(--sub2) padding-box; }
 .link-ring.future, .link-ring.before { border: 1.5px solid var(--track); }
 .link-ring.today { border: 1.5px solid var(--m); background: color-mix(in srgb, var(--m) 30%, transparent); }
 .chain-legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: var(--fs-14); color: var(--sub); }
 .chain-legend span { display: flex; align-items: center; gap: 8px; }
 .chain-legend .link-ring { width: 14px; height: 14px; --m: var(--acc); }
+.chain-legend .link-ring.off { border-width: 4px; }
 
 /* ---- Widget onizlemeleri ---- */
 .widget-stage { border-radius: 24px; padding: 24px 16px; background: #1c1b2e; display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; color: #fff; }

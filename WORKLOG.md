@@ -25,6 +25,11 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-17 Perşembe
 
+**Yiğit — Seri boş günlerde kopmuyor**
+- Alışkanlıkları yalnızca hafta içi olan birinin serisi her hafta sonu sıfırlanıyordu. Artık planlı alışkanlığın olmadığı gün seriyi bozmuyor, seriye gün de eklemiyor.
+- Haftada 3 gibi bir hedef dolunca haftanın kalan günleri de seriyi bozmuyor.
+- Yılın günleri ekranında bu günler "planlı iş yok" diye ayrı gösteriliyor.
+
 **Yiğit — Kafa karıştıran yerler düzeltildi**
 - Yeni üye tanıtımda seçtiği alışkanlıkları artık Bugün ekranında hemen görüyor; önceden ekran boş açılıyordu.
 - Seri bitince "Dünü Aç ve İşaretle" düğmesi dünkü listeyi açıyor; "ayda bir kez" sınırı kalktı, çünkü son iki gün zaten düzeltilebiliyordu.

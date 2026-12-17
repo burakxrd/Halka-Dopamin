@@ -165,27 +165,57 @@ export const Habit = {
   },
 };
 
-// Sayilan gunlerdeki en uzun ardisik seri
-export function longestRun(countedDays) {
+// habitId -> basarili gunler (Set)
+export function successByHabit(logs) {
+  const map = new Map();
+  for (const l of logs) {
+    if (!Habit.isSuccess(l)) continue;
+    if (!map.has(l.habitId)) map.set(l.habitId, new Set());
+    map.get(l.habitId).add(l.day);
+  }
+  return map;
+}
+
+// Bos gun: o gun aliskanligi vardi ama hicbirinin vadesi gelmemisti (or. yalnizca hafta ici planlayanin hafta sonu).
+// Genel seriyi bozmaz, seriye gun de eklemez. Hic aliskanligin olmadigi gun bos gun degildir, yoksa seri donup kalirdi.
+// habits arsivdekileri de icermeli: gecmis gunun plani o gunku aliskanliklara bakar.
+export function restDays(habits, success) {
+  const none = new Set();
+  return (day) => {
+    const then = habits.filter((h) => h.createdDay <= day && (!h.archivedAt || h.archivedAt.toISOString().slice(0, 10) > day));
+    return then.length > 0 && !then.some((h) => Habit.isDue(h, day, success.get(h.id) ?? none));
+  };
+}
+const noRest = () => false;
+
+// Sayilan gunlerdeki en uzun seri; aradaki bos gunler (isRest) seriyi bozmaz
+export function longestRun(countedDays, isRest = noRest) {
   const days = [...countedDays].sort();
   let best = 0;
   let run = 0;
   let prev = null;
   for (const d of days) {
-    run = prev && diffDays(d, prev) === 1 ? run + 1 : 1;
+    let next = prev && addDays(prev, 1);
+    while (next && next < d && isRest(next)) next = addDays(next, 1);
+    run = next === d ? run + 1 : 1;
     best = Math.max(best, run);
     prev = d;
   }
   return best;
 }
 
-// Genel seri: en az bir alışkanlığın yapildigi (ya da "dun aslinda yaptim" ile kurtarilan) ardisik gunler
-export function overallStreak(countedDays, today) {
-  let current = 0;
-  let d = countedDays.has(today) ? today : addDays(today, -1);
-  while (countedDays.has(d)) {
-    current++;
-    d = addDays(d, -1);
+// 'end' gununden geriye seri: count sayilan gunler, stop serinin bittigi (yapilmamis) gun
+export function streakBack(countedDays, end, isRest = noRest) {
+  let count = 0;
+  let d = end;
+  for (; ; d = addDays(d, -1)) {
+    if (countedDays.has(d)) count++;
+    else if (!isRest(d)) return { count, stop: d };
   }
-  return current;
+}
+
+// Genel seri: en az bir alışkanlığın yapildigi (ya da "dun aslinda yaptim" ile kurtarilan) ardisik gunler.
+// Bugun henuz bitmedi: yapilmadiysa seri dunden sayilir.
+export function overallStreak(countedDays, today, isRest = noRest) {
+  return streakBack(countedDays, countedDays.has(today) ? today : addDays(today, -1), isRest).count;
 }

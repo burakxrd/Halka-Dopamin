@@ -1,7 +1,7 @@
-import { CATEGORY_LIMIT, HABIT_LIMIT, HABIT_TOTAL_LIMIT, Habit, overallStreak } from '../../domain/Habit.js';
+import { CATEGORY_LIMIT, HABIT_LIMIT, HABIT_TOTAL_LIMIT, Habit, overallStreak, restDays, streakBack, successByHabit } from '../../domain/Habit.js';
 import { Prefs } from '../../domain/Prefs.js';
 import { ConflictError, NotFoundError, TooManyRequestsError, ValidationError } from '../../domain/errors.js';
-import { addDays, daysInMonth, diffDays, isDay, todayIn, weekday } from '../../domain/dates.js';
+import { addDays, daysInMonth, diffDays, isDay, monthStart, todayIn, weekday } from '../../domain/dates.js';
 
 const EDITABLE_DAYS_BACK = 2; // "Unuttugun bir gunu 2 gun icinde duzeltebilirsin"
 export const HISTORY_DAYS = 400; // seri hesaplari icin geriye bakilan en uzun sure
@@ -16,17 +16,6 @@ const notFound = () => ValidationError('Alışkanlık bulunamadı.');
 const publicHabit = (h) => {
   const { createdDay, ...rest } = h;
   return rest;
-};
-
-// habitId -> basarili gunler
-const successByHabit = (logs) => {
-  const map = new Map();
-  for (const l of logs) {
-    if (!Habit.isSuccess(l)) continue;
-    if (!map.has(l.habitId)) map.set(l.habitId, new Set());
-    map.get(l.habitId).add(l.day);
-  }
-  return map;
 };
 
 // notifyDone: bugunku aliskanlik tamamlaninca arkadaslara haber verir (habitNotifier); verilmezse bildirim yok
@@ -59,18 +48,32 @@ export const makeHabitUseCases = ({ habits, prefs, timezone, notifyDone = null }
   // Seri hesaplari icin basari gecmisi. Once kisa pencere okunur; bir seri pencerenin basina
   // dayaniyorsa (genel seri 'starts' gunlerinden ya da aliskanlik serisi) uzun pencere okunur.
   // counted: genel seri icin sayilan gunler (basarili kaydi olan ya da kurtarilan gunler)
+  // isRest: planli aliskanligin olmadigi gunler; genel seriyi bozmaz
   // list bir dizi ya da onun sozu olabilir: gecmis istekleri listeyi beklemeden yola cikar
   const successHistory = async (userId, t, pendingList, starts) => {
+    const pendingArchived = habits.list(userId, { archived: true });
     for (const back of [SHORT_DAYS, HISTORY_DAYS]) {
       const from = addDays(t, -back);
-      const [logs, notes, list] = await Promise.all([habits.successLogs(userId, from, t), habits.dayNotes(userId, from, t), pendingList]);
+      const [logs, notes, list, archived] = await Promise.all([
+        habits.successLogs(userId, from, t),
+        habits.dayNotes(userId, from, t),
+        pendingList,
+        pendingArchived,
+      ]);
       const success = successByHabit(logs);
       const counted = new Set(logs.map((l) => l.day));
       for (const n of notes) if (n.repaired) counted.add(n.day);
+      const all = [...list, ...archived];
+      const isRest = restDays(all, success);
+      // Haftalik/aylik kota pencerenin basinda eksik sayilir: seri o ayda bitiyorsa da uzun pencereye bakilir
+      const quota = all.some((h) => !['daily', 'days'].includes(h.frequency));
       const reaches =
-        starts.some((s) => overallStreak(counted, s) >= diffDays(s, from) - 1) ||
+        starts.some((s) => {
+          const { stop } = streakBack(counted, counted.has(s) ? s : addDays(s, -1), isRest);
+          return (quota ? monthStart(stop) : stop) < from;
+        }) ||
         list.some((h) => Habit.streakReaches(h, success.get(h.id) ?? new Set(), from, t));
-      if (!reaches || back === HISTORY_DAYS) return { success, counted };
+      if (!reaches || back === HISTORY_DAYS) return { success, counted, isRest };
     }
   };
 
@@ -129,7 +132,7 @@ export const makeHabitUseCases = ({ habits, prefs, timezone, notifyDone = null }
       assertEditableDay(d, t);
       const prev = addDays(d, -1);
       const pendingList = habits.list(userId);
-      const [cats, list, dayLogs, p, notes, { success, counted }] = await Promise.all([
+      const [cats, list, dayLogs, p, notes, { success, counted, isRest }] = await Promise.all([
         categories(userId),
         pendingList,
         habits.logs(userId, d, d),
@@ -158,7 +161,7 @@ export const makeHabitUseCases = ({ habits, prefs, timezone, notifyDone = null }
         today: t,
         categories: cats,
         habits: items,
-        streak: overallStreak(counted, t),
+        streak: overallStreak(counted, t, isRest),
         prefs: Prefs.withDefaults(p),
         // "Gunu degerlendir": gun icinde her kayitta degisir, gun bitince son hali kalir
         dayNote: note && (note.mood || note.intention) ? { mood: note.mood, intention: note.intention } : null,
@@ -347,17 +350,18 @@ export const makeHabitUseCases = ({ habits, prefs, timezone, notifyDone = null }
       const t = today();
       const y = addDays(t, -1);
       // Hem bugunku seri hem de dunden onceki (kirilan) seri pencereye sigmali
-      const [{ counted }, notes, repairs] = await Promise.all([
-        successHistory(userId, t, [], [t, addDays(y, -1)]),
+      const [{ counted, isRest }, notes, repairs] = await Promise.all([
+        successHistory(userId, t, habits.list(userId), [t, addDays(y, -1)]),
         habits.dayNotes(userId, y, y),
         habits.repairsInMonth(userId, y.slice(0, 7)) /* hak, kurtarilan gunun ayindan duser */,
       ]);
-      const broken = !counted.has(y) && counted.has(addDays(y, -1));
+      const before = streakBack(counted, addDays(y, -1), isRest).count;
+      const broken = !counted.has(y) && !isRest(y) && before > 0;
       return {
-        current: overallStreak(counted, t),
+        current: overallStreak(counted, t, isRest),
         broken,
         yesterday: y, // istemci bu gunu acip isaretletir
-        previous: broken ? overallStreak(counted, addDays(y, -1)) : 0,
+        previous: broken ? before : 0,
         canRepair: broken && repairs < 1, // ayda bir kez
         missReason: notes[0]?.missReason ?? null,
       };
