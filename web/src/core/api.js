@@ -75,6 +75,15 @@ export const dayApi = {
 
 // Kisi birden fazla arkadas grubunda olabilir: id hangi grup oldugunu soyler
 const inCircle = (path, id) => (id ? `${path}?circleId=${encodeURIComponent(id)}` : path);
+// Sekme noktasi (TabsLayout) ve dürtü bildirimi (PokeBanner) acilista ve one gelince ayni anda /circle/news
+// ister: yolda olan istek paylasilir. Dürtme durumunu degistiren istekler paylasimi bitirir, sonraki cagri
+// degisiklikten sonraki hali alir.
+let newsInFlight = null;
+const changesNews = (promise) =>
+  promise.finally(() => {
+    newsInFlight = null;
+  });
+
 export const circleApi = {
   groups: () => request('/circle/groups'),
   get: (id) => request(inCircle('/circle', id)),
@@ -83,13 +92,16 @@ export const circleApi = {
   newInvite: (circleId) => post('/circle/invites', { circleId }),
   invite: (code) => request(`/circle/invites/${encodeURIComponent(code)}`),
   join: (code) => post('/circle/join', { code }),
-  news: () => request('/circle/news'),
+  news: () =>
+    (newsInFlight ??= request('/circle/news').finally(() => {
+      newsInFlight = null;
+    })),
   avatar: (id) => request(`/circle/avatars/${encodeURIComponent(id)}`),
-  poke: (to, message, circleId) => post('/circle/poke', { to, message, circleId }),
+  poke: (to, message, circleId) => changesNews(post('/circle/poke', { to, message, circleId })),
   pokes: () => request('/circle/pokes'),
-  hidePoke: (id) => request(`/circle/pokes/${encodeURIComponent(id)}`, { method: 'DELETE' }),
-  hidePokes: () => request('/circle/pokes', { method: 'DELETE' }),
-  seePokes: () => post('/circle/pokes/seen'),
+  hidePoke: (id) => changesNews(request(`/circle/pokes/${encodeURIComponent(id)}`, { method: 'DELETE' })),
+  hidePokes: () => changesNews(request('/circle/pokes', { method: 'DELETE' })),
+  seePokes: () => changesNews(post('/circle/pokes/seen')),
   support: (to, on, circleId) => post('/circle/support', { to, on, circleId }),
   updateMe: (circleId, patch) => request('/circle/me', { method: 'PATCH', body: { ...patch, circleId } }),
   leave: (circleId) => request(inCircle('/circle/me', circleId), { method: 'DELETE' }),
