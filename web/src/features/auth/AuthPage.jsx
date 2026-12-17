@@ -38,7 +38,7 @@ export default function AuthPage() {
   const view = `${signup}-${Boolean(step)}`;
   const head = useGlide(view);
   const panel = useGlide(view);
-  useInverseTop(!enter); // tanitim ekrani temaya uyar
+  useInverseTop(!enter || document.documentElement.dataset.theme === 'light'); // acik duz temada tanitim da siyah zeminde (auth.css)
   // Tanitim duvarinin goruntuleri kod adiminda iner: dogrulaninca duvar bos gorunmesin
   useEffect(() => {
     if (stepAt) for (const src of SCREENS) new Image().src = src;

@@ -6,6 +6,8 @@
 .auth-logo { position: relative; display: flex; justify-content: center; align-items: center; }
 /* Logodan disari dogru yayilan halkalar */
 .auth-logo i { position: absolute; width: 104px; height: 104px; border-radius: 50%; border: 1.5px solid currentColor; opacity: 0; pointer-events: none; }
+/* Duz temada sayfa zemini de ust kisimla ayni: telefonda durum cubugu ve esneyerek kaydirma alaninda acik renk parlamasin */
+:root:not([data-glass="on"]):has(.auth) { background: var(--strong-bg); }
 /* Duz temada ust kisim temanin tersi: acikta siyah ustune beyaz, koyuda beyaz ustune siyah. Durum cubugu da ayni renk: theme.js useInverseTop */
 :root:not([data-glass="on"]) .auth { background: var(--strong-bg); }
 :root:not([data-glass="on"]) .auth-top { color: var(--strong-fg); --sub: color-mix(in srgb, var(--strong-fg) 76%, transparent); --intro-gap: var(--strong-bg); --intro-ink-1: var(--strong-fg); --intro-ink-2: var(--strong-fg); --intro-blend: lighten; }
@@ -65,6 +67,9 @@
 /* ---- Tanitim (Welcome.jsx) ---- */
 .welcome { position: relative; min-height: 100dvh; max-width: 430px; margin: 0 auto; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; color: var(--text); }
 /* ekranlar ustte hafifce, altta tamamen erir */
+/* Duz acik temada tanitim da giris ekrani gibi siyah zeminde */
+:root[data-theme="light"]:not([data-glass="on"]):has(.welcome), :root[data-theme="light"]:not([data-glass="on"]) .welcome .glow-bg { background: #111114; }
+:root[data-theme="light"]:not([data-glass="on"]) .welcome { --text: #ffffff; --sub: rgba(255, 255, 255, 0.76); --field: #2b2b2f; }
 .wl-fade { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(rgba(0, 0, 0, 0.45), #000 25%, #000 40%, transparent 76%); mask-image: linear-gradient(rgba(0, 0, 0, 0.45), #000 25%, #000 40%, transparent 76%); }
 .wl-wall { position: absolute; inset: -12% -26% 24%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; transform: rotate(11deg); }
 .wl-col { display: flex; flex-direction: column; gap: 14px; height: max-content; }
