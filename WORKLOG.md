@@ -30,6 +30,11 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 - Kutuya dokununca vücutta zamanla neler değiştiği, içilmeyen sigara sayısı ve ayarlar açılıyor.
 - Bilgiler şimdilik sadece o cihazda tutuluyor.
 
+**Yiğit — Sigarasız sayaç yenilendi**
+- Akciğer artık gerçek akciğer çizimi; bıraktıktan sonra geçen süreyle alttan yukarı pembe doluyor.
+- Kutuya dokununca açılan sayfa büyük akciğer, birikim, içilmeyen sigara ve kilometre taşı kartlarıyla yenilendi.
+- Eklenen sayaç Bugün ekranında en üste geliyor.
+
 **Yiğit — Uygulama daha hızlı açılıyor**
 - Açılış animasyonu oynarken tercihler ve Bugün listesi önceden isteniyor; animasyon bitince ekran beklemeden dolu geliyor.
 - Uygulama dosyaları tarayıcıda bir yıl saklanıyor; tekrar açılışta yeniden inmiyor. Türkçe harfli yazı tipi de baştan iniyor.

@@ -14,3 +14,12 @@ export const MILESTONES = [
 ];
 
 export const nextMilestone = (days) => MILESTONES.find((m) => m.days > days) ?? null;
+
+// Akciger dolulugu 0..1: her kilometre tasi dolgunun 1/N'ini verir, taslar arasinda sure dogrusal ilerler.
+// (1 yila gore dogrusal doldurmak ilk gunlerde cubugu bos gosteriyordu.)
+export const quitLevel = (days) => {
+  const i = MILESTONES.filter((m) => m.days <= days).length;
+  if (i >= MILESTONES.length) return 1;
+  const from = i ? MILESTONES[i - 1].days : 0;
+  return (i + (days - from) / (MILESTONES[i].days - from)) / MILESTONES.length;
+};
