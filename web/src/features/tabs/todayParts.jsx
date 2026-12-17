@@ -1,3 +1,4 @@
+import { parseNumber } from '../../core/number.js';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { dayApi, focusTestApi, habitApi } from '../../core/api.js';
@@ -34,7 +35,7 @@ export function BlockMenuSheet({ title, index, count, size, canResize, onMove, o
 // Sayili aliskanliga deger girme (menudeki "Miktarı Gir")
 export function ValueSheet({ h, onSave, onClose }) {
   const [text, setText] = useState(String(h.log?.value ?? 0));
-  const n = Number(text.replace(',', '.'));
+  const n = parseNumber(text);
   const valid = text.trim() !== '' && Number.isFinite(n) && n >= 0 && n <= 100_000;
   return (
     <Sheet title={h.name} action="Vazgeç" onClose={onClose}>

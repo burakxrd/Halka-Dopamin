@@ -454,6 +454,8 @@ create table if not exists public.payments (
 create unique index if not exists payments_user_name_idx on public.payments(user_id, lower(name)); -- ayni ad iki kez eklenmesin
 create index if not exists payments_notify_idx on public.payments(next_notify_at) where next_notify_at is not null;
 alter table public.payments enable row level security;
+alter table public.payments add column if not exists paid_on date; -- "odendi" denen son odeme gunu
+alter table public.payments add column if not exists ends_on date; -- son taksitin gunu (bos: suresiz)
 -- Servis listesi genisleyince kisit yeniden kurulur (eski satirlar yeni listenin icinde kalir)
 alter table public.payments drop constraint if exists payments_service_check;
 alter table public.payments add constraint payments_service_check check (service in ('spotify','netflix','youtube','disney','prime','apple','icloud','google','chatgpt','claude','gemini','copilot','perplexity','youtubemusic','deezer','amazonmusic','audible','hbo','exxen','tabii','gain','appletv','twitch','discord','xbox','playstation','duolingo','strava','linkedin','x','snapchat','microsoft365','dropbox','adobe','canva','notion'));

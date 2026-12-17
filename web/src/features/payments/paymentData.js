@@ -62,5 +62,8 @@ export const LEADS = [
 ];
 
 export const tl = (n) => `${n.toLocaleString('tr-TR', { maximumFractionDigits: 2 })} ₺`;
-export const monthlyTotal = (list) => list.reduce((s, p) => s + p.amount, 0);
+// Biten taksit (daysLeft null) toplamlara girmez; yillikta taksit yalnizca kalan ay kadar sayilir
+export const isFinished = (p) => p.daysLeft == null;
+export const monthlyTotal = (list) => list.reduce((s, p) => s + (isFinished(p) ? 0 : p.amount), 0);
+export const yearlyTotal = (list) => list.reduce((s, p) => s + p.amount * Math.min(12, p.remaining ?? 12), 0);
 export const leftText = (n) => (n <= 0 ? 'Bugün' : n === 1 ? 'Yarın' : `${n} gün sonra`);

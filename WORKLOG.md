@@ -25,6 +25,11 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-17 Perşembe
 
+**Yiğit — Düzenli ödemeler düzeltmeleri**
+- "1.250" yazınca tutar 1,25 ₺ kaydediliyordu; artık 1.250 ₺ olarak okunuyor ve kaydetmeden önce tutar ekranda gösteriliyor. Alışkanlıkta elle girilen miktar da aynı şekilde düzeldi. Daha önce noktayla girilmiş tutarlar yanlış kalmış olabilir, kontrol edin.
+- Taksitte kaç ay kaldığı yazılabiliyor; son taksitten sonra bildirim gelmiyor ve toplamdan çıkıyor.
+- Yaklaşan ödemeler "Ödendi" diye işaretlenebiliyor, o ay için bir daha haber verilmiyor.
+
 **Yiğit — Görsel tutarlılık**
 - Uygulamanın tamamında yazı boyutları ve kalınlıkları sadeleştirildi: aynı yerler artık aynı boyutta ve daha düzenli görünüyor.
 - Boşluklar tek bir düzene oturtuldu, küçük düğmelerin ve çiplerin dokunma alanı büyüdü, soluk yazılar biraz daha okunur oldu.
