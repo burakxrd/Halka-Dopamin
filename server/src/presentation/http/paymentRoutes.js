@@ -9,6 +9,10 @@ export const makePaymentRoutes = ({ payments, limits }) => {
     await payments.update(req.userId, req.params.id, req.body);
     res.json({ ok: true });
   });
+  r.post('/:id/paid', limits.paymentWrite, async (req, res) => {
+    await payments.pay(req.userId, req.params.id, req.body);
+    res.json({ ok: true });
+  });
   r.delete('/:id', limits.paymentWrite, async (req, res) => {
     await payments.remove(req.userId, req.params.id);
     res.json({ ok: true });

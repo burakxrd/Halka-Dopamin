@@ -1,6 +1,6 @@
 import { PREF_DEFAULTS, Prefs } from '../../domain/Prefs.js';
-import { Payment, daysLeft } from '../../domain/Payment.js';
-import { todayIn } from '../../domain/dates.js';
+import { Payment, dueOf } from '../../domain/Payment.js';
+import { diffDays, todayIn } from '../../domain/dates.js';
 
 const BATCH = 50;
 const TTL_SECONDS = 12 * 60 * 60; // telefon kapaliysa gun icinde acilinca yine gelsin
@@ -17,8 +17,9 @@ export const makePaymentNotifier = ({ payments, push, prefs, timezone }) =>
       for (const p of due) {
         try {
           const pr = prefs ? Prefs.withDefaults(await prefs.get(p.userId)) : PREF_DEFAULTS;
-          if (!pr.notifPayment) continue;
-          await push.send(p.userId, { title: Payment.title(daysLeft(p.day, today)), body: `${p.name} · ${tl(p.amount)}`, url: '/odemeler', tag: `payment-${p.id}` }, { ttl: TTL_SECONDS });
+          const next = dueOf(p, today);
+          if (!pr.notifPayment || !next) continue;
+          await push.send(p.userId, { title: Payment.title(diffDays(next, today)), body: `${p.name} · ${tl(p.amount)}`, url: '/odemeler', tag: `payment-${p.id}` }, { ttl: TTL_SECONDS });
         } catch (err) {
           console.error('Odeme bildirimi:', err.message); // biri gitmezse digerlerine devam
         }

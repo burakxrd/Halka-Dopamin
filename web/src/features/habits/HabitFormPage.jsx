@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { parseNumber } from '../../core/number.js';
 import { habitApi } from '../../core/api.js';
 import { Alert, Screen, Switch } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
@@ -119,7 +120,7 @@ function Stepper({ label, value, onChange, step, min, max = 100000, suffix }) {
   const fmt = (v) => String(v).replace('.', ',');
   const [draft, setDraft] = useState(null);
   const commit = () => {
-    const v = Number(String(draft).replace(',', '.'));
+    const v = parseNumber(draft);
     if (draft != null && Number.isFinite(v)) onChange(Math.min(max, Math.max(min, +v.toFixed(1))));
     setDraft(null);
   };

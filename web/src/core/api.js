@@ -218,6 +218,7 @@ export const paymentsApi = {
   list: () => request('/payments'),
   create: (body) => post('/payments', body),
   update: (id, body) => request(`/payments/${id}`, { method: 'PATCH', body }),
+  pay: (id, due, paid) => post(`/payments/${id}/paid`, { due, paid }),
   remove: (id) => request(`/payments/${id}`, { method: 'DELETE' }),
 };
 
