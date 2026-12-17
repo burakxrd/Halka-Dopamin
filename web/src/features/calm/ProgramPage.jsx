@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { usePrefs } from '../../core/PrefsContext.jsx';
 import { BackLink, Screen, Sheet } from '../../ui/components.jsx';
+import { Sf } from '../../ui/sf.jsx';
 import { EASIER, PROGRAM_DAYS, PROGRAM_WEEKS, localDay, programState } from './programData.js';
 
 // 21 gunluk dijital denge: her gun tek kucuk adim
@@ -84,7 +85,9 @@ export default function ProgramPage() {
         )}
         {p.doneToday && (
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 15 }}>
-            <span style={{ color: 'var(--green)', fontWeight: 700 }}>✓</span>
+            <span style={{ color: 'var(--green)', display: 'flex' }}>
+              <Sf name="checkmark" size={16} stroke={2.6} />
+            </span>
             <span style={{ flex: 1 }}>
               Gün {p.index + 1} tamam.{p.done < 21 ? ` Yarın: ${PROGRAM_DAYS[p.done][0]}` : ''}
             </span>
@@ -124,7 +127,7 @@ export default function ProgramPage() {
                       }}
                       onClick={() => setSelected(selected === i ? null : i)}
                     >
-                      {ok ? '✓' : i + 1}
+                      {ok ? <Sf name="checkmark" size={14} stroke={2.8} /> : i + 1}
                     </button>
                   );
                 })}

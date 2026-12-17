@@ -64,7 +64,7 @@ export default function LibraryPage() {
       </div>
 
       <Link to="/aliskanlik/yeni" className="row-card">
-        <span className="badge" style={{ background: 'var(--acc)' }}>
+        <span className="badge badge-mono">
           <Sf name="plus" size={20} stroke={2.2} />
         </span>
         <span style={{ flex: 1 }}>
@@ -123,7 +123,7 @@ export default function LibraryPage() {
                     aria-label={on ? `${h.name} eklendi, kaldır` : `${h.name} ekle`}
                     onClick={() => toggle(h.name, s.name)}
                   >
-                    {on ? '✓' : '+'}
+                    {on ? <Sf name="checkmark" size={16} stroke={2.6} /> : <Sf name="plus" size={16} stroke={2.4} />}
                   </button>
                 </div>
               );

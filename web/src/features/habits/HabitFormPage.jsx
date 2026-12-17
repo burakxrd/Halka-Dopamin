@@ -235,7 +235,9 @@ export default function HabitFormPage() {
 
       {!editing && (
         <Link to="/kutuphane" className="row-card">
-          <span style={{ fontSize: 22 }}>📚</span>
+          <span className="badge badge-mono">
+            <Sf name="book" size={20} />
+          </span>
           <span style={{ flex: 1 }}>
             <b>Hazır alışkanlıklar</b> <span className="sub">· 34 öneri</span>
           </span>

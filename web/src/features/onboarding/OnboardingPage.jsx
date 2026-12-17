@@ -63,8 +63,8 @@ function TryRow() {
   );
 }
 
-const Badge = ({ color, children }) => (
-  <span className="badge" style={{ background: color, width: 84, height: 84, borderRadius: 24, fontSize: 44 }}>
+const Badge = ({ children }) => (
+  <span className="badge badge-mono" style={{ width: 84, height: 84, borderRadius: 24, fontSize: 44 }}>
     {children}
   </span>
 );
@@ -78,7 +78,7 @@ const intro = (name) => [
     title: 'İlerlemeni gör',
     text: 'Gelişim ekranında serini, haftalık ilerlemeni ve odak sürelerini takip edersin. Küçük adımların nasıl büyüdüğünü görürsün.',
     art: (
-      <Badge color="#30c48d">
+      <Badge>
         <Sf name="flame" size={44} />
       </Badge>
     ),
@@ -178,7 +178,7 @@ export default function OnboardingPage() {
           <div className="tile-grid">
             {GOALS.map((g) => (
               <button key={g.id} className="type-tile goal-tile" aria-pressed={goals.includes(g.id)} disabled={goals.length >= 2 && !goals.includes(g.id)} onClick={() => pickGoal(g.id)}>
-                <span className="badge" style={{ background: g.color, width: 36, height: 36, borderRadius: 10 }}>
+                <span className="badge badge-mono" style={{ width: 36, height: 36, borderRadius: 10 }}>
                   <Sf name={g.icon} size={19} />
                 </span>
                 {g.label}

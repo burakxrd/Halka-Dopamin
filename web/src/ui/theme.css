@@ -1209,3 +1209,6 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .planned-txt .small { line-height: 1.35; }
 .planned-item .guide-body { gap: 10px; padding: 0 20px 18px 76px; }
 .planned-item .guide-body .sub { line-height: 1.5; }
+
+/* Sade ikon kutusu: renk yok, metin rengiyle uyumlu (kullanicinin sectigi aliskanlik renkleri disinda tum rozetler) */
+.badge-mono { background: var(--glass2); color: var(--text); }

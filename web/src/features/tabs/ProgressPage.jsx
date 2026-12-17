@@ -112,7 +112,7 @@ function FocusDetail({ t }) {
 function FocusEmpty({ text }) {
   return (
     <div className="card" style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-      <span className="badge" style={{ background: '#5ac8fa', width: 32, height: 32, borderRadius: 9, flexShrink: 0 }}>
+      <span className="badge badge-mono" style={{ width: 32, height: 32, borderRadius: 9, flexShrink: 0 }}>
         <Sf name="target" size={18} stroke={2} />
       </span>
       <span className="sub" style={{ fontSize: 15, lineHeight: 1.4 }}>
@@ -512,7 +512,7 @@ export default function ProgressPage() {
           <h2 className="h2">Öneri</h2>
           <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <div style={{ display: 'flex', gap: 12 }}>
-              <span className="badge" style={{ background: '#a855f7', width: 32, height: 32, borderRadius: 9 }}>
+              <span className="badge badge-mono" style={{ width: 32, height: 32, borderRadius: 9 }}>
                 <Sf name="lightbulb" size={18} stroke={2} />
               </span>
               <div style={{ fontSize: 16, lineHeight: 1.4 }}>{insight.text}</div>

@@ -306,7 +306,7 @@ function FocusTestCard() {
   return (
     <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 4 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-        <span className="badge" style={{ background: '#5ac8fa' }}>
+        <span className="badge badge-mono">
           <Sf name="target" size={20} />
         </span>
         <span style={{ flex: 1, minWidth: 0 }}>
@@ -821,7 +821,7 @@ export default function TodayPage() {
             aria-label={`${isToday ? 'Dün' : 'Önceki gün'} kendine söz verdin: ${data.promise.text}. ${data.promise.done ? 'Yapıldı' : 'Yapıldı olarak işaretle'}`}
             onClick={togglePromise}
           >
-            <span className="badge" style={{ background: data.promise.done ? 'var(--green)' : '#ff9f0a' }}>
+            <span className={data.promise.done ? 'badge' : 'badge badge-mono'} style={data.promise.done ? { background: 'var(--green)' } : undefined}>
               <Sf name="target" size={20} />
             </span>
             <span style={{ flex: 1, minWidth: 0 }}>
@@ -842,7 +842,7 @@ export default function TodayPage() {
 
         {reviewOn && (
           <button className="row-card" style={{ marginTop: 4 }} onClick={() => setSheet('close')}>
-            <span className="badge" style={{ background: '#5e5ce6' }}>
+            <span className="badge badge-mono">
               <Sf name="moon" size={20} />
             </span>
             <span style={{ flex: 1 }}>
