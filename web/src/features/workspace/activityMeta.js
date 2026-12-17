@@ -1,3 +1,5 @@
+import { localDay } from '../../core/localTime.js';
+
 // Ortak projeler: hazir oneriler ve yazi bicimleri
 
 export const DESCRIPTION_MIN = 20; // sunucudaki DESCRIPTION_MIN ile ayni
@@ -21,8 +23,6 @@ export const IDEAS = [
     description: 'Hepimizin öğrenmek istediği bir beceri seçiyoruz (dil, enstrüman, kod gibi). Her gün biraz çalışıp öğrendiklerimizi birbirimize anlatıyoruz.',
   },
 ];
-
-const localDay = (d) => d.toLocaleDateString('sv'); // YYYY-MM-DD
 
 // today: sunucunun gonderdigi gun (cihazin gunune bakilmaz)
 export function dayLabel(day, today) {

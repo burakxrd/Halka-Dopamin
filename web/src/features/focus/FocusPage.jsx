@@ -7,6 +7,7 @@ import { Alert, Screen, Sheet } from '../../ui/components.jsx';
 import { ChevronRightIcon, PauseIcon, PlayIcon } from '../../ui/icons.jsx';
 import PageHeader from '../tabs/PageHeader.jsx';
 import { useFocusTimer } from './useFocusTimer.js';
+import { clockText as clock } from '../../core/localTime.js';
 
 const DURATIONS = [15, 25, 50];
 const R = 104;
@@ -15,7 +16,6 @@ const TASK_FALLBACK = 'Odak seansı';
 
 const mmss = (sec) => `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
 const hours = (min) => (min < 60 ? `${min} dk` : `${(min / 60).toFixed(1).replace(/\.0$/, '').replace('.', ',')} sa`);
-const clock = (iso) => new Date(iso).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
 
 function Segmented({ value, onChange, options, tall }) {
   return (

@@ -1,3 +1,5 @@
+import { localDay } from '../../core/localTime.js';
+
 // 21 gunluk telefonu azaltma programi: gunluk gorevler ve haftalar
 export const PROGRAM_DAYS = [
   ['Ekran süreni gör', 'Telefonunun ayarlarından dünkü ekran süreni bul ve not et.'],
@@ -30,8 +32,6 @@ export const PROGRAM_WEEKS = [
 ];
 
 export const EASIER = { 3: 'Yalnızca 1 uygulamanın bildirimini kapat.' };
-
-export const localDay = () => new Date().toLocaleDateString('en-CA');
 
 // Tercihlerden programin bugunku durumu
 export function programState(prefs) {

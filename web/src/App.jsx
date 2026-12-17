@@ -10,6 +10,7 @@ import TabsLayout from './features/tabs/TabsLayout.jsx';
 import { ReminderPopup } from './features/reminder/Reminder.jsx';
 import PokeBanner from './features/friends/PokeBanner.jsx';
 import TodayPage from './features/tabs/TodayPage.jsx';
+import { localDay } from './core/localTime.js';
 
 // Ilk acilista yalnizca giris ekranlari ve Bugun yuklenir; diger sayfalar (oyunlar, arkadaslar...)
 // acildiklari an ayri dosya olarak indirilir. Inerken sayfanin yerinde iskelet gorunur.
@@ -109,10 +110,6 @@ function ScrollToTop() {
 // sunucunun "today" degerinden degil cihazin yerel takviminden alinir (toISOString degil; yanlis gun yalnizca
 // sozun bir kez fazla ya da eksik cikmasina yol acar).
 const QUOTE_DAY = 'halka.quoteDay';
-const localDay = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-};
 const quoteSeenToday = () => {
   try {
     return localStorage.getItem(QUOTE_DAY) === localDay();

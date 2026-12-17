@@ -1,3 +1,5 @@
+import { clockText as clock } from '../../core/localTime.js';
+
 // Sunucudaki HABIT_LIMIT ile ayni: ayni anda en fazla aktif aliskanlik (arsivdekiler sayilmaz)
 export const HABIT_LIMIT = 10;
 
@@ -156,7 +158,6 @@ export function suggestStep(target, measure) {
 }
 export const isSuccess = (log) => log?.status === 'done' || log?.status === 'mini';
 
-const clock = (iso) => new Date(iso).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
 
 // Bugun ekranindaki alt satir
 export function todaySubtitle(h, log) {
