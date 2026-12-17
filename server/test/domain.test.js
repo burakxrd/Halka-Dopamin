@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { addDays, daysInMonth, diffDays, isDay, monthStart, todayIn, weekday, weekStart } from '../src/domain/dates.js';
 import { Habit, longestRun, overallStreak } from '../src/domain/Habit.js';
 import { Prefs, PREF_DEFAULTS, TIP_IDS } from '../src/domain/Prefs.js';
@@ -7,6 +8,7 @@ import { Circle } from '../src/domain/Circle.js';
 import { Craving } from '../src/domain/Craving.js';
 import { FocusSession } from '../src/domain/FocusSession.js';
 import { User } from '../src/domain/User.js';
+import { EMAIL_CODE_PURPOSES } from '../src/domain/EmailCode.js';
 import { DomainError } from '../src/domain/errors.js';
 
 const rejects = (fn) => assert.throws(fn, DomainError);
@@ -285,4 +287,14 @@ test('Prefs: hatirlatma notu', () => {
   rejects(() => Prefs.validatePatch({ reminderAfter: 'yarin' }));
   rejects(() => Prefs.validatePatch({ todayLayout: ['reminder', 'reminder'] }));
   assert.deepEqual(Prefs.validatePatch({ todayLayout: ['reminder'] }), { todayLayout: ['reminder'] });
+});
+
+// schema.sql her acilista bastan calisir. Ayni kisit once dar, sonra genis kurulursa araya giren bir satir
+// (or. 'reset' kodu) ilk kurulumu patlatir, migrate durur ve site acilmaz.
+test('schema.sql: her kisit tek kez kurulur, e-posta kodu amaclari domain ile ayni', async () => {
+  const sql = await readFile(new URL('../src/infrastructure/db/schema.sql', import.meta.url), 'utf8');
+  const names = [...sql.matchAll(/add constraint (\w+)/g)].map((m) => m[1]);
+  assert.deepEqual(names.filter((n, i) => names.indexOf(n) !== i), []);
+  const [, list] = sql.match(/add constraint email_codes_purpose_check\s+check \(purpose in \(([^)]*)\)\)/);
+  assert.deepEqual(list.match(/[\w-]+/g), EMAIL_CODE_PURPOSES);
 });

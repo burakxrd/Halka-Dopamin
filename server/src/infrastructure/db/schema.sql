@@ -542,19 +542,14 @@ alter table public.users add column if not exists totp_secret text;     -- etkin
 alter table public.users add column if not exists totp_pending text;    -- bagla dendi, kodla onaylanmadi (sifreli)
 alter table public.users add column if not exists totp_last_step bigint; -- son kullanilan 30 sn'lik adim: kod tekrar kullanilamaz
 alter table public.users add column if not exists totp_failures smallint not null default 0; -- TOTP_MAX_FAILURES'ta uygulama yolu kapanir
--- E-posta kodu amaclarina giris, uygulamayi kaldirma ve e-posta degisikligi eklenir (EMAIL_CODE_PURPOSES).
--- Veri degismez; kisit yenilenir. Mevcut satirlarin hepsi eski amaclardan biri oldugu icin yeni kisit gecer.
-alter table public.email_codes drop constraint if exists email_codes_purpose_check;
-alter table public.email_codes add constraint email_codes_purpose_check
-  check (purpose in ('delete', 'set-password', 'login', 'totp-off', 'email-change', 'email-new'));
 -- E-posta degisikligi: dogrulanmayi bekleyen yeni adres, yeni adrese giden kodla ayni satirda durur.
 -- Yalnizca email-new satirinda dolu; mevcut satirlarda bos oldugu icin kisit gecer.
 alter table public.email_codes add column if not exists new_email text;
 alter table public.email_codes drop constraint if exists email_codes_new_email_check;
 alter table public.email_codes add constraint email_codes_new_email_check
   check ((purpose = 'email-new') = (new_email is not null));
--- Verileri sifirlama icin e-posta kodu amaci (EMAIL_CODE_PURPOSES 'reset'). Veri degismez; kisit yenilenir,
--- mevcut satirlarin hepsi eski amaclardan biri oldugu icin yeni kisit gecer.
+-- E-posta kodu amaclari (EMAIL_CODE_PURPOSES ile ayni). Tek yerde kurulur: bu dosya her acilista bastan calisir,
+-- once dar bir liste kurulsaydi tabloda bekleyen yeni amacli bir kod (or. 'reset') acilisi durdururdu.
 alter table public.email_codes drop constraint if exists email_codes_purpose_check;
 alter table public.email_codes add constraint email_codes_purpose_check
   check (purpose in ('delete', 'set-password', 'login', 'totp-off', 'email-change', 'email-new', 'reset'));
