@@ -100,9 +100,9 @@ function Row({ icon, label, value, to, onClick, danger }) {
       <span className="row-icon" style={{ background: danger ? 'var(--red)' : 'var(--glass2)', color: danger ? '#fff' : 'var(--text)' }}>
         <Sf name={icon} size={16} stroke={2} />
       </span>
-      <span style={{ flex: 1, color: danger ? 'var(--red)' : undefined }}>{label}</span>
+      <span style={{ flex: value != null ? 'none' : 1, whiteSpace: 'nowrap', color: danger ? 'var(--red)' : undefined }}>{label}</span>
       {value != null && (
-        <span className="sub" style={{ minWidth: 0, maxWidth: '55%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+        <span className="sub" style={{ flex: 1, minWidth: 0, textAlign: 'right', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           {value}
         </span>
       )}
@@ -323,7 +323,7 @@ export default function ProfilePage() {
         <Row icon="person" label="Ad" value={user.name} onClick={() => setSheet('name')} />
         <Row icon="envelope" label="E-posta" value={user.email} onClick={() => setSheet('email')} />
         <Row icon="lock" label="Şifre" value={s?.hasPassword === false ? 'Yok' : '••••••••'} onClick={() => setSheet('password')} />
-        <Row icon="shield" label="İki adımlı giriş" value={totp == null ? '—' : totp ? 'E-posta + uygulama' : 'E-posta'} onClick={() => setSheet('2fa')} />
+        <Row icon="shield" label="İki adımlı giriş" value={totp == null ? '—' : totp ? 'Uygulamalı' : 'E-posta'} onClick={() => setSheet('2fa')} />
       </div>
 
       <div className="section-label">GÖRÜNÜM VE SES</div>
