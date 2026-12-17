@@ -23,10 +23,12 @@ function makeActivities() {
   const roles = [];
   const todos = [];
   const reminders = [];
+  const departures = {}; // kisi -> { joinedAt, leftAt }
   let n = 0;
   return {
     acts,
     _reports: reports, // testler gecmis bir gun verebilsin
+    _departures: departures,
     allReports: reports,
     list: async (circleIds) => acts.filter((a) => [].concat(circleIds).includes(a.circleId)).map((a) => ({ ...a })),
     get: async (id) => {
@@ -63,7 +65,7 @@ function makeActivities() {
       for (const r of reports.filter((x) => x.activityId === id)) {
         const k = `${r.userId}|${r.topic ?? ''}`;
         const days = new Set(reports.filter((x) => x.activityId === id && x.userId === r.userId && x.day >= from && x.day <= to).map((x) => x.day)).size;
-        const c = out.get(k) ?? { days, userId: r.userId, name: r.userId, topic: r.topic ?? null, total: 0, count: 0, done: 0 };
+        const c = out.get(k) ?? { days, userId: r.userId, name: r.userId, ...departures[r.userId], topic: r.topic ?? null, total: 0, count: 0, done: 0 };
         c.total++;
         if (r.day >= from && r.day <= to) {
           c.count++;
@@ -331,6 +333,21 @@ test('grup gelisimi: katilma tarihi, paylasim payi ve paylasim yapilan gunlerin 
   activities.acts.find((x) => x.id === id).createdAt = new Date(); // proje bugun acildi: onceki gunler sayilmaz
   m = await get();
   assert.deepEqual([m.a.possibleDays, m.a.activePct], [1, 100]);
+});
+
+test('grup gelisimi: ayrilanin ayrilma gunu gelir, gruptakilerde ve eski ayrilanlarda bos kalir', async () => {
+  const { uc, activities } = workspace();
+  const { id } = await uc.create('a', { title: 'Halka Geliştirme', description: DESC });
+  const t = todayIn(TZ);
+  for (const userId of ['a', 'b', 'ayrilan', 'eski']) activities._reports.push({ id: `x${userId}`, activityId: id, userId, topic: null, day: t });
+  const gone = { joinedAt: new Date('2026-01-05T12:00:00Z'), leftAt: new Date('2026-02-10T12:00:00Z') };
+  activities._departures.ayrilan = gone;
+  activities._departures.b = gone; // ayrilip yeniden katildi: simdi uye
+  const m = Object.fromEntries((await uc.contributions('a')).members.map((x) => [x.id, x]));
+  assert.deepEqual([m.ayrilan.left, m.ayrilan.joined, m.ayrilan.leftOn], [true, '2026-01-05', '2026-02-10']);
+  assert.deepEqual([m.b.left, m.b.leftOn], [false, null]);
+  assert.equal(m.a.leftOn, null);
+  assert.deepEqual([m.eski.left, m.eski.leftOn], [true, null]); // kayit tutulmadan once ayrilmis
 });
 
 test('grup gelisimi: baskasinin projesi ve gecersiz donem reddedilir; projesi olmayan bos alir', async () => {

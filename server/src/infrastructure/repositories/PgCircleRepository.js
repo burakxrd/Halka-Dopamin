@@ -11,7 +11,13 @@ const toMember = (x) => ({ userId: x.user_id, name: x.name, avatarKey: x.avatar_
 /** @returns {import('../../application/ports.js').CircleRepository} */
 // Bir transaction icinde (client) gruptan ayrilma adimlari. Hesap silme de bunu kullanir.
 export const leaveCircle = async (client, circleId, userId) => {
-  await client.query('delete from circle_members where circle_id = $1 and user_id = $2', [circleId, userId]);
+  // Ayrilma ani kaydedilir: Grup gelisimi ayrilanin yaninda gosterir
+  await client.query(
+    `with gone as (delete from circle_members where circle_id = $1 and user_id = $2 returning circle_id, user_id, joined_at)
+     insert into circle_departures (circle_id, user_id, joined_at) select circle_id, user_id, joined_at from gone
+     on conflict (circle_id, user_id) do update set joined_at = excluded.joined_at, left_at = excluded.left_at`,
+    [circleId, userId],
+  );
   // Yalnizca suren oyunlar kapanir; bitenler ve skorlar kalir (skor tablosu zaten yalnizca uyeleri gosterir)
   await client.query(`delete from games where circle_id = $1 and $2 in (player1, player2) and status = 'active'`, [circleId, userId]);
   await client.query('delete from circle_pokes where circle_id = $1 and $2 in (from_user, to_user)', [circleId, userId]);

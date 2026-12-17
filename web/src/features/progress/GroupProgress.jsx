@@ -49,6 +49,12 @@ function MemberRow({ m, period, total, avatarColor, max, colorOf, legend, open, 
               <b>{longDate(m.joined)}</b>
             </span>
           )}
+          {m.left && (
+            <span>
+              <em className="sub">Gruptan ayrıldı</em>
+              <b>{m.leftOn ? longDate(m.leftOn) : 'Tarih bilinmiyor'}</b>
+            </span>
+          )}
           <span>
             <em className="sub">{PART[period]}</em>
             <span className="small">

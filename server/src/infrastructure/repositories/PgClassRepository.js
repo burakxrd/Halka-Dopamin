@@ -180,13 +180,17 @@ export const makeClassRepository = (pool) => ({
     return rowCount > 0;
   },
 
-  // Uyeyi cikarir (managers: yoneticiler de cikabilir). Kuran cikarilamaz. Cikan oldu mu?
+  // Uyeyi cikarir (managers: yoneticiler de cikabilir). Kuran cikarilamaz. Ayrilma ani kaydedilir. Cikan oldu mu?
   async removeMember(circleId, userId, { managers = false } = {}) {
     if (!okId(userId)) return false;
     const { rowCount } = await pool.query(
-      `delete from class_members m using circles c
-        where c.id = m.circle_id and m.circle_id = $1 and m.user_id = $2 and m.user_id is distinct from c.created_by
-          and (m.role = 'student' or $3)`,
+      `with gone as (
+        delete from class_members m using circles c
+         where c.id = m.circle_id and m.circle_id = $1 and m.user_id = $2 and m.user_id is distinct from c.created_by
+           and (m.role = 'student' or $3)
+        returning m.circle_id, m.user_id, m.joined_at)
+       insert into circle_departures (circle_id, user_id, joined_at) select circle_id, user_id, joined_at from gone
+       on conflict (circle_id, user_id) do update set joined_at = excluded.joined_at, left_at = excluded.left_at`,
       [circleId, userId, managers],
     );
     return rowCount > 0;

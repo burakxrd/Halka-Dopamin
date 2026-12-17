@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { progressApi } from '../../core/api.js';
+import { activityApi, progressApi } from '../../core/api.js';
 import { useModule } from '../../core/PrefsContext.jsx';
 import { useQuery } from '../../core/useQuery.js';
 import { Screen, Sheet, useToast } from '../../ui/components.jsx';
@@ -13,6 +13,7 @@ const PERIODS = [
   { id: 'month', label: 'Ay', noun: 'günün', title: 'BU AY' },
   { id: 'year', label: 'Yıl', noun: 'ayın', title: String(new Date().getFullYear()) },
 ];
+const EXPORT_TITLES = { week: 'Bu hafta', month: 'Bu ay', year: PERIODS[2].title };
 const DISMISSED = 'halka.insightDismissed';
 // "Gunu degerlendir"de o gun en son kaydedilen durum (gun bitince yazilir)
 const MOODS = {
@@ -303,7 +304,7 @@ function ExportSheet({ busy, onExport, onClose }) {
     <Sheet title="Excel'e aktar" onClose={onClose}>
       <div style={{ fontSize: 16, lineHeight: 1.45 }}>Haftalık, aylık ve yıllık istatistiklerin grafikli bir Excel dosyası olarak cihazına iner.</div>
       <div className="sub" style={{ fontSize: 15, lineHeight: 1.45 }}>
-        Dosyada her dönem için ayrı bir sayfa var: tamamlama oranların, alışkanlıkların, odak seansların, odak testi puanların ve sözlerin.
+        Dosyada her dönem için ayrı bir sayfa var: tamamlama oranların, alışkanlıkların, odak seansların, odak testi puanların ve sözlerin. Grup gelişimi sayfasında ortak projelerde kimin neye katkı sağladığı da yer alır.
       </div>
       <div className="small" style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
         <Sf name="square.and.arrow.up" size={15} stroke={2} style={{ flexShrink: 0, marginTop: 1 }} />
@@ -349,6 +350,24 @@ function ShareSheet({ data, period, onClose, onShared }) {
   );
 }
 
+// Excel'in "Grup gelisimi" sayfasi: en son acilan projelerin hafta, ay ve yil katkilari.
+// Proje basina 3 kucuk istek gider; sayi bu yuzden sinirli.
+const EXPORT_PROJECTS = 5;
+async function loadGroups() {
+  const { projects } = await activityApi.contributions('week');
+  const shown = projects.slice(0, EXPORT_PROJECTS);
+  return {
+    more: projects.length - shown.length,
+    projects: await Promise.all(
+      shown.map(async (x) => ({
+        title: x.title,
+        group: x.group,
+        periods: await Promise.all(PERIODS.map(async (q) => ({ title: EXPORT_TITLES[q.id], data: await activityApi.contributions(q.id, x.id) }))),
+      })),
+    ),
+  };
+}
+
 export default function ProgressPage() {
   const [period, setPeriod] = useState('week');
   const { data, error, reload } = useQuery(`progress:${period}`, () => progressApi.get(period));
@@ -368,17 +387,18 @@ export default function ProgressPage() {
   const exportExcel = async () => {
     setExporting(true);
     try {
-      const [{ buildProgressXlsx }, week, month, year] = await Promise.all([
+      const [{ buildProgressXlsx }, week, month, year, groups] = await Promise.all([
         import('./progressExcel.js'),
         progressApi.get('week'),
         progressApi.get('month'),
         progressApi.get('year'),
+        detailed ? loadGroups() : null, // ekranda grup gelisimi kapaliysa dosyada da yok
       ]);
       const bytes = buildProgressXlsx([
-        { name: 'Haftalık', title: 'Bu hafta', data: week },
-        { name: 'Aylık', title: 'Bu ay', data: month },
-        { name: 'Yıllık', title: PERIODS[2].title, data: year },
-      ]);
+        { name: 'Haftalık', title: EXPORT_TITLES.week, data: week },
+        { name: 'Aylık', title: EXPORT_TITLES.month, data: month },
+        { name: 'Yıllık', title: EXPORT_TITLES.year, data: year },
+      ], groups);
       const url = URL.createObjectURL(new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
       const a = Object.assign(document.createElement('a'), { href: url, download: 'halka-gelisim.xlsx' });
       a.click();

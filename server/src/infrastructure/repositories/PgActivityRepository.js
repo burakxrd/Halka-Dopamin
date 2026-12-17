@@ -118,19 +118,22 @@ export const makeActivityRepository = (pool) => ({
   // Grup gelisimi: uye ve baslik basina paylasim sayisi. total: butun zamanlar, count: from-to arasi,
   // done: bunlardan yapilacaklar listesinden bitirilen is ya da gorev teslimi olanlar.
   // days: kisinin o aralikta paylasim yaptigi gun sayisi (butun basliklar birlikte; kisinin her satirinda ayni).
+  // joinedAt, leftAt: gruptan ayrildiysa son uyeliginin basi ve sonu (kayit tutulmadan ayrildiysa null).
   // (activity_id, created_at) index'i ile tek projenin satirlari okunur; sayim SQL'de.
   async contributions(activityId, from, to) {
     const { rows } = await pool.query(
       `with rep as (select user_id, topic, day, from_todo, todo_id from circle_activity_reports where activity_id = $1),
             active as (select user_id, count(distinct day)::int as days from rep where day between $2::date and $3::date group by user_id)
-       select r.user_id, u.name, r.topic, coalesce(d.days, 0) as days, count(*)::int as total,
+       select r.user_id, u.name, r.topic, x.joined_at, x.left_at, coalesce(d.days, 0) as days, count(*)::int as total,
               count(*) filter (where r.day between $2::date and $3::date)::int as count,
               count(*) filter (where r.day between $2::date and $3::date and (r.from_todo or r.todo_id is not null))::int as done
          from rep r join users u on u.id = r.user_id left join active d on d.user_id = r.user_id
-        group by r.user_id, u.name, r.topic, d.days order by total desc limit 5000`,
+         join circle_activities a on a.id = $1
+         left join circle_departures x on x.circle_id = a.circle_id and x.user_id = r.user_id
+        group by r.user_id, u.name, r.topic, d.days, x.joined_at, x.left_at order by total desc limit 5000`,
       [activityId, from, to],
     );
-    return rows.map((r) => ({ userId: r.user_id, name: r.name, topic: r.topic, total: r.total, count: r.count, done: r.done, days: r.days }));
+    return rows.map((r) => ({ userId: r.user_id, name: r.name, topic: r.topic, total: r.total, count: r.count, done: r.done, days: r.days, joinedAt: r.joined_at, leftAt: r.left_at }));
   },
 
   async roles(activityId) {
