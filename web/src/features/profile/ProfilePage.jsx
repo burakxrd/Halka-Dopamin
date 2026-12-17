@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { profileApi } from '../../core/api.js';
 import { useAuth } from '../../core/AuthContext.jsx';
+import { pushPermission } from '../../core/push.js';
 import { usePrefs } from '../../core/PrefsContext.jsx';
 import { getThemePref, setThemePref } from '../../core/theme.js';
 import { Alert, Field, PasswordField, PasswordRule, Screen, Sheet, Switch, passwordReady, useToast } from '../../ui/components.jsx';
@@ -372,7 +373,7 @@ export default function ProfilePage() {
 
       <div className="section-label">UYGULAMA</div>
       <div className="list-card">
-        <Row icon="bell" label="Bildirimler" value={notifOn ? `${notifOn} açık` : 'Kapalı'} to="/bildirimler" />
+        <Row icon="bell" label="Bildirimler" value={!notifOn ? 'Kapalı' : pushPermission() === 'granted' ? `${notifOn} açık` : 'İzin verilmedi'} to="/bildirimler" />
         <Row icon="lightbulb" label="Uygulama tanıtımı" to="/rehber" />
         <Row icon="star" label="Paketler" to="/paketler" />
         <Row icon="sparkles" label="Gelecekte planlananlar" to="/planlananlar" />

@@ -31,6 +31,15 @@ export default function ProgramPage() {
         </h1>
       </div>
 
+      {p.paused && !p.finished && (
+        <div className="banner">
+          <span>Programa ara verdin. İlerlemen duruyor.</span>
+          <button className="nav-btn" style={{ fontSize: 'var(--fs-16)' }} onClick={() => update({ programPaused: false })}>
+            Devam Et
+          </button>
+        </div>
+      )}
+
       <div className="card" style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
         <span style={{ position: 'relative', width: 120, height: 120, flex: 'none' }}>
           <svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
@@ -149,9 +158,11 @@ export default function ProgramPage() {
         </div>
       )}
 
-      <button className="nav-btn" style={{ alignSelf: 'center', color: 'var(--red)' }} onClick={() => setConfirm(true)}>
-        Programa Ara Ver
-      </button>
+      {!p.paused && !p.finished && (
+        <button className="nav-btn" style={{ alignSelf: 'center', color: 'var(--red)' }} onClick={() => setConfirm(true)}>
+          Programa Ara Ver
+        </button>
+      )}
 
       {confirm && (
         <Sheet title="Programa ara ver?" action="Vazgeç" onClose={() => setConfirm(false)}>

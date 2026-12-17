@@ -462,7 +462,7 @@ export default function TodayPage() {
         <div className="habits-head">
           <h2>Alışkanlıklar</h2>
           <Link to="/aliskanliklar" className="habits-link">
-            Düzenle
+            Tümü
           </Link>
         </div>
 
@@ -635,7 +635,7 @@ export default function TodayPage() {
             />
           ) : (
             <button className="glass-pill today-edit" onClick={() => setEditing(true)}>
-              Düzenle
+              Ekranı Düzenle
             </button>
           )}
         </>

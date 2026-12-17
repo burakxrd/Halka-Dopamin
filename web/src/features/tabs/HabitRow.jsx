@@ -196,10 +196,13 @@ export function HabitRow({ h, menuOpen, onMenu, onTap, onLong, onSwiped, onFull,
                 Sıfırla
               </button>
             )}
+            <Link className="list-row" to={`/aliskanlik/${h.id}`} state={{ from: 'today' }}>
+              Takvim ve Seri
+            </Link>
             <Link className="list-row" to={`/aliskanlik/${h.id}/duzenle`}>
               Düzenle
             </Link>
-            <button className="list-row" style={{ color: 'var(--red)' }} onClick={onArchive}>
+            <button className="list-row" onClick={onArchive}>
               Arşivle
             </button>
             <button className="list-row" style={{ color: 'var(--red)' }} onClick={onDelete}>

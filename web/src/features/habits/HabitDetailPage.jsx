@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { habitApi } from '../../core/api.js';
 import { BackLink, Screen, Sheet, Skeleton, useToast } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
@@ -15,6 +15,7 @@ const monthTitle = (m) => new Date(m + '-15T12:00').toLocaleDateString('tr-TR', 
 export default function HabitDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const fromToday = useLocation().state?.from === 'today'; // Bugun'deki menuden gelindiyse oraya donulur
   const [month, setMonth] = useState(null);
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
@@ -36,7 +37,7 @@ export default function HabitDetailPage() {
   if (error) {
     return (
       <Screen>
-        <BackLink to="/aliskanliklar">Alışkanlıklar</BackLink>
+        <BackLink to={fromToday ? '/' : '/aliskanliklar'}>{fromToday ? 'Bugün' : 'Alışkanlıklar'}</BackLink>
         <div className="card empty sub">{error}</div>
       </Screen>
     );
@@ -44,7 +45,7 @@ export default function HabitDetailPage() {
   if (!data)
     return (
       <Screen>
-        <BackLink to="/aliskanliklar">Alışkanlıklar</BackLink>
+        <BackLink to={fromToday ? '/' : '/aliskanliklar'}>{fromToday ? 'Bugün' : 'Alışkanlıklar'}</BackLink>
         <Skeleton height={160} />
         <Skeleton height={88} count={2} />
       </Screen>
@@ -80,7 +81,7 @@ export default function HabitDetailPage() {
   return (
     <Screen>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <BackLink to="/aliskanliklar">Alışkanlıklar</BackLink>
+        <BackLink to={fromToday ? '/' : '/aliskanliklar'}>{fromToday ? 'Bugün' : 'Alışkanlıklar'}</BackLink>
         <Link to={`/aliskanlik/${h.id}/duzenle`} className="nav-btn" style={{ display: 'flex', alignItems: 'center' }}>
           Düzenle
         </Link>
@@ -139,7 +140,7 @@ export default function HabitDetailPage() {
             <span key={'b' + i} />
           ))}
           {data.days.map((d) => (
-            <span key={d.day} className={`cal-day ${d.status}`} title={{ done: 'Yapıldı', mini: 'Kolay hali', none: 'Yapılmadı', future: '' }[d.status]}>
+            <span key={d.day} className={`cal-day ${d.status}`} title={{ done: 'Yapıldı', mini: 'Kolay hali', none: 'Yapılmadı', off: '', future: '' }[d.status]}>
               {Number(d.day.slice(8))}
             </span>
           ))}
