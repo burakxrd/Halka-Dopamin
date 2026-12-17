@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { habitApi } from '../../core/api.js';
-import { Alert, BackLink, Screen, Sheet, useToast } from '../../ui/components.jsx';
+import { Alert, BackLink, Screen, Sheet, Skeleton, useToast } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
 import { BulkDeleteSheet, SelectAllRow, SelectBar, SelectDot, useSelection } from './BulkSelect.jsx';
 
@@ -143,6 +143,7 @@ export default function ArchivePage() {
         </>
       )}
 
+      {!list && !error && <Skeleton height={68} count={4} />}
       {list && !list.length && (
         <div className="card empty">
           <Sf name="archivebox" size={28} stroke={2} style={{ alignSelf: 'center', color: 'var(--sub2)' }} />

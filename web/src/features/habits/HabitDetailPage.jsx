@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { habitApi } from '../../core/api.js';
-import { BackLink, Screen, Sheet, useToast } from '../../ui/components.jsx';
+import { BackLink, Screen, Sheet, Skeleton, useToast } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
 import { ICONS, WEEKDAYS_LONG, listSubtitle } from './habitMeta.js';
 
@@ -41,7 +41,14 @@ export default function HabitDetailPage() {
       </Screen>
     );
   }
-  if (!data) return <Screen />;
+  if (!data)
+    return (
+      <Screen>
+        <BackLink to="/aliskanliklar">Alışkanlıklar</BackLink>
+        <Skeleton height={160} />
+        <Skeleton height={88} count={2} />
+      </Screen>
+    );
 
   const { habit: h } = data;
   const lead = (new Date(data.month + '-01T12:00').getDay() + 6) % 7; // ayin ilk gunu hangi haftaici

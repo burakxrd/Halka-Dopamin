@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { activityApi, progressApi } from '../../core/api.js';
 import { useModule } from '../../core/PrefsContext.jsx';
 import { useQuery } from '../../core/useQuery.js';
-import { Screen, Sheet, useToast } from '../../ui/components.jsx';
+import { Screen, Sheet, Skeleton, useToast } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
 import GroupProgress from '../progress/GroupProgress.jsx';
 import PageHeader from './PageHeader.jsx';
@@ -445,14 +445,17 @@ export default function ProgressPage() {
       </div>
 
       {/* Veri yokken sayi yerine durum yazilir: bos kart "kayitlarim silindi" sandirmasin */}
-      {!data ? (
-        <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 8 }} role={error ? 'alert' : 'status'}>
-          <span className="sub">{error ? `Gelişimin yüklenemedi. ${error}` : 'Yükleniyor…'}</span>
-          {error && (
-            <button className="nav-btn" style={{ alignSelf: 'flex-start', fontSize: 'var(--fs-16)' }} onClick={reload}>
-              Tekrar dene
-            </button>
-          )}
+      {!data && !error ? (
+        <div role="status" aria-label="Gelişim yükleniyor" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <Skeleton height={180} />
+          <Skeleton height={96} count={2} />
+        </div>
+      ) : !data ? (
+        <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 8 }} role="alert">
+          <span className="sub">Gelişimin yüklenemedi. {error}</span>
+          <button className="nav-btn" style={{ alignSelf: 'flex-start', fontSize: 'var(--fs-16)' }} onClick={reload}>
+            Tekrar dene
+          </button>
         </div>
       ) : (
         <div className="card" style={{ padding: '16px 16px 16px', display: 'flex', flexDirection: 'column', gap: 12 }}>
