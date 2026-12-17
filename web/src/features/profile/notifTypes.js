@@ -19,7 +19,10 @@ export const NOTIF_GROUPS = [
   },
   {
     title: 'KENDİ HATIRLATICILARIN',
-    items: [['notifReminder', 'Hatırlatıcılar', 'Kurduğun hatırlatıcının zamanı yaklaştığında ve geldiğinde']],
+    items: [
+      ['notifReminder', 'Hatırlatıcılar', 'Kurduğun hatırlatıcının zamanı yaklaştığında ve geldiğinde'],
+      ['notifPayment', 'Düzenli ödemeler', 'Kira, fatura, abonelik gibi ödemelerin günü yaklaştığında'],
+    ],
   },
 ];
 

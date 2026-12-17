@@ -25,6 +25,12 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-17 Perşembe
 
+**Yiğit — Düzenli ödemeler**
+- Kira, fatura, taksit, aidat ve abonelikleri (Spotify, Netflix, YouTube Premium, Disney+, Amazon Prime, Apple, iCloud, Google One, ChatGPT veya özel ad) takip eden yeni bir sayfa eklendi.
+- Her ödeme için ad, tutar, ayın günü ve istenirse hangi günler önce bildirim geleceği seçilir; aylık ve yıllık toplam, yaklaşan ödemeler görünür.
+- Bugün ekranına "Düzenli ödemeler" kutusu eklenebilir: sıradaki ödeme ve bu ayın toplamı; dokununca sayfa açılır.
+- Veriler hesapta tutulur; ödeme günü yaklaşınca telefona bildirim gelir (Profil > Bildirimler'den kapatılabilir).
+
 **Yiğit — Sigarasız sayaç**
 - Bugün ekranına eklenebilen yeni bir kutu geldi: sigarayı bıraktığın andan beri süre, pembe dolan akciğer çubuğu ve cebinde kalan para.
 - Kutuya dokununca vücutta zamanla neler değiştiği, içilmeyen sigara sayısı ve ayarlar açılıyor.

@@ -64,6 +64,7 @@ const GamePage = lazyPage(() => import('./features/games/GamePage.jsx'));
 const ActivityPage = lazyPage(() => import('./features/workspace/ActivityPage.jsx'));
 const ClassPage = lazyPage(() => import('./features/classes/ClassPage.jsx'));
 const PackagesPage = lazyPage(() => import('./features/packages/PackagesPage.jsx'));
+const PaymentsPage = lazyPage(() => import('./features/payments/PaymentsPage.jsx'));
 const PlannedPage = lazyPage(() => import('./features/profile/PlannedPage.jsx'));
 const GuidePage = lazyPage(() => import('./features/onboarding/GuidePage.jsx'));
 const OnboardingPage = lazyPage(() => import('./features/onboarding/OnboardingPage.jsx'));
@@ -193,6 +194,7 @@ function AppContent({ ready, covered, skipQuote }) {
           <Route path="/siniflar/:id" element={<ClassPage />} />
           <Route path="/paketler" element={<PackagesPage />} />
           <Route path="/rehber" element={<GuidePage />} />
+          <Route path="/odemeler" element={<PaymentsPage />} />
           <Route path="/planlananlar" element={<PlannedPage />} />
           <Route path="/bahce" element={<ChainPage />} />
           <Route path="/odak-testi" element={<FocusTestPage />} />

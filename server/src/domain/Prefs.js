@@ -35,6 +35,7 @@ export const PREF_DEFAULTS = {
   notifSubmission: true, // yonettigin grupta teslim yapildi
   notifHomework: true, // teslim etmedigin odev icin hatirlatma
   notifReminder: true, // kendi kurdugun hatirlaticilar
+  notifPayment: true, // duzenli odemenin gunu yaklasti
   notifCircle: true, // eski ortak ayar: yalnizca asagidaki CIRCLE_NOTIFS icin okunur
   // Moduller. Acip kapatan ekran kaldirildi: modGames disindakiler hep acik (bkz. withDefaults).
   // Anahtarlar durur, yoksa eski surumu acik kalan uygulamanin kaydi hata verir.
@@ -82,7 +83,7 @@ export const TIP_IDS = Object.freeze([
 // Kimlikler web/src/features/tabs/todayLayout.jsx'teki WIDGETS ile ayni olmali (kaldirilanlar haric)
 export const TODAY_WIDGETS = [
   'ring', 'habits', 'craving', 'evening', 'focus', 'program', 'reminder',
-  'streak', 'next', 'heatmap', 'quit',
+  'streak', 'next', 'heatmap', 'quit', 'payments',
   'todos', // projelerde bana verilen isler
   'friends', // kutu degil: arkadas gruplarinin duzendeki yeri, ekranda her grubun kendi kutusu olur
   'breath', 'quote', 'projects', // kaldirildi; kayitli duzenlerde ve eski surumlerde durdugu icin kabul edilir

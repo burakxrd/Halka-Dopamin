@@ -436,6 +436,25 @@ alter table public.reminders enable row level security;
 alter table public.reminders add column if not exists daily boolean not null default false;
 alter table public.reminders add column if not exists seen_at timestamptz;
 
+-- Duzenli odemeler: her ay ayni gun odenen kalemler. next_notify_at: telefona gidecek siradaki bildirim (bos: hatirlatma kapali).
+-- Sabitler domain/Payment.js ile ayni; kullanici basina en fazla PAYMENT_LIMIT kalem (kilit altinda sayilir).
+create table if not exists public.payments (
+  id             uuid primary key default gen_random_uuid(),
+  user_id        uuid not null references public.users(id) on delete cascade,
+  name           text not null check (char_length(name) between 1 and 40),
+  amount         numeric(12,2) not null check (amount >= 0 and amount <= 10000000),
+  day            smallint not null check (day between 1 and 31),
+  kind           text not null check (kind in ('rent','bill','installment','dues','subscription','other')),
+  service        text check (service in ('spotify','netflix','youtube','disney','prime','apple','icloud','google','chatgpt')),
+  category       text check (category in ('entertainment','music','storage','ai','other')),
+  leads          smallint[] not null default '{3,1,0}' check (leads <@ array[0,1,2,3,7]::smallint[]),
+  next_notify_at timestamptz,
+  created_at     timestamptz not null default now()
+);
+create unique index if not exists payments_user_name_idx on public.payments(user_id, lower(name)); -- ayni ad iki kez eklenmesin
+create index if not exists payments_notify_idx on public.payments(next_notify_at) where next_notify_at is not null;
+alter table public.payments enable row level security;
+
 -- Ortak projede uyelerin rolu. Eski circle_activity_tasks (kisisel gorevler) artik okunmaz, yeni kayit yazilmaz.
 create table if not exists public.circle_activity_roles (
   activity_id uuid not null references public.circle_activities(id) on delete cascade,

@@ -44,6 +44,9 @@ import { makePushSender } from './infrastructure/push/webPushSender.js';
 import { makeReminderRepository } from './infrastructure/repositories/PgReminderRepository.js';
 import { makeReminderUseCases } from './application/reminders/reminderUseCases.js';
 import { makeReminderNotifier } from './application/reminders/reminderNotifier.js';
+import { makePaymentRepository } from './infrastructure/repositories/PgPaymentRepository.js';
+import { makePaymentUseCases } from './application/payments/paymentUseCases.js';
+import { makePaymentNotifier } from './application/payments/paymentNotifier.js';
 import { makeReportFileRepository } from './infrastructure/repositories/PgReportFileRepository.js';
 import { makeSupabaseStorage } from './infrastructure/storage/supabaseStorage.js';
 import { makeDeadlineNotifier } from './application/circle/deadlineNotifier.js';
@@ -70,6 +73,7 @@ const deps = {
   packages: makePackageRepository(pool),
   games: makeGameRepository(pool),
   reminders: makeReminderRepository(pool),
+  payments: makePaymentRepository(pool),
   push: makePushSender({ vapid: config.vapid, subscriptions: pushSubscriptions }),
   timezone: config.timezone,
   codeSecret: config.codeSecret,
@@ -110,6 +114,7 @@ const useCases = {
   packages: packageUseCases,
   games: makeGameUseCases(deps),
   reminders: makeReminderUseCases(deps),
+  payments: makePaymentUseCases(deps),
 };
 
 const app = createApp({
@@ -153,6 +158,22 @@ if (process.env.NODE_ENV === 'production' && deps.push.publicKey) {
     }
     running = false;
   }, 30_000).unref();
+}
+
+// Duzenli odeme bildirimleri: 5 dakikada bir bakilir (kismi index, tek kisa sorgu). Yalnizca canlida, ayni nedenle.
+if (process.env.NODE_ENV === 'production' && deps.push.publicKey) {
+  const notify = makePaymentNotifier(deps);
+  let running = false;
+  setInterval(async () => {
+    if (running) return;
+    running = true;
+    try {
+      await notify();
+    } catch (err) {
+      console.error('Odeme taramasi:', err.message); // sonraki turda yeniden denenir
+    }
+    running = false;
+  }, 5 * 60_000).unref();
 }
 
 // Proje son gunu bildirimleri: 5 dakikada bir bakilir (kismi index, tek kisa sorgu). Yalnizca canlida, ayni nedenle.
