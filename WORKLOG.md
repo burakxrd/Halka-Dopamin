@@ -25,6 +25,13 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-17 Perşembe
 
+**Yiğit — Uygulama daha hızlı açılıyor**
+- Açılış animasyonu oynarken tercihler ve Bugün listesi önceden isteniyor; animasyon bitince ekran beklemeden dolu geliyor.
+- Uygulama dosyaları tarayıcıda bir yıl saklanıyor; tekrar açılışta yeniden inmiyor. Türkçe harfli yazı tipi de baştan iniyor.
+- İlk indirilen paket küçüldü: giriş ekranları ve seyrek açılan sayfalar gerektiğinde iniyor.
+- Bugün ekranının sunucu cevabı bir veritabanı turu daha az bekliyor; aynı anda giden çift bildirim isteği teke indi.
+- Sunucu, tabloda bekleyen bir e-posta kodu yüzünden açılamaz hale gelmiyor. Programın 12. günü artık kaldırılan düğmeyi anmıyor.
+
 **Yiğit — Alışkanlık eklemek kolaylaştı**
 - Yeni alışkanlık ekranı artık sade: önce ad, sonra "Hazır alışkanlıklardan seç", altında plan. İsim yazınca ikon ve renk kendiliğinden seçiliyor.
 - İkon, kategori, tür, ölçüm ve hatırlatma "Ölçüm, ikon, hatırlatma ve daha fazlası" altında kapalı duruyor; gerekirse açılıyor.
