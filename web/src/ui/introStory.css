@@ -1,0 +1,30 @@
+/* ---- Oturumsuz acilis (IntroStory.jsx). Duragan hal: kucuk logo ve altinda isim; hareket oraya gelir ---- */
+html.intro .story-screen { visibility: visible; }
+.story-screen { position: fixed; inset: 0 0 auto; height: 100vh; height: 100lvh; z-index: 1000; overflow: hidden; background: var(--intro-bg); color: var(--text); }
+.story-mark { mix-blend-mode: var(--intro-blend, normal); position: absolute; left: 50%; top: 50%; width: 146px; height: 146px; margin: -73px; display: grid; place-items: center; transform: translateY(-46px) scale(0.68); }
+.story-mark svg { width: 125px; height: 146px; overflow: visible; }
+.story-words { position: absolute; left: 24px; right: 24px; top: calc(50% + 18px); text-align: center; }
+.story-name { font-size: var(--fs-36); line-height: 1.2; }
+.story-slogan { margin-top: 8px; text-wrap: balance; font-size: var(--fs-14); color: var(--sub); }
+.story-screen[data-phase="leave"] { opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* halkalarin birlesmesi 1540'ta biter (theme.css) */
+  .story-mark { animation: story-settle 0.6s var(--ease) 1.75s both; }
+  .story-name { animation: story-word 0.5s var(--ease) 1.95s both; }
+  .story-slogan { animation: story-word 0.5s var(--ease) 2.2s both; }
+  .story-words { transition: opacity 0.2s; }
+  .story-screen:not([data-phase="play"]) .story-words { opacity: 0; }
+  /* Ust halkanin boslugu ekranin ortasina gelir ve icinden gecilir: buyuyen yalnizca bosluktur, geriye zemin kalir */
+  .story-screen:not([data-phase="play"]) .story-mark { animation: story-zoom 0.95s both; }
+}
+@keyframes story-settle { from { transform: none; } }
+@keyframes story-word { from { opacity: 0; transform: translateY(14px); filter: blur(6px); } }
+/* Bosluk logonun merkezinin (37px, 37px) sol ustunde: olcek buyurken ortada kalsin diye ayni oranda geri kaydirilir */
+@keyframes story-zoom {
+  0% { transform: translateY(-46px) scale(0.68); animation-timing-function: ease-in-out; }
+  25% { transform: translate(6px, 6px) scale(1.05); animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.7); }
+  55% { transform: translate(130px, 130px) scale(3.5); animation-timing-function: cubic-bezier(0.5, 0.25, 0.8, 0.6); }
+  78% { transform: translate(666px, 666px) scale(18); animation-timing-function: cubic-bezier(0.5, 0.25, 0.8, 0.6); }
+  100% { transform: translate(5920px, 5920px) scale(160); }
+}

@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { authApi } from '../../core/api.js';
-import { useAction } from '../../core/useAction.js';
-import { Alert, BackLink, Field, Screen } from '../../ui/components.jsx';
+import { BackLink, Field, Reveal, Screen } from '../../ui/components.jsx';
 import { EnvelopeIcon } from '../../ui/icons.jsx';
+import SubmitButton from './SubmitButton.jsx';
+import { emailProblem } from './emailProblem.js';
+import { useSubmit } from './useSubmit.js';
 
 const RESEND_SECONDS = 45;
 
@@ -13,12 +15,18 @@ export default function ForgotPasswordPage() {
   const [sentTo, setSentTo] = useState(''); // baglantinin gercekten gittigi adres
   const [left, setLeft] = useState(0);
 
-  const { run, busy, error } = useAction(async () => {
-    await authApi.forgotPassword({ email });
-    setSentTo(email);
-    setSent(true);
-    setLeft(RESEND_SECONDS);
-  });
+  const [problem, setProblem] = useState('');
+  const { run, state, error } = useSubmit(
+    async () => {
+      await authApi.forgotPassword({ email });
+      return email;
+    },
+    (to) => {
+      setSentTo(to);
+      setSent(true);
+      setLeft(RESEND_SECONDS);
+    },
+  );
 
   useEffect(() => {
     if (left <= 0) return;
@@ -36,17 +44,35 @@ export default function ForgotPasswordPage() {
 
       <form
         style={{ display: 'flex', flexDirection: 'column', gap: 16 }}
+        noValidate
         onSubmit={(e) => {
           e.preventDefault();
-          if (left === 0) run();
+          const input = e.currentTarget.elements.email;
+          const text = emailProblem(input);
+          setProblem(text);
+          if (text) input.focus();
+          else if (left === 0) run();
         }}
       >
-        <Field label="E-posta" type="email" autoComplete="email" placeholder="ornek@eposta.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
-        <Alert>{error}</Alert>
+        <Field
+          label="E-posta"
+          name="email"
+          type="email"
+          autoComplete="email"
+          placeholder="ornek@eposta.com"
+          value={email}
+          onChange={(e) => {
+            setEmail(e.target.value);
+            setProblem('');
+          }}
+          error={problem}
+          required
+        />
+        <Reveal gap={16}>{error}</Reveal>
         {!sent && (
-          <button className="btn btn-primary" style={{ marginTop: 8 }} disabled={busy}>
-            {busy ? 'Gönderiliyor…' : 'Bağlantı Gönder'}
-          </button>
+          <SubmitButton state={state} busyLabel="Gönderiliyor…">
+            Bağlantı Gönder
+          </SubmitButton>
         )}
       </form>
 
@@ -63,7 +89,7 @@ export default function ForgotPasswordPage() {
               </div>
             </div>
           </div>
-          <button className="btn btn-plain" disabled={left > 0 || busy} onClick={() => run()}>
+          <button className="btn btn-plain" disabled={left > 0 || state !== 'idle'} onClick={() => run()}>
             {left > 0 ? `Tekrar Gönder · ${left} sn` : 'Tekrar Gönder'}
           </button>
           <Link to="/giris" className="link" style={{ alignSelf: 'center', fontSize: 'var(--fs-16)', minHeight: 44, display: 'flex', alignItems: 'center' }}>

@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { authApi } from '../../core/api.js';
-import { useAction } from '../../core/useAction.js';
-import { Alert, BackLink, PasswordField, PasswordRule, Screen, passwordReady } from '../../ui/components.jsx';
+import { Alert, BackLink, PasswordField, PasswordRule, Reveal, Screen, passwordReady } from '../../ui/components.jsx';
 import { CheckIcon } from '../../ui/icons.jsx';
+import SubmitButton from './SubmitButton.jsx';
+import { useSubmit } from './useSubmit.js';
 
 // E-postadaki baglanti buraya gelir: /sifre-yenile?token=...
 export default function ResetPasswordPage() {
@@ -12,10 +13,10 @@ export default function ResetPasswordPage() {
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [done, setDone] = useState(false);
-  const { run, busy, error } = useAction(async () => {
-    await authApi.resetPassword({ token, password });
-    setDone(true);
-  });
+  const { run, state, error } = useSubmit(
+    () => authApi.resetPassword({ token, password }),
+    () => setDone(true),
+  );
 
   return (
     <Screen>
@@ -38,10 +39,10 @@ export default function ResetPasswordPage() {
           <PasswordField label="Yeni şifre" autoComplete="new-password" placeholder="En az 8 karakter" value={password} onChange={(e) => setPassword(e.target.value)} required />
           <PasswordField label="Yeni şifre (tekrar)" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} required />
           <PasswordRule password={password} confirm={confirm} />
-          <Alert>{error}</Alert>
-          <button className="btn btn-primary" style={{ marginTop: 8 }} disabled={!passwordReady(password, confirm) || busy}>
-            {busy ? 'Kaydediliyor…' : 'Şifreyi Güncelle'}
-          </button>
+          <Reveal gap={16}>{error}</Reveal>
+          <SubmitButton state={state} busyLabel="Kaydediliyor…" disabled={!passwordReady(password, confirm)}>
+            Şifreyi Güncelle
+          </SubmitButton>
         </form>
       )}
 

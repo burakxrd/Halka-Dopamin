@@ -5,6 +5,10 @@
 /* Onest (SIL Open Font License 1.1), uygulamaya gomulu; degisken agirlik 400-800 */
 @font-face { font-family: 'Onest'; font-style: normal; font-weight: 400 800; font-display: swap; src: url(/fonts/onest-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 @font-face { font-family: 'Onest'; font-style: normal; font-weight: 400 800; font-display: swap; src: url(/fonts/onest-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+/* Playfair Display kalin italik (SIL Open Font License 1.1): yalnizca giris akisinin basliklari (.display) */
+@font-face { font-family: 'Playfair Display'; font-style: italic; font-weight: 700; font-display: swap; src: url(/fonts/playfair-italic-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Playfair Display'; font-style: italic; font-weight: 700; font-display: swap; src: url(/fonts/playfair-italic-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+.display { font-family: 'Playfair Display', Georgia, serif; font-style: italic; font-weight: 700; letter-spacing: -0.2px; }
 
 :root {
   /* Yazi olcegi: yeni kod yalnizca bunlari kullanir */
@@ -27,6 +31,7 @@
 }
 
 :root {
+  --stage-blue: #4294ff; /* giris ekranlarinin ana dugmesi ve vurgusu */
   --bg: #eef3f8;
   --card: #ffffff;
   --text: #15131f;
@@ -184,6 +189,14 @@ a:active, button:active:not(:disabled) { transform: scale(0.96); opacity: 0.85; 
 .icon-btn { width: 40px; height: 40px; margin-right: -8px; border: 0; background: transparent; color: var(--sub); display: flex; align-items: center; justify-content: center; }
 .rule { display: flex; align-items: center; gap: 8px; font-size: var(--fs-14); color: var(--sub); margin-top: -4px; transition: color 0.2s; }
 .rule.ok { color: var(--green); }
+.input { transition: border-color 0.25s, background-color 0.25s, color 0.25s, box-shadow 0.25s; }
+/* odak halkasi yazi alaninda degil, yuvarlak kutunun cevresinde durur */
+.input:has(input:focus) { border-color: var(--acc); box-shadow: 0 0 0 3px color-mix(in srgb, var(--acc) 25%, transparent); }
+.input input:focus-visible { outline: none; }
+.input.bad, .input.bad:has(input:focus) { border-color: var(--red-text); background: color-mix(in srgb, var(--red) 8%, transparent); color: var(--red-text); }
+.reveal { display: grid; grid-template-rows: 0fr; margin-top: calc(var(--gap) * -1); opacity: 0; visibility: hidden; font-size: var(--fs-14); color: var(--red-text); line-height: 1.4; transition: grid-template-rows 0.35s var(--ease), margin-top 0.35s var(--ease), opacity 0.25s, visibility 0.35s; }
+.reveal.open { grid-template-rows: 1fr; margin-top: 0; opacity: 1; visibility: visible; }
+.reveal > div { min-height: 0; overflow: hidden; }
 .alert { font-size: var(--fs-16); color: var(--red-text); line-height: 1.4; animation: tin 0.3s ease both; }
 
 /* ---- Butonlar ---- */
@@ -586,13 +599,13 @@ html.intro body { visibility: hidden; } /* altta yuklenen ekran kenardan gorunme
 html.intro .intro-screen { visibility: visible; }
 .intro-screen { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--intro-bg); }
 .intro-screen { bottom: auto; height: 100vh; height: 100lvh; } /* adres cubugu oynasa da orta yeri degismez */
-.intro-screen .glow-bg { background: none; }
+:is(.intro-screen, .story-screen) .glow-bg { background: none; }
 /* Isiklar burada blur yerine ayni gorunen renk gecisi: blur her karede yeniden hesaplanip animasyonu takiltmasin */
-.intro-screen .glow-bg i { filter: none; transform: scale(1.6); background: radial-gradient(closest-side, var(--c), color-mix(in srgb, var(--c) 90%, transparent) 25%, color-mix(in srgb, var(--c) 72%, transparent) 42%, color-mix(in srgb, var(--c) 46%, transparent) 56%, color-mix(in srgb, var(--c) 22%, transparent) 70%, color-mix(in srgb, var(--c) 7%, transparent) 84%, transparent); }
-.intro-screen .g1 { --c: var(--glow-1); }
-.intro-screen .g2 { --c: var(--glow-2); }
-.intro-screen .g3 { --c: var(--glow-3); }
-.intro-screen .g4 { --c: var(--glow-4); }
+:is(.intro-screen, .story-screen) .glow-bg i { filter: none; transform: scale(1.6); background: radial-gradient(closest-side, var(--c), color-mix(in srgb, var(--c) 90%, transparent) 25%, color-mix(in srgb, var(--c) 72%, transparent) 42%, color-mix(in srgb, var(--c) 46%, transparent) 56%, color-mix(in srgb, var(--c) 22%, transparent) 70%, color-mix(in srgb, var(--c) 7%, transparent) 84%, transparent); }
+:is(.intro-screen, .story-screen) .g1 { --c: var(--glow-1); }
+:is(.intro-screen, .story-screen) .g2 { --c: var(--glow-2); }
+:is(.intro-screen, .story-screen) .g3 { --c: var(--glow-3); }
+:is(.intro-screen, .story-screen) .g4 { --c: var(--glow-4); }
 .intro-screen svg { height: 146px; width: auto; overflow: visible; mix-blend-mode: var(--intro-blend, normal); }
 .intro-ink-1 { stop-color: var(--intro-ink-1); }
 .intro-ink-2 { stop-color: var(--intro-ink-2); }
