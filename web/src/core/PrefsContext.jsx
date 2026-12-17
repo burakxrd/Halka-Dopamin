@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { prefsApi } from './api.js';
 import { useAuth } from './AuthContext.jsx';
+import { takePrefetch } from './useQuery.js';
 import { setSoundEnabled } from './sound.js';
 import { applyGlow } from './glow.js';
 import { applyGlass } from './theme.js';
@@ -14,7 +15,8 @@ export function PrefsProvider({ children }) {
 
   useEffect(() => {
     if (!user) return setPrefs(null);
-    prefsApi.get().then(setPrefs).catch(() => setPrefs({}));
+    // Acilista erkenden baslatilan istek varsa o kullanilir (main.jsx)
+    (takePrefetch('prefs', prefsApi.get) ?? prefsApi.get)().then(setPrefs).catch(() => setPrefs({}));
   }, [user]);
   useEffect(() => setSoundEnabled(prefs?.sounds !== false), [prefs]);
   // Arka plan paleti: hesaptaki secim gelince (ve her degisince) uygulanir, cihaza da yazilir
