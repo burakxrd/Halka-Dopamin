@@ -59,10 +59,11 @@ export const makeHabitUseCases = ({ habits, prefs, timezone, notifyDone = null }
   // Seri hesaplari icin basari gecmisi. Once kisa pencere okunur; bir seri pencerenin basina
   // dayaniyorsa (genel seri 'starts' gunlerinden ya da aliskanlik serisi) uzun pencere okunur.
   // counted: genel seri icin sayilan gunler (basarili kaydi olan ya da kurtarilan gunler)
-  const successHistory = async (userId, t, list, starts) => {
+  // list bir dizi ya da onun sozu olabilir: gecmis istekleri listeyi beklemeden yola cikar
+  const successHistory = async (userId, t, pendingList, starts) => {
     for (const back of [SHORT_DAYS, HISTORY_DAYS]) {
       const from = addDays(t, -back);
-      const [logs, notes] = await Promise.all([habits.successLogs(userId, from, t), habits.dayNotes(userId, from, t)]);
+      const [logs, notes, list] = await Promise.all([habits.successLogs(userId, from, t), habits.dayNotes(userId, from, t), pendingList]);
       const success = successByHabit(logs);
       const counted = new Set(logs.map((l) => l.day));
       for (const n of notes) if (n.repaired) counted.add(n.day);
@@ -127,16 +128,17 @@ export const makeHabitUseCases = ({ habits, prefs, timezone, notifyDone = null }
       const d = day || t;
       assertEditableDay(d, t);
       const prev = addDays(d, -1);
-      const [cats, list, dayLogs, p, notes] = await Promise.all([
+      const pendingList = habits.list(userId);
+      const [cats, list, dayLogs, p, notes, { success, counted }] = await Promise.all([
         categories(userId),
-        habits.list(userId),
+        pendingList,
         habits.logs(userId, d, d),
         prefs.get(userId),
         habits.dayNotes(userId, prev, d),
+        successHistory(userId, t, pendingList, [t]),
       ]);
       const note = notes.find((n) => n.day === d);
       const promise = notes.find((n) => n.day === prev && n.intention);
-      const { success, counted } = await successHistory(userId, t, list, [t]);
       const logOf = new Map(dayLogs.map((l) => [l.habitId, l]));
 
       const items = list

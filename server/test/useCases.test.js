@@ -289,3 +289,26 @@ test('aliskanlik sirasi: ekrandakiler tasinir, digerleri yerinde kalir; yeni ekl
   assert.equal(await names(), 'ABCDE');
   for (const bad of [undefined, [], ['x'], [a, a], 'abc']) await assert.rejects(uc.reorder(user, { ids: bad }), (e) => e.code === 'VALIDATION');
 });
+
+// Bugun: seri gecmisi aliskanlik listesini beklemeden istenir (tek tur veritabani beklemesi)
+test('bugun: basari gecmisi aliskanlik listesiyle ayni anda istenir', async () => {
+  const { habits, uc, user } = habitSetup();
+  const list = habits.list;
+  let release;
+  const gate = new Promise((r) => (release = r));
+  habits.list = async (...a) => {
+    await gate;
+    return list.apply(habits, a);
+  };
+  let historyAsked = false;
+  const successLogs = habits.successLogs;
+  habits.successLogs = (...a) => {
+    historyAsked = true;
+    return successLogs.apply(habits, a);
+  };
+  const pending = uc.today(user);
+  await new Promise((r) => setImmediate(r));
+  assert.equal(historyAsked, true);
+  release();
+  assert.equal((await pending).habits.length, 0);
+});
