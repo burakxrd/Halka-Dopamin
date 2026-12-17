@@ -69,28 +69,18 @@ const Badge = ({ color, children }) => (
   </span>
 );
 
+// Yeni hesap tanitimi kisa ve degere odakli: ne ise yarar, nasil isler, zorlaninca ne olur.
+// Ozellik ayrintilari Profil > Uygulama tanitimi (Rehber) sayfasinda.
 const intro = (name) => [
-  { title: `Hoş geldin, ${name}!`, text: 'Halka, iyi alışkanlıklar kazanmana ve telefonda daha az vakit geçirmene yardım eder. Uygulamayı kısaca tanıyalım.', art: <LogoMark size={130} /> },
-  { title: 'Alışkanlıklarını işaretle', text: 'Alışkanlıkların Bugün ekranında listelenir. Yaptıkça işaretlersin ve günlük halkan dolar.', art: <TryRow /> },
+  { title: `Hoş geldin, ${name}!`, text: 'Halka, küçük alışkanlıklarla telefonda daha az, hayatta daha çok vakit geçirmene yardım eder.', art: <LogoMark size={130} /> },
+  { title: 'Her gün küçük bir adım', text: 'Yaptığın alışkanlığı işaretle, günlük halkan dolsun. Aksatmadıkça serin uzar.', art: <TryRow /> },
   {
-    title: 'Zorlandığında yardım al',
-    text: 'Canın telefona bakmak, atıştırmak ya da sigara içmek istediğinde “Canım Çekiyor” düğmesine dokun. 90 saniyelik nefes egzersizi sana yardım eder.',
+    title: 'Zorlandığında yanındayız',
+    text: 'Canın telefona ya da kötü bir alışkanlığa gittiğinde “Canım Çekiyor” düğmesi 90 saniyelik nefes egzersiziyle seni sakinleştirir.',
     art: (
       <Badge color="#ff375f">
         <Sf name="water.waves" size={44} />
       </Badge>
-    ),
-  },
-  {
-    title: 'Arkadaşlarını davet et',
-    text: 'Gruplar ekranında birbirinizin yaptıklarını görebilir, birbirinizi dürtebilir ve satranç gibi oyunlar oynayabilirsiniz.',
-    art: (
-      <div style={{ display: 'flex', gap: 14 }}>
-        <Badge color="#20b8a0">
-          <Sf name="hand.point" size={44} />
-        </Badge>
-        <Badge color="#5e5ce6">{'♞︎'}</Badge>
-      </div>
     ),
   },
 ];

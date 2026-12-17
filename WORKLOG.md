@@ -23,6 +23,12 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ---
 
+## 2026-12-17 Perşembe
+
+**Yiğit — Uygulama tanıtımı yenilendi**
+- Yeni hesap açanlar artık 3 kısa tanıtım ekranı görüyor: Halka ne işe yarar, her gün küçük adım, zorlandığında yardım.
+- Profil'deki "Uygulama tanıtımı" artık açılır kapanır bir özellik rehberi. Her bölümün ne işe yaradığı yazıyor ve "Git" ile o ekrana gidiliyor.
+
 ## 2026-12-16 Çarşamba
 
 **Yiğit — Mor-pembe geçişlerin kaldırılması**
