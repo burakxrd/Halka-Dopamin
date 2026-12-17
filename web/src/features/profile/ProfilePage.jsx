@@ -15,14 +15,6 @@ import { NOTIF_KEYS } from './notifTypes.js';
 import TwoFactorSheet from './TwoFactorSheet.jsx';
 import EmailSheet from './EmailSheet.jsx';
 
-// Henuz yapilmayan, planlanan ozellikler (Profil > Gelecekte planlananlar)
-const PLANNED = [
-  { icon: 'water.waves', title: 'Canım Çekiyor widget’ı', text: 'Telefonun ana ekranından tek dokunuşla nefes egzersizi.' },
-  { icon: 'clock', title: 'Akıllı saat entegrasyonu', text: 'Alışkanlıklarını saatinden işaretle, hatırlatmaları bileğinde gör.' },
-  { icon: 'heart', title: 'Sağlık entegrasyonu', text: 'Adım, uyku ve hareket verilerin alışkanlıklarına otomatik işlensin.' },
-  { icon: 'iphone.slash', title: 'Ekran süresi bağlama', text: 'Seçtiğin uygulama açılmadan önce 5 saniye durup düşünürsün. Uygulamanın kaç kez açılıp kapandığı istatistiğe girer.' },
-];
-
 const THEMES = [
   { id: 'system', label: 'Sistemle aynı' },
   { id: 'light', label: 'Aydınlık' },
@@ -322,17 +314,6 @@ export default function ProfilePage() {
         </Link>
       </div>
 
-      <Link to="/gelisim" className="stat3" style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
-        <span className="mini-stat">
-          <b>{s ? `${s.longestStreak} gün` : '—'}</b>
-          <span>en uzun seri</span>
-        </span>
-        <span className="mini-stat">
-          <b>{s ? `${Math.round(s.focusMinutes / 60)} sa` : '—'}</b>
-          <span>toplam odak</span>
-        </span>
-      </Link>
-
       <div className="list-card">
         <Row icon="list.bullet" label="Alışkanlıklar" value={s?.habitCount} to="/aliskanliklar" />
       </div>
@@ -377,22 +358,7 @@ export default function ProfilePage() {
         <Row icon="bell" label="Bildirimler" value={notifOn ? `${notifOn} açık` : 'Kapalı'} to="/bildirimler" />
         <Row icon="lightbulb" label="Uygulama tanıtımı" to="/rehber" />
         <Row icon="star" label="Paketler" to="/paketler" />
-      </div>
-
-      <div className="section-label">GELECEKTE PLANLANANLAR</div>
-      <div className="list-card">
-        {PLANNED.map((x) => (
-          <div key={x.title} className="list-row" style={{ alignItems: 'flex-start', cursor: 'default' }}>
-            <span className="row-icon" style={{ background: 'var(--glass2)', color: 'var(--text)' }}>
-              <Sf name={x.icon} size={16} stroke={2} />
-            </span>
-            <span style={{ flex: 1, padding: '2px 0' }}>
-              <span style={{ display: 'block' }}>{x.title}</span>
-              <span className="small">{x.text}</span>
-            </span>
-            <span className="small" style={{ flex: 'none' }}>Yakında</span>
-          </div>
-        ))}
+        <Row icon="sparkles" label="Gelecekte planlananlar" to="/planlananlar" />
       </div>
 
       <div className="section-label">VERİ</div>
