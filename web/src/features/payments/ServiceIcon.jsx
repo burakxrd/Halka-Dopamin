@@ -165,7 +165,7 @@ export function ServiceIcon({ service, kind, name = '', size = 40 }) {
   const style = { '--c': color, width: size, height: size, fontWeight: 800 };
   if (known)
     return (
-      <span className="ic-box" style={style} aria-hidden="true">
+      <span className="ic-box" style={{ ...style, background: color, color: '#fff', borderRadius: size * 0.3 }} aria-hidden="true">
         <svg width={size * 0.65} height={size * 0.65} viewBox="0 0 24 24">
           {(GLYPHS[service] ?? tx(SERVICES[service].name.slice(0, 1), 13))(color)}
         </svg>

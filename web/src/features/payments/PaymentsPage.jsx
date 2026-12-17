@@ -180,9 +180,9 @@ function PaymentSheet({ item, onClose, onSaved }) {
           <input className="input-plain" style={{ height: 44 }} aria-label="Servis ara" placeholder="Servis ara (örn. Claude)" value={find} onChange={(e) => setFind(e.target.value)} />
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8, maxHeight: 240, overflowY: 'auto' }}>
             {[...services, [null, { name: 'Diğer' }]].map(([id, s]) => (
-              <button key={id ?? 'diger'} className="chip" aria-pressed={service === id} onClick={() => pick(id)} style={{ flexDirection: 'column', height: 'auto', padding: '8px 2px', gap: 4, fontSize: 11 }}>
-                {id ? <ServiceIcon service={id} size={34} /> : <ServiceIcon kind="other" size={34} />}
-                {s.name}
+              <button key={id ?? 'diger'} className="svc-tile" aria-pressed={service === id} onClick={() => pick(id)}>
+                {id ? <ServiceIcon service={id} size={40} /> : <ServiceIcon kind="other" size={40} />}
+                <span>{s.name}</span>
               </button>
             ))}
           </div>
