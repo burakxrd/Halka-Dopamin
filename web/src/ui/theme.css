@@ -1220,3 +1220,24 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 
 /* Sade ikon kutusu: renk yok, metin rengiyle uyumlu (kullanicinin sectigi aliskanlik renkleri disinda tum rozetler) */
 .badge-mono { background: var(--glass2); color: var(--text); }
+
+/* ---- Gelisim: grup gelisimi. Renkler renk korlugu icin denetlendi; koyu tema ayri secildi ---- */
+.contrib { --c1: #257de0; --c2: #f47230; --c3: #00b894; --c4: #f2a600; --c5: #ee7fac; --c0: var(--sub2); display: flex; flex-direction: column; gap: 12px; }
+:root[data-theme="dark"] .contrib { --c1: #338ced; --c2: #e76624; --c3: #00a888; --c4: #d28e05; --c5: #e24d8b; }
+.contrib-select { width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: 12px; background: var(--field); color: var(--text); font: inherit; font-size: 16px; font-weight: 600; text-overflow: ellipsis; }
+.contrib-row { width: 100%; min-height: 52px; display: flex; align-items: center; gap: 12px; padding: 4px 0; border: 0; background: none; color: var(--text); font: inherit; text-align: left; }
+.contrib-row .avatar-dot { width: 34px; height: 34px; border-radius: 50%; overflow: hidden; flex: none; display: flex; color: #fff; font-size: 14px; font-weight: 700; }
+.contrib-row .avatar-dot > span { flex: 1; display: flex; align-items: center; justify-content: center; }
+.contrib-row .avatar-dot img { width: 100%; height: 100%; object-fit: cover; }
+.contrib-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.contrib-head { display: flex; align-items: baseline; gap: 8px; font-size: 15px; }
+.contrib-head b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.contrib-head span { color: var(--sub); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.contrib-bar { display: flex; gap: 2px; height: 12px; border-radius: 0 4px 4px 0; overflow: hidden; }
+.contrib-bar i { min-width: 3px; }
+.contrib-detail { display: flex; flex-direction: column; gap: 6px; margin: 0 0 8px 46px; font-size: 14px; }
+.contrib-detail > span { display: flex; align-items: baseline; gap: 8px; }
+.contrib-detail em { flex: 1; min-width: 0; font-style: normal; overflow-wrap: anywhere; }
+.contrib-dot { width: 10px; height: 10px; border-radius: 3px; flex: none; display: inline-block; }
+.contrib-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--sub); }
+.contrib-legend span { display: flex; align-items: center; gap: 6px; overflow-wrap: anywhere; }

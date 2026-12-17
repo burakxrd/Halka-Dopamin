@@ -5,6 +5,7 @@ import { useModule } from '../../core/PrefsContext.jsx';
 import { useQuery } from '../../core/useQuery.js';
 import { Screen, Sheet, useToast } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
+import GroupProgress from '../progress/GroupProgress.jsx';
 import PageHeader from './PageHeader.jsx';
 
 const PERIODS = [
@@ -239,6 +240,7 @@ function InfoSheet({ onClose }) {
   const rows = [
     ['Ortalama tamamlama', 'Yapman gereken alışkanlıkların ne kadarını yaptığını gösterir. Bir alışkanlığın kolay halini yaparsan yarım sayılır.'],
     ['Seri', 'Üst üste kaç gün en az bir alışkanlık yaptığını gösterir. Dün işaretlemeyi unuttuysan ayda bir kez sonradan işaretleyebilirsin.'],
+    ['Grup gelişimi', 'Seçtiğin projede her üyenin yaptığı paylaşımları sayar. Renkler paylaşımın başlığını, “iş” sayısı bunlardan kaçının yapılacaklar listesinden bitirildiğini gösterir. Üyeye dokununca çıkan pay, projedeki paylaşımların ne kadarını yaptığıdır. Etkin günler, en az bir paylaşım yaptığı günlerin oranıdır; gruba katılmadan ve proje açılmadan önceki günler sayılmaz.'],
     ['Odak seansları', 'Odak ekranında bitirdiğin seansların toplam süresidir. Bir dakikadan kısa seanslar kaydedilmez.'],
     ['Odak puanı', 'Pazar günleri yapılan 3 dakikalık tepki testinden (PVT-B) gelir. 355 ms ve üstü tepkiler ile erken dokunmalar puanı düşürür. Kendi haftalık değişimini görmen içindir, tanı aracı değildir.'],
   ];
@@ -491,6 +493,8 @@ export default function ProgressPage() {
           </div>
         )}
       </div>
+
+      {detailed && <GroupProgress period={period} />}
 
       {detailed && focusOn && data?.focusSessions && (
         <>

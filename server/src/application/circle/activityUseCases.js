@@ -3,8 +3,10 @@ import { Classroom, CLASS_MAX_ACTIVE } from '../../domain/Classroom.js';
 import { CLASS_LOCKED } from './classUseCases.js';
 import { ConflictError, ForbiddenError, NotFoundError, TooManyRequestsError, ValidationError } from '../../domain/errors.js';
 import { PREF_DEFAULTS, Prefs } from '../../domain/Prefs.js';
-import { endOfDay, todayIn } from '../../domain/dates.js';
+import { diffDays, endOfDay, periodStart, todayIn } from '../../domain/dates.js';
 import { ReportFile } from '../../domain/ReportFile.js';
+
+const PERIODS = ['week', 'month', 'year'];
 
 const firstName = (name) => String(name).trim().split(/\s+/)[0];
 
@@ -219,6 +221,75 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
         locked,
         activities: list.map((a) => summarize(s, a, stats.filter((x) => x.activityId === a.id), members, userId)),
         maxActive: maxActive(s),
+      };
+    },
+
+    // Gelisim ekranindaki "Grup gelisimi": secilen projede kim, hangi basliga kac paylasim yapti.
+    // projectId verilmezse en son paylasim yapilan proje. Uyelerin birbirini gormedigi gizli gruplar uyeye gelmez.
+    async contributions(userId, { period = 'week', projectId = null } = {}) {
+      if (!PERIODS.includes(period)) throw ValidationError('Geçersiz dönem.');
+      const t = today();
+      const [friends, others] = await Promise.all([circles.groupsOf(userId), classes ? classes.listFor(userId) : []]);
+      const groups = new Map([
+        ...friends.map((g) => [g.id, { name: g.name ?? null, members: g.members }]),
+        ...others.filter((g) => g.role === 'teacher' || g.shareReports).map((g) => [g.id, { name: g.name, isClass: true }]),
+      ]);
+      const list = groups.size ? await activities.list([...groups.keys()]) : [];
+      if (projectId != null && !list.some((a) => a.id === projectId)) throw NotFoundError('Proje bulunamadı.');
+      const projects = list.map((a) => ({ id: a.id, title: a.title, group: groups.get(a.circleId).name }));
+      if (!list.length) return { today: t, projects, projectId: null, total: 0, topics: [], members: [] };
+
+      let current = list.find((a) => a.id === projectId);
+      if (!current) {
+        const last = new Map();
+        for (const s of await activities.stats(list.map((a) => a.id))) if (s.lastDay > (last.get(s.activityId) ?? '')) last.set(s.activityId, s.lastDay);
+        current = list.reduce((best, a) => ((last.get(a.id) ?? '') > (last.get(best.id) ?? '') ? a : best));
+      }
+      const group = groups.get(current.circleId);
+      const start = periodStart(period, t);
+      const dayOf = (at) => (at ? todayIn(timezone, new Date(at)) : null);
+      const [rows, people] = await Promise.all([
+        activities.contributions(current.id, start, t),
+        group.members ?? classes.members(current.circleId),
+      ]);
+
+      const person = (p, left) => ({ id: p.userId, name: firstName(p.name), avatarKey: p.avatarKey ?? null, me: p.userId === userId, left, joined: dayOf(p.joinedAt), count: 0, done: 0, days: 0, topics: [] });
+      const members = new Map(people.map((p) => [p.userId, person(p, false)]));
+      const topics = new Map();
+      for (const r of rows) {
+        // Basliklar butun zamanlardaki sayiya gore siralanir: donem degisince grafikte renkleri degismesin
+        if (r.topic) topics.set(r.topic, (topics.get(r.topic) ?? 0) + r.total);
+        if (!r.count) continue;
+        if (!members.has(r.userId)) members.set(r.userId, person(r, true)); // gruptan ayrilanin katkisi kaybolmaz
+        const m = members.get(r.userId);
+        m.count += r.count;
+        m.done += r.done;
+        m.days = r.days;
+        m.topics.push({ name: r.topic ?? null, count: r.count });
+      }
+      const out = [...members.values()]
+        .filter((m) => m.count || !group.isClass) // kalabalik grupta yalnizca katki verenler
+        .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'tr'));
+      const total = out.reduce((n, m) => n + m.count, 0);
+      const daysFrom = (from) => diffDays(t, from) + 1; // bugun dahil
+      const opened = dayOf(current.createdAt);
+      const pct = (n, of) => (n ? Math.max(1, Math.round((n / of) * 100)) : 0); // katki varsa %0 yazmasin
+      for (const m of out) {
+        m.topics.sort((a, b) => b.count - a.count);
+        // Paylasim yapabilecegi gunler: donemin basi, projenin acilisi ve gruba katilmasindan en geci.
+        // Ayrilip yeniden katilanin eski paylasimlari daha cok gun tutarsa donemin tamami sayilir.
+        const from = [start, opened, m.joined].filter(Boolean).sort().at(-1);
+        m.possibleDays = daysFrom(from) >= m.days ? daysFrom(from) : daysFrom(start);
+        m.activePct = pct(m.days, m.possibleDays);
+        m.sharePct = pct(m.count, total);
+      }
+      return {
+        today: t,
+        projects,
+        projectId: current.id,
+        total,
+        topics: [...topics].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'tr')).map(([name]) => name),
+        members: out,
       };
     },
 
@@ -453,6 +524,8 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
       const quoteId = input.quoteId ?? null;
       if (quoteId !== null && (typeof quoteId !== 'string' || todoId || s.isClass)) throw ValidationError('Geçersiz değer.');
       const data = Activity.validateReport(input, { quoted: Boolean(todoId) && !s.isClass });
+      // Istege bagli baslik. Verilmezse (eski istemciler) bitirilen isin ya da alintinin basligi gecer; bos ise basliksiz.
+      const topic = s.isClass || input.topic === undefined ? undefined : Activity.validateTopic(input);
       let quoted = null;
       if (quoteId) {
         const q = await activities.getReport(quoteId);
@@ -471,7 +544,7 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
         if (r.result === 'duplicate') throw ConflictError('Bunu zaten teslim ettin. Teslimini düzenleyebilirsin.');
         saved = r;
       } else {
-        saved = await activities.addReport(a.id, userId, { ...data, day: today(), todoId: s.isClass ? null : todoId, quoted });
+        saved = await activities.addReport(a.id, userId, { ...data, day: today(), todoId: s.isClass ? null : todoId, quoted, topic });
         if (!saved) throw NotFoundError('Bu madde artık listede yok. Başka biri yapmış ya da silmiş olabilir.');
       }
       notifyReport(s, a, userId, data.note).catch((err) => console.error('Proje bildirimi:', err.message));
@@ -571,11 +644,12 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
       await activities.setReportTopic(r.id, topic);
     },
 
+    // todo: 'restored' (is yapilacaklara dondu), 'full' (liste dolu, donemedi) ya da null
     async removeReport(userId, id, reportId) {
       const { a } = await load(userId, id);
       const r = await activities.getReport(reportId);
       if (!r || r.activityId !== a.id || r.userId !== userId) throw NotFoundError('Paylaşım bulunamadı.');
-      await activities.removeReport(r.id);
+      return { todo: await activities.removeReport(r.id, a.id, TODO_MAX_OPEN) };
     },
   };
 };

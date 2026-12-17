@@ -339,7 +339,7 @@ export function makeClasses(names = {}, closed = new Set(), paid = new Set()) {
         .filter((m) => m.userId === userId)
         .map((m) => {
           const c = byId(m.circleId);
-          return { id: c.id, name: c.name, code: c.code, type: c.type, role: m.role, owner: c.ownerId === userId, open: open(c), students: memberCount(c) };
+          return { id: c.id, name: c.name, code: c.code, type: c.type, shareReports: Boolean(c.shareReports), role: m.role, owner: c.ownerId === userId, open: open(c), students: memberCount(c) };
         }),
     create: async (userId, { name, code, type, shareReports }, maxGroups) => {
       if (classes.some((c) => c.code === code)) throw Object.assign(new Error('dup'), { code: '23505' });
