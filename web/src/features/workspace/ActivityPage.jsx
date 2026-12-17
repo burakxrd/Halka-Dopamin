@@ -180,11 +180,6 @@ export default function ActivityPage() {
               </div>
             )}
             <div className="small">{progressText(a.progress)}</div>
-            {active && !a.locked && (
-              <button className="btn btn-primary" onClick={() => setSheet('report')}>
-                {isClass && a.role === 'teacher' ? 'Duyuru Yaz' : isClass ? 'Not Yaz' : 'Yaptığımı Paylaş'}
-              </button>
-            )}
           </div>
 
           {isClass && (
@@ -336,6 +331,13 @@ export default function ActivityPage() {
               </div>
             );
           })()}
+          {active && !a.locked && (
+            <div className="share-bar">
+              <button className="btn btn-primary" onClick={() => setSheet('report')}>
+                {isClass && a.role === 'teacher' ? 'Duyuru Yaz' : isClass ? 'Not Yaz' : 'Yaptığımı Paylaş'}
+              </button>
+            </div>
+          )}
         </>
       )}
 

@@ -349,7 +349,7 @@ export default function TodayPage() {
     play('tap');
   };
   const addWidget = (id) => {
-    setSheet(null);
+    // Ekle sayfası açık kalır: art arda birkaç kutu eklenebilir; eklenen listeden düşer
     saveLayout(id === 'quit' ? [id, ...editItems] : [...editItems, id]); // sigarasiz sayac en uste gelir
     play('tap');
     toast(`${titleOf(id)} eklendi`);
