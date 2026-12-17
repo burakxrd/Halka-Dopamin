@@ -27,6 +27,21 @@ const FREQ_HELP = {
   interval: 'zamanı gelince listende görünür',
 };
 
+// Isimden ikon tahmini: yeni alisanlikta ikon secmek zorunda kalinmasin
+const KEYWORDS = [
+  [/kitap|oku|sayfa/, 'book'], [/\bsu\b|bardak/, 'drop'], [/yürü|adım/, 'walk'], [/koş/, 'run'], [/bisiklet/, 'bike'],
+  [/spor|egzersiz|antrenman|ağırlık|şınav/, 'dumbbell'], [/uyku|uyu\b/, 'moon'], [/yat(ak|ma)|erken yat/, 'bed'], [/sabah|güneş/, 'sun'],
+  [/telefon|ekran|sosyal medya/, 'phone'], [/nefes|meditasyon|medit/, 'mind'], [/yemek|diyet|meyve|sebze|atıştır/, 'food'], [/kahve|çay/, 'coffee'],
+  [/vitamin|ilaç/, 'pill'], [/ders|çalış|sınav/, 'study'], [/kod|yazılım/, 'code'], [/müzik|gitar|piyano/, 'music'], [/yaz|günlük|not/, 'pencil'],
+  [/tasarruf|para|harcama|bütçe/, 'money'], [/ingilizce|almanca|dil\b|kelime/, 'globe'], [/temizlik|ev\b|ütü|bulaşık/, 'home'], [/arkadaş|aile/, 'people'],
+];
+const autoIcon = (name) => {
+  const n = name.toLocaleLowerCase('tr-TR');
+  const hit = KEYWORDS.find(([re]) => re.test(n));
+  const pick = hit && PICKER.find((p) => p.icon === hit[1]);
+  return pick ? { icon: pick.icon, color: pick.color } : null;
+};
+
 const EMPTY = {
   name: '',
   icon: 'book',
@@ -171,6 +186,11 @@ export default function HabitFormPage() {
     }
   }, [id, editing]);
 
+  const [iconPicked, setIconPicked] = useState(false); // elle ikon secildiyse isimden otomatik secme
+  const setName = (name) => {
+    const auto = !editing && !iconPicked ? autoIcon(name) : null;
+    setF((x) => ({ ...x, name, ...(auto ?? (!editing && !iconPicked && !name.trim() ? { icon: EMPTY.icon, color: EMPTY.color } : {})) }));
+  };
   const set = (patch) => setF((x) => ({ ...x, ...patch }));
   const setMeasure = (measure) =>
     set({ measure, target: measure === 'check' ? null : TARGET_DEFAULT[measure], unit: UNIT_DEFAULT[measure] ?? '' });
@@ -233,13 +253,20 @@ export default function HabitFormPage() {
         </button>
       </div>
 
+      <div className="card form-card">
+        <label htmlFor="ad" className="form-label">
+          Ad
+        </label>
+        <input id="ad" className="input-plain" maxLength={60} placeholder="Örn. 20 sayfa kitap" value={f.name} onChange={(e) => setName(e.target.value)} />
+      </div>
+
       {!editing && (
         <Link to="/kutuphane" className="row-card">
           <span className="badge badge-mono">
             <Sf name="book" size={20} />
           </span>
           <span style={{ flex: 1 }}>
-            <b>Hazır alışkanlıklar</b> <span className="sub">· 34 öneri</span>
+            <b>Hazır alışkanlıklardan seç</b> <span className="sub">· 34 öneri</span>
           </span>
           <Sf name="chevron.right" size={16} stroke={2.2} style={{ color: 'var(--sub2)' }} />
         </Link>
@@ -258,12 +285,10 @@ export default function HabitFormPage() {
 
       <Alert>{error}</Alert>
 
-      <div className="card form-card">
-        <label htmlFor="ad" className="form-label">
-          Ad
-        </label>
-        <input id="ad" className="input-plain" maxLength={60} placeholder="Örn. 20 sayfa kitap" value={f.name} onChange={(e) => set({ name: e.target.value })} />
-        <span className="form-label">İkon</span>
+      {more && (
+        <>
+          <div className="section-label">İKON</div>
+          <div className="card form-card">
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
           {PICKER.map((p) => (
             <button
@@ -273,16 +298,17 @@ export default function HabitFormPage() {
               aria-label={p.icon}
               aria-pressed={f.icon === p.icon}
               style={{ background: p.color }}
-              onClick={() => set({ icon: p.icon, color: p.color })}
+              onClick={() => {
+                setIconPicked(true);
+                set({ icon: p.icon, color: p.color });
+              }}
             >
               <Sf name={ICONS[p.icon]} size={20} />
             </button>
           ))}
         </div>
-      </div>
+          </div>
 
-      {more && (
-        <>
           <div className="section-label">KATEGORİ</div>
           <div className="chips">
             {categories.map((c) => (
@@ -431,7 +457,7 @@ export default function HabitFormPage() {
       </div>
 
       <button className="nav-btn" style={{ alignSelf: 'center', fontWeight: 600 }} aria-expanded={more} onClick={() => setMore(!more)}>
-        {more ? 'Daha Az Seçenek' : 'Daha Fazla Seçenek'}
+        {more ? 'Daha Az Seçenek' : 'Ölçüm, ikon, hatırlatma ve daha fazlası'}
       </button>
     </Screen>
   );

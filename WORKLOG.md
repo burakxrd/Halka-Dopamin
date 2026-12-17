@@ -25,6 +25,11 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-17 Perşembe
 
+**Yiğit — Alışkanlık eklemek kolaylaştı**
+- Yeni alışkanlık ekranı artık sade: önce ad, sonra "Hazır alışkanlıklardan seç", altında plan. İsim yazınca ikon ve renk kendiliğinden seçiliyor.
+- İkon, kategori, tür, ölçüm ve hatırlatma "Ölçüm, ikon, hatırlatma ve daha fazlası" altında kapalı duruyor; gerekirse açılıyor.
+
+
 **Yiğit — Sade ve tutarlı ikonlar**
 - Seri kutusundaki ateş emojisi ve alışkanlık ekranındaki kitap emojisi kalktı; yerine uygulamanın kendi çizgi ikonları geldi.
 - Renkli ikon kutuları (rehber, planlananlar, tanıtım, oyunlar, Gelişim, bildirimler) tek tip sade gri kutuya döndü. Yalnızca kullanıcının seçtiği alışkanlık renkleri ve yeşil "tamam" işareti renkli kaldı.
