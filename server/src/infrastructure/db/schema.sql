@@ -624,3 +624,15 @@ create table if not exists public.activity_deadline_notices (
 );
 alter table public.activity_deadline_notices enable row level security;
 create index if not exists circle_activities_ends_on_idx on public.circle_activities(ends_on) where status = 'active' and ends_on is not null;
+
+-- Gruptan (arkadas grubu ya da sinif) ayrilanin katilma ve ayrilma ani: uyelik satiri silinince kaybolmasin.
+-- Kisi ve grup basina tek satir: yeniden katilip ayrilan icin son ayrilma tutulur.
+create table if not exists public.circle_departures (
+  circle_id uuid not null references public.circles(id) on delete cascade,
+  user_id   uuid not null references public.users(id) on delete cascade,
+  joined_at timestamptz not null,
+  left_at   timestamptz not null default now(),
+  primary key (circle_id, user_id)
+);
+create index if not exists circle_departures_user_idx on public.circle_departures(user_id);
+alter table public.circle_departures enable row level security;

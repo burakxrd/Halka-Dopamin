@@ -253,7 +253,7 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
         group.members ?? classes.members(current.circleId),
       ]);
 
-      const person = (p, left) => ({ id: p.userId, name: firstName(p.name), avatarKey: p.avatarKey ?? null, me: p.userId === userId, left, joined: dayOf(p.joinedAt), count: 0, done: 0, days: 0, topics: [] });
+      const person = (p, left) => ({ id: p.userId, name: firstName(p.name), avatarKey: p.avatarKey ?? null, me: p.userId === userId, left, joined: dayOf(p.joinedAt), leftOn: left ? dayOf(p.leftAt) : null, count: 0, done: 0, days: 0, topics: [] });
       const members = new Map(people.map((p) => [p.userId, person(p, false)]));
       const topics = new Map();
       for (const r of rows) {
