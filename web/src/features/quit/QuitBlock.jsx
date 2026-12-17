@@ -2,11 +2,12 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '../../core/AuthContext.jsx';
 import { GlassCard } from '../../ui/glass.jsx';
 import { Sheet } from '../../ui/components.jsx';
-import { MILESTONES, nextMilestone } from './quitData.js';
+import { MILESTONES, nextMilestone, quitLevel } from './quitData.js';
+import lineUrl from './lung-line.png';
+import fillUrl from './lung-fill.png';
 
 // Sigara birakma sayaci. Bilgiler cihazda tutulur (kullanici kimligiyle); sunucuya gitmez.
 const KEY = 'halka.quit';
-const GOAL_DAYS = 365; // akciger cubugu 1 yilda dolar
 const TICK_MS = 30_000; // dakika gosterildigi icin 30 sn yeter; istek yok, yalnizca ekran tazelenir
 const DAY_MS = 86_400_000;
 const PACK = 20;
@@ -31,10 +32,13 @@ function elapsedText(ms) {
   return d ? `${d} gün ${h} sa ${mm} dk` : h ? `${h} sa ${mm} dk` : `${mm} dk`;
 }
 
-const Lung = () => (
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-    <path d="M11 3v8.2c-1 .9-2.3 2.3-3.2 4-.8 1.6-1.200 3.100-1 4.300C4.600 19.600 3 18.200 3 15.500 3 11 5.500 6 8 5c1.400-.5 2.200.6 3 .8zM13 3v8.200c1 .9 2.300 2.300 3.200 4 .8 1.600 1.200 3.100 1 4.300 2.200.1 3.800-1.300 3.800-4C21 11 18.500 6 16 5c-1.400-.5-2.200.6-3 .8z" />
-  </svg>
+// Akciger: cizgi ve ic iki PNG maske; dolgu pembe, --v ile alttan yukari dolar (stiller theme.css'te)
+const Lung = ({ value, width }) => (
+  <span className="lung" style={{ width, '--v': value, '--lm': `url(${lineUrl})`, '--fm': `url(${fillUrl})` }} role="img" aria-label={`Akciğer yüzde ${Math.round(value * 100)} dolu`}>
+    <i className="bg" />
+    <i className="fl" />
+    <i className="ln" />
+  </span>
 );
 
 export function QuitBlock({ wide }) {
@@ -58,7 +62,7 @@ export function QuitBlock({ wide }) {
   const days = ms / DAY_MS;
   const cigs = cfg ? Math.floor(days * cfg.perDay) : 0;
   const saved = (cigs / PACK) * (cfg?.price ?? 0);
-  const value = Math.min(1, days / GOAL_DAYS);
+  const value = cfg ? quitLevel(days) : 0;
   const next = nextMilestone(days);
 
   return (
@@ -66,41 +70,33 @@ export function QuitBlock({ wide }) {
       <GlassCard
         as="button"
         type="button"
-        className={`blk blk-quit ${wide ? 'wide' : ''}`}
+        className={`blk blk-quit ${wide ? '' : 'col'}`}
         onClick={() => setOpen(true)}
         aria-label={cfg ? `Sigarasız ${elapsedText(ms)}. Cebinde kalan ${tl(saved)}. Ayrıntıları aç.` : 'Sigara bırakma sayacını kur'}
       >
-        <span className="quit-head">
-          <span className="quit-lung">
-            <Lung />
-          </span>
-          <span className="blk-label">{cfg ? 'Akciğerlerin toparlanıyor' : 'Sigara bırakma sayacı'}</span>
-          {cfg && <span className="blk-label strong">{Math.round(value * 100)}%</span>}
-        </span>
-        <span className="quit-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(value * 100)}>
-          <i style={{ width: `${value * 100}%` }} />
-        </span>
+        <Lung value={value} width={wide ? 96 : 84} />
         {cfg ? (
-          <span className="quit-stats">
-            <span>
-              <b>{elapsedText(ms)}</b>
-              <span className="blk-sub">sigarasız</span>
-            </span>
+          <span className="quit-main">
+            <span className="blk-label">Sigarasız · %{Math.round(value * 100)}</span>
+            <span className="quit-time">{elapsedText(ms)}</span>
             <span>
               <b className="quit-money">{tl(saved)}</b>
               <span className="blk-sub">cebinde kaldı</span>
             </span>
           </span>
         ) : (
-          <span className="blk-sub">Bıraktığın anı seç; vücudundaki değişimi, içilmeyen sigarayı ve biriken parayı gör.</span>
+          <span className="quit-main">
+            <span className="blk-label">Sigara bırakma sayacı</span>
+            <span className="blk-sub">Bıraktığın anı seç; vücudundaki değişimi ve biriken parayı gör.</span>
+          </span>
         )}
       </GlassCard>
-      {open && <QuitSheet cfg={cfg} days={days} cigs={cigs} next={next} onSave={(v) => { save(v); setOpen(false); }} onReset={() => { save(null); setOpen(false); }} onClose={() => setOpen(false)} />}
+      {open && <QuitSheet cfg={cfg} days={days} cigs={cigs} saved={saved} value={value} ms={ms} next={next} onSave={(v) => { save(v); setOpen(false); }} onReset={() => { save(null); setOpen(false); }} onClose={() => setOpen(false)} />}
     </>
   );
 }
 
-function QuitSheet({ cfg, days, cigs, next, onSave, onReset, onClose }) {
+function QuitSheet({ cfg, days, cigs, saved, value, ms, next, onSave, onReset, onClose }) {
   const [at, setAt] = useState(toLocalInput(cfg ? new Date(cfg.at) : new Date()));
   const [price, setPrice] = useState(String(cfg?.price ?? 100));
   const [perDay, setPerDay] = useState(String(cfg?.perDay ?? 15));
@@ -122,12 +118,35 @@ function QuitSheet({ cfg, days, cigs, next, onSave, onReset, onClose }) {
     <Sheet title="Sigarasız sayaç" action="Kapat" onClose={onClose}>
       {cfg && (
         <>
-          <div className="sub">{cigs.toLocaleString('tr-TR')} sigara içmedin.</div>
-          {next && <div className="sub">Sıradaki: {next.label} · {next.text}</div>}
-          <ul className="quit-tl">
+          <div className="quit-hero">
+            <Lung value={value} width={220} />
+            <div className="quit-pct">%{Math.round(value * 100)}</div>
+            <div className="quit-big">{elapsedText(ms)}</div>
+            <div className="sub">sigarasız</div>
+          </div>
+          <div className="quit-grid">
+            <div className="quit-stat">
+              <b className="quit-money">{tl(saved)}</b>
+              <span className="blk-sub">cebinde kaldı</span>
+            </div>
+            <div className="quit-stat">
+              <b>{cigs.toLocaleString('tr-TR')}</b>
+              <span className="blk-sub">içilmeyen sigara</span>
+            </div>
+            <div className="quit-stat">
+              <b>{days >= 1 ? tl(saved / days) : tl(0)}</b>
+              <span className="blk-sub">günlük tasarruf</span>
+            </div>
+            <div className="quit-stat">
+              <b>{Math.floor(cigs / PACK).toLocaleString('tr-TR')}</b>
+              <span className="blk-sub">paket</span>
+            </div>
+          </div>
+          <div className="quit-sec">Vücudunda neler değişiyor</div>
+          <ul className="quit-ms">
             {MILESTONES.map((m) => (
-              <li key={m.label} className={days >= m.days ? 'done' : ''}>
-                <i aria-hidden="true">{days >= m.days ? '✓' : ''}</i>
+              <li key={m.label} className={days >= m.days ? 'done' : m === next ? 'now' : 'todo'}>
+                <span className="ic" aria-hidden="true">{days >= m.days ? '✓' : ''}</span>
                 <span>
                   <b>{m.label}</b>
                   <span className="blk-sub">{m.text}</span>
@@ -135,7 +154,8 @@ function QuitSheet({ cfg, days, cigs, next, onSave, onReset, onClose }) {
               </li>
             ))}
           </ul>
-          <div className="small">Kaynak: CDC, American Lung Association. Genel bilgidir, tıbbi tavsiye değildir.</div>
+          <div className="small">Doluluk kilometre taşlarına göre hesaplanır, tıbbi bir ölçüm değildir. Kaynak: CDC, American Lung Association.</div>
+          <div className="quit-sec">Ayarlar</div>
         </>
       )}
       <label className="quit-field">

@@ -349,7 +349,7 @@ export default function TodayPage() {
   };
   const addWidget = (id) => {
     setSheet(null);
-    saveLayout([...editItems, id]);
+    saveLayout(id === 'quit' ? [id, ...editItems] : [...editItems, id]); // sigarasiz sayac en uste gelir
     play('tap');
     toast(`${titleOf(id)} eklendi`);
   };
