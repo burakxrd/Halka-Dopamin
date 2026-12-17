@@ -1,6 +1,6 @@
+import { localDay, pad2 as pad } from '../../core/localTime.js';
+
 // Hatirlatici zamanlari cihazin yerel saatiyle secilir ve gosterilir, sunucuya UTC ani olarak gider.
-const pad = (n) => String(n).padStart(2, '0');
-const localDay = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
 // datetime-local alaninin degeri: YYYY-MM-DDTHH:mm
 export const toInput = (d) => `${localDay(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`;

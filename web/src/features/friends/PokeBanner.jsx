@@ -6,6 +6,7 @@ import { useModule } from '../../core/PrefsContext.jsx';
 import { play } from '../../core/sound.js';
 import { Sf } from '../../ui/sf.jsx';
 import { accusative, namesText, sinceText } from './names.js';
+import { AVATAR_COLORS } from '../tabs/todayBlocks.jsx';
 
 // Uygulama ici dürtü bildirimi: uygulama acilinca ya da one gelince okunmamis dürtü varsa, hangi ekranda
 // olunursa olsun ustten kayarak iner. "Geri dürt" herkese geri dürter; geri dürtmeye (reply) yeniden
@@ -15,7 +16,6 @@ import { accusative, namesText, sinceText } from './names.js';
 
 const DONE_MS = 1500;
 const SWIPE_CLOSE = 40; // bu kadar yukari kaydirinca kapanir
-const AVATAR_COLORS = ['#ffa057', '#22c38e', '#7c6cff', '#2fa8ff', '#ff6680', '#c47be0'];
 
 const notifyChanged = () => window.dispatchEvent(new Event(NEWS_EVENT));
 const vibrate = (p) => navigator.vibrate?.(p);

@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
+import { pad2 as pad } from '../core/localTime.js';
 
 // gg.aa.yyyy tarih secici. Tarayicinin <input type="date"> alani cihaz diline gore aa/gg/yyyy gosterebiliyor;
 // bu bilesen her zaman gun.ay.yil sirasindadir. Deger "YYYY-MM-DD"; optional ise bos ("") olabilir.
 // Gecmis tarih kontrolu sunucuda; min yalnizca yil listesinin nereden baslayacagini belirler.
-const pad = (n) => String(n).padStart(2, '0');
 const daysIn = (y, m) => (y && m ? new Date(Number(y), Number(m), 0).getDate() : 31);
 const split = (v) => {
   const [y = '', m = '', d = ''] = (v || '').split('-');

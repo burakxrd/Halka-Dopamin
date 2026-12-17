@@ -3,7 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { usePrefs } from '../../core/PrefsContext.jsx';
 import { BackLink, Screen, Sheet } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
-import { EASIER, PROGRAM_DAYS, PROGRAM_WEEKS, localDay, programState } from './programData.js';
+import { EASIER, PROGRAM_DAYS, PROGRAM_WEEKS, programState } from './programData.js';
+import { localDay } from '../../core/localTime.js';
 
 // 21 gunluk dijital denge: her gun tek kucuk adim
 export default function ProgramPage() {
