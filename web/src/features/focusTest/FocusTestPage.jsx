@@ -24,7 +24,7 @@ function Intro({ status, baseline, onStart }) {
       <Link to="/" className="nav-btn" style={{ alignSelf: 'flex-start', display: 'flex', alignItems: 'center' }}>
         {baseline ? 'Sonra Yap' : 'Kapat'}
       </Link>
-      <span className="badge" style={{ background: '#5ac8fa', width: 56, height: 56, borderRadius: 16 }}>
+      <span className="badge badge-mono" style={{ width: 56, height: 56, borderRadius: 16 }}>
         <Sf name="target" size={30} />
       </span>
       <h1 style={{ fontSize: 30, fontWeight: 700 }}>{baseline ? 'Başlangıç Odak Testi' : 'Haftalık Odak Testi'}</h1>

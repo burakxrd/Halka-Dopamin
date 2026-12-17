@@ -55,7 +55,7 @@ export default function PlannedPage() {
         {PLANNED.map((x) => (
           <details key={x.title} className="guide-item list-card planned-item">
             <summary className="list-row">
-              <span className="badge" style={{ background: x.color, width: 44, height: 44, borderRadius: 12, flex: 'none' }}>
+              <span className="badge badge-mono" style={{ width: 44, height: 44, borderRadius: 12, flex: 'none' }}>
                 <Sf name={x.icon} size={17} />
               </span>
               <span className="planned-txt">

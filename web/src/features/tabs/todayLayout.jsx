@@ -48,8 +48,8 @@ export const widgetOn = (prefs, id) => {
   return Boolean(w) && (!w.mod || prefs[w.mod] !== false);
 };
 
-const Badge = ({ icon, color, size = 36 }) => (
-  <span className="badge" style={{ background: color, width: size, height: size, borderRadius: size * 0.28, flex: 'none' }}>
+const Badge = ({ icon, size = 36 }) => (
+  <span className="badge badge-mono" style={{ width: size, height: size, borderRadius: size * 0.28, flex: 'none' }}>
     <Sf name={icon} size={size * 0.55} />
   </span>
 );
@@ -63,7 +63,7 @@ export function AddSheet({ options, onAdd, onClose }) {
         <div className="list-card" style={{ background: 'var(--field)' }}>
           {options.map((w) => (
             <button key={w.id} className="list-row" style={{ gap: 12, padding: '10px 16px' }} onClick={() => onAdd(w.id)}>
-              <Badge icon={w.icon} color={w.color} />
+              <Badge icon={w.icon} />
               <span style={{ flex: 1, minWidth: 0, textAlign: 'left' }}>
                 <span style={{ display: 'block', fontWeight: 600, overflowWrap: 'anywhere' }}>{w.title}</span>
                 <span className="small">{w.desc}</span>

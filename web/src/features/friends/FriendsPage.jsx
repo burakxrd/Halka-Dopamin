@@ -420,7 +420,7 @@ function FriendGroup({ id }) {
               <div className="game-tiles">
                 {Object.entries(GAMES).map(([type, g]) => (
                   <button key={type} onClick={() => (type !== 'word' && friends.length === 1 && friends[0].gamesOn ? play(type, friends[0].id) : setSheet(type))}>
-                    <span className="badge game-icon" style={{ background: g.color }} aria-hidden="true">
+                    <span className="badge badge-mono game-icon" aria-hidden="true">
                       {g.icon}
                     </span>
                     {g.name}

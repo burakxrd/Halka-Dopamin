@@ -48,7 +48,7 @@ export function ReminderBlock({ toast }) {
   return (
     <div className="card reminder-card">
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-        <span className="badge" style={{ background: '#ff9f0a' }}>
+        <span className="badge badge-mono">
           <Sf name="bell" size={20} />
         </span>
         <span style={{ flex: 1, minWidth: 0 }}>

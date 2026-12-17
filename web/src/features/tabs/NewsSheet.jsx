@@ -71,7 +71,7 @@ export default function NewsSheet({ onClose }) {
           {shown.map((r) => (
             <div key={r.id} className="list-row news-row">
               <Link to={r.to}>
-                <span className="badge" style={{ background: r.color, flex: 'none' }}>
+                <span className="badge badge-mono" style={{ flex: 'none' }}>
                   <Sf name={r.icon} size={19} stroke={2} />
                 </span>
                 <span style={{ flex: 1, minWidth: 0 }}>

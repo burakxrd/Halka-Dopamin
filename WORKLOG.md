@@ -25,6 +25,12 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-17 Perşembe
 
+**Yiğit — Sade ve tutarlı ikonlar**
+- Seri kutusundaki ateş emojisi ve alışkanlık ekranındaki kitap emojisi kalktı; yerine uygulamanın kendi çizgi ikonları geldi.
+- Renkli ikon kutuları (rehber, planlananlar, tanıtım, oyunlar, Gelişim, bildirimler) tek tip sade gri kutuya döndü. Yalnızca kullanıcının seçtiği alışkanlık renkleri ve yeşil "tamam" işareti renkli kaldı.
+- Metinle yazılmış ✓ işaretleri de çizgi ikona çevrildi.
+
+
 **Yiğit — Sakinleş ve Canım Çekiyor kaldırıldı**
 - Sakinleş ve Canım Çekiyor ekranları, Bugün'deki Dürtü kutusu ve Gelişim'deki "canının çektiği zamanlar" bölümü kalktı. Yeni hesap tanıtımı ve rehber buna göre güncellendi.
 - Profil'e "Gelecekte planlananlar" bölümü eklendi: Canım Çekiyor widget'ı, akıllı saat ve sağlık entegrasyonu, ekran süresi bağlama (uygulama öncesi 5 saniye düşündürme ve açılma istatistiği).

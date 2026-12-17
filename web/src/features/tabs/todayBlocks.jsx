@@ -84,7 +84,7 @@ export function StreakBlock({ streak, wide }) {
       <span className="blk-col">
         <Label>Seri</Label>
         <span className="blk-big">
-          <span aria-hidden="true">🔥</span> {streak} gün
+          <Sf name="flame" size={22} stroke={2} style={{ verticalAlign: '-3px' }} /> {streak} gün
         </span>
         <span className="blk-sub">En uzun: {longest} gün</span>
       </span>

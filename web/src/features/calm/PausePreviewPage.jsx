@@ -73,7 +73,7 @@ export default function PausePreviewPage() {
 
       {r && (
         <div className="pause-body" style={{ animation: 'tin .3s ease both' }}>
-          <span className="badge" style={{ background: r[2], width: 64, height: 64, borderRadius: 20 }}>
+          <span className="badge badge-mono" style={{ width: 64, height: 64, borderRadius: 20 }}>
             <Sf name="checkmark" size={30} stroke={2.6} />
           </span>
           <div style={{ fontSize: 28, fontWeight: 700 }}>{r[0]}</div>

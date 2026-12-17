@@ -21,7 +21,7 @@ export default function GuidePage() {
         {TOPICS.map((t) => (
           <details key={t.title} className="guide-item">
             <summary className="list-row">
-              <span className="badge" style={{ background: t.color, width: 32, height: 32, borderRadius: 9 }}>
+              <span className="badge badge-mono" style={{ width: 32, height: 32, borderRadius: 9 }}>
                 <Sf name={t.icon} size={17} />
               </span>
               <span style={{ flex: 1 }}>{t.title}</span>
