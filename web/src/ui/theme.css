@@ -1195,3 +1195,9 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 /* Duz temada gunun halkasi: yesil cember; aydinlikta kart siyah */
 :root:not([data-glass="on"]) .blk-ring .pring-arc { stroke: #2fb574; }
 :root[data-theme="light"]:not([data-glass="on"]) .blk-ring { --text: #ffffff; --sub: rgba(255, 255, 255, 0.74); --track: rgba(255, 255, 255, 0.22); background: var(--strong-bg); border-color: transparent; color: var(--text); }
+
+/* Uygulama tanitimi rehberi: acilir maddeler */
+.guide-item > summary { list-style: none; cursor: pointer; }
+.guide-item > summary::-webkit-details-marker { display: none; }
+.guide-item[open] > summary svg:last-child { transform: rotate(90deg); }
+.guide-body { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 0 16px 14px 60px; }

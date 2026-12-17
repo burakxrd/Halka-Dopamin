@@ -60,6 +60,7 @@ const GamePage = lazyPage(() => import('./features/games/GamePage.jsx'));
 const ActivityPage = lazyPage(() => import('./features/workspace/ActivityPage.jsx'));
 const ClassPage = lazyPage(() => import('./features/classes/ClassPage.jsx'));
 const PackagesPage = lazyPage(() => import('./features/packages/PackagesPage.jsx'));
+const GuidePage = lazyPage(() => import('./features/onboarding/GuidePage.jsx'));
 const OnboardingPage = lazyPage(() => import('./features/onboarding/OnboardingPage.jsx'));
 const ChainPage = lazyPage(() => import('./features/progress/ChainPage.jsx'));
 const FocusTestPage = lazyPage(() => import('./features/focusTest/FocusTestPage.jsx'));
@@ -192,6 +193,7 @@ function AppContent({ ready, covered, skipQuote }) {
           <Route path="/arkadaslar/aktivite/:id" element={<ActivityPage />} />
           <Route path="/siniflar/:id" element={<ClassPage />} />
           <Route path="/paketler" element={<PackagesPage />} />
+          <Route path="/rehber" element={<GuidePage />} />
           <Route path="/bahce" element={<ChainPage />} />
           <Route path="/odak-testi" element={<FocusTestPage />} />
         </Route>
