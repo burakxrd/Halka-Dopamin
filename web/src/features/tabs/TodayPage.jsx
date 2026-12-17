@@ -542,7 +542,7 @@ export default function TodayPage() {
   return (
     <Screen className="today-glass">
       {editing ? (
-        <div className="today-head">
+        <div className="today-head today-head-edit">
           <h1 className="today-title">Düzenle</h1>
           <div className="today-actions">
             {canAdd && (
