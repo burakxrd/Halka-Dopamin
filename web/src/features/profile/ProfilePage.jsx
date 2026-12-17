@@ -322,7 +322,7 @@ export default function ProfilePage() {
         </Link>
       </div>
 
-      <Link to="/gelisim" className="stat3">
+      <Link to="/gelisim" className="stat3" style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
         <span className="mini-stat">
           <b>{s ? `${s.longestStreak} gün` : '—'}</b>
           <span>en uzun seri</span>
@@ -333,6 +333,10 @@ export default function ProfilePage() {
         </span>
       </Link>
 
+      <div className="list-card">
+        <Row icon="list.bullet" label="Alışkanlıklar" value={s?.habitCount} to="/aliskanliklar" />
+      </div>
+
       <div className="section-label">HESAP</div>
       <div className="list-card">
         <Row icon="person" label="Ad" value={user.name} onClick={() => setSheet('name')} />
@@ -341,9 +345,8 @@ export default function ProfilePage() {
         <Row icon="shield" label="İki adımlı giriş" value={totp == null ? '—' : totp ? 'E-posta + uygulama' : 'E-posta'} onClick={() => setSheet('2fa')} />
       </div>
 
-      <div className="section-label">TERCİHLER</div>
+      <div className="section-label">GÖRÜNÜM VE SES</div>
       <div className="list-card">
-        <Row icon="list.bullet" label="Alışkanlıklar" value={s?.habitCount} to="/aliskanliklar" />
         <Row icon="sun.max" label="Görünüm" value={THEMES.find((t) => t.id === theme).label} onClick={() => setSheet('theme')} />
         <div className="list-row">
           <span className="row-icon" style={{ background: 'var(--glass2)', color: 'var(--text)' }}>
@@ -367,16 +370,13 @@ export default function ProfilePage() {
             }}
           />
         </div>
+      </div>
+
+      <div className="section-label">UYGULAMA</div>
+      <div className="list-card">
         <Row icon="bell" label="Bildirimler" value={notifOn ? `${notifOn} açık` : 'Kapalı'} to="/bildirimler" />
         <Row icon="lightbulb" label="Uygulama tanıtımı" to="/rehber" />
         <Row icon="star" label="Paketler" to="/paketler" />
-      </div>
-
-      <div className="section-label">VERİ</div>
-      <div className="list-card">
-        <Row icon="arrow.down.to.line" label="Verilerimi indir" value={downloading ? 'Hazırlanıyor…' : null} onClick={download} />
-        <Row icon="archivebox" label="Verilerimi sıfırla" danger onClick={() => setSheet('reset')} />
-        <Row icon="trash" label="Hesabı Sil" danger onClick={() => setSheet('delete')} />
       </div>
 
       <div className="section-label">GELECEKTE PLANLANANLAR</div>
@@ -390,9 +390,16 @@ export default function ProfilePage() {
               <span style={{ display: 'block' }}>{x.title}</span>
               <span className="small">{x.text}</span>
             </span>
-            <span className="sub">Yakında</span>
+            <span className="small" style={{ flex: 'none' }}>Yakında</span>
           </div>
         ))}
+      </div>
+
+      <div className="section-label">VERİ</div>
+      <div className="list-card">
+        <Row icon="arrow.down.to.line" label="Verilerimi indir" value={downloading ? 'Hazırlanıyor…' : null} onClick={download} />
+        <Row icon="archivebox" label="Verilerimi sıfırla" danger onClick={() => setSheet('reset')} />
+        <Row icon="trash" label="Hesabı Sil" danger onClick={() => setSheet('delete')} />
       </div>
 
       <div className="section-label">YASAL</div>
