@@ -140,6 +140,8 @@ export const createApp = ({ useCases, ping, staticDir, trustProxy, push, pushSub
 
   // Uretimde: web arayuzu ayni adresten sunulur; React yonlendirmeleri icin bilinmeyen yollar index.html'e duser
   if (staticDir && existsSync(join(staticDir, 'index.html'))) {
+    // Vite /assets altindaki dosyalarin adina icerik ozeti koyar: ad degismeden icerik degismez, bir yil saklanabilir
+    app.use('/assets', express.static(join(staticDir, 'assets'), { index: false, maxAge: '1y', immutable: true }));
     app.use(express.static(staticDir, { index: false, maxAge: '1h' }));
     app.get(/^\/(?!api\/).*/, (_req, res) => res.sendFile(join(staticDir, 'index.html')));
   }
