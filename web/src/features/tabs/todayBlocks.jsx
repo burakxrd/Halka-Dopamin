@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { activityApi, cravingApi, progressApi } from '../../core/api.js';
+import { activityApi, progressApi } from '../../core/api.js';
 import { useQuery } from '../../core/useQuery.js';
 import { GlassCard, ProgressRing } from '../../ui/glass.jsx';
 import { Sf } from '../../ui/sf.jsx';
@@ -140,24 +140,6 @@ export function NextBlock({ habit, onTap, wide = true }) {
       <button className="grad-btn" onClick={tap} aria-label={`${habit.name}, ${counter ? `${value} / ${habit.target}, ilerlet` : 'tamamla'}`}>
         {counter ? 'İlerlet' : 'Tamamla'}
       </button>
-    </GlassCard>
-  );
-}
-
-// ---- Durtu: bu hafta gecirilen durtuler ----
-export function CravingBlock({ wide }) {
-  const { data } = useQuery('cravingSummary', cravingApi.summary);
-  const n = data?.weekPassed ?? 0;
-  return (
-    <GlassCard className={`blk ${wide ? 'blk-split' : ''}`}>
-      <span className="blk-col">
-        <Label>Dürtü</Label>
-        <span className="blk-big">{n}</span>
-        <span className="blk-sub">bu hafta geçirdin</span>
-      </span>
-      <Link to="/canim-cekiyor" className="glass-pill small-pill">
-        Dürtü geldi
-      </Link>
     </GlassCard>
   );
 }

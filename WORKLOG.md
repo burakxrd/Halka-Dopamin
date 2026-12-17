@@ -25,6 +25,12 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-17 Perşembe
 
+**Yiğit — Sakinleş ve Canım Çekiyor kaldırıldı**
+- Sakinleş ve Canım Çekiyor ekranları, Bugün'deki Dürtü kutusu ve Gelişim'deki "canının çektiği zamanlar" bölümü kalktı. Yeni hesap tanıtımı ve rehber buna göre güncellendi.
+- Profil'e "Gelecekte planlananlar" bölümü eklendi: Canım Çekiyor widget'ı, akıllı saat ve sağlık entegrasyonu, ekran süresi bağlama (uygulama öncesi 5 saniye düşündürme ve açılma istatistiği).
+- Tek kişilik kelime oyununa giden yol kalmadı (Sakinleş sayfasındaydı).
+
+
 **Yiğit — Uygulama tanıtımı yenilendi**
 - Yeni hesap açanlar artık 3 kısa tanıtım ekranı görüyor: Halka ne işe yarar, her gün küçük adım, zorlandığında yardım.
 - Profil'deki "Uygulama tanıtımı" artık açılır kapanır bir özellik rehberi. Her bölümün ne işe yaradığı yazıyor ve "Git" ile o ekrana gidiliyor.

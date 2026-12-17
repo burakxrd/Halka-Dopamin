@@ -3,7 +3,6 @@
 // Zip sikistirmasiz ("store") yazilir; dosya birkac yuz KB'yi gecmez.
 // Saf JS'dir (DOM yok): sayfa yalnizca dugmeye basilinca import eder.
 
-const CRAVING_LABELS = { social: 'Sosyal medya', snack: 'Atıştırmalık', video: 'Video / oyun', shopping: 'Alışveriş', smoking: 'Sigara', other: 'Başka bir şey' };
 const MOOD_TEXT = { hard: 'Zor geçti', flat: 'Normal geçti', good: 'İyi geçti', great: 'Harika geçti' };
 const DAYS = ['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz'];
 
@@ -109,20 +108,6 @@ function buildSheet(name, title, data) {
   } else add('Bu dönemde odak testi yok.');
   if (data.focusBaseline) add({ v: 'Başlangıç puanı', s: S.bold }, data.focusBaseline.score, data.focusBaseline.day);
 
-  const cr = data.cravings;
-  section('Canının çektiği zamanlar');
-  if (cr?.total) {
-    add({ v: 'Toplam', s: S.bold }, cr.total);
-    add({ v: 'Vazgeçtin', s: S.bold }, cr.passed);
-    if (cr.peak) add({ v: 'En çok', s: S.bold }, cr.peak);
-    blank();
-    head('Tür', 'Kez', 'Vazgeçtin');
-    for (const t of cr.types) add(CRAVING_LABELS[t.type] ?? t.type, t.count, t.passed);
-    blank();
-    head('Saat', ...DAYS);
-    for (const r of cr.heat) add(r.label, ...r.cells);
-  } else add('Bu dönemde kayıt yok.');
-
   const pr = data.promises;
   if (pr?.total) {
     section('Sözler');
@@ -137,7 +122,6 @@ function buildSheet(name, title, data) {
 
   if (data.mirror) {
     section('Bu ayın özeti');
-    add({ v: 'Vazgeçtiğin', s: S.bold }, data.mirror.cravingsPassed);
     add({ v: 'Odak süresi (dk)', s: S.bold }, data.mirror.focusMinutes);
     add({ v: 'Okunan sayfa', s: S.bold }, data.mirror.pages);
     add({ v: 'Hepsini yaptığın gün', s: S.bold }, data.mirror.perfectDays);

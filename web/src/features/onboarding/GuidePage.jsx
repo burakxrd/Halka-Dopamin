@@ -5,8 +5,6 @@ import { Sf } from '../../ui/sf.jsx';
 // Profil > Uygulama tanitimi: ozellik rehberi. Her madde acilip kapanir, "Git" ilgili ekrana goturur.
 const TOPICS = [
   { icon: 'target', color: '#5e5ce6', title: 'Bugün', text: 'Alışkanlıkların burada listelenir. Yaptıkça yuvarlağa dokunup işaretlersin, günlük halkan dolar. Yeni alışkanlığı da buradan eklersin.', to: '/' },
-  { icon: 'water.waves', color: '#ff375f', title: 'Canım Çekiyor', text: 'Telefona bakmak, atıştırmak ya da sigara içmek istediğinde dokun. 90 saniyelik nefes egzersizi isteğin geçmesine yardım eder.', to: '/sakinles' },
-  { icon: 'moon', color: '#8b5cf6', title: 'Sakinleş', text: 'Nefes, odaklanma ve rahatlama egzersizleri bu sekmede.', to: '/sakinles' },
   { icon: 'list.bullet', color: '#30c48d', title: 'Gelişim', text: 'Serini, haftalık ilerlemeni ve vazgeçtiğin anları görürsün. Verini Excel olarak da indirebilirsin.', to: '/gelisim' },
   { icon: 'hand.point', color: '#20b8a0', title: 'Gruplar', text: 'Arkadaşlarını davet et. Birbirinizin yaptıklarını görün, dürtün ve satranç gibi oyunlar oynayın.', to: '/arkadaslar' },
   { icon: 'clock', color: '#ff9500', title: 'Odak testi', text: '1 dakikalık test dikkat süreni ölçer. İstediğin zaman tekrarlayıp değişimi izleyebilirsin.', to: '/odak-testi' },

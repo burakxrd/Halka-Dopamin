@@ -75,11 +75,11 @@ const intro = (name) => [
   { title: `Hoş geldin, ${name}!`, text: 'Halka, küçük alışkanlıklarla telefonda daha az, hayatta daha çok vakit geçirmene yardım eder.', art: <LogoMark size={130} /> },
   { title: 'Her gün küçük bir adım', text: 'Yaptığın alışkanlığı işaretle, günlük halkan dolsun. Aksatmadıkça serin uzar.', art: <TryRow /> },
   {
-    title: 'Zorlandığında yanındayız',
-    text: 'Canın telefona ya da kötü bir alışkanlığa gittiğinde “Canım Çekiyor” düğmesi 90 saniyelik nefes egzersiziyle seni sakinleştirir.',
+    title: 'İlerlemeni gör',
+    text: 'Gelişim ekranında serini, haftalık ilerlemeni ve odak sürelerini takip edersin. Küçük adımların nasıl büyüdüğünü görürsün.',
     art: (
-      <Badge color="#ff375f">
-        <Sf name="water.waves" size={44} />
+      <Badge color="#30c48d">
+        <Sf name="flame" size={44} />
       </Badge>
     ),
   },

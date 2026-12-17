@@ -10,7 +10,7 @@ export const PlayLabel = ({ on }) =>
   on ? <span style={{ color: 'var(--acc)', fontWeight: 600 }}>Oyna</span> : <span className="small">Oyunları kapalı</span>;
 
 // Gizli Kelime'yi baslatir: once harf sayisi secilir, sonra tek basina ya da bir arkadasla.
-// from: oyundan donulecek sayfa (Sakinles ya da Arkadaslar)
+// from: oyundan donulecek sayfa (Arkadaslar)
 export default function WordStartSheet({ friends = [], from, circleId, onClose }) {
   const navigate = useNavigate();
   const [length, setLength] = useState(5);

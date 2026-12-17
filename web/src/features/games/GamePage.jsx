@@ -82,14 +82,14 @@ export default function GamePage() {
   };
 
   const meta = game && GAMES[game.type];
-  // Oyun nereden acildiysa oraya donulur (tek basina oyun Sakinles'ten de acilir)
-  const back = location.state?.from ?? (game?.solo ? '/sakinles' : '/arkadaslar');
+  // Oyun nereden acildiysa oraya donulur 
+  const back = location.state?.from ?? '/arkadaslar';
   const Board = game && BOARDS[game.type];
 
   return (
     <Screen>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <BackLink to={back}>{back === '/sakinles' ? 'Sakinleş' : back === '/arkadaslar' ? 'Gruplar' : 'Grup'}</BackLink>
+        <BackLink to={back}>{back === '/arkadaslar' ? 'Gruplar' : 'Grup'}</BackLink>
         {game?.active && (
           <button className="nav-btn" onClick={() => setLeaving(true)}>
             Oyunu Bırak

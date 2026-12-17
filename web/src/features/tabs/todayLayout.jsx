@@ -13,7 +13,6 @@ export const WIDGETS = {
   next: { title: 'Sıradaki', desc: 'Henüz yapmadığın ilk alışkanlık', icon: 'chevron.right', color: '#c47be0', size: 'wide' },
   habits: { title: 'Alışkanlıklar', desc: 'Her gün işaretlediğin alışkanlıkların', icon: 'checkmark', color: '#22c38e', size: 'tall' },
   todos: { title: 'Bana verilen işler', desc: 'Ortak projelerde senin yapacağın işler', icon: 'checkmark', color: '#2fa8ff', mod: 'modFriends', size: 'wide' },
-  craving: { title: 'Dürtü', desc: 'Aklın telefona kayınca 90 saniyelik nefes', icon: 'water.waves', color: '#ff6680', mod: 'modCraving', size: 'small' },
   heatmap: { title: 'Son 4 hafta', desc: 'Halkanı doldurduğun günler', icon: 'calendar', color: '#7c6cff', size: 'wide' },
   focus: { title: 'Odak seansı', desc: 'Süre tut ve çalış', icon: 'timer', color: '#7c6cff', mod: 'modFocus', size: 'small' },
   program: { title: '21 günlük program', desc: 'Telefonu azaltmak için günün görevi', icon: 'iphone.slash', color: '#ffa057', mod: 'modPrograms', size: 'small' },
@@ -22,7 +21,7 @@ export const WIDGETS = {
 };
 
 // Hic duzenlenmemis hesaplarin Bugun'u (Odak varsayilanda kapali; 'todos' yalnizca arkadas grubu olana gorunur). 'friends' kutu degil, arkadas gruplarinin yeri (withGroups)
-export const DEFAULT_LAYOUT = ['ring', 'streak', 'next', 'habits', 'todos', 'craving', 'friends', 'heatmap'];
+export const DEFAULT_LAYOUT = ['ring', 'streak', 'next', 'habits', 'todos', 'friends', 'heatmap'];
 
 // Ortak projeler tek tek eklenir; her kartin kimligi project:<proje kimligi>. Yeni proje kendiliginden gelmez.
 const PROJECT = { title: 'Ortak proje', desc: 'Ortak proje', icon: 'lightbulb', color: '#ffa057', mod: 'modFriends', size: 'small' };
@@ -43,7 +42,7 @@ export const withGroups = (ids, groups) =>
 export const toSaved = (ids) => ids.map((id) => (id === GROUPS_SLOT ? 'friends' : id));
 export const widgetOf = (id) => WIDGETS[id] ?? (projectIdOf(id) ? PROJECT : groupIdOf(id) ? GROUP : undefined);
 
-// Kaldirilan kutular (Nefes, Gunun sozu) kayitli duzende dursa da widgetOf onlari tanimaz: gosterilmez
+// Kaldirilan kutular (Nefes, Gunun sozu, Durtu) kayitli duzende dursa da widgetOf onlari tanimaz: gosterilmez
 export const widgetOn = (prefs, id) => {
   const w = widgetOf(id);
   return Boolean(w) && (!w.mod || prefs[w.mod] !== false);

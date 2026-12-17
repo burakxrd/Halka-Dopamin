@@ -36,9 +36,7 @@ function lazyPage(load) {
   };
 }
 
-const CalmPage = lazyPage(() => import('./features/tabs/CalmPage.jsx'));
 const ProgressPage = lazyPage(() => import('./features/tabs/ProgressPage.jsx'));
-const CravingPage = lazyPage(() => import('./features/craving/CravingPage.jsx'));
 const FocusPage = lazyPage(() => import('./features/focus/FocusPage.jsx'));
 const HabitsPage = lazyPage(() => import('./features/habits/HabitsPage.jsx'));
 const HabitFormPage = lazyPage(() => import('./features/habits/HabitFormPage.jsx'));
@@ -169,13 +167,11 @@ function AppContent({ ready, covered, skipQuote }) {
         {/* Sekme cubugu her ekranda (odak testinin olcum ekrani kendisi ustunu kaplar) */}
         <Route element={<TabsLayout />}>
           <Route index element={<TodayPage />} />
-          <Route path="/sakinles" element={<CalmPage />} />
-          <Route path="/sakinles/odak" element={<FocusPage />} />
+                    <Route path="/odak-seansi" element={<FocusPage />} />
           <Route path="/arkadaslar" element={<GroupsPage />} />
           <Route path="/arkadaslar/grup/:id" element={<FriendsPage />} />
           <Route path="/gelisim" element={<ProgressPage />} />
-          <Route path="/canim-cekiyor" element={<CravingPage />} />
-          <Route path="/aliskanliklar" element={<HabitsPage />} />
+                    <Route path="/aliskanliklar" element={<HabitsPage />} />
           <Route path="/aliskanliklar/arsiv" element={<ArchivePage />} />
           <Route path="/aliskanlik/yeni" element={<HabitFormPage />} />
           <Route path="/aliskanlik/:id" element={<HabitDetailPage />} />

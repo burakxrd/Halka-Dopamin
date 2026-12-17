@@ -19,7 +19,6 @@ import NewsSheet from './NewsSheet.jsx';
 import { DayStrip, TodayHead } from './TodayHead.jsx';
 import { AddSheet, DEFAULT_LAYOUT, EditControls, GROUPS_SLOT, TodayGrid, WIDGETS, move, resizable, groupIdOf, groupWidget, projectIdOf, projectWidget, sizeOf, toSaved, widgetOf, widgetOn, withGroups } from './todayLayout.jsx';
 import {
-  CravingBlock,
   HeatmapBlock,
   MyTodosBlock,
   NextBlock,
@@ -523,7 +522,6 @@ export default function TodayPage() {
   // "Bugun'u duzenle" ayari ve modul birlikte acik olmali
   const prefs = {
     ...p,
-    showCraving: p.showCraving !== false && p.modCraving !== false,
     showEvening: p.showEvening !== false && p.modEvening !== false,
     showCompleted: p.showCompleted !== false,
     categories: p.modCategories !== false,
@@ -798,11 +796,10 @@ export default function TodayPage() {
     ring: (wide) => <RingBlock habits={habits} next={next} isToday={isToday} wide={wide} />,
     streak: (wide) => <StreakBlock streak={data.streak} wide={wide} />,
     next: (wide) => <NextBlock habit={next} wide={wide} onTap={() => next && onTap(next)} />,
-    craving: (wide) => <CravingBlock wide={wide} />,
     todos: (wide) => <MyTodosBlock wide={wide} />,
     heatmap: (wide) => <HeatmapBlock wide={wide} />,
     reminder: <ReminderBlock toast={toast} />,
-    focus: shortcut('focus', '/sakinles/odak', 'Süre tut ve çalış'),
+    focus: shortcut('focus', '/odak-seansi', 'Süre tut ve çalış'),
     program: shortcut(
       'program',
       '/program',

@@ -57,7 +57,7 @@ export default function ScreenTimePage() {
 
   return (
     <Screen>
-      <BackLink to="/sakinles">Sakinleş</BackLink>
+      <BackLink to="/profil">Profil</BackLink>
       <div>
         <h1 className="h1">Ekran Süresi</h1>
         <div className="sub">
