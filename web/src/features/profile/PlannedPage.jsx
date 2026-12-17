@@ -51,15 +51,15 @@ export default function PlannedPage() {
       <BackLink to="/profil">Profil</BackLink>
       <h1 className="h1">Gelecekte planlananlar</h1>
       <div className="sub">Üzerinde çalıştığımız özellikler. Merak ettiğine dokun.</div>
-      <div className="list-card">
+      <div className="planned-list">
         {PLANNED.map((x) => (
-          <details key={x.title} className="guide-item">
-            <summary className="list-row" style={{ minHeight: 64 }}>
-              <span className="badge" style={{ background: x.color, width: 32, height: 32, borderRadius: 9 }}>
+          <details key={x.title} className="guide-item list-card planned-item">
+            <summary className="list-row">
+              <span className="badge" style={{ background: x.color, width: 44, height: 44, borderRadius: 12, flex: 'none' }}>
                 <Sf name={x.icon} size={17} />
               </span>
-              <span style={{ flex: 1 }}>
-                <span style={{ display: 'block' }}>{x.title}</span>
+              <span className="planned-txt">
+                <b>{x.title}</b>
                 <span className="small">{x.short}</span>
               </span>
               <Sf name="chevron.right" size={14} stroke={2.2} style={{ color: 'var(--sub2)' }} />

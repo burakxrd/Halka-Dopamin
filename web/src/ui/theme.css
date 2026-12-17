@@ -1201,3 +1201,11 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .guide-item > summary::-webkit-details-marker { display: none; }
 .guide-item[open] > summary svg:last-child { transform: rotate(90deg); }
 .guide-body { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 0 16px 14px 60px; }
+
+/* Planlananlar: her madde kendi kartinda, ferah */
+.planned-list { display: flex; flex-direction: column; gap: 12px; }
+.planned-item > summary.list-row { min-height: 84px; padding: 14px 16px; gap: 16px; border-bottom: 0; }
+.planned-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.planned-txt .small { line-height: 1.35; }
+.planned-item .guide-body { gap: 10px; padding: 0 20px 18px 76px; }
+.planned-item .guide-body .sub { line-height: 1.5; }
