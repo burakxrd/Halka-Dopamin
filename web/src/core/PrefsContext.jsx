@@ -31,7 +31,7 @@ export function PrefsProvider({ children }) {
     try {
       setPrefs(await prefsApi.update(patch));
     } catch {
-      prefsApi.get().then(setPrefs).catch(() => {});
+      prefsApi.get().then(setPrefs).catch((e) => console.error('Tercihler yenilenemedi:', e.message)); // ekranda gosterilecek yer yok; secim sonraki yuklemede duzelir
     }
   };
 

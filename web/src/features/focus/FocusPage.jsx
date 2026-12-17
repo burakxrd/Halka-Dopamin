@@ -32,7 +32,7 @@ function Segmented({ value, onChange, options, tall }) {
 const durationOptions = DURATIONS.map((m) => ({ value: m, label: `${m} dk` }));
 
 // Hazirlik: gorev + sure + istatistikler + son seanslar
-function ReadyView({ timer, summary }) {
+function ReadyView({ timer, summary, summaryError, onRetry }) {
   return (
     <div className="phase" style={{ marginTop: 8 }}>
       <div className="card" style={{ padding: '20px 16px', display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -89,9 +89,16 @@ function ReadyView({ timer, summary }) {
                 </span>
               </div>
             ))
-          ) : (
+          ) : summaryError && !summary ? (
+            <div className="session-row sub" role="alert" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: 8 }}>
+              <span>Seansların yüklenemedi. {summaryError}</span>
+              <button className="nav-btn" onClick={onRetry}>
+                Tekrar dene
+              </button>
+            </div>
+          ) : summary ? (
             <div className="session-row sub">Henüz odak seansı yapmadın.</div>
-          )}
+          ) : null}
         </div>
       </div>
     </div>
@@ -263,9 +270,20 @@ function FinishSheet({ timer, onClose }) {
 export default function FocusPage() {
   const { user } = useAuth();
   const [summary, setSummary] = useState(null);
+  const [summaryError, setSummaryError] = useState('');
   const [sheet, setSheet] = useState(null); // 'task' | 'finish'
 
-  const refresh = useCallback(() => focusApi.summary().then(setSummary).catch(() => {}), []);
+  const refresh = useCallback(
+    () =>
+      focusApi
+        .summary()
+        .then((d) => {
+          setSummary(d);
+          setSummaryError('');
+        })
+        .catch((e) => setSummaryError(e.message)),
+    [],
+  );
   useEffect(() => {
     refresh();
   }, [refresh]);
@@ -292,7 +310,7 @@ export default function FocusPage() {
     <Screen>
       <PageHeader eyebrow={`Bugün ${summary?.todayCount ?? 0} seans · ${summary?.todayMinutes ?? 0} dk`} title="Odak" />
 
-      {timer.status === 'ready' && <ReadyView timer={timer} summary={summary} />}
+      {timer.status === 'ready' && <ReadyView timer={timer} summary={summary} summaryError={summaryError} onRetry={refresh} />}
       {active && <RunningView timer={timer} sessionIndex={summary?.todayCount ?? 0} onEditTask={() => setSheet('task')} onFinish={() => setSheet('finish')} />}
       {timer.status === 'done' && <DoneView timer={timer} onRetrySave={save} />}
 

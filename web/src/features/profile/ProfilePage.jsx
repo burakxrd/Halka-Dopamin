@@ -266,13 +266,14 @@ export default function ProfilePage() {
   const { user, logout, updateUser } = useAuth();
   const { prefs, update } = usePrefs();
   const [s, setS] = useState(null);
+  const [sError, setSError] = useState(false); // ozet gelmediyse 0 degil '—' ve yeniden dene gorunur
   const [totp, setTotp] = useState(null); // dogrulama uygulamasi bagli mi (null: bilinmiyor)
   const [theme, setTheme] = useState(getThemePref);
   const [sheet, setSheet] = useState(null);
   const [toast, toastView] = useToast();
 
   useEffect(() => {
-    profileApi.summary().then(setS).catch(() => {});
+    profileApi.summary().then(setS).catch(() => setSError(true));
     // Hata olursa satir "—" gosterir; sheet acilinca durum yine dogru yazar
     profileApi
       .twoFactor()
@@ -309,10 +310,26 @@ export default function ProfilePage() {
         <div style={{ fontSize: 'var(--fs-24)', fontWeight: 800, marginTop: 8, maxWidth: '100%', overflowWrap: 'anywhere', textAlign: 'center' }}>{user.name}</div>
         <div className="sub" style={{ maxWidth: '100%', overflowWrap: 'anywhere', textAlign: 'center' }}>{user.email}</div>
         <Link to="/bahce" className="link" style={{ display: 'flex', alignItems: 'center', gap: 4, minHeight: 36, fontSize: 'var(--fs-16)' }}>
-          {s?.rings ?? 0} gün alışkanlık yaptın
+          {s ? s.rings : '—'} gün alışkanlık yaptın
           <Sf name="chevron.right" size={14} stroke={2.2} />
         </Link>
       </div>
+
+      {sError && !s && (
+        <div className="small" role="alert" style={{ textAlign: 'center' }}>
+          Özetin yüklenemedi.{' '}
+          <button
+            className="nav-btn"
+            style={{ fontSize: 'var(--fs-14)' }}
+            onClick={() => {
+              setSError(false);
+              profileApi.summary().then(setS).catch(() => setSError(true));
+            }}
+          >
+            Tekrar dene
+          </button>
+        </div>
+      )}
 
       <div className="list-card">
         <Row icon="list.bullet" label="Alışkanlıklar" value={s?.habitCount} to="/aliskanliklar" />
