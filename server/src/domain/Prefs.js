@@ -82,7 +82,7 @@ export const TIP_IDS = Object.freeze([
 // Kimlikler web/src/features/tabs/todayLayout.jsx'teki WIDGETS ile ayni olmali (kaldirilanlar haric)
 export const TODAY_WIDGETS = [
   'ring', 'habits', 'craving', 'evening', 'focus', 'program', 'reminder',
-  'streak', 'next', 'heatmap',
+  'streak', 'next', 'heatmap', 'quit',
   'todos', // projelerde bana verilen isler
   'friends', // kutu degil: arkadas gruplarinin duzendeki yeri, ekranda her grubun kendi kutusu olur
   'breath', 'quote', 'projects', // kaldirildi; kayitli duzenlerde ve eski surumlerde durdugu icin kabul edilir

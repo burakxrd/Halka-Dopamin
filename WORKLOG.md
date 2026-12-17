@@ -25,6 +25,11 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-17 Perşembe
 
+**Yiğit — Sigarasız sayaç**
+- Bugün ekranına eklenebilen yeni bir kutu geldi: sigarayı bıraktığın andan beri süre, pembe dolan akciğer çubuğu ve cebinde kalan para.
+- Kutuya dokununca vücutta zamanla neler değiştiği, içilmeyen sigara sayısı ve ayarlar açılıyor.
+- Bilgiler şimdilik sadece o cihazda tutuluyor.
+
 **Yiğit — Uygulama daha hızlı açılıyor**
 - Açılış animasyonu oynarken tercihler ve Bugün listesi önceden isteniyor; animasyon bitince ekran beklemeden dolu geliyor.
 - Uygulama dosyaları tarayıcıda bir yıl saklanıyor; tekrar açılışta yeniden inmiyor. Türkçe harfli yazı tipi de baştan iniyor.

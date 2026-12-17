@@ -14,6 +14,7 @@ export const WIDGETS = {
   habits: { title: 'Alışkanlıklar', desc: 'Her gün işaretlediğin alışkanlıkların', icon: 'checkmark', color: '#22c38e', size: 'tall' },
   todos: { title: 'Bana verilen işler', desc: 'Ortak projelerde senin yapacağın işler', icon: 'checkmark', color: '#2fa8ff', mod: 'modFriends', size: 'wide' },
   heatmap: { title: 'Son 4 hafta', desc: 'Halkanı doldurduğun günler', icon: 'calendar', color: '#7c6cff', size: 'wide' },
+  quit: { title: 'Sigarasız sayaç', desc: 'Akciğer barı, süre ve cebinde kalan para', icon: 'heart', color: '#ff7fa6', size: 'wide' },
   focus: { title: 'Odak seansı', desc: 'Süre tut ve çalış', icon: 'timer', color: '#7c6cff', mod: 'modFocus', size: 'small' },
   program: { title: '21 günlük program', desc: 'Telefonu azaltmak için günün görevi', icon: 'iphone.slash', color: '#ffa057', mod: 'modPrograms', size: 'small' },
   evening: { title: 'Günü değerlendir', desc: 'Akşam 20:00’den sonra görünür', icon: 'moon', color: '#7c6cff', mod: 'modEvening', size: 'wide', fixed: true },

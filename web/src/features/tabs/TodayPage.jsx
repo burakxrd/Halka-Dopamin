@@ -19,6 +19,7 @@ import { DayStrip, TodayHead } from './TodayHead.jsx';
 import { AddSheet, DEFAULT_LAYOUT, EditControls, GROUPS_SLOT, TodayGrid, WIDGETS, move, resizable, groupIdOf, groupWidget, projectIdOf, projectWidget, sizeOf, toSaved, widgetOf, widgetOn, withGroups } from './todayLayout.jsx';
 import { HeatmapBlock, MyTodosBlock, NextBlock, ProjectBlock, RingBlock, ShortcutBlock, StreakBlock } from './todayBlocks.jsx';
 import { GlassCard } from '../../ui/glass.jsx';
+import { QuitBlock } from '../quit/QuitBlock.jsx';
 import { ReminderBlock } from '../reminder/Reminder.jsx';
 import { PageErrorBoundary, withReload } from '../../core/chunkReload.jsx';
 import { HabitRow } from './HabitRow.jsx';
@@ -380,6 +381,7 @@ export default function TodayPage() {
     next: (wide) => <NextBlock habit={next} wide={wide} onTap={() => next && onTap(next)} />,
     todos: (wide) => <MyTodosBlock wide={wide} />,
     heatmap: (wide) => <HeatmapBlock wide={wide} />,
+    quit: (wide) => <QuitBlock wide={wide} />,
     reminder: <ReminderBlock toast={toast} />,
     focus: shortcut('focus', '/odak-seansi', 'Süre tut ve çalış'),
     program: shortcut(
