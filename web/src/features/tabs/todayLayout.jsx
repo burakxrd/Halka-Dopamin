@@ -59,7 +59,7 @@ const Badge = ({ icon, size = 36 }) => (
 // Bloklarin listesinden secip ekleme. options: [{ id, title, desc, icon, color }]
 export function AddSheet({ options, onAdd, onClose }) {
   return (
-    <Sheet title="Ekle" action="Vazgeç" onClose={onClose}>
+    <Sheet title="Ekle" action="Bitti" onClose={onClose}>
       <div className="sub">Bugün ekranında görmek istediğini seç. Sonra sürükleyerek yerini değiştirebilirsin.</div>
       {options.length ? (
         <div className="list-card" style={{ background: 'var(--field)' }}>
