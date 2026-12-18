@@ -7,6 +7,7 @@ import { Screen, Sheet, Skeleton, useToast } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
 import GroupProgress from '../progress/GroupProgress.jsx';
 import PageHeader from './PageHeader.jsx';
+import ProgressChart, { CHART_TYPES } from './ProgressChart.jsx';
 
 const PERIODS = [
   { id: 'week', label: 'Hafta', noun: 'günün', title: 'BU HAFTA' },
@@ -379,6 +380,7 @@ export default function ProgressPage() {
   const detailed = useModule('modDetailed'); // kapaliysa yalnizca ana kart gorunur
 
   const [exporting, setExporting] = useState(false);
+  const [chart, setChart] = useState('bar'); // sayfa her acilista cubuk grafikle baslar
 
   useEffect(() => setSelected(null), [period]);
 
@@ -465,6 +467,17 @@ export default function ProgressPage() {
             <span className="sub" style={{ whiteSpace: 'nowrap' }}>
               ortalama tamamlama
             </span>
+            {/* grafik turu: kartin sag ustunde kucuk acilir kutu */}
+            <label className="chart-pick">
+              <select aria-label="Grafik türü" value={chart} onChange={(e) => setChart(e.target.value)}>
+                {CHART_TYPES.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.label}
+                  </option>
+                ))}
+              </select>
+              <Sf name="chevron.down" size={12} stroke={2.4} />
+            </label>
           </div>
           {data.change != null && (
             <div className="small" style={{ marginTop: -4 }}>
@@ -476,22 +489,9 @@ export default function ProgressPage() {
             {data?.average == null ? 'Alışkanlıklarını işaretledikçe gelişimini burada göreceksin.' : `Alışkanlıklarını ortalama %${data.average} oranında tamamladın. En iyi ${p.noun} ${data.best?.toLocaleLowerCase('tr-TR')}.`}
           </div>
           <div className="small" style={{ marginTop: -8, color: 'var(--sub2)' }}>
-            {period === 'year' ? 'Bir aya' : 'Bir güne'} ait oranı görmek için çubuğuna dokun.
+            {period === 'year' ? 'Bir aya' : 'Bir güne'} ait oranı görmek için {CHART_TYPES.find((t) => t.id === chart).hint} dokun.
           </div>
-          <div className="bars" style={{ gap: period === 'month' ? 3 : 8 }}>
-            {bars.map((b, i) => (
-              <button key={i} className="bar" aria-label={`${b.name} ${pctText(b.value)}${b.mood ? ` · ${MOODS[b.mood]?.text}` : ''}`} onClick={() => setSelected(i)}>
-                <span
-                  style={{
-                    height: Math.max(4, Math.round(((b.value ?? 0) / 100) * (hasMoods ? 88 : 96))), // tam boy = %100
-                    background: i === sel ? 'var(--grad-b)' : b.future ? 'transparent' : 'var(--track)',
-                  }}
-                />
-                {hasMoods && <i className="bar-mood" style={{ background: MOODS[b.mood]?.color ?? 'transparent' }} />}
-                <em style={{ color: i === sel ? 'var(--text)' : 'var(--sub)', fontWeight: i === sel ? 700 : 500 }}>{b.label}</em>
-              </button>
-            ))}
-          </div>
+          <ProgressChart type={chart} bars={bars} sel={sel} onSelect={setSelected} hasMoods={hasMoods} period={period} moods={MOODS} />
           {bars[sel] && (
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--fs-16)' }}>
               <span className="sub">
