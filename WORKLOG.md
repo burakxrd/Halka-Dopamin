@@ -25,6 +25,13 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-18 Cuma
 
+**Burak — Arayüz taraması ve arayüz kuralları**
+- Uygulamanın bütün ekranları sekiz paralel ajanla baştan sona tarandı; önceki taramalarla birlikte 172 bulgu tek bir birikimli listede toplandı. Her bulgunun yeri, önemi ve önerilen düzeltmesi var.
+- En önemlileri: telefon uygulamasında bildirimlerin hiç gelmemesi, kamera izni metni olmadığı için "Fotoğraf çek"in uygulamayı kapatabilmesi, bağlantı yokken hatırlatma penceresinin kapatılamaması ve açılışta giriş ekranına düşülmesi.
+- Hataların tekrar etmemesi için arayüz kuralları (22 kural), ürünün amacını ve kelime listesini anlatan bir ürün tanımı yazıldı. Claude artık arayüzde çalışırken bunlara uyuyor.
+- Sonraki taramalar aynı listeye ekleniyor: düzelenler işaretleniyor, yeniler numara alıyor, hiçbir bulgu iki kez yazılmıyor.
+- Uygulama koduna dokunulmadı; düzeltmeler alan sahiplerinin işi.
+
 **Yiğit — Yeni giriş ve kayıt ekranları**
 - Açılışta halkanın zincirleri birleşip logoya dönüşüyor, ardından giriş ekranı aşağıdan kayarak geliyor.
 - Giriş ve kayıt tek ekranda, sekmeyle geçiliyor. Logo gönderirken dönüyor, hatada sallanıyor, başarıda kenetleniyor; logodan dışarı halkalar yayılıyor.

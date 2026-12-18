@@ -75,6 +75,7 @@ Each rule below comes from a real bug in this repo. Check the ones your change t
 - A new poll (`usePoll`) states its interval and what each call costs. Prefer 60 s or more. Never poll a query that runs per member.
 
 **Screens**
+- For any change in `web/`, `web/CLAUDE.md` (UI rules UI-01…UI-22) and `PRODUCT.md` (product intent, tone, word list) apply too. Open UI/UX findings are in `docs/ui-ux/BULGULAR.md`; mark the ones you fix.
 - Forms that set a new password ask for it twice. Every destructive button opens a confirmation that names what will be lost.
 - No empty `.catch(() => {})` on data or actions the user sees. Show an error, or write a comment saying why ignoring it is safe.
 - The app never works out "today" from `Date` on the device (`toISOString()` is UTC). Use the `today` value the server sends.
@@ -112,6 +113,7 @@ The plugins in `.claude/settings.json` are offered for install the first time th
 | `impeccable` | Polishing, critiquing or auditing existing screens, and animation |
 | `security-guidance` | Runs on its own and warns on risky code while editing |
 | `security-audit` | Before finishing changes to auth, JWT, password reset, invite codes, rate limiting or data export/delete, review the change. Run a full audit only when asked. |
+| `ui-ux-tarama` | A UI/UX audit of the screens. Lives in the repo (`.claude/skills/`). It is cumulative: it reads `docs/ui-ux/BULGULAR.md` first and only adds new findings and status changes. Run it only when asked. |
 
 ## Work log (required)
 
