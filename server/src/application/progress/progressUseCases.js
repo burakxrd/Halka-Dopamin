@@ -140,6 +140,7 @@ export const makeProgressUseCases = ({ habits, cravings, focus, focusTests, time
     const bars = slots.map((s) => ({
       label: s.label,
       name: s.name,
+      date: s.from, // gunun (yilda ayin ilk gununun) tarihi: isi haritasi haftanin gunlerine hizalanir
       value: pct(avg(scoresBetween(s.from, s.to))),
       future: s.from > t,
       mood: s.from === s.to ? moodOf.get(s.from) ?? null : null,

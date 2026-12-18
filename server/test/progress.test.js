@@ -84,3 +84,17 @@ test('gelisim: odak seanslari hafta, ay ve yilda gorunur; onceki donem ayri sayi
   assert.deepEqual([y.minutes, y.previous, y.bars[10].minutes, y.bars[11].minutes], [155, 30, 15, 140]);
   t.mock.timers.reset();
 });
+
+// Isi haritasi ay gorunumunu haftanin gunlerine hizalamak icin her gunun tarihini bilir
+test('gelisim: tamamlama cubuklari kendi tarihini tasir', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: new Date('2026-12-16T12:00:00Z') });
+  const uc = makeProgressUseCases({ habits: makeHabits(), cravings: { listSince: async () => [] }, focus: { minutesByDay: async () => [] }, timezone: TZ });
+  const m = await uc.progress('u', 'month');
+  assert.equal(m.bars.length, 31);
+  assert.deepEqual([m.bars[0].date, m.bars[30].date], ['2026-12-01', '2026-12-31']);
+  const w = await uc.progress('u', 'week');
+  assert.deepEqual([w.bars[0].date, w.bars[6].date], ['2026-12-14', '2026-12-20']);
+  const y = await uc.progress('u', 'year');
+  assert.deepEqual([y.bars[0].date, y.bars[11].date], ['2026-01-01', '2026-12-01']);
+  t.mock.timers.reset();
+});

@@ -457,6 +457,10 @@ a:active, button:active:not(:disabled) { transform: scale(0.96); opacity: 0.85; 
 .promise-card { margin-top: 4px; }
 .promise-card .tick, .promise-card .empty-circle { flex-shrink: 0; }
 .bar-mood { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; margin: -2px 0; }
+/* Gelisim kartinin sag ustundeki grafik turu secici */
+.chart-pick { margin-left: auto; align-self: flex-start; position: relative; display: inline-flex; align-items: center; color: var(--sub); }
+.chart-pick select { appearance: none; -webkit-appearance: none; border: 0; border-radius: 14px; background: var(--track); color: var(--text); font: inherit; font-size: var(--fs-14); font-weight: 600; height: 28px; padding: 0 26px 0 12px; cursor: pointer; }
+.chart-pick svg { position: absolute; right: 10px; pointer-events: none; }
 .mood-legend { display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: center; font-size: var(--fs-14); color: var(--sub); }
 .mood-legend span { display: inline-flex; align-items: center; gap: 4px; }
 .mood-legend .bar-mood { margin: 0; }
