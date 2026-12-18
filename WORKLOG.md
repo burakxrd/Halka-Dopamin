@@ -32,6 +32,17 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 - Girişten sonra uygulama ekranlarından oluşan bir tanıtım ekranı "Halkan seni bekliyor." diyerek karşılıyor.
 - Dört görünüme de uyuyor (düz/cam, açık/koyu); hareket azaltma açıksa animasyonlar duruyor. Google ve Apple düğmeleri sunucu tarafı hazır olana kadar canlıda gizli.
 
+**Muhammet — Gelişim grafiğinde tür seçimi**
+- Gelişim'deki ortalama tamamlama kartının sağ üstüne küçük bir açılır kutu geldi; grafik Çubuk, Çizgi, Alan ve Isı olarak görülebiliyor. Sayfa her açılışta Çubuk ile başlıyor.
+- Çizgi ve Alan grafikleri yumuşak eğriyle çiziliyor; %50 ve %100 kılavuz çizgileri var, seçilen günün oranı noktanın üstünde yazıyor.
+- Isı grafiğinde ay görünümü gerçek bir takvim gibi: günler haftanın doğru gününe denk geliyor, renk koyulaştıkça tamamlama artıyor.
+
+**Muhammet — Gelişim'de odak testi dönemlere göre**
+- Haftada yalnızca o haftanın odak testi görünüyor; geçen haftayla karşılaştırma kalktı.
+- Ayda o ayın ortalama puanı görünüyor; karta dokununca ayın haftalık testleri tek tek açılıyor.
+- Yılda yılın ortalama puanı görünüyor; karta dokununca her ayın, o ay yapılan testlere göre ortalaması açılıyor.
+- Başlangıç testi yapıldıysa bağlantı artık "Başlangıç testi sonucunu gör" diyor, yapılmadıysa "Başlangıç testini yap".
+
 ## 2026-12-17 Perşembe
 
 **Yiğit — Seri boş günlerde kopmuyor**
