@@ -283,7 +283,7 @@ TODO.md'deki satırlar sahiplerinin iş listesi olarak orada kalır; durumları 
 - Yer: `ui/Intro.jsx:58-78`, `App.jsx:140,156-158`, `core/api.js:42-46` · Kural: UI-21 · İlk: 2026-12-18 · cihazda doğrula
 - Düzeltme: İsteklere zaman aşımı (AbortController, ~10 sn); 5-6 sn sonra "Bağlantı yavaş · Tekrar dene".
 
-### UX-203 · Yüksek · Açık · Kayıtta KVKK/Gizlilik bağlantısı formu siliyor, geri "Giriş"e götürüyor
+### UX-203 · Yüksek · Düzeltildi (2026-12-19, #202) · Kayıtta KVKK/Gizlilik bağlantısı formu siliyor, geri "Giriş"e götürüyor
 - Yer: `auth/RegisterForm.jsx:48-57`, `legal/LegalPage.jsx:15`, `ui/components.jsx:46-51`, `App.jsx:167-176` · Kural: UI-08, UI-10 · İlk: 2026-12-18
 - Düzeltme: Hukuki metni kayıt ekranının üstünde bir pencerede aç ya da taslağı sakla; oturumsuzken `BackLink` geçmişe dönsün.
 
