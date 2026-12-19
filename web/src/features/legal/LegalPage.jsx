@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../../core/AuthContext.jsx';
 import { BackLink, Screen } from '../../ui/components.jsx';
 import { AYDINLATMA, GIZLILIK, LEGAL_UPDATED } from './legalTexts.js';
@@ -8,11 +8,13 @@ const DOCS = { kvkk: AYDINLATMA, gizlilik: GIZLILIK };
 // Girissiz de acilir: kayit ve giris ekranlarindan, magaza sayfalarindan baglanir
 export default function LegalPage({ doc }) {
   const { user } = useAuth();
+  // Kayit formundan gelen geri dondugunde kayda doner, formu dolu bulur (UI-10)
+  const from = useLocation().state?.from;
   const { title, intro, sections } = DOCS[doc];
   const other = doc === 'kvkk' ? { to: '/gizlilik', label: 'Gizlilik Politikası' } : { to: '/kvkk', label: 'KVKK Aydınlatma Metni' };
   return (
     <Screen>
-      {user ? <BackLink to="/profil">Profil</BackLink> : <BackLink />}
+      {user ? <BackLink to="/profil">Profil</BackLink> : from === '/kayit' ? <BackLink to="/kayit">Kayıt</BackLink> : <BackLink />}
       <div>
         <h1 className="h1">{title}</h1>
         <div className="small">Son güncelleme: {LEGAL_UPDATED}</div>
@@ -36,7 +38,7 @@ export default function LegalPage({ doc }) {
           )}
         </section>
       ))}
-      <Link to={other.to} className="link" style={{ textAlign: 'center', padding: '8px 0 24px' }}>
+      <Link to={other.to} state={from ? { from } : undefined} replace className="link" style={{ textAlign: 'center', padding: '8px 0 24px' }}>
         {other.label}
       </Link>
     </Screen>

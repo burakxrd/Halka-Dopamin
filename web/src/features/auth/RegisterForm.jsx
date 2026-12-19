@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { tokenStore } from '../../core/api.js';
 import { useAuth } from '../../core/AuthContext.jsx';
@@ -8,13 +8,26 @@ import SocialLogin from './SocialLogin.jsx';
 import SubmitButton from './SubmitButton.jsx';
 import { useSubmit } from './useSubmit.js';
 
+const EMPTY = { name: '', email: '', password: '', confirm: '' };
+// Yasal metne gidip donen kullanicinin yazdiklari kaybolmasin (UI-08). Yalnizca bellekte durur:
+// sayfa yenilenince ya da kayit kod adimina gecince silinir, sifre hicbir depoya yazilmaz.
+let draft = null;
+
 // onStep: kayit sonrasi e-posta kodu adiminin bilgisi
 export default function RegisterForm({ onStep }) {
   const { register } = useAuth();
-  const [form, setForm] = useState({ name: '', email: '', password: '', confirm: '' });
+  const [form, setForm] = useState(() => draft ?? EMPTY);
+  const latest = useRef(form);
+  latest.current = form;
+  useEffect(() => () => void (draft = latest.current), []);
   const { run, state, error } = useSubmit(
     () => register({ name: form.name, email: form.email, password: form.password }),
-    (next) => next && onStep(next),
+    (next) => {
+      if (!next) return;
+      latest.current = EMPTY;
+      draft = null;
+      onStep(next);
+    },
   );
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
   const filled = form.name.trim() && form.email.includes('@') && passwordReady(form.password, form.confirm);
@@ -47,11 +60,11 @@ export default function RegisterForm({ onStep }) {
       </div>
       <div className="small auth-legal">
         Kişisel verilerinin nasıl işlendiği{' '}
-        <Link to="/kvkk" className="link">
+        <Link to="/kvkk" state={{ from: '/kayit' }} className="link">
           KVKK Aydınlatma Metni
         </Link>{' '}
         ve{' '}
-        <Link to="/gizlilik" className="link">
+        <Link to="/gizlilik" state={{ from: '/kayit' }} className="link">
           Gizlilik Politikası
         </Link>
         ’nda. 18 yaşından küçüksen velinin onayıyla kullan.
