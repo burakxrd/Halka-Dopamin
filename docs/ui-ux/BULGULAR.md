@@ -383,7 +383,7 @@ TODO.md'deki satırlar sahiplerinin iş listesi olarak orada kalır; durumları 
 
 ## 3. Bugün
 
-### UX-301 · Kritik · Açık · Hatırlatma penceresi bağlantı yokken kapatılamıyor, uygulama kilitleniyor
+### UX-301 · Kritik · Düzeltildi (2026-12-19, #200) · Hatırlatma penceresi bağlantı yokken kapatılamıyor, uygulama kilitleniyor
 - Yer: `reminder/Reminder.jsx:214-258` (düğmeler 241, 249, 252), `App.jsx:87` · Kural: UI-20 · İlk: 2026-12-18 · cihazda doğrula
 - Sorun: Vakti gelen hatırlatma ekranın tamamını kaplıyor; "Kapat", "1 saat sonra" ve "Yarın bu saatte" sunucuya ulaşamayınca yalnızca hata gösteriyor, arka plan ve Escape çalışmıyor.
 - Düzeltme: "Kapat" pencereyi hemen yerelde kapatsın, kayıt arkada ve sonraki açılışta denensin.
