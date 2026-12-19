@@ -197,7 +197,12 @@ export function ReminderPopup() {
   const { prefs: p, loaded, update } = usePrefs();
   const { pathname } = useLocation();
   const { list = [], reload } = useReminders();
-  const first = list[0] ? Date.parse(list[0].remindAt) : null; // sunucu zamana gore sirali verir
+  // Kapatilan hatirlatma ekrandan hemen kalkar; sunucuya yazma arkadan gider (UI-20). Baglanti yoksa
+  // yazma basarisiz olur ve hatirlatma sunucuda durdugu icin bir sonraki acilista yeniden cikar.
+  const [gone, setGone] = useState(() => new Set());
+  const keyOf = (r) => `${r.id ?? 'eski'}|${r.remindAt ?? ''}`;
+  const waiting = list.filter((r) => !gone.has(keyOf(r)));
+  const first = waiting[0] ? Date.parse(waiting[0].remindAt) : null; // sunucu zamana gore sirali verir
   const now = useNowUntil(first);
 
   // Baska cihazda kapatilan ya da ertelenen burada eski haliyle cikmasin
@@ -208,10 +213,11 @@ export function ReminderPopup() {
   }, [onVisible]);
 
   // Eski surumde yazilmis, zamani olmayan not: bir kez gosterilir
-  const old = loaded && p.reminder ? { text: p.reminder } : null;
-  const due = old ?? (first && first <= now ? list[0] : null);
+  const oldNote = loaded && p.reminder ? { text: p.reminder } : null;
+  const old = oldNote && !gone.has(keyOf(oldNote)) ? oldNote : null;
+  const due = old ?? (first && first <= now ? waiting[0] : null);
 
-  const finish = useAction(async (remindAt) => {
+  const save = async (due, remindAt) => {
     if (remindAt) {
       const body = { text: due.text, remindAt };
       await (due.id ? remindersApi.update(due.id, body) : remindersApi.create(body));
@@ -219,6 +225,19 @@ export function ReminderPopup() {
     else if (due.id) await remindersApi.remove(due.id);
     if (!due.id) await update({ reminder: '', reminderAt: '', reminderAfter: '' });
     notifyChanged();
+  };
+  const finish = (remindAt) => {
+    setGone((g) => new Set(g).add(keyOf(due)));
+    // Hata ekrana gelmez: pencere kapandi; hatirlatma sunucuda kaldigi icin sonraki acilista yeniden cikar
+    save(due, remindAt).catch((e) => console.error('Hatirlatma kaydedilemedi:', e.message));
+  };
+
+  // Escape de kapatir
+  useEffect(() => {
+    if (!due || NO_POPUP.includes(pathname)) return;
+    const onKey = (e) => e.key === 'Escape' && finish();
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
   });
 
   // Ses/titresim yok: tarayicilar dokunus olmadan izin vermez. Kapat dugmesi odakta gelir; Enter ile kapanir.
@@ -237,8 +256,7 @@ export function ReminderPopup() {
           {due.text}
         </div>
         {due.remindAt && <div className="small">{reminderText(due)}</div>}
-        <ErrorText>{finish.error}</ErrorText>
-        <button className="btn btn-primary reminder-close" autoFocus disabled={finish.busy} onClick={() => finish.run()}>
+        <button className="btn btn-primary reminder-close" autoFocus onClick={() => finish()}>
           Kapat
         </button>
         {/* Her gun tekrarlananda erteleme yok: saatini kalici degistirirdi */}
@@ -246,10 +264,10 @@ export function ReminderPopup() {
           <div className="small">Her gün bu saatte hatırlatmaya devam edeceğim.</div>
         ) : (
           <div style={{ display: 'flex', gap: 16, justifyContent: 'center' }}>
-            <button className="nav-btn" disabled={finish.busy} onClick={() => finish.run(new Date(Date.now() + 3_600_000).toISOString())}>
+            <button className="nav-btn" onClick={() => finish(new Date(Date.now() + 3_600_000).toISOString())}>
               1 saat sonra
             </button>
-            <button className="nav-btn" disabled={finish.busy} onClick={() => finish.run(tomorrowSameTime())}>
+            <button className="nav-btn" onClick={() => finish(tomorrowSameTime())}>
               Yarın bu saatte
             </button>
           </div>
