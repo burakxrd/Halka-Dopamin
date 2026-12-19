@@ -50,7 +50,7 @@ Bu dosya Halka arayüzündeki bütün UI/UX bulgularının tek kaydıdır. Her t
 TODO.md'deki satırlar sahiplerinin iş listesi olarak orada kalır; durumları burada izlenir.
 
 ### UX-001 · Orta · Açık · "Bugün" cihaz saatinden hesaplanıyor (#12)
-- Yer: `web/src/features/calm/programData.js:1,39`, `calm/ProgramPage.jsx:7,21`, `tabs/ProgressPage.jsx:15,17`, `tabs/TodayPage.jsx:121-122,328`, `ui/DateSelect.jsx:247` · Kural: kök CLAUDE.md "Screens" · İlk: 2026-12-07
+- Yer: `web/src/features/calm/programData.js:1,39`, `calm/ProgramPage.jsx:7,21`, `tabs/ProgressPage.jsx:15,17`, `tabs/TodayPage.jsx:121-122,328`, `ui/DateSelect.jsx:19` · Kural: kök CLAUDE.md "Screens" · İlk: 2026-12-07
 - 2026-12-18: alışkanlık detayı düzeltilmiş (`HabitDetailPage.jsx:24,32` ayı sunucudan alıyor); program, Gelişim yılı, Excel başlığı, seri "görüldü" günü ve akşam 20:00 eşiği hâlâ cihaz saatinde.
 
 ### UX-002 · Orta · Kısmen · Sessizce yutulan hatalar (#13)
@@ -86,7 +86,7 @@ TODO.md'deki satırlar sahiplerinin iş listesi olarak orada kalır; durumları 
 - 2026-12-18: `WordStart.jsx:263-273` ve `GamePage.jsx:70-82` korunuyor.
 
 ### UX-010 · Orta · Açık · Durum ve hata gösterimi (kalan)
-- Yer: `habits/LibraryPage.jsx:326`, `habits/HabitFormPage.jsx:287` (hata düğmeden uzakta), `tabs/TodayPage.jsx:665` (miktar penceresi değeri sessizce sınırlayıp kapanıyor), `focusTest/FocusTestPage.jsx:274,298` (yüklenirken boş, hatada sessizce ana sayfaya), `workspace/ActivityPage.jsx:285-293` (hata yazısının altında "Aranıyor…" kalıyor) · Kural: UI-06, UI-07 · İlk: 2026-12-15
+- Yer: `habits/LibraryPage.jsx:135`, `habits/HabitFormPage.jsx:287` (hata düğmeden uzakta), `tabs/TodayPage.jsx:665` (miktar penceresi değeri sessizce sınırlayıp kapanıyor), `focusTest/FocusTestPage.jsx:274,298` (yüklenirken boş, hatada sessizce ana sayfaya), `workspace/ActivityPage.jsx:285-293` (hata yazısının altında "Aranıyor…" kalıyor) · Kural: UI-06, UI-07 · İlk: 2026-12-15
 
 ### UX-011 · Orta · Açık · 44 px'ten küçük dokunma alanları (ilk liste)
 - Yer: `ui/theme.css:404` `.step-btn` 36, `:441` `.add-btn` 32, `:352` `.shield` 32, `:498` `.checkbox` 26, `:885` `.today-date` 28, `:267` `.note-btn` 32, `:414` `.time-input` 34, `:750` `.cam` 30, `DateSelect.jsx:53` ✕, `TodayPage.jsx:597` "Bugün'e dön", `ProgramPage.jsx:104` "Geri al" · Kural: UI-04 · İlk: 2026-12-15
@@ -129,7 +129,7 @@ TODO.md'deki satırlar sahiplerinin iş listesi olarak orada kalır; durumları 
 - Düzeltme: Telefonda Filesystem ile yaz, Share ile paylaşım penceresini aç; başarıyı ancak paylaşım bitince göster. Web'de `revokeObjectURL`'u geciktir.
 
 ### UX-106 · Yüksek · Açık · Kırmızı metin ve silme düğmeleri düşük kontrastlı, ortak bileşen yok
-- Yer: `ui/theme.css:42-44,97,225,1010,1198`; satır içi kırmızı düğme örnekleri `profile/ProfilePage.jsx:183,259`, `habits/HabitsPage.jsx:259,272`, `habits/HabitDetailPage.jsx:183`, `habits/ArchivePage.jsx:139,162`, `habits/BulkSelect.jsx:57`, `tabs/TodayPage.jsx:652`, `classes/ClassPage.jsx:201,318-337`, `profile/TwoFactorSheet.jsx:107`, `payments/PaymentsPage.jsx:202`; kırmızı metin `tabs/HabitRow.jsx:274`, `tabs/todayParts.jsx:27,143`, `reminder/Reminder.jsx:37,123,170`, `tabs/NewsSheet.jsx:59`, `packages/RedeemSheet.jsx:48`, `friends/AddGroupSheet.jsx:143`, `friends/FriendsPage.jsx:492`, `workspace/Workspace.jsx:209`, `workspace/ReportFilter.jsx:210,428`, `workspace/ActivityPage.jsx:286,409,951,1097`, `classes/Homework.jsx:61`, `games/WordStart.jsx:64,307` · Kural: UI-02, UI-05, UI-09 · İlk: 2026-12-18
+- Yer: `ui/theme.css:42-44,97,225,1010,1198`; satır içi kırmızı düğme örnekleri `profile/ProfilePage.jsx:183,259`, `habits/HabitsPage.jsx:259,272`, `habits/HabitDetailPage.jsx:183`, `habits/ArchivePage.jsx:139,162`, `habits/BulkSelect.jsx:57`, `tabs/TodayPage.jsx:652`, `classes/ClassPage.jsx:201,318-337`, `profile/TwoFactorSheet.jsx:107`, `payments/PaymentsPage.jsx:202`; kırmızı metin `tabs/todayParts.jsx:27,143`, `reminder/Reminder.jsx:37,123,170`, `tabs/NewsSheet.jsx:59`, `packages/RedeemSheet.jsx:48`, `friends/AddGroupSheet.jsx:143`, `friends/FriendsPage.jsx:492`, `workspace/Workspace.jsx:209`, `workspace/ReportFilter.jsx:210`, `workspace/ActivityPage.jsx:286,409,951,1097`, `classes/Homework.jsx:61`, `games/WordStart.jsx:64` · Kural: UI-02, UI-05, UI-09 · İlk: 2026-12-18
 - Sorun: 44 satır içi kırmızı stil. `--red` metin olarak açık zeminde 3.1-3.5:1; #ff3b30 üstünde beyaz yazı 3.55:1 (koyu temada 3.41:1). Kaydırınca çıkan "Sil" ise başka bir kırmızı (#d92d25). Onay pencereleri her ekranda ayrı yazılmış; ortak `Confirm` yalnızca ClassPage'de ve hatada meşgul durumu geri açılmıyor.
 - Düzeltme: `--danger-bg` ve `.btn-danger` ekle, `ui/`'ye `ConfirmSheet` koy (başlık, kaybolacaklar, meşgul ve hata durumu), metinde `--red-text` kullan.
 
@@ -208,7 +208,7 @@ TODO.md'deki satırlar sahiplerinin iş listesi olarak orada kalır; durumları 
 - Düzeltme: Rota değişince sayfanın `h1`'ine (`tabIndex=-1`) odak ver, `document.title`'ı "Ekran · Halka" yap.
 
 ### UX-122 · Orta · Açık · Bazı işler yalnızca jestle yapılabiliyor
-- Yer: `friends/FriendsPage.jsx:155-200` (mesajlı dürtme yalnızca basılı tutunca), `ui/Tip.jsx:16`, `tabs/HabitRow.jsx:229`, `tabs/TodayPage.jsx:212-223` (Bugün'de alışkanlık sırası yalnızca sürükleme), `habits/HabitsPage.jsx:12-28`, `tabs/todayLayout.jsx:346-352` · Kural: UI-11, UI-16 · İlk: 2026-12-18
+- Yer: `friends/FriendsPage.jsx:155-200` (mesajlı dürtme yalnızca basılı tutunca), `ui/Tip.jsx:16`, `tabs/HabitRow.jsx:33-48`, `tabs/TodayPage.jsx:212-223` (Bugün'de alışkanlık sırası yalnızca sürükleme), `habits/HabitsPage.jsx:12-28`, `tabs/todayLayout.jsx:346-352` · Kural: UI-11, UI-16 · İlk: 2026-12-18
 - Sorun: Mesajla dürtmenin varlığı hiçbir yerde yazmıyor. VoiceOver kullanıcısı sırayı değiştiremiyor, taşınan satırın yeni yeri duyurulmuyor.
 - Düzeltme: Görünür "Mesajla dürt" seçeneği; satır menüsüne "Yukarı taşı / Aşağı taşı" (kutu menüsündeki gibi), taşıyınca "3. sıraya taşındı" duyur.
 
@@ -262,7 +262,7 @@ TODO.md'deki satırlar sahiplerinin iş listesi olarak orada kalır; durumları 
 - Düzeltme: Yolda `›`, kesme işaretinde `’`, "e-posta".
 
 ### UX-134 · Orta · Açık · 44 px'ten küçük dokunma alanları (ilk listede olmayanlar)
-- Yer: `ui/theme.css:189` `.icon-btn` 40 (şifre göster), `auth/twoFactor.css:36` `.tf-link` 40, `auth/auth.css:48,55` (Kayıt/Giriş geçişi ~32, yasal bağlantılar ~28), `ui/theme.css:239` `.segmented button` 36 (`:224` profil menüsünde 32), `:251` `.switch` 52×32 ve satır dokunulamıyor (`ProfilePage.jsx:313,350-371`, `NotificationsPage.jsx:32-37`, `ClassPage.jsx:112-125`), `:357` `.chip` 36, `:411` `.day-pick` 40, `:702` `.topic-chip` 36, `:788` `.photo-remove` 34, `:753` `.done-more` ~24, `:313` `.text-btn` 40, `:462` grafik türü seçici 28, `:798` hatırlatma düğmesi 42, `:997` `.habits-link` 36, `classes/LockedBanner.jsx:350` (`minHeight: 32` ezmesi), Profil "X gün alışkanlık yaptın" bağlantısı 36 · Kural: UI-04 · İlk: 2026-12-18
+- Yer: `ui/theme.css:189` `.icon-btn` 40 (şifre göster), `auth/twoFactor.css:36` `.tf-link` 40, `auth/auth.css:48,55` (Kayıt/Giriş geçişi ~32, yasal bağlantılar ~28), `ui/theme.css:239` `.segmented button` 36 (`:224` profil menüsünde 32), `:251` `.switch` 52×32 ve satır dokunulamıyor (`ProfilePage.jsx:313,350-371`, `NotificationsPage.jsx:32-37`, `ClassPage.jsx:112-125`), `:357` `.chip` 36, `:411` `.day-pick` 40, `:702` `.topic-chip` 36, `:788` `.photo-remove` 34, `:753` `.done-more` ~24, `:313` `.text-btn` 40, `:462` grafik türü seçici 28, `:798` hatırlatma düğmesi 42, `:997` `.habits-link` 36, `classes/LockedBanner.jsx:11` (`minHeight: 32` ezmesi), Profil "X gün alışkanlık yaptın" bağlantısı 36 · Kural: UI-04 · İlk: 2026-12-18
 - Düzeltme: Görünüşü koruyup `::after` ile alanı büyüten ortak bir yardımcı (`.hit44`); anahtarlı satırın tamamı `<label>`.
 
 ### UX-135 · Orta · Açık · Yazılan içerik pencere ya da sayfa kapanınca sorulmadan siliniyor
@@ -325,7 +325,7 @@ TODO.md'deki satırlar sahiplerinin iş listesi olarak orada kalır; durumları 
 
 ### UX-212 · Orta · Açık · Açılış sözlerinde suçlayıcı ton, onboarding'de seri baskısı
 - Yer: `ui/quotes.js:3,12,13,15,17,19,20`, `onboarding/OnboardingPage.jsx:76-85` · Kural: UI-18 · İlk: 2026-12-18
-- Sorun: "Yarın yaparım diyenlerin yarınları hiç gelmez.", "Düştüğün yerde kalmak başarısızlıktır." gibi sözler; bazı yazar atıfları doğrulanmamış (Henry Ford, Theodore Roosevelt, Seneca). İkinci onboarding mesajı "Aksatmadıkça serin uzar."
+- Sorun: "Yarın yaparım diyenlerin yarınları hiç gelmez.", "Düşmek başarısızlık değildir; düştüğün yerde kalmak başarısızlıktır." gibi sözler; bazı yazar atıfları doğrulanmamış (Henry Ford, Theodore Roosevelt, Seneca). İkinci onboarding mesajı "Aksatmadıkça serin uzar."
 - Düzeltme: Şefkatli sözlerle değiştir, doğrulanamayan atıfları yazarsız yaz; seriyi esnek anlat ("Kolay halini yapmak da sayılır").
 
 ### UX-213 · Orta · Açık · Zorunlu bekleme süreleri birikiyor, hikaye geçilemiyor
@@ -389,7 +389,7 @@ TODO.md'deki satırlar sahiplerinin iş listesi olarak orada kalır; durumları 
 - Düzeltme: "Kapat" pencereyi hemen yerelde kapatsın, kayıt arkada ve sonraki açılışta denensin.
 
 ### UX-302 · Yüksek · Açık · Hızlı dokununca yanlış alışkanlık işaretleniyor
-- Yer: `tabs/TodayPage.jsx:286`, `tabs/HabitRow.jsx:111-116,236`; korumalı karşılığı `tabs/todayBlocks.jsx:112-117` · Kural: UI-11 · İlk: 2026-12-18 · cihazda doğrula
+- Yer: `tabs/TodayPage.jsx:286`, `tabs/HabitRow.jsx:111-116,170`; korumalı karşılığı `tabs/todayBlocks.jsx:112-117` · Kural: UI-11 · İlk: 2026-12-18 · cihazda doğrula
 - Sorun: Biten satır hemen listenin sonuna iniyor; çift dokunuşta ya da sayılı alışkanlıkta ikinci dokunuş yukarı kayan başka bir alışkanlığı işaretliyor. "Sıradaki" kutusunda 600 ms koruma var, satırlarda yok.
 - Düzeltme: Satırda `NEXT_GUARD_MS` benzeri koruma ya da yer değiştirmeyi ~1 sn geciktir.
 
@@ -682,7 +682,7 @@ TODO.md'deki satırlar sahiplerinin iş listesi olarak orada kalır; durumları 
 - Düzeltme: Dosya, fotoğraf ya da not varsa düğme açık; not isteğe bağlı; `ReportSheet`'e `quote={sheet.submit.text}`.
 
 ### UX-602 · Yüksek · Açık · Süzgeç açıkken "Daha fazla göster" ile açılan kayıtlar her 20 sn'de kayboluyor
-- Yer: `workspace/ActivityPage.jsx:69,83`, `workspace/ReportFilter.jsx:238-249` · Kural: UI-06 · İlk: 2026-12-18
+- Yer: `workspace/ActivityPage.jsx:69,83`, `workspace/ReportFilter.jsx:13-31` · Kural: UI-06 · İlk: 2026-12-18
 - Sorun: `useReportSearch`'e `version` olarak nesnenin kendisi veriliyor; her yoklamada arama yeniden atılıyor ve liste ilk sayfaya dönüyor.
 - Düzeltme: Değişince artan bir sayı kullan; yoklama yüklenen sayfaları silmesin.
 
@@ -712,7 +712,7 @@ TODO.md'deki satırlar sahiplerinin iş listesi olarak orada kalır; durumları 
 - Düzeltme: Her durumda oyun penceresi, tek arkadaş seçili gelsin.
 
 ### UX-609 · Orta · Açık · Davet sayfası yüklenirken boş, "Daveti reddet" bir şey reddetmiyor
-- Yer: `friends/InvitePage.jsx:189-194,207,212-218,237,253-255` · Kural: UI-06, UI-17 · İlk: 2026-12-18
+- Yer: `friends/InvitePage.jsx:34,59,64,80-82` · Kural: UI-06, UI-17 · İlk: 2026-12-18
 - Sorun: "Gruptakiler" davet edeni ada göre ayıklıyor (aynı adlı biri düşüyor); hesabı olmayan kişi giriş ekranında davet bilgisi görmüyor; oyun adları elle yazılmış.
 - Düzeltme: İskelet; "Şimdi değil" ya da gerçek ret; kimliğe göre ayıkla; girişte "Bir gruba davet edildin".
 
@@ -743,21 +743,21 @@ TODO.md'deki satırlar sahiplerinin iş listesi olarak orada kalır; durumları 
 - Düzeltme: Anahtar hemen dönsün, istekte kilitli, hatada geri dönüp bildirsin.
 
 ### UX-616 · Düşük · Açık · Saniye sayan geri sayım, kırmızı aciliyet ve oyun serisi
-- Yer: `workspace/Countdown.jsx:272-283,300-311`, `workspace/Workspace.jsx:118-122`, `games/GamePage.jsx:125-129` · Kural: UI-18 · İlk: 2026-12-18
+- Yer: `workspace/Countdown.jsx:21-28,31-47`, `workspace/Workspace.jsx:118-122`, `games/GamePage.jsx:125-129` · Kural: UI-18 · İlk: 2026-12-18
 - Düzeltme: Gün ve saat (son saatte dakika), nötr ton; tek başına oyunda seri yerine "buldun/oynadın".
 
 ### UX-617 · Düşük · Açık · Grup ekranlarında metin kusurları
-- Yer: `friends/AddGroupSheet.jsx:64`, `workspace/ActivityPage.jsx:136,270,370,500`, `friends/FriendsPage.jsx:82`, `classes/LockedBanner.jsx:351` · Kural: UI-17 · İlk: 2026-12-18
+- Yer: `friends/AddGroupSheet.jsx:64`, `workspace/ActivityPage.jsx:136,270,370,500`, `friends/FriendsPage.jsx:82`, `classes/LockedBanner.jsx:12` · Kural: UI-17 · İlk: 2026-12-18
 - Sorun: "Sen öğretmen olursun: ders açar, ödev verir…" şahıs karışık; "TESLİMLERİN VE DUYURULAR"; "Caner adlı arkadaşını dürt"; "İş boşa çıktı"; alıntı penceresi "Revize edildi" ile dolu açılıyor; "Yenile" belirsiz.
 - Düzeltme: Tam ve düzgün cümleler, `accusative()` ile "Caner'i dürt", "Paketi yenile".
 
 ### UX-618 · Düşük · Açık · Grup ekranlarında ekran okuyucu: ayırt edilemeyen düğmeler, renkle sahiplik
-- Yer: `workspace/ActivityPage.jsx:323`, `games/boards.jsx:264-269,280`, `friends/FriendsPage.jsx:94` · Kural: UI-03, UI-16 · İlk: 2026-12-18
+- Yer: `workspace/ActivityPage.jsx:323`, `games/boards.jsx:105-107`, `friends/FriendsPage.jsx:94` · Kural: UI-03, UI-16 · İlk: 2026-12-18
 - Sorun: Her satırda aynı "Paylaşım seçenekleri"; kart eşleştirmede kartın kime ait olduğu yalnızca renk; dürtme mesaj sayacı her tuşta okunuyor.
 - Düzeltme: Satıra özel ad, "senin/rakibinin", sayacı sınıra yaklaşınca duyur.
 
 ### UX-619 · Düşük · Açık · Üye renkleri ve avatar harfleri düşük kontrastlı, sabit değerler
-- Yer: `friends/FriendsPage.jsx:21-22,385`, `workspace/ActivityPage.jsx:31`, `friends/InvitePage.jsx:222`, `classes/Homework.jsx:54` · Kural: UI-01, UI-02 · İlk: 2026-12-18
+- Yer: `friends/FriendsPage.jsx:21-22,385`, `workspace/ActivityPage.jsx:31`, `friends/InvitePage.jsx:49`, `classes/Homework.jsx:54` · Kural: UI-01, UI-02 · İlk: 2026-12-18
 - Düzeltme: Üye renkleri token, beyaz harfte 4.5:1 ya da koyu harf; `fontSize: 16` yerine `--fs-16`.
 
 ### UX-620 · Düşük · Açık · Kurucu gruptan ayrılamıyor; tek başına Gizli kelime yalnızca grup içinden açılıyor
