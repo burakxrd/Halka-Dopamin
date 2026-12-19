@@ -77,8 +77,26 @@ const FocusTestPage = lazyPage(() => import('./features/focusTest/FocusTestPage.
 // Oturumsuz biri korumali bir sayfaya (or. davet baglantisi) gelirse, giris/kayit sonrasi oraya doner
 const RETURN_TO = 'halka.returnTo';
 
+// Oturum bilinmiyor (baglanti yok, sunucu yanit vermedi): kayitli oturumla girise atmak yerine yeniden dener (UI-21)
+function SessionRetry() {
+  const { sessionError, checking, retrySession } = useAuth();
+  return (
+    <Screen>
+      <div className="card empty" role="alert">
+        <h1 className="h1" style={{ fontSize: 'var(--fs-20)' }}>
+          Sunucuya ulaşamadık
+        </h1>
+        <div className="sub">{sessionError} Oturumun açık kalıyor; bağlantı gelince tekrar dene.</div>
+        <button className="btn btn-primary" disabled={checking} onClick={retrySession}>
+          {checking ? 'Deneniyor…' : 'Tekrar dene'}
+        </button>
+      </div>
+    </Screen>
+  );
+}
+
 function Private() {
-  const { user } = useAuth();
+  const { user, sessionError } = useAuth();
   const location = useLocation();
   if (user)
     return (
@@ -89,6 +107,7 @@ function Private() {
         <PokeBanner />
       </>
     );
+  if (sessionError && tokenStore.get()) return <SessionRetry />;
   if (location.pathname !== '/') sessionStorage.setItem(RETURN_TO, location.pathname + location.search);
   return <Navigate to="/giris" replace />;
 }
