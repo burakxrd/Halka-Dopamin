@@ -237,7 +237,7 @@ function InfoSheet({ onClose }) {
     ['Odak puanı', 'Pazar günleri yapılan 3 dakikalık tepki testinden (PVT-B) gelir. 355 ms ve üstü tepkiler ile erken dokunmalar puanı düşürür. Kendi haftalık değişimini görmen içindir, tanı aracı değildir.'],
   ];
   return (
-    <Sheet title="Nasıl hesaplanıyor?" onClose={onClose}>
+    <Sheet title="Nasıl hesaplanıyor?" action="Kapat" onClose={onClose}>
       {rows.map(([t, d]) => (
         <div key={t} style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
           <b>{t}</b>
@@ -281,7 +281,7 @@ function PromisesSheet({ promises, title, onClose }) {
   // En yeni soz en ustte
   const items = [...(promises.items ?? [])].reverse();
   return (
-    <Sheet title={`${title} sözleri`} onClose={onClose}>
+    <Sheet title={`${title} sözleri`} action="Kapat" onClose={onClose}>
       <PromiseGroup title="Tuttukların" items={items.filter((x) => x.done)} done />
       <PromiseGroup title="Tutmadıkların" items={items.filter((x) => !x.done)} done={false} />
     </Sheet>
@@ -291,7 +291,7 @@ function PromisesSheet({ promises, title, onClose }) {
 // Basliktaki iki dugme telefonda karismasin: indirmeden once ne inecegini anlatir, Paylas'tan farkini soyler
 function ExportSheet({ busy, onExport, onClose }) {
   return (
-    <Sheet title="Excel'e aktar" onClose={onClose}>
+    <Sheet title="Excel'e aktar" action="Vazgeç" onClose={onClose}>
       <div style={{ fontSize: 'var(--fs-16)', lineHeight: 1.45 }}>Haftalık, aylık ve yıllık istatistiklerin grafikli bir Excel dosyası olarak cihazına iner.</div>
       <div className="sub" style={{ fontSize: 'var(--fs-16)', lineHeight: 1.45 }}>
         Dosyada her dönem için ayrı bir sayfa var: tamamlama oranların, alışkanlıkların, odak seansların, odak testi puanların ve sözlerin. Grup gelişimi sayfasında ortak projelerde kimin neye katkı sağladığı da yer alır.
@@ -322,7 +322,7 @@ function ShareSheet({ data, period, onClose, onShared }) {
     }
   };
   return (
-    <Sheet title="Paylaş" onClose={onClose}>
+    <Sheet title="Paylaş" action="Kapat" onClose={onClose}>
       <div className="share-card">
         <span className="eyebrow" style={{ color: 'rgba(255,255,255,.8)' }}>
           HALKA · {period.title}

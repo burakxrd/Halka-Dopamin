@@ -221,7 +221,7 @@ function DoneView({ timer, onRetrySave }) {
 // Seans sirasinda gorev ve sureyi degistirme penceresi
 function TaskSheet({ timer, onClose }) {
   return (
-    <Sheet title="Görev" onClose={onClose}>
+    <Sheet title="Görev" action="Bitti" onClose={onClose}>
       <input
         aria-label="Görev"
         className="input-plain"

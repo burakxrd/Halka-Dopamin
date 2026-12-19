@@ -678,8 +678,9 @@ export default function TodayPage() {
             setData((d) => ({ ...d, dayNote: note }));
             setSheet(null);
             // Ilk degerlendirmede kutlama; sonraki degisikliklerde yalnizca kisa bir bildirim
-            if (first) navigate(`/kutlama?seri=${data.streak}`, { replace: true });
-            else toast('Güncellendi');
+            // Bos kayit (ruh hali ve niyet yok) kutlama acmaz
+            if (first && note) navigate(`/kutlama?seri=${data.streak}`, { replace: true });
+            else if (note) toast('Güncellendi');
           }}
         />
       )}

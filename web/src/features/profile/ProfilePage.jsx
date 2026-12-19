@@ -401,7 +401,7 @@ export default function ProfilePage() {
 
       {sheet === 'palette' && <PaletteSheet onClose={() => setSheet(null)} />}
       {sheet === 'theme' && (
-        <Sheet title="Görünüm" onClose={() => setSheet(null)}>
+        <Sheet title="Görünüm" action="Bitti" onClose={() => setSheet(null)}>
           <div className="list-card" style={{ background: 'var(--field)' }}>
             {THEMES.map((t) => (
               <button

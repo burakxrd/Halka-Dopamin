@@ -123,7 +123,7 @@ export function CloseDaySheet({ day, initial, onClose, onSaved }) {
     }
   };
   return (
-    <Sheet title="Günü Değerlendir" onClose={onClose}>
+    <Sheet title="Günü Değerlendir" action="Vazgeç" onClose={onClose}>
       <div className="sub" style={{ fontSize: 'var(--fs-16)' }}>
         Bugün nasıl geçti?
       </div>
@@ -162,7 +162,7 @@ export function WeekSheet({ onClose, onEdit }) {
   }, []);
   const label = (d, i) => (i === 0 ? 'Bugün' : i === 1 ? `Dün · ${new Date(d + 'T12:00').toLocaleDateString('tr-TR', { weekday: 'long' })}` : new Date(d + 'T12:00').toLocaleDateString('tr-TR', { weekday: 'long' }));
   return (
-    <Sheet title="Bu hafta" onClose={onClose}>
+    <Sheet title="Bu hafta" action="Kapat" onClose={onClose}>
       <div className="sub">Unuttuğun bir günü 2 gün içinde düzeltebilirsin.</div>
       <Alert>{error}</Alert>
       {!days && !error && <Skeleton height={44} count={4} />}
