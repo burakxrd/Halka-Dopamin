@@ -11,6 +11,8 @@ import { ANCHORS, FREQUENCIES, ICONS, MEASURES, PICKER, WEEKDAYS_LONG, WEEKDAYS_
 const TARGET_DEFAULT = { count: 20, duration: 25, max: 30, average: 7 };
 const UNIT_DEFAULT = { count: '', duration: 'dk', max: 'dk', average: 'sa' };
 const STEP = { count: 1, duration: 5, max: 5, average: 0.5 };
+// Adim ve alt sinir tek kaynaktan: "en fazla … kez" 1'er artar ve 1'e iner (UI-12, UX-401)
+const stepOf = (f) => (f.measure === 'max' && f.unit === 'kez' ? 1 : STEP[f.measure]);
 const COUNT_DEFAULT = { weekly: 3, monthly: 10, interval: 2 };
 const TARGET_LABEL = { count: 'Günlük hedef', duration: 'Günlük süre', max: 'Üst sınır', average: 'Haftalık ortalama' };
 const MEASURE_HELP = {
@@ -351,8 +353,8 @@ export default function HabitFormPage() {
                 <Stepper
                   label={TARGET_LABEL[f.measure]}
                   value={f.target ?? TARGET_DEFAULT[f.measure]}
-                  step={f.measure === 'max' && f.unit === 'kez' ? 1 : STEP[f.measure]}
-                  min={STEP[f.measure]}
+                  step={stepOf(f)}
+                  min={stepOf(f)}
                   suffix={f.unit}
                   onChange={(v) => set({ target: v })}
                 />
