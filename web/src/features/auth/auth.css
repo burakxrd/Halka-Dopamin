@@ -78,7 +78,7 @@
 /* baslik her telefonda tek satir: dar ekranda kuculur */
 .wl-text h1 { font-size: min(34px, calc((100vw - 40px) / 9.6)); line-height: 1.2; white-space: nowrap; }
 .wl-text p { margin: 10px 0 22px; font-size: var(--fs-16); line-height: 1.4; color: var(--sub); text-wrap: balance; }
-.wl-text .btn { height: 58px; border-radius: 18px; background: var(--stage-blue); color: #ffffff; }
+.wl-text .btn { height: 58px; border-radius: 18px; background: var(--stage-blue-fill); color: #ffffff; }
 .wl-text small { display: block; margin-top: 16px; font-size: var(--fs-14); color: var(--sub); }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -123,7 +123,7 @@
 html.dissolve::view-transition-old(root), html.dissolve::view-transition-new(root) { animation-duration: 0.55s; }
 
 /* ---- Gonder dugmesi ---- */
-.submit-btn { position: relative; align-self: center; max-width: 100%; flex: none; padding: 0; overflow: hidden; height: 56px; border-radius: 18px; background: var(--stage-blue); color: #ffffff; box-shadow: none; }
+.submit-btn { position: relative; align-self: center; max-width: 100%; flex: none; padding: 0; overflow: hidden; height: 56px; border-radius: 18px; background: var(--stage-blue-fill); color: #ffffff; box-shadow: none; }
 .submit-text { transition: opacity 0.2s 0.15s; white-space: nowrap; }
 .submit-still { display: none; }
 .submit-ring { position: absolute; inset: 0; margin: auto; width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
