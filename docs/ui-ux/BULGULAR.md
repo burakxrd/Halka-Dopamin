@@ -388,7 +388,7 @@ TODO.md'deki satırlar sahiplerinin iş listesi olarak orada kalır; durumları 
 - Sorun: Vakti gelen hatırlatma ekranın tamamını kaplıyor; "Kapat", "1 saat sonra" ve "Yarın bu saatte" sunucuya ulaşamayınca yalnızca hata gösteriyor, arka plan ve Escape çalışmıyor.
 - Düzeltme: "Kapat" pencereyi hemen yerelde kapatsın, kayıt arkada ve sonraki açılışta denensin.
 
-### UX-302 · Yüksek · Açık · Hızlı dokununca yanlış alışkanlık işaretleniyor
+### UX-302 · Yüksek · Düzeltildi (2026-12-19, #199) · Hızlı dokununca yanlış alışkanlık işaretleniyor
 - Yer: `tabs/TodayPage.jsx:286`, `tabs/HabitRow.jsx:111-116,170`; korumalı karşılığı `tabs/todayBlocks.jsx:112-117` · Kural: UI-11 · İlk: 2026-12-18 · cihazda doğrula
 - Sorun: Biten satır hemen listenin sonuna iniyor; çift dokunuşta ya da sayılı alışkanlıkta ikinci dokunuş yukarı kayan başka bir alışkanlığı işaretliyor. "Sıradaki" kutusunda 600 ms koruma var, satırlarda yok.
 - Düzeltme: Satırda `NEXT_GUARD_MS` benzeri koruma ya da yer değiştirmeyi ~1 sn geciktir.

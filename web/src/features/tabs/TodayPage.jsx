@@ -40,6 +40,8 @@ const EVENING_HOUR = 20; // "Gunu degerlendir" bu saatten sonra gorunur
 const LAYOUT_CACHE = 'halka.todayLayout'; // duzenin cihazdaki kopyasi (kullanici kimligiyle)
 
 // ---- Ekran ----
+const SETTLE_MS = 1000; // biten satirin yer degistirmeden once bekledigi sure
+
 export default function TodayPage() {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
@@ -140,6 +142,27 @@ export default function TodayPage() {
       .catch((e) => console.error('Seri kontrolu:', e.message)); // gorulduk isareti yazilmadi: sonraki acilista yeniden sorulur
   }, [pastDay, navigate]);
 
+  // Biten satir hemen listenin sonuna inmez: parmagin altindaki satir yer degistirip ikinci dokunus
+  // baska bir aliskanligi isaretlemesin diye yer degisikligi SETTLE_MS gecikir (UI-11, UX-302).
+  const [settling, setSettling] = useState(() => new Set());
+  const settleTimers = useRef(new Map());
+  const settle = (id) => {
+    clearTimeout(settleTimers.current.get(id));
+    setSettling((s) => new Set(s).add(id));
+    settleTimers.current.set(
+      id,
+      setTimeout(() => {
+        settleTimers.current.delete(id);
+        setSettling((s) => {
+          const next = new Set(s);
+          next.delete(id);
+          return next;
+        });
+      }, SETTLE_MS),
+    );
+  };
+  useEffect(() => () => settleTimers.current.forEach(clearTimeout), []);
+
   const patchHabit = (id, log) => setData((d) => ({ ...d, habits: d.habits.map((h) => (h.id === id ? { ...h, log } : h)) }));
 
   // Ayni aliskanligin kayitlari sirayla gider (hizli dokunuslarda son yazilan kazanir, sira karismaz)
@@ -163,6 +186,7 @@ export default function TodayPage() {
     // Zaten tamamlanmis sayaca eklemek tamamlanma sesini tekrar caldirmaz
     const completes = isSuccess(next) && !isSuccess(prev);
     const ringFull = completes && data.habits.every((x) => x.id === h.id || isSuccess(x.log));
+    if (isSuccess(next) !== isSuccess(prev)) settle(h.id);
     if (completes) navigator.vibrate?.(20); // aliskanlik tamamlandi: kisa titresim
     play(ringFull ? 'ringFull' : completes ? 'done' : (isSuccess(prev) && !isSuccess(next)) || (next.value ?? 0) < (prev?.value ?? 0) ? 'undo' : 'tap');
     try {
@@ -293,8 +317,10 @@ export default function TodayPage() {
     .map((c) => {
       const list = c.id === 'all' ? habits : habits.filter((h) => (h.categoryId ?? null) === c.id);
       const chain = list.some((h) => h.anchor);
-      const visible = (chain ? list : [...list.filter((h) => !isSuccess(h.log)), ...list.filter((h) => isSuccess(h.log))]).filter(
-        (h) => prefs.showCompleted || !isSuccess(h.log),
+      // Yeni isaretlenen satir SETTLE_MS boyunca eski yerinde kalir
+      const sinks = (h) => isSuccess(h.log) && !settling.has(h.id);
+      const visible = (chain ? list : [...list.filter((h) => !sinks(h)), ...list.filter(sinks)]).filter(
+        (h) => prefs.showCompleted || !sinks(h),
       );
       return { ...c, list, visible, chain, doneCount: list.filter((h) => isSuccess(h.log)).length };
     })
