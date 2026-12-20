@@ -4,6 +4,10 @@
 <dict>
   <key>CAPACITOR_DEBUG</key>
 	<string>$(CAPACITOR_DEBUG)</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Paylaşımına ya da profil fotoğrafına fotoğraf eklemek için kamerayı kullanırız.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Paylaşımına ya da profil fotoğrafına galeriden fotoğraf eklemek için fotoğraflarına erişiriz.</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
