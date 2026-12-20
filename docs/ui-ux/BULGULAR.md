@@ -143,10 +143,11 @@ TODO.md'deki satırlar sahiplerinin iş listesi olarak orada kalır; durumları 
 - Sorun: Noktanın rengi `--strong-bg`, sekme çubuğunun rengiyle aynı (düz açıkta 1.0:1, düz koyuda 1.09:1). Dürtme ya da sırası gelen oyun hiç fark edilmiyor.
 - Düzeltme: `.glass-tabbar` içinde `--tab-dot` tokeni tanımla (zıt renk ya da `--red-text`), dört görünümde 3:1 kontrol et.
 
-### UX-109 · Yüksek · Açık · Bildirim (toast) 4 sn'de kayboluyor, hatalar ve "Geri al" kaçıyor
+### UX-109 · Yüksek · Kısmen · Bildirim (toast) 4 sn'de kayboluyor, hatalar ve "Geri al" kaçıyor
 - Yer: `ui/components.jsx:186-214`, `ui/theme.css:317-318`; 30 yerde `toast(e.message)` (ör. `moments/StreakBrokenPage.jsx:35`, `tabs/TodayPage.jsx:244-249,351-356`, `habits/ArchivePage.jsx:70-84`, `habits/HabitsPage.jsx:139-156`) · Kural: UI-07 · İlk: 2026-12-18
 - Sorun: Hata ve "Geri al" 4 sn sonra gidiyor, odak ya da dokunma süreyi durdurmuyor. `role=status` öğesi içerikle birlikte eklendiği için VoiceOver çoğu zaman okumuyor. "Geri al" #0a84ff ile #2c2c2e üstünde 3.82:1; toast koyu temada siyah zeminden ayrılmıyor (1.51:1). Toast (z 25) açık pencerenin (z 20) ve arşivdeki "Sil" çubuğunun üstüne biniyor.
 - Düzeltme: Canlı bölgeyi sürekli bağlı tut; hatayı satır içinde kalıcı göster; geri almalı toast en az 8 sn ve odakta dursun; renkleri tokenla 4.5:1 yap; pencere ve seçim çubuğu açıkken toast'ı onların üstüne konumla.
+- 2026-12-20 (#206): "Geri Al" 8 sn, dokunma ve odakta duruyor, canlı bölge hep ekranda, düğme rengi 5.7:1. Kalan: hataların yalnızca bildirimde gösterilmesi, koyu temada zeminden ayrılmama, açık pencerenin üstüne binme.
 
 ### UX-110 · Yüksek · Açık · "Halka doldu" ve "seri" farklı anlamlarda kullanılıyor
 - Yer: `tabs/todayBlocks.jsx:29-31,56,71,228`, `tabs/todayLayout.jsx:12,16`, `moments/CelebrationPage.jsx:8-10`, `moments/StreakBrokenPage.jsx:48-50`, `friends/GroupTiles.jsx:11`, `server/src/application/habits/habitUseCases.js:64,359` · Kural: UI-17 · İlk: 2026-12-18
