@@ -103,7 +103,7 @@ TODO.md'deki satırlar sahiplerinin iş listesi olarak orada kalır; durumları 
 
 ## 1. Genel ve tasarım sistemi
 
-### UX-101 · Kritik · Açık · Kamera izin metni yok, "Fotoğraf çek" iPhone'da uygulamayı kapatabilir
+### UX-101 · Kritik · Düzeltildi (2026-12-20, #207) · Kamera izin metni yok, "Fotoğraf çek" iPhone'da uygulamayı kapatabilir
 - Yer: `web/ios/App/App/Info.plist` (hiç `*UsageDescription` yok), `workspace/ActivityPage.jsx:938,946` (`capture="environment"`), `profile/ProfilePage.jsx:70` · Kural: UI-14 · İlk: 2026-12-18 · cihazda doğrula
 - Sorun: iOS kamera izni isterken açıklama metni bulamazsa uygulamayı kapatır. Olsa bile Türkçe bir açıklama yok.
 - Düzeltme: `NSCameraUsageDescription` (gerekiyorsa `NSPhotoLibraryAddUsageDescription`) ekle, Türkçe yaz ("Paylaşımına fotoğraf eklemek için kamerayı kullanırız."), `tr.lproj/InfoPlist.strings` içine de koy.
