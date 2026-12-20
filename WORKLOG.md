@@ -25,6 +25,12 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-20 Pazar
 
+**Muhammet — Gelişim'de odak seansı kartı**
+- Odak seansı kartında artık en son yapılan seans da görünüyor; aylık görünüm her günün bir kutu olduğu bir takvim oldu.
+- Haftalıkta en çok odaklanılan gün, yıllıkta saat cinsinden aylık ortalama ve en iyi ay yazıyor; her dönemde geçen dönemle kısa bir kıyas var.
+- Gelişim'den her zaman 5 dakikalık kısa bir odak seansı başlatılabiliyor; odak ekranında geri bağlantısı var.
+- Odak kutusu Bugün'de olmayanlara, onu Bugün'e ekleyebileceklerini söyleyen bir bilgi kutusu çıkıyor.
+
 **Muhammet — Giriş sonrası karşılama ekranı**
 - "Halkan seni bekliyor" ekranı artık yalnızca ilk kayıttan sonra çıkıyor.
 - Normal girişte bu ekran gösterilmiyor; kod doğrulanınca doğrudan uygulamaya geçiliyor.
