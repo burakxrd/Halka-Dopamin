@@ -182,31 +182,52 @@ export function Sheet({ title, action = 'Bitti', onClose, onAction, children, di
   );
 }
 
-// 4 saniyelik bildirim; istenirse "Geri Al" dugmesiyle. Kullanim: const [toast, toastView] = useToast();
+const TOAST_MS = 4000;
+const UNDO_TOAST_MS = 8000; // "Geri Al" en az 8 sn kalir (UI-07)
+
+// 4 saniyelik bildirim (Geri Al varsa 8); istenirse "Geri Al" dugmesiyle. Kullanim: const [toast, toastView] = useToast();
 export function useToast() {
   const [state, setState] = useState(null);
   const timer = useRef();
+  const held = useRef(false); // parmak ya da odak bildirimin ustundeyken sure islemez (UI-07)
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  const show = (msg, undo) => {
+  const arm = (ms) => {
     clearTimeout(timer.current);
+    timer.current = setTimeout(() => !held.current && setState(null), ms);
+  };
+  const show = (msg, undo) => {
     setState({ msg, undo, key: Date.now() });
-    timer.current = setTimeout(() => setState(null), 4000);
+    arm(undo ? UNDO_TOAST_MS : TOAST_MS);
+  };
+  const hold = () => {
+    held.current = true;
+    clearTimeout(timer.current);
+  };
+  const release = () => {
+    held.current = false;
+    arm(TOAST_MS);
   };
 
-  const view = state && (
-    <div key={state.key} className="toast" role="status">
-      <span>{state.msg}</span>
-      {state.undo && (
-        <button
-          onClick={() => {
-            clearTimeout(timer.current);
-            setState(null);
-            state.undo();
-          }}
-        >
-          Geri Al
-        </button>
+  // Canli bolge hep ekranda durur (bos); yeni mesaj sonradan eklenince ekran okuyucu okur
+  const view = (
+    <div role="status" className="toast-live">
+      {state && (
+        <div key={state.key} className="toast" onPointerEnter={hold} onPointerLeave={release} onFocus={hold} onBlur={release}>
+          <span>{state.msg}</span>
+          {state.undo && (
+            <button
+              onClick={() => {
+                clearTimeout(timer.current);
+                held.current = false;
+                setState(null);
+                state.undo();
+              }}
+            >
+              Geri Al
+            </button>
+          )}
+        </div>
       )}
     </div>
   );
