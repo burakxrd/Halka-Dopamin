@@ -583,10 +583,11 @@ TODO.md'deki satırlar sahiplerinin iş listesi olarak orada kalır; durumları 
 - Sorun: Sayaç yalnızca Odak sayfası açıkken çalışıyor; Bugün'e geçen kullanıcı bitişi duymuyor, seans ancak geri dönünce kaydediliyor, arada Gelişim eksik sayı gösteriyor.
 - Düzeltme: Sayacı uygulama düzeyinde bir sağlayıcıya taşı, seans sürerken sekme çubuğunda ya da üstte "Odak 12:30".
 
-### UX-503 · Yüksek · Açık · Kaydedilemeyen odak seansı onaysız siliniyor, yeniden denenmiyor
+### UX-503 · Yüksek · Kısmen · Kaydedilemeyen odak seansı onaysız siliniyor, yeniden denenmiyor
 - Yer: `focus/useFocusTimer.js:44,85-91`, `focus/FocusPage.jsx:178-186,211,292-300` · Kural: UI-15 · İlk: 2026-12-18
 - Sorun: Kayıt hatasında "Yeni seans hazırla" 50 dakikalık seansı sormadan siliyor; kayıt yoldayken uygulama kapanırsa ne hata ne "Tekrar dene" çıkıyor; "Bitti/Bitmedi" cevabının kaydedildiği belli değil.
 - Düzeltme: Açılışta bekleyen kaydı yeniden dene; kaydedilmemiş seans varken onay; cevap kaydedilince "Kaydedildi".
+- 2026-12-20 (#204): kaydedilmemiş seans artık onaysız silinmiyor, cevabın kaydedildiği görünüyor. Kalan: kayıt yoldayken uygulama kapanırsa sonraki açılışta yeniden denenmiyor.
 
 ### UX-504 · Orta · Açık · Odak testinde "Testi bitir" tek dokunuşla testi siliyor ve ekran okuyucuya kapalı
 - Yer: `focusTest/FocusTestPage.jsx:169-189,205-206` · Kural: UI-16 · İlk: 2026-12-18

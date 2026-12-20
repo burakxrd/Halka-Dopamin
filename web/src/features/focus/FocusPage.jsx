@@ -184,6 +184,10 @@ function DoneView({ timer, onRetrySave }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- yalnizca id, cevap ya da "tekrar dene" degisince
   }, [r.id, r.answer, r.sent, r.retry]);
   const retry = () => (r.id ? setResult({ error: '', retry: (r.retry ?? 0) + 1 }) : onRetrySave(r.session));
+  // Seans sunucuya yazilamadiysa yeni seans onaysiz silmez: ne kaybolacagini soyler (UI-15, UX-503)
+  const unsaved = Boolean(r.error && !r.id);
+  const [confirmReset, setConfirmReset] = useState(false);
+  const reset = () => (unsaved && !confirmReset ? setConfirmReset(true) : timer.reset());
   return (
     <div className="card phase" style={{ padding: 24, marginTop: 8 }}>
       <div style={{ fontSize: 'var(--fs-14)', color: '#6f8cff', fontWeight: 600, letterSpacing: 0.4 }}>SEANS TAMAM</div>
@@ -208,8 +212,16 @@ function DoneView({ timer, onRetrySave }) {
           </button>
         </>
       )}
-      <button className="btn btn-indigo" style={{ marginTop: 4 }} onClick={timer.reset}>
-        Yeni Seans Hazırla
+      {r.sent && (
+        <div className="small" role="status">
+          Cevabın kaydedildi.
+        </div>
+      )}
+      {confirmReset && unsaved && (
+        <Alert>{`${timer.result?.minutes} dakikalık seans kaydedilmedi. Yeni seans hazırlarsan bu seans silinir.`}</Alert>
+      )}
+      <button className="btn btn-indigo" style={{ marginTop: 4 }} onClick={reset}>
+        {confirmReset && unsaved ? 'Yine de yeni seans hazırla' : 'Yeni Seans Hazırla'}
       </button>
       <Link to="/gelisim" className="link" style={{ alignSelf: 'center', fontSize: 'var(--fs-16)', minHeight: 40, display: 'flex', alignItems: 'center' }}>
         Gelişim’de Gör
