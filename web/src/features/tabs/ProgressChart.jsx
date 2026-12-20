@@ -177,11 +177,12 @@ const WEEK_HEAD = ['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz'];
 const weekdayOf = (date) => (new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7;
 const heatFill = (v) => (v == null ? null : v === 0 ? 0.08 : 0.2 + (v / 100) * 0.8);
 
+// b.aria: yuzde olmayan veri (odak dakikasi) hucrenin adini kendisi verir
 function HeatCell({ b, i, on, onSelect, moods, ratio = 1 }) {
   const o = heatFill(b.value);
   return (
     <button
-      aria-label={aria(b, moods)}
+      aria-label={b.aria ?? aria(b, moods)}
       onClick={() => onSelect(i)}
       style={{
         position: 'relative',
@@ -201,7 +202,8 @@ function HeatCell({ b, i, on, onSelect, moods, ratio = 1 }) {
   );
 }
 
-function Heat({ bars, sel, onSelect, period, moods }) {
+// Odak seanslarinin ay takvimi de bunu kullanir (value: 0-100 yogunluk)
+export function Heat({ bars, sel, onSelect, period, moods = {} }) {
   const legend = (
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 4, fontSize: 11, color: 'var(--sub2)' }} aria-hidden="true">
       Az

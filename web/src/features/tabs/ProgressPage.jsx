@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { activityApi, progressApi } from '../../core/api.js';
-import { useModule } from '../../core/PrefsContext.jsx';
+import { useModule, usePrefs } from '../../core/PrefsContext.jsx';
 import { useQuery } from '../../core/useQuery.js';
 import { Screen, Sheet, Skeleton, useToast } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
 import GroupProgress from '../progress/GroupProgress.jsx';
 import PageHeader from './PageHeader.jsx';
-import ProgressChart, { CHART_TYPES } from './ProgressChart.jsx';
+import ProgressChart, { CHART_TYPES, Heat } from './ProgressChart.jsx';
+import { DEFAULT_LAYOUT } from './todayLayout.jsx';
 
 const PERIODS = [
   { id: 'week', label: 'Hafta', noun: 'günün', title: 'BU HAFTA' },
@@ -41,6 +42,18 @@ const duration = (m) => (m < 60 ? `${m} dk` : `${Math.floor(m / 60)} sa${m % 60 
 const THAN = { week: 'Geçen haftaya', month: 'Geçen aya', year: 'Geçen yıla' };
 const PREV = { week: 'Geçen hafta', month: 'Geçen ay', year: 'Geçen yıl' };
 
+// Yil gorunumu: saat, ondalik virgullu ("12,5 sa"); bir saatten kisa sure dakikayla
+const hours = (m) => (m < 60 ? `${m} dk` : `${(m / 60).toFixed(1).replace(/\.0$/, '').replace('.', ',')} sa`);
+const FROM = { week: 'Geçen haftadan', month: 'Geçen aydan', year: 'Geçen yıldan' };
+const NOW = { week: 'bu hafta', month: 'bu ay', year: 'bu yıl' };
+// Gecen donemle kiyas: dusus suclamadan yazilir, donem bitmedigi icin "simdiye kadar"
+const compareText = (period, now, prev, fmt) => {
+  if (!prev) return `${PREV[period]} odak seansı yoktu.`;
+  if (now > prev) return `${FROM[period]} ${fmt(now - prev)} fazla odaklandın.`;
+  if (now === prev) return `${PREV[period]} kadar odaklandın.`;
+  return `${PREV[period]} ${fmt(prev)} odaklanmıştın, ${NOW[period]} şimdiye kadar ${fmt(now)}.`;
+};
+
 // Odak seanslari: donemdeki toplam sure; cubuga dokununca o gunun (yilda ayin) suresi
 function FocusSessions({ period, data }) {
   const lastIdx = data.bars.reduce((acc, b, i) => (b.future ? acc : i), 0);
@@ -53,23 +66,41 @@ function FocusSessions({ period, data }) {
           {period === 'week' ? 'Bu hafta' : period === 'month' ? 'Bu ay' : 'Bu yıl'} henüz odak seansı yapmadın.
           {data.previous > 0 && ` ${PREV[period]} ${duration(data.previous)} odaklandın.`}
         </span>
-        <Link to="/odak-seansi" className="link" style={{ fontSize: 'var(--fs-16)', minHeight: 36, display: 'flex', alignItems: 'center' }}>
-          Odak seansı başlat
-        </Link>
+        <LastFocus last={data.last} />
+        <ShortFocusLink />
       </div>
     );
   }
   const cur = data.bars[sel] ?? data.bars[lastIdx];
+  const fmt = period === 'year' ? hours : duration; // yilda sureler saatle
+  const top = data.bars.reduce((a, b) => (b.minutes > (a?.minutes ?? 0) ? b : a), null); // en cok odaklanilan gun / ay
   return (
     <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
-        <span style={{ fontSize: 'var(--fs-36)', fontWeight: 800, letterSpacing: -1, lineHeight: 1 }}>{duration(data.minutes)}</span>
+        <span style={{ fontSize: 'var(--fs-36)', fontWeight: 800, letterSpacing: -1, lineHeight: 1 }}>{fmt(data.minutes)}</span>
         <span className="sub">{data.sessions} seansta</span>
       </div>
-      <div className="small">
-        {PREV[period]}: {data.previous ? duration(data.previous) : 'seans yok'}
-      </div>
-      <div className="bars" style={{ gap: period === 'month' ? 3 : 8 }}>
+      {top && period === 'week' && <div className="small">En çok {top.name.toLocaleLowerCase('tr-TR')} odaklandın ({duration(top.minutes)}).</div>}
+      {top && period === 'year' && (
+        <div className="small">
+          Ayda ortalama {hours(Math.round(data.minutes / Math.max(1, data.bars.filter((b) => !b.future).length)))}. En çok {top.name.toLocaleLowerCase('tr-TR')} ayında odaklandın ({hours(top.minutes)}).
+        </div>
+      )}
+      <div className="small">{compareText(period, data.minutes, data.previous, fmt)}</div>
+      {period === 'month' ? (
+        // Ay: her gun bir kutu olan takvim; ne kadar odaklandiysan o kadar koyu (en uzun gun en koyu)
+        <Heat
+          period="month"
+          sel={sel}
+          onSelect={(i) => !data.bars[i].future && setSel(i)}
+          bars={data.bars.map((b) => ({
+            ...b,
+            value: b.future ? null : Math.round((b.minutes / max) * 100),
+            aria: `${b.name}: ${b.minutes ? duration(b.minutes) : 'seans yok'}`,
+          }))}
+        />
+      ) : (
+      <div className="bars" style={{ gap: 8 }}>
         {data.bars.map((b, i) => (
           <button key={i} className="bar" disabled={b.future} aria-label={`${b.name}: ${duration(b.minutes)}`} onClick={() => setSel(i)}>
             <span
@@ -82,10 +113,62 @@ function FocusSessions({ period, data }) {
           </button>
         ))}
       </div>
+      )}
       <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--fs-16)' }}>
         <span className="sub">{cur.name}</span>
-        <b>{cur.minutes ? duration(cur.minutes) : 'seans yok'}</b>
+        <b>{cur.minutes ? fmt(cur.minutes) : 'seans yok'}</b>
       </div>
+      <LastFocus last={data.last} />
+      <ShortFocusLink />
+    </div>
+  );
+}
+
+// En son seans: toplamin altinda tek satir (donemden bagimsiz). Tarih yazilir, "bugun" cihaz saatinden hesaplanmaz.
+function LastFocus({ last }) {
+  if (!last) return null;
+  const when = new Date(last.startedAt).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  return (
+    <div className="small focus-last">
+      Son seans: <b>{duration(last.minutes)}</b> · {when}
+      {last.task && ` · ${last.task}`}
+    </div>
+  );
+}
+
+// Seans olsa da olmasa da durur: Gelisim'den hep kisa (5 dk) seans baslatilabilir; ayni odak ekrani, sure secili acilir
+function ShortFocusLink() {
+  return (
+    <Link to="/odak-seansi?sure=5" state={{ from: '/gelisim' }} className="link focus-short">
+      5 dakikalık odak seansı başlat
+    </Link>
+  );
+}
+
+// Odak kutusu Bugun'de yoksa: eklenebilecegini soyler. Ekle, Bugun'u duzenleme modunda ekleme listesi acik getirir.
+// Kapatilinca bu cihazda bir daha cikmaz; kutu eklenince kendiliginden kaybolur.
+const FOCUS_TIP_CLOSED = 'halka.focusTodayTipClosed';
+function FocusTodayTip() {
+  const { prefs, loaded } = usePrefs();
+  const [closed, setClosed] = useState(() => localStorage.getItem(FOCUS_TIP_CLOSED) === '1');
+  if (closed || !loaded || (prefs.todayLayout ?? DEFAULT_LAYOUT).includes('focus')) return null;
+  return (
+    <div className="tip" role="note">
+      <Sf name="lightbulb" size={20} stroke={2} />
+      <span>Odak seansını Bugün ekranına ekleyebilirsin.</span>
+      <Link to="/?duzenle=ekle" className="nav-btn">
+        Ekle
+      </Link>
+      <button
+        className="nav-btn tip-x"
+        aria-label="Bilgiyi kapat"
+        onClick={() => {
+          localStorage.setItem(FOCUS_TIP_CLOSED, '1');
+          setClosed(true);
+        }}
+      >
+        <Sf name="xmark" size={16} stroke={2.4} />
+      </button>
     </div>
   );
 }
@@ -529,6 +612,7 @@ export default function ProgressPage() {
       {detailed && focusOn && data?.focusSessions && (
         <>
           <h2 className="h2">Odak seansları</h2>
+          <FocusTodayTip />
           <FocusSessions key={period} period={period} data={data.focusSessions} />
         </>
       )}

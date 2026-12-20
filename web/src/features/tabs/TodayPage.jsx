@@ -75,6 +75,16 @@ export default function TodayPage() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [editing]);
+  // Gelisim'deki "Ekle" (?duzenle=ekle): Bugun duzenleme modunda, kutu ekleme listesi acik gelir
+  // Bir kez calisir: adres temizligi gecis olarak sonra islenir, efekt o arada yeniden calismasin
+  const addOpened = useRef(false);
+  useEffect(() => {
+    if (addOpened.current || params.get('duzenle') !== 'ekle') return;
+    addOpened.current = true;
+    setEditing(true);
+    setSheet('add');
+    setParams({}, { replace: true });
+  }, [params, setParams]);
   const [toast, toastView] = useToast();
   const { prefs: p, loaded: prefsLoaded, update: updatePrefs } = usePrefs();
   const { markTip } = useTips();
