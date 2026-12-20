@@ -395,6 +395,11 @@ a:active, button:active:not(:disabled) { transform: scale(0.96); opacity: 0.85; 
 .tip > span { flex: 1; min-width: 0; }
 .tip b { display: block; color: var(--text); }
 .tip .nav-btn { flex: none; font-size: var(--fs-16); min-height: 44px; }
+.tip .tip-x { min-width: 44px; justify-content: center; color: var(--sub); }
+/* Gelisim > Odak seanslari: en son seans satiri (uzun gorev adi tek satirda kesilir) */
+.focus-last { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Gelisim > Odak seanslari: 5 dakikalik seans baglantisi */
+.focus-short { align-self: flex-start; display: flex; align-items: center; min-height: 44px; font-size: var(--fs-16); }
 
 /* ---- Aliskanlik formu ---- */
 .form-card { display: flex; flex-direction: column; gap: 12px; }

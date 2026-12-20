@@ -21,6 +21,7 @@
  * @typedef {Object} FocusRepository
  * @property {(data: {userId: string, task: string|null, plannedMinutes: number, actualMinutes: number, startedAt: Date}) => Promise<string>} create  id doner
  * @property {(userId: string, id: string, taskDone: boolean) => Promise<boolean>} setTaskDone  Seans bulunduysa true
+ * @property {(userId: string) => Promise<{task: string|null, minutes: number, startedAt: Date}|null>} last  En son seans
  * @property {(userId: string) => Promise<{todayCount: number, todayMinutes: number, weekMinutes: number, bestHour: number|null, recent: Array<{id: string, task: string|null, minutes: number, startedAt: Date}>}>} summary
  *
  * @typedef {Object} HabitRepository  Aliskanliklar, kategoriler, gunluk kayitlar ve gun notlari

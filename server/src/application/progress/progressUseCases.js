@@ -95,7 +95,7 @@ export const makeProgressUseCases = ({ habits, cravings, focus, focusTests, time
     // yoksa pazar yapilan test pazartesi haftasi degisince kaybolurdu. Ay ve yil donemin basindan.
     const focusStart = period === 'week' ? addDays(t, -((weekday(t) + 1) % 7)) : start;
 
-    const [active, archived, logs, cravingRows, notes, tests, baseline, focusDays] = await Promise.all([
+    const [active, archived, logs, cravingRows, notes, tests, baseline, focusDays, lastFocus] = await Promise.all([
       habits.list(userId),
       habits.list(userId, { archived: true }),
       habits.logs(userId, addDays(prevStart, -400), t),
@@ -105,6 +105,7 @@ export const makeProgressUseCases = ({ habits, cravings, focus, focusTests, time
       focusTests ? focusTests.recent(userId, 60).catch(() => []) : [],
       focusTests?.getBaseline ? focusTests.getBaseline(userId).catch(() => null) : null,
       focus.minutesByDay(userId, prevStart, t),
+      focus.last ? focus.last(userId) : null, // en son seans (donemden bagimsiz)
     ]);
     // Gunun degerlendirmesi: bugunku kayit gun icinde degisebilir, gun bitince (00.00) son hali yazilir
     const moodOf = new Map(notes.filter((n) => n.mood && n.day >= start && n.day < t).map((n) => [n.day, n.mood]));
@@ -233,7 +234,9 @@ export const makeProgressUseCases = ({ habits, cravings, focus, focusTests, time
         minutes: sum(focusNow, 'minutes'),
         sessions: sum(focusNow, 'sessions'),
         previous: sum(focusBetween(prevStart, prevEnd), 'minutes'),
-        bars: slots.map((s) => ({ label: s.label, name: s.name, minutes: sum(focusBetween(s.from, s.to), 'minutes'), future: s.from > t })),
+        // date: ay takviminin (isi haritasi) gunleri haftanin gunune hizalamasi icin
+        bars: slots.map((s) => ({ label: s.label, name: s.name, date: s.from, minutes: sum(focusBetween(s.from, s.to), 'minutes'), future: s.from > t })),
+        last: lastFocus ?? null,
       },
       habits: habitRows,
       insight,

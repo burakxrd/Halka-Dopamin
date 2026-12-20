@@ -14,6 +14,12 @@ test('odak: sure planlanandan ve gecen zamandan fazla olamaz', () => {
   assert.throws(() => FocusSession.validate({ plannedMinutes: 25, actualMinutes: 10, startedAt: ago(25 * 60) }), bad); // bir gunden eski
 });
 
+test('odak: kisa seans 5 dakika planlanabilir, listede olmayan sure reddedilir', () => {
+  assert.equal(FocusSession.validate({ plannedMinutes: 5, actualMinutes: 5, startedAt: ago(5) }).plannedMinutes, 5);
+  assert.throws(() => FocusSession.validate({ plannedMinutes: 5, actualMinutes: 6, startedAt: ago(6) }), bad); // plandan fazla
+  assert.throws(() => FocusSession.validate({ plannedMinutes: 10, actualMinutes: 5, startedAt: ago(5) }), bad); // listede yok
+});
+
 test('odak: ayni seans ikinci kez gelirse ayni kayit doner', async () => {
   const rows = new Map();
   const focus = {

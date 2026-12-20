@@ -53,6 +53,16 @@ export const makeFocusRepository = (pool, { timezone }) => ({
     return rows;
   },
 
+  // En son seans (Gelisim'de toplamin altinda); (user_id, started_at desc) indeksiyle tek satir
+  async last(userId) {
+    const { rows } = await pool.query(
+      'select task, actual_minutes, started_at from focus_sessions where user_id = $1 order by started_at desc limit 1',
+      [userId],
+    );
+    const r = rows[0];
+    return r ? { task: r.task, minutes: r.actual_minutes, startedAt: r.started_at } : null;
+  },
+
   // Gun ve hafta kullanicinin saat dilimine gore; en verimli saat son 30 gunden
   async summary(userId) {
     const [totals, best, recent] = await Promise.all([
