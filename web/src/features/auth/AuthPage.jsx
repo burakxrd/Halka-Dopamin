@@ -34,17 +34,17 @@ export default function AuthPage() {
   const [stepAt, setStepAt] = useState(null); // sifre ya da kayit tamamsa kod adimi; baska sekmeye gecilince gecersiz
   const step = stepAt?.pathname === pathname ? stepAt.step : null;
   const setStep = (next) => setStepAt(next && { pathname, step: next });
-  const [enter, setEnter] = useState(null); // kod dogruysa uygulamaya gecis
+  const [enter, setEnter] = useState(null); // kayitta kod dogruysa once tanitim, sonra uygulama
   const view = `${signup}-${Boolean(step)}`;
   const head = useGlide(view);
   const panel = useGlide(view);
   useInverseTop(!enter || document.documentElement.dataset.theme === 'light'); // acik duz temada tanitim da siyah zeminde (auth.css)
   // Tanitim duvarinin goruntuleri kod adiminda iner: dogrulaninca duvar bos gorunmesin
   useEffect(() => {
-    if (stepAt) for (const src of SCREENS) new Image().src = src;
-  }, [stepAt]);
+    if (stepAt && signup) for (const src of SCREENS) new Image().src = src;
+  }, [stepAt, signup]);
 
-  if (enter) return <Welcome signup={signup} onStart={enter} />;
+  if (enter) return <Welcome onStart={enter} />;
 
   const tab = (to, active, text) => (
     <Link to={to} replace aria-current={active ? 'page' : undefined}>
@@ -73,7 +73,7 @@ export default function AuthPage() {
 
       <main className="auth-panel" ref={panel}>
         {step ? (
-          <TwoFactorStep signup={signup} step={step} onBack={() => setStep(null)} onVerified={(go) => setEnter(() => go)} />
+          <TwoFactorStep signup={signup} step={step} onBack={() => setStep(null)} onVerified={(go) => (signup ? setEnter(() => go) : go())} />
         ) : (
           <>
             <nav className="auth-tabs" data-on={signup ? 'right' : 'left'} aria-label="Giriş ya da kayıt">

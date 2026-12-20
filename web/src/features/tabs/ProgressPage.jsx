@@ -453,7 +453,8 @@ export default function ProgressPage() {
           {error && <span className="small">Güncellenemedi: {error}</span>}
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
             <span style={{ fontSize: 48, fontWeight: 800, letterSpacing: -1.5, lineHeight: 1 }}>{pctText(data?.average)}</span>
-            <span className="sub" style={{ whiteSpace: 'nowrap' }}>
+            {/* dar ekranda alt satira gecebilsin: tek satirda kalinca grafik turu kutusu kartin disina tasiyordu */}
+            <span className="sub" style={{ minWidth: 0 }}>
               ortalama tamamlama
             </span>
             {/* grafik turu: kartin sag ustunde kucuk acilir kutu */}
