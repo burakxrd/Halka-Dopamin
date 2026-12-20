@@ -118,7 +118,7 @@ export default function ScreenTimePage() {
       </Link>
 
       {info && (
-        <Sheet title="Telefon uygulaması gerekli" onClose={() => setInfo(false)}>
+        <Sheet title="Telefon uygulaması gerekli" action="Kapat" onClose={() => setInfo(false)}>
           <div className="sub">
             Ekran süresi telefonun kendi izniyle okunur; web’den bağlanılamaz. Halka’nın Android ya da iPhone uygulamasında bu düğme gerekli izni ister.
           </div>

@@ -148,8 +148,10 @@ export const Skeleton = ({ height = 72, count = 1 }) =>
 // Sayfanin en ust katmaninda cizilir (portal): cam kartlar kendi katmanini olusturdugu icin
 // kartin icinde acilan pencere alt menunun ya da baska kartlarin altinda kalmasin.
 // dim={false}: arka karartilmaz ve sayfa kullanilabilir kalir (degisiklik ustte canli gorulsun)
+// action: ust sagdaki dugmenin adi. Varsayilan "Kapat"; girdi tutan pencere kaydetmeden kapaniyorsa "Vazgec",
+// "Bitti" yalnizca degisiklikler zaten kaydediliyorsa (UI-05).
 // onAction: ust sagdaki dugme kapatmak yerine baska is yapacaksa (or. "Geri"); arka plana dokunmak yine kapatir
-export function Sheet({ title, action = 'Bitti', onClose, onAction, children, dim = true }) {
+export function Sheet({ title, action = 'Kapat', onClose, onAction, children, dim = true }) {
   // Basili tutunca acilan pencerede parmak kalkinca gelen tiklama arka plana duser ve pencereyi hemen kapatirdi:
   // yalnizca dokunusu da arka planda baslayan (ya da klavyeden gelen, detail 0) tiklama kapatir.
   const pressed = useRef(false);

@@ -506,7 +506,7 @@ function FriendGroup({ id }) {
         />
       )}
       {sheet === 'invite' && invite && (
-        <Sheet title="Arkadaşını Davet Et" onClose={() => setSheet(null)}>
+        <Sheet title="Arkadaşını Davet Et" action="Kapat" onClose={() => setSheet(null)}>
           <div className="sub">Bu bağlantıyı arkadaşına gönder. Dokununca gruba katılma sayfası açılır.</div>
           <CodeBox code={invite.code} />
         </Sheet>
@@ -552,7 +552,7 @@ function FriendGroup({ id }) {
         />
       )}
       {sheet === 'privacy' && c && (
-        <Sheet title="Gizlilik" onClose={() => setSheet(null)}>
+        <Sheet title="Gizlilik" action="Bitti" onClose={() => setSheet(null)}>
           <div className="sub">Bırakmak istediğin alışkanlıklar, sınır koyduğun alışkanlıklar, notların ve canının ne çektiği arkadaşlarına hiç gösterilmez.</div>
           <div className="list-card" style={{ background: 'var(--field)' }}>
             {[

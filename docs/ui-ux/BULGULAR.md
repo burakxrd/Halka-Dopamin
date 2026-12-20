@@ -153,7 +153,7 @@ TODO.md'deki satırlar sahiplerinin iş listesi olarak orada kalır; durumları 
 - Sorun: "Günün halkası" bütün alışkanlıklar bitince dolar; Seri ve Son 4 hafta kartları ise "en az bir alışkanlık" yapılan günü "halkanı doldurduğun gün" diye sayıyor; Gruplar'da üçüncü bir fiil ("kapattı"). Uygulamanın adı olan kavram belirsiz, kullanıcı seri kaygısına itiliyor.
 - Düzeltme: PRODUCT.md sözlüğüne uy: "halka doldu" yalnızca hepsi bitince; seri "en az bir alışkanlık yaptığın art arda günler". Metinleri tek sabitten al.
 
-### UX-111 · Orta · Açık · `Sheet`'in varsayılan "Bitti" düğmesi kaydetmeden kapatıyor
+### UX-111 · Orta · Düzeltildi (2026-12-19, #198) · `Sheet`'in varsayılan "Bitti" düğmesi kaydetmeden kapatıyor
 - Yer: `ui/components.jsx:152,174` · Kural: UI-05 · İlk: 2026-12-18
 - Sorun: 12 pencere varsayılan "Bitti"yi alıyor; formu olan pencerede iOS alışkanlığıyla "Bitti"ye basan kullanıcının yazdıkları gidiyor (UX-304).
 - Düzeltme: `action` zorunlu olsun; formlu pencerede "Vazgeç" (değişiklik varsa sor), salt bilgi penceresinde "Kapat", "Bitti" yalnızca kaydediyorsa.
@@ -398,7 +398,7 @@ TODO.md'deki satırlar sahiplerinin iş listesi olarak orada kalır; durumları 
 - Sorun: "Alışkanlıklar" kutusu tek dokunuşla kaldırılabiliyor ve işaretlemenin tek yeri kayboluyor. Düzenli ödemeler, hatırlatıcılar ve sigarasız sayaca yalnızca kutularından ulaşılıyor; Düzenli ödemeler varsayılan düzende de yok, yani çoğu kullanıcı varlığını bilmiyor. Kutu kaldırılınca bildirimler gelmeye devam ediyor ama kullanıcı onları bulup düzenleyemiyor.
 - Düzeltme: "Alışkanlıklar" kutusu kaldırılamasın; ödemeler, hatırlatıcılar ve sayaç için Profil › Uygulama'da kalıcı giriş; kaldırırken "Verilerin silinmez, Profil'den ulaşırsın".
 
-### UX-304 · Yüksek · Açık · "Günü değerlendir"de "Bitti" kaydetmeden kapatıyor, boş kayıt kutlama açıyor
+### UX-304 · Yüksek · Düzeltildi (2026-12-19, #198) · "Günü değerlendir"de "Bitti" kaydetmeden kapatıyor, boş kayıt kutlama açıyor
 - Yer: `tabs/todayParts.jsx:119,126,147`, `ui/components.jsx:152,174`, `tabs/TodayPage.jsx:676-682` · Kural: UI-05, UI-08 · İlk: 2026-12-18
 - Sorun: Ruh halini ve yarınki niyetini seçen kullanıcı sağ üstteki "Bitti"ye basınca hepsi gidiyor. Hiçbir şey seçmeden "Kaydet" tam ekran "Bugünü değerlendirdin" kutlaması açıyor.
 - Düzeltme: Sağ üst "Vazgeç" (değişiklik varsa sor); "Kaydet" boşken kapalı; boş kayıt kutlama açmasın.

@@ -179,7 +179,7 @@ function Submissions({ todo, students, canRemind, onRemind, onClose }) {
     setBusy(false);
   };
   return (
-    <Sheet title={`${done.length}/${students.length} teslim`} onClose={onClose}>
+    <Sheet title={`${done.length}/${students.length} teslim`} action="Kapat" onClose={onClose}>
       <div className="sub" style={{ fontSize: 'var(--fs-16)', overflowWrap: 'anywhere' }}>
         {todo.text}
       </div>
