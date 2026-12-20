@@ -315,8 +315,10 @@ a:active, button:active:not(:disabled) { transform: scale(0.96); opacity: 0.85; 
 .play-btn { width: 92px; height: 92px; border-radius: 50%; border: 0; background: radial-gradient(circle at 35% 30%, #7b7bff, #4f46e5); color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 12px 30px rgba(79, 70, 229, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
 
 /* ---- Bildirim (Geri Al) ---- */
+/* Akista yer kaplamaz (flex boslugu eklemez); display: contents Safari'de rolu siler */
+.toast-live { position: absolute; width: 0; height: 0; }
 .toast { position: fixed; left: 50%; transform: translateX(-50%); width: min(398px, calc(100% - 32px)); bottom: calc(var(--tab-bottom) + 74px); min-height: 54px; border-radius: 27px; background: #2c2c2e; color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 8px 8px 20px; font-size: var(--fs-16); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); animation: hfade 0.3s ease both; z-index: 25; }
-.toast button { height: 44px; padding: 0 16px; border: 0; background: transparent; color: #0a84ff; font-size: var(--fs-16); font-weight: 600; }
+.toast button { height: 44px; padding: 0 16px; border: 0; background: transparent; color: #64a8ff; /* #2c2c2e ustunde 5.7:1 */ font-size: var(--fs-16); font-weight: 600; }
 
 /* ---- Bugun: halka karti ---- */
 .ring-knob { transition: cx 0.7s, cy 0.7s; }
