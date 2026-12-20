@@ -1,7 +1,7 @@
 import { ValidationError } from './errors.js';
 
 // Odak seansi: ne uzerinde, ne kadar planlandi, ne kadar odaklanildi.
-export const FOCUS_DURATIONS = [15, 25, 50]; // dakika
+export const FOCUS_DURATIONS = [5, 15, 25, 50]; // dakika; 5: Gelisim'den acilan kisa seans
 export const FOCUS_TASK_MAX = 100;
 export const FOCUS_MAX_PER_DAY = 50; // kullanici basina gunluk seans
 const DAY_MS = 24 * 60 * 60 * 1000;

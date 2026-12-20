@@ -80,8 +80,25 @@ test('gelisim: odak seanslari hafta, ay ve yilda gorunur; onceki donem ayri sayi
   assert.equal(w.bars[3].future, true);
   const m = await uc.progress('u', 'month');
   assert.deepEqual([m.focusSessions.minutes, m.focusSessions.previous, m.mirror.focusMinutes], [140, 15, 140]);
+  // Ay takvimi (isi haritasi) gunleri haftanin gunune hizalar: her cubuk kendi tarihini tasir
+  assert.deepEqual([m.focusSessions.bars[0].date, m.focusSessions.bars[15].date], ['2026-12-01', '2026-12-16']);
   const y = (await uc.progress('u', 'year')).focusSessions;
   assert.deepEqual([y.minutes, y.previous, y.bars[10].minutes, y.bars[11].minutes], [155, 30, 15, 140]);
+  t.mock.timers.reset();
+});
+
+// Gelisim'de toplamin altinda en son yapilan seans gorunur (donemden bagimsiz); seans yoksa null
+test('gelisim: odak seanslari en son seansi da tasir', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: new Date('2026-12-16T12:00:00Z') });
+  const startedAt = new Date('2026-12-16T09:30:00Z');
+  const base = { habits: makeHabits(), cravings: { listSince: async () => [] }, timezone: TZ };
+  const withLast = makeProgressUseCases({
+    ...base,
+    focus: { minutesByDay: async () => [], last: async () => ({ task: 'Sunum', minutes: 25, startedAt }) },
+  });
+  assert.deepEqual((await withLast.progress('u', 'week')).focusSessions.last, { task: 'Sunum', minutes: 25, startedAt });
+  const none = makeProgressUseCases({ ...base, focus: { minutesByDay: async () => [], last: async () => null } });
+  assert.equal((await none.progress('u', 'year')).focusSessions.last, null);
   t.mock.timers.reset();
 });
 

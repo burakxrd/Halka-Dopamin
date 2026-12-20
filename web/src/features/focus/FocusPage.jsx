@@ -1,15 +1,15 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { focusApi } from '../../core/api.js';
 import { play } from '../../core/sound.js';
 import { useAuth } from '../../core/AuthContext.jsx';
-import { Alert, Screen, Sheet } from '../../ui/components.jsx';
+import { Alert, BackLink, Screen, Sheet } from '../../ui/components.jsx';
 import { ChevronRightIcon, PauseIcon, PlayIcon } from '../../ui/icons.jsx';
 import PageHeader from '../tabs/PageHeader.jsx';
 import { useFocusTimer } from './useFocusTimer.js';
 import { clockText as clock } from '../../core/localTime.js';
 
-const DURATIONS = [15, 25, 50];
+const DURATIONS = [5, 15, 25, 50]; // sunucudaki FOCUS_DURATIONS ile ayni
 const R = 104;
 const CIRC = 2 * Math.PI * R; // 653.5
 const TASK_FALLBACK = 'Odak seansı';
@@ -272,6 +272,9 @@ export default function FocusPage() {
   const [summary, setSummary] = useState(null);
   const [summaryError, setSummaryError] = useState('');
   const [sheet, setSheet] = useState(null); // 'task' | 'finish'
+  // Geri: gelinen sekmeye (Gelisim baglantisi from ile gelir); dogrudan acilinca Bugun.
+  const location = useLocation();
+  const back = location.state?.from === '/gelisim' ? '/gelisim' : '/';
 
   const refresh = useCallback(
     () =>
@@ -306,8 +309,24 @@ export default function FocusPage() {
 
   const active = timer.status === 'running' || timer.status === 'paused';
 
+  // Gelisim'deki kisa seans baglantisi ?sure=5 ile gelir: hazirliktaysa sure secili acilir (suren seansa dokunulmaz)
+  const [params, setParams] = useSearchParams();
+  const preset = Number(params.get('sure'));
+  const { status, setMinutes } = timer;
+  // Yalnizca bir kez: setMinutes her cizimde yenilenir ve adres temizligi (setParams) gecis olarak sonra islenir;
+  // korumasiz efekt her cizimde sureyi yeniden kurup sonsuz donguye giriyordu
+  const presetDone = useRef(false);
+  useEffect(() => {
+    if (presetDone.current || !params.has('sure')) return;
+    presetDone.current = true;
+    if (status === 'ready' && DURATIONS.includes(preset)) setMinutes(preset);
+    setParams({}, { replace: true, state: location.state }); // geldigi ekran (from) korunur: yenilenince geri yine oraya gider
+  }, [params, preset, status, setMinutes, setParams, location.state]);
+
   return (
     <Screen>
+      {/* Yalnizca hazirlikta: seans surerken cikis "Seansi bitir" onayindan gecer */}
+      {timer.status === 'ready' && <BackLink to={back}>{back === '/gelisim' ? 'Gelişim' : 'Bugün'}</BackLink>}
       <PageHeader eyebrow={`Bugün ${summary?.todayCount ?? 0} seans · ${summary?.todayMinutes ?? 0} dk`} title="Odak" />
 
       {timer.status === 'ready' && <ReadyView timer={timer} summary={summary} summaryError={summaryError} onRetry={refresh} />}
