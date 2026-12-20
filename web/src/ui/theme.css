@@ -31,7 +31,8 @@
 }
 
 :root {
-  --stage-blue: #4294ff; /* giris ekranlarinin ana dugmesi ve vurgusu */
+  --stage-blue: #4294ff; /* giris ekranlarinin vurgusu (cerceve, odak, isaret kutusu) */
+  --stage-blue-fill: #1f6fe0; /* giris ekranlarinin ana dugmesi: beyaz yaziyla 4.76:1 (UI-02) */
   --bg: #eef3f8;
   --card: #ffffff;
   --text: #15131f;
@@ -873,7 +874,8 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .glass-tabbar a.active span { max-width: 80px; opacity: 1; }
 .glass-tabbar a:focus-visible { outline: 2px solid #b3a8ff; outline-offset: -2px; }
 @media (prefers-reduced-motion: reduce) { .glass-tabbar a, .glass-tabbar a span { transition: none; } }
-.tab-dot { position: absolute; top: 8px; right: 10px; width: 8px; height: 8px; border-radius: 50%; background: var(--grad-b); }
+/* Ters renkli sekme cubugunda ve secili hapta dort gorunumde de en az 3:1 (UI-02) */
+.tab-dot { position: absolute; top: 8px; right: 10px; width: 8px; height: 8px; border-radius: 50%; background: var(--red); }
 .glass-tabbar .tab-dot { top: 6px; right: calc(50% - 18px); }
 .glass-tabbar a.active .tab-dot { right: 12px; }
 /* Telefonda yazarken klavyenin ustune binip alani ortmesin */

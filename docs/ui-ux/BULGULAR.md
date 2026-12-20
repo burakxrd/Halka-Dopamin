@@ -133,12 +133,12 @@ TODO.md'deki satırlar sahiplerinin iş listesi olarak orada kalır; durumları 
 - Sorun: 44 satır içi kırmızı stil. `--red` metin olarak açık zeminde 3.1-3.5:1; #ff3b30 üstünde beyaz yazı 3.55:1 (koyu temada 3.41:1). Kaydırınca çıkan "Sil" ise başka bir kırmızı (#d92d25). Onay pencereleri her ekranda ayrı yazılmış; ortak `Confirm` yalnızca ClassPage'de ve hatada meşgul durumu geri açılmıyor.
 - Düzeltme: `--danger-bg` ve `.btn-danger` ekle, `ui/`'ye `ConfirmSheet` koy (başlık, kaybolacaklar, meşgul ve hata durumu), metinde `--red-text` kullan.
 
-### UX-107 · Yüksek · Açık · Giriş ekranlarının ana düğmesi 3.04:1 kontrastlı
+### UX-107 · Yüksek · Düzeltildi (2026-12-20, #205) · Giriş ekranlarının ana düğmesi 3.04:1 kontrastlı
 - Yer: `ui/theme.css:34` (`--stage-blue` #4294ff), `auth/auth.css:44,81,126`, `auth/twoFactor.css:2,32` · Kural: UI-02 · İlk: 2026-12-18
 - Sorun: "Giriş yap", "Hesap oluştur", "Doğrula", "Başla" beyaz 16 px yazıyla #4294ff üstünde; ilk izlenimi veren düğmeler AA'yı geçmiyor.
 - Düzeltme: `--stage-blue`'yu 4.5:1 sağlayan bir tona çek (#1f6fe0 civarı); giriş bağlantı rengini (`--link`) `--acc` ile birleştir.
 
-### UX-108 · Yüksek · Açık · Sekme çubuğundaki "yeni" noktası dört görünümde de görünmüyor
+### UX-108 · Yüksek · Düzeltildi (2026-12-20, #205) · Sekme çubuğundaki "yeni" noktası dört görünümde de görünmüyor
 - Yer: `ui/theme.css:64-66,871-873,1269-1276`, `ui/glass.jsx:76`, `tabs/TabsLayout.jsx:46` · Kural: UI-02 · İlk: 2026-12-18 · cihazda doğrula
 - Sorun: Noktanın rengi `--strong-bg`, sekme çubuğunun rengiyle aynı (düz açıkta 1.0:1, düz koyuda 1.09:1). Dürtme ya da sırası gelen oyun hiç fark edilmiyor.
 - Düzeltme: `.glass-tabbar` içinde `--tab-dot` tokeni tanımla (zıt renk ya da `--red-text`), dört görünümde 3:1 kontrol et.
