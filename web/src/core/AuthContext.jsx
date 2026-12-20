@@ -1,23 +1,48 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { SESSION_EXPIRED, authApi, tokenStore } from './api.js';
 import { clearQueryCache } from './useQuery.js';
 import { detachPush, syncPush } from './push.js';
 
 const AuthContext = createContext(null);
 
+// Acilista oturum kontrolu en fazla bu kadar bekler; sonra "Tekrar dene" cikar (UI-21)
+const SESSION_TIMEOUT_MS = 10_000;
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [ready, setReady] = useState(!tokenStore.get());
+  // Oturum bilinmiyor (ag hatasi, 5xx ya da zaman asimi): token durur, kullanici girise atilmaz (UI-21)
+  const [sessionError, setSessionError] = useState('');
+  const [checking, setChecking] = useState(false);
 
-  // Kayitli token varsa oturumu sunucudan dogrula
-  useEffect(() => {
+  // Kayitli token varsa oturumu sunucudan dogrula. 401 ise api.js token'i temizler ve giris acilir.
+  const check = useCallback(() => {
     if (!tokenStore.get()) return;
-    authApi
-      .me()
-      .then(({ user }) => setUser(user))
-      .catch(() => {}) // 401 ise api.js token'i zaten temizler; ag hatasinda token kalir, sonra tekrar denenir
-      .finally(() => setReady(true));
+    setChecking(true);
+    let timer;
+    const timeout = new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error('Sunucu yanıt vermedi.')), SESSION_TIMEOUT_MS);
+    });
+    Promise.race([authApi.me(), timeout])
+      .then(({ user }) => {
+        setSessionError('');
+        setUser(user);
+      })
+      .catch((e) => setSessionError(tokenStore.get() ? e.message : ''))
+      .finally(() => {
+        clearTimeout(timer);
+        setChecking(false);
+        setReady(true);
+      });
   }, []);
+  useEffect(check, [check]);
+
+  // Baglanti gelince bilinmeyen oturum kendiliginden yeniden denenir
+  useEffect(() => {
+    if (!sessionError) return;
+    window.addEventListener('online', check);
+    return () => window.removeEventListener('online', check);
+  }, [sessionError, check]);
 
   // Bildirim izni verilmisse bu cihazi oturumdaki hesaba bagla
   const userId = user?.id;
@@ -41,6 +66,9 @@ export function AuthProvider({ children }) {
   const value = {
     user,
     ready,
+    sessionError,
+    checking,
+    retrySession: check,
     // Sifre dogruysa ikinci adim bilgisi doner (ekran kod sorar); oturum verify2fa ile acilir
     login: async (body) => {
       const r = await authApi.login(body);

@@ -274,12 +274,12 @@ TODO.md'deki satırlar sahiplerinin iş listesi olarak orada kalır; durumları 
 
 ## 2. Giriş ve ilk açılış
 
-### UX-201 · Yüksek · Açık · Bağlantı yokken açılış, oturumu açık kullanıcıyı giriş ekranına atıyor
+### UX-201 · Yüksek · Düzeltildi (2026-12-19, #201) · Bağlantı yokken açılış, oturumu açık kullanıcıyı giriş ekranına atıyor
 - Yer: `core/AuthContext.jsx:13-20`, `App.jsx:80-93`, `core/api.js:42-46`, `ui/components.jsx:123-141` · Kural: UI-21 · İlk: 2026-12-18 · cihazda doğrula
 - Sorun: `me()` ağ hatası ya da 5xx dönünce kullanıcı "Tekrar hoş geldin." formunu görüyor; "Bağlantı gelince kaldığın yerden devam edebilirsin" yazıyor ama bağlantı gelince bir şey yeniden denenmiyor.
 - Düzeltme: Token varken ağ/5xx hatasında `user`'ı boşaltma, "Bağlanılamadı · Tekrar dene" göster, `online` olayında yeniden dene; girişe yalnızca 401'de git.
 
-### UX-202 · Yüksek · Açık · Oturum isteği takılırsa logo sonsuza kadar dönüyor
+### UX-202 · Yüksek · Düzeltildi (2026-12-19, #201) · Oturum isteği takılırsa logo sonsuza kadar dönüyor
 - Yer: `ui/Intro.jsx:58-78`, `App.jsx:140,156-158`, `core/api.js:42-46` · Kural: UI-21 · İlk: 2026-12-18 · cihazda doğrula
 - Düzeltme: İsteklere zaman aşımı (AbortController, ~10 sn); 5-6 sn sonra "Bağlantı yavaş · Tekrar dene".
 
