@@ -464,7 +464,7 @@ TODO.md'deki satırlar sahiplerinin iş listesi olarak orada kalır; durumları 
 
 ## 4. Alışkanlıklar
 
-### UX-401 · Yüksek · Açık · "En fazla … kez" hedefi 5'in altına inmiyor, yazılan 1-4 sessizce 5 oluyor
+### UX-401 · Yüksek · Düzeltildi (2026-12-20, #203) · "En fazla … kez" hedefi 5'in altına inmiyor, yazılan 1-4 sessizce 5 oluyor
 - Yer: `habits/HabitFormPage.jsx:13,122-125,351-357`, `habits/habitMeta.js:205,223` · Kural: UI-12 · İlk: 2026-12-18
 - Sorun: "Şeker en fazla 1 kez" düzenlenirken − soluk, kutuya 1 yazınca 5 oluyor; kaydedilince sınır sessizce gevşiyor.
 - Düzeltme: Adımlayıcının min değeri ölçümden gelsin ("kez" ya da `max` için 1); sınıra çekilen değer alanın altında söylensin.
