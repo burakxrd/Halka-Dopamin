@@ -23,6 +23,12 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ---
 
+## 2026-12-20 Pazar
+
+**Muhammet — Giriş sonrası karşılama ekranı**
+- "Halkan seni bekliyor" ekranı artık yalnızca ilk kayıttan sonra çıkıyor.
+- Normal girişte bu ekran gösterilmiyor; kod doğrulanınca doğrudan uygulamaya geçiliyor.
+
 ## 2026-12-18 Cuma
 
 **Burak — Arayüz taraması ve arayüz kuralları**

@@ -17,8 +17,8 @@ function dissolve(go) {
 export const SCREENS = Object.values(import.meta.glob('./screens/*.webp', { eager: true, import: 'default' }));
 const COLUMNS = [0, 1, 2].map((c) => SCREENS.filter((_, i) => i % 3 === c));
 
-// Kod dogrulandiktan sonra: arkada egik duran kucuk ekranlar yavasca kayar, altta "Başla"
-export default function Welcome({ signup, onStart }) {
+// Yalnizca ilk kayitta, kod dogrulandiktan sonra (giriste gosterilmez): arkada egik duran kucuk ekranlar yavasca kayar, altta "Başla"
+export default function Welcome({ onStart }) {
   return (
     <div className="welcome">
       <GlowBackground />
@@ -34,7 +34,7 @@ export default function Welcome({ signup, onStart }) {
         </div>
       </div>
       <div className="wl-text">
-        <h1 className="display">{signup ? 'Halkan kuruldu.' : 'Halkan seni bekliyor.'}</h1>
+        <h1 className="display">Halkan seni bekliyor.</h1>
         <p>Alışkanlıkların, odak süren ve arkadaşların tek yerde.</p>
         <button className="btn" autoFocus onClick={() => dissolve(onStart)}>
           Başla
