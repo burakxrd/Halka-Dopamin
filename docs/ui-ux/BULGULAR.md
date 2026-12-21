@@ -683,7 +683,7 @@ TODO.md'deki satırlar sahiplerinin iş listesi olarak orada kalır; durumları 
 - Yer: `workspace/ActivityPage.jsx:378-386,843,1009` · Kural: UI-12 · İlk: 2026-12-18
 - Düzeltme: Dosya, fotoğraf ya da not varsa düğme açık; not isteğe bağlı; `ReportSheet`'e `quote={sheet.submit.text}`.
 
-### UX-602 · Yüksek · Açık · Süzgeç açıkken "Daha fazla göster" ile açılan kayıtlar her 20 sn'de kayboluyor
+### UX-602 · Yüksek · Düzeltildi (2026-12-21, #218) · Süzgeç açıkken "Daha fazla göster" ile açılan kayıtlar her 20 sn'de kayboluyor
 - Yer: `workspace/ActivityPage.jsx:69,83`, `workspace/ReportFilter.jsx:13-31` · Kural: UI-06 · İlk: 2026-12-18
 - Sorun: `useReportSearch`'e `version` olarak nesnenin kendisi veriliyor; her yoklamada arama yeniden atılıyor ve liste ilk sayfaya dönüyor.
 - Düzeltme: Değişince artan bir sayı kullan; yoklama yüklenen sayfaları silmesin.
