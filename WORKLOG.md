@@ -32,6 +32,13 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 - Giriş düğmeleri ve sekme çubuğundaki "yeni" noktası daha okunur; "Geri al" bildirimi daha uzun kalıyor; kaydedilemeyen odak seansı sormadan silinmiyor.
 - iPhone uygulamasına kamera ve fotoğraf izin metinleri eklendi (bir sonraki iOS derlemesinde geçerli). Kalan bulgular ve öncelik sırası bulgu listesinde.
 
+**Burak — Arayüz bulgularının ikinci düzeltmeleri**
+- Telefon uygulamasında titreşim çalışıyor; Excel ve "Verilerimi indir" iPhone'da paylaşım sayfasıyla kaydediliyor.
+- Odak seansı başka ekrana geçince de sürüyor ve bitiyor, sağ üstte görünüyor; telefonda süre bitince uygulama kapalıyken de bildirim geliyor (ilk seansta izin istenir).
+- Silme düğmeleri ve kırmızı yazılar daha okunur; alışkanlık takviminde "kolay hali" günleri kesik çerçeveli ve ekran okuyucu her günün durumunu söylüyor.
+- Ortak projede süzgeçle açılan kayıtlar artık kaybolmuyor; Profil'de 2FA durumu alınamazsa yanlışlıkla "Yok" yazmıyor.
+- Henüz gönderilmeyen sabah, seri ve "günü değerlendir" bildirimleri varsayılan kapalı. Titreşim, dosya kaydetme ve bildirim bir sonraki iOS derlemesinde denenecek.
+
 ## 2026-12-20 Pazar
 
 **Muhammet — Gelişim'de odak seansı kartı**
