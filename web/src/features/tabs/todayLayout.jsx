@@ -10,11 +10,11 @@ import { haptic } from '../../core/haptic.js';
 // fixed: boyutu degismez (dar alanda kullanilamayan kutular)
 export const WIDGETS = {
   ring: { title: 'Günün halkası', desc: 'Bugün ne kadarını tamamladığın', icon: 'target', color: '#ff6680', size: 'wide' },
-  streak: { title: 'Seri', desc: 'Kaç gündür halkanı dolduruyorsun', icon: 'flame', color: '#ffa057', size: 'wide' },
+  streak: { title: 'Seri', desc: 'En az bir alışkanlık yaptığın art arda günler', icon: 'flame', color: '#ffa057', size: 'wide' },
   next: { title: 'Sıradaki', desc: 'Henüz yapmadığın ilk alışkanlık', icon: 'chevron.right', color: '#c47be0', size: 'wide' },
   habits: { title: 'Alışkanlıklar', desc: 'Her gün işaretlediğin alışkanlıkların', icon: 'checkmark', color: '#22c38e', size: 'tall' },
   todos: { title: 'Bana verilen işler', desc: 'Ortak projelerde senin yapacağın işler', icon: 'checkmark', color: '#2fa8ff', mod: 'modFriends', size: 'wide' },
-  heatmap: { title: 'Son 4 hafta', desc: 'Halkanı doldurduğun günler', icon: 'calendar', color: '#7c6cff', size: 'wide' },
+  heatmap: { title: 'Son 4 hafta', desc: 'En az bir alışkanlık yaptığın günler', icon: 'calendar', color: '#7c6cff', size: 'wide' },
   quit: { title: 'Sigarasız sayaç', desc: 'Akciğer barı, süre ve cebinde kalan para', icon: 'heart', color: '#ff7fa6', size: 'wide' },
   payments: { title: 'Düzenli ödemeler', desc: 'Sıradaki ödeme ve bu ayın toplamı', icon: 'banknote', color: '#7c6cff', size: 'wide' },
   focus: { title: 'Odak seansı', desc: 'Süre tut ve çalış', icon: 'timer', color: '#7c6cff', mod: 'modFocus', size: 'small' },

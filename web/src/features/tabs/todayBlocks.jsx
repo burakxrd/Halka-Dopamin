@@ -224,8 +224,9 @@ export function HeatmapBlock({ wide = true }) {
   const { data: chain } = useQuery('chain', progressApi.chain);
   const days = lastDays(chain, 28);
   const count = days.filter(filled).length;
+  // Dolu hucre seri gunudur (en az bir aliskanlik); "halka doldu" yalnizca hepsi bitince denir (PRODUCT.md, UX-110)
   return (
-    <GlassCard as={Link} to="/gelisim" className="blk" aria-label={`Son 4 hafta: 28 günün ${count} gününde halka doldu`}>
+    <GlassCard as={Link} to="/gelisim" className="blk" aria-label={`Son 4 hafta: 28 günün ${count} gününde en az bir alışkanlık yaptın`}>
       {wide ? (
         <Label right={`${count} / 28 gün`}>Son 4 hafta</Label>
       ) : (

@@ -151,7 +151,7 @@ TODO.md'deki satırlar sahiplerinin iş listesi olarak orada kalır; durumları 
 - 2026-12-20 (#206): "Geri Al" 8 sn, dokunma ve odakta duruyor, canlı bölge hep ekranda, düğme rengi 5.7:1. Kalan: hataların yalnızca bildirimde gösterilmesi, koyu temada zeminden ayrılmama, açık pencerenin üstüne binme.
 - 2026-12-21 (#227): koyu temada toast kenarlığı (3.6:1); pencere ya da seçim çubuğu açıkken toast onların üstüne binmiyor. Kalan: hataların yalnızca toast'ta gösterilmesi.
 
-### UX-110 · Yüksek · Açık · "Halka doldu" ve "seri" farklı anlamlarda kullanılıyor
+### UX-110 · Yüksek · Düzeltildi (2026-12-21, #234) · "Halka doldu" ve "seri" farklı anlamlarda kullanılıyor
 - Yer: `tabs/todayBlocks.jsx:29-31,56,71,228`, `tabs/todayLayout.jsx:12,16`, `moments/CelebrationPage.jsx:8-10`, `moments/StreakBrokenPage.jsx:48-50`, `friends/GroupTiles.jsx:11`, `server/src/application/habits/habitUseCases.js:64,359` · Kural: UI-17 · İlk: 2026-12-18
 - Sorun: "Günün halkası" bütün alışkanlıklar bitince dolar; Seri ve Son 4 hafta kartları ise "en az bir alışkanlık" yapılan günü "halkanı doldurduğun gün" diye sayıyor; Gruplar'da üçüncü bir fiil ("kapattı"). Uygulamanın adı olan kavram belirsiz, kullanıcı seri kaygısına itiliyor.
 - Düzeltme: PRODUCT.md sözlüğüne uy: "halka doldu" yalnızca hepsi bitince; seri "en az bir alışkanlık yaptığın art arda günler". Metinleri tek sabitten al.

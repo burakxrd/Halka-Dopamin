@@ -8,7 +8,7 @@ import { AVATAR_COLORS, CircleAvatar } from '../tabs/todayBlocks.jsx';
 
 export function FriendTile({ g }) {
   const others = g.members.filter((m) => !m.me);
-  const text = g.pokes.length ? `${g.pokes.join(', ')} seni dürttü` : `${g.closedCount} / ${g.members.length} bugün halkasını kapattı`;
+  const text = g.pokes.length ? `${g.pokes.join(', ')} seni dürttü` : `${g.closedCount} / ${g.members.length} bugün halkasını doldurdu`;
   return (
     <GlassCard as={Link} to={`/arkadaslar/grup/${g.id}`} className="blk group-tile">
       <span className="blk-label">Arkadaş grubu</span>
