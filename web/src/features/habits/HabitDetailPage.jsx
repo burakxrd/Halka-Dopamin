@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { habitApi } from '../../core/api.js';
-import { BackLink, Screen, Sheet, Skeleton, useToast } from '../../ui/components.jsx';
+import { BackLink, ConfirmSheet, Screen, Sheet, Skeleton, useToast } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
 import { ICONS, WEEKDAYS_LONG, listSubtitle } from './habitMeta.js';
 
@@ -74,16 +74,10 @@ export default function HabitDetailPage() {
       toast(e.message);
     }
   };
+  // Hata onay penceresinde kalir (ConfirmSheet)
   const remove = async () => {
-    setBusy(true);
-    try {
-      await habitApi.remove(h.id);
-      navigate('/aliskanliklar', { replace: true });
-    } catch (e) {
-      setConfirm(false);
-      setBusy(false);
-      toast(e.message);
-    }
+    await habitApi.remove(h.id);
+    navigate('/aliskanliklar', { replace: true });
   };
 
   return (
@@ -187,12 +181,13 @@ export default function HabitDetailPage() {
       </div>
 
       {confirm && (
-        <Sheet title="Alışkanlık silinsin mi?" action="Vazgeç" onClose={() => setConfirm(false)}>
-          <div className="sub">“{h.name}” ve tüm geçmişi silinir. Yalnızca ara vermek istiyorsan arşivle; geçmişi silinmez.</div>
-          <button className="btn btn-danger" disabled={busy} onClick={remove}>
-            Kalıcı Olarak Sil
-          </button>
-        </Sheet>
+        <ConfirmSheet
+          title="Alışkanlık silinsin mi?"
+          text={`“${h.name}” ve tüm geçmişi silinir. Yalnızca ara vermek istiyorsan arşivle; geçmişi silinmez.`}
+          button="Kalıcı Olarak Sil"
+          onYes={remove}
+          onClose={() => setConfirm(false)}
+        />
       )}
       {toastView}
     </Screen>
