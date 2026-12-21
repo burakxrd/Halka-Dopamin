@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { classApi } from '../../core/api.js';
 import { play } from '../../core/sound.js';
 import { usePoll } from '../../core/usePoll.js';
-import { Alert, BackLink, Screen, Sheet, Skeleton, Switch, useToast } from '../../ui/components.jsx';
+import { Alert, BackLink, ConfirmSheet, Screen, Sheet, Skeleton, Switch, useToast } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
 import Tip from '../../ui/Tip.jsx';
 import { CLASS_NAME_MAX, NameSheet } from '../friends/AddGroupSheet.jsx';
@@ -40,7 +40,8 @@ export default function ClassPage() {
   // 60 sn: tek grup ve en fazla 101 uye
   usePoll(load, 60_000);
 
-  const act = async (fn, { msg, sound, after } = {}) => {
+  // inline: hata onay penceresinde kalsin diye firlatilir (ConfirmSheet gosterir, UI-07); yoksa toast
+  const act = async (fn, { msg, sound, after, inline = false } = {}) => {
     try {
       await fn();
       if (sound) play(sound);
@@ -49,6 +50,7 @@ export default function ClassPage() {
       if (after) after();
       else await load();
     } catch (e) {
+      if (inline) throw e;
       toast(e.message);
     }
   };
@@ -221,7 +223,7 @@ export default function ClassPage() {
         />
       )}
       {sheet === 'renew' && (
-        <Confirm
+        <ConfirmSheet
           title="Kod yenilensin mi?"
           text={`Şu anki kod (${c.code}) hemen çalışmaz olur. Gruptaki üyeler etkilenmez; yeni katılacaklar yeni kodu kullanır.`}
           button="Kodu Yenile"
@@ -229,13 +231,14 @@ export default function ClassPage() {
             act(() => classApi.renewCode(c.id), {
               msg: 'Yeni kod hazır',
               sound: 'tap',
+              inline: true,
             })
           }
           onClose={() => setSheet(null)}
         />
       )}
       {sheet?.remove && (
-        <Confirm
+        <ConfirmSheet
           title={`${sheet.remove.name} çıkarılsın mı?`}
           text={`${sheet.remove.name} bu grubu artık göremez. Teslim ettikleri grupta kalır. Kodla yeniden katılabilir.`}
           button="Gruptan Çıkar"
@@ -243,26 +246,28 @@ export default function ClassPage() {
             act(() => classApi.removeStudent(c.id, sheet.remove.id), {
               msg: `${sheet.remove.name} çıkarıldı`,
               sound: 'undo',
+              inline: true,
             })
           }
           onClose={() => setSheet(null)}
         />
       )}
       {sheet === 'delete' && (
-        <Confirm
+        <ConfirmSheet
           title="Grup silinsin mi?"
           text={`“${c.name}” grubu; ${c.students} üyenin üyeliği, tüm ${lower(w.projects)}, ${lower(w.tasks)} ve teslimlerle birlikte silinir. Bu geri alınamaz.`}
           button="Grubu Sil"
-          onYes={() => act(() => classApi.remove(c.id), { sound: 'undo', after: toList })}
+          onYes={() => act(() => classApi.remove(c.id), { sound: 'undo', after: toList, inline: true })}
           onClose={() => setSheet(null)}
         />
       )}
       {sheet === 'leave' && (
-        <Confirm
+        <ConfirmSheet
           title="Gruptan ayrılmak istiyor musun?"
           text={`“${c.name}” grubunu artık göremezsin. Teslimlerin grupta kalır. Yeniden katılmak için kod gerekir.`}
           button="Gruptan Ayrıl"
-          onYes={() => act(() => classApi.leave(c.id), { sound: 'undo', after: toList })}
+          busyLabel="Ayrılıyor…"
+          onYes={() => act(() => classApi.leave(c.id), { sound: 'undo', after: toList, inline: true })}
           onClose={() => setSheet(null)}
         />
       )}
@@ -311,28 +316,5 @@ function CodeCard({ code, onRenew }) {
         Kodu Yenile
       </button>
     </div>
-  );
-}
-
-// Geri alinamayan islem icin onay: ne kaybedilecegini yazar
-function Confirm({ title, text, button, onYes, onClose }) {
-  const [busy, setBusy] = useState(false);
-  return (
-    <Sheet title={title} action="Vazgeç" onClose={onClose}>
-      <div className="sub" style={{ overflowWrap: 'anywhere' }}>
-        {text}
-      </div>
-      <button
-        className="btn btn-danger"
-        disabled={busy}
-        onClick={async () => {
-          setBusy(true);
-          await onYes();
-          setBusy(false);
-        }}
-      >
-        {button}
-      </button>
-    </Sheet>
   );
 }

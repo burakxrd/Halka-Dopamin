@@ -7,7 +7,7 @@ import { enablePush, PUSH_HINT, pushPermission } from '../../core/push.js';
 import { play } from '../../core/sound.js';
 import { useAction } from '../../core/useAction.js';
 import { useQuery } from '../../core/useQuery.js';
-import { Sheet, Switch } from '../../ui/components.jsx';
+import { ConfirmSheet, Sheet, Switch } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
 import TimeSelect from '../../ui/TimeSelect.jsx';
 import DateSelect from '../../ui/DateSelect.jsx';
@@ -107,23 +107,24 @@ function ReminderSheet({ item, toast, onClose }) {
     toast?.(`${reminderText(body)} hatırlatacağım`);
     onClose();
   });
-  const remove = useAction(async () => {
+  // Hata ve mesgul durumu ConfirmSheet'te
+  const remove = async () => {
     await remindersApi.remove(item.id);
     notifyChanged();
     play('undo');
     toast?.('Hatırlatıcı silindi');
     onClose();
-  });
+  };
 
   if (confirm)
     return (
-      <Sheet title="Hatırlatıcı silinsin mi?" action="Vazgeç" onClose={() => setConfirm(false)}>
-        <div className="sub">“{item.text}” silinecek ve {item.daily ? 'artık her gün hatırlatılmayacak' : 'bildirimi gelmeyecek'}. Bu geri alınamaz.</div>
-        <ErrorText>{remove.error}</ErrorText>
-        <button className="btn btn-danger" disabled={remove.busy} onClick={remove.run}>
-          Sil
-        </button>
-      </Sheet>
+      <ConfirmSheet
+        title="Hatırlatıcı silinsin mi?"
+        text={`“${item.text}” silinecek ve ${item.daily ? 'artık her gün hatırlatılmayacak' : 'bildirimi gelmeyecek'}. Bu geri alınamaz.`}
+        button="Sil"
+        onYes={remove}
+        onClose={() => setConfirm(false)}
+      />
     );
 
   return (

@@ -249,3 +249,35 @@ export const Alert = ({ children }) =>
       {children}
     </div>
   ) : null;
+
+// Yikici islem onayi, tek yol (UI-05, UI-09). title soru, text neyin kaybolacagini adiyla soyler;
+// children yedek alma gibi satir ici ek islem icin. onYes basarisiz olursa hata pencerede kalir,
+// dugme mesgulken ikinci dokunus yok sayilir (UI-07).
+export function ConfirmSheet({ title, text, button, busyLabel = 'Siliniyor…', onYes, onClose, children }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const yes = async () => {
+    if (busy) return;
+    setBusy(true);
+    setError('');
+    try {
+      await onYes();
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Sheet title={title} action="Vazgeç" onClose={onClose}>
+      <div className="sub" style={{ overflowWrap: 'anywhere' }}>
+        {text}
+      </div>
+      {children}
+      <Alert>{error}</Alert>
+      <button className="btn btn-danger" disabled={busy} onClick={yes}>
+        {busy ? busyLabel : button}
+      </button>
+    </Sheet>
+  );
+}

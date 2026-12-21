@@ -6,7 +6,7 @@ import { play } from '../../core/sound.js';
 import { parseNumber } from '../../core/number.js';
 import { useAction } from '../../core/useAction.js';
 import { useQuery } from '../../core/useQuery.js';
-import { BackLink, Screen, Sheet, Skeleton, useToast } from '../../ui/components.jsx';
+import { BackLink, ConfirmSheet, Screen, Sheet, Skeleton, useToast } from '../../ui/components.jsx';
 import { GlassCard } from '../../ui/glass.jsx';
 import { Sf } from '../../ui/sf.jsx';
 import { ServiceIcon } from './ServiceIcon.jsx';
@@ -187,20 +187,23 @@ function PaymentSheet({ item, onClose, onSaved }) {
     onSaved();
     onClose();
   });
-  const remove = useAction(async () => {
+  // Hata ve mesgul durumu ConfirmSheet'te
+  const remove = async () => {
     await paymentsApi.remove(item.id);
     play('undo');
     onSaved();
     onClose();
-  });
+  };
 
   if (confirm)
     return (
-      <Sheet title="Ödeme silinsin mi?" action="Vazgeç" onClose={() => setConfirm(false)}>
-        <div className="sub">“{item.name}” ({tl(item.amount)}) silinecek; toplamlardan çıkar ve bildirimi gelmez. Bu geri alınamaz.</div>
-        <ErrorText>{remove.error}</ErrorText>
-        <button className="btn btn-danger" disabled={remove.busy} onClick={remove.run}>Sil</button>
-      </Sheet>
+      <ConfirmSheet
+        title="Ödeme silinsin mi?"
+        text={`“${item.name}” (${tl(item.amount)}) silinecek; toplamlardan çıkar ve bildirimi gelmez. Bu geri alınamaz.`}
+        button="Sil"
+        onYes={remove}
+        onClose={() => setConfirm(false)}
+      />
     );
 
   return (
