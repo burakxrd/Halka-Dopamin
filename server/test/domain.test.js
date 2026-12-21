@@ -98,6 +98,16 @@ test('overallStreak ve longestRun', () => {
   assert.equal(longestRun(new Set()), 0);
 });
 
+// Henuz gonderilmeyen bildirim turleri varsayilan kapali: yayina ciktiklari gun ekrani hic gormemis
+// herkese birden bildirim gelmesin (UI-18, UX-702). Bilerek acmis olanin secimi korunur.
+test('Prefs: yakinda gelecek bildirimler varsayilan kapali', () => {
+  const p = Prefs.withDefaults({});
+  assert.equal(p.notifMorning, false);
+  assert.equal(p.notifStreak, false);
+  assert.equal(p.notifEvening, false);
+  assert.equal(Prefs.withDefaults({ notifStreak: true }).notifStreak, true);
+});
+
 test('Prefs: varsayilanlar ve yama dogrulama', () => {
   const p = Prefs.withDefaults({ showCraving: false, gizli: 1 });
   assert.equal(p.showCraving, false);

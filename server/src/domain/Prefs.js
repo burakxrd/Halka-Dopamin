@@ -23,10 +23,11 @@ export const PREF_DEFAULTS = {
   reminderAt: '', // yazildigi an (ISO); ayni acilista gosterilmez
   reminderAfter: '', // 'Yarin da hatirlat' denince bu gunden once gosterilmez (YYYY-AA-GG)
   // Bildirimler (Profil > Bildirimler)
-  notifMorning: true,
+  // Henuz gonderilmeyen turler (Profil > Bildirimler > Yakinda) varsayilan kapali (UI-18)
+  notifMorning: false,
   notifWarning: true,
-  notifStreak: true,
-  notifEvening: true,
+  notifStreak: false,
+  notifEvening: false,
   notifPoke: true, // biri dürttü
   notifHabit: true, // arkadas bugunun bir aliskanligini tamamladi
   notifProject: true, // arkadas grubunda ortak projeye ekleme
