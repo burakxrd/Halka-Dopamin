@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { habitApi } from '../../core/api.js';
 import { Link } from 'react-router-dom';
-import { Alert, BackLink, Screen, Sheet, Skeleton, useToast } from '../../ui/components.jsx';
+import { Alert, BackLink, ConfirmSheet, Screen, Sheet, Skeleton, useToast } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
 import { BulkDeleteSheet, SelectAllRow, SelectBar, SelectDot, useSelection } from './BulkSelect.jsx';
 
@@ -49,16 +49,12 @@ export default function ArchivePage() {
     }
   };
 
+  // Hata onay penceresinde kalir (ConfirmSheet)
   const remove = async () => {
-    const h = confirm;
+    await habitApi.remove(confirm.id);
     setConfirm(null);
-    try {
-      await habitApi.remove(h.id);
-      load();
-      toast('Kalıcı olarak silindi');
-    } catch (e) {
-      toast(e.message);
-    }
+    load();
+    toast('Kalıcı olarak silindi');
   };
 
   const stopSelecting = () => {
@@ -157,12 +153,13 @@ export default function ArchivePage() {
       )}
 
       {confirm && (
-        <Sheet title="Kalıcı olarak silinsin mi?" action="Vazgeç" onClose={() => setConfirm(null)}>
-          <div className="sub">“{confirm.name}” ve tüm geçmişi silinir. Bu geri alınamaz.</div>
-          <button className="btn btn-danger" onClick={remove}>
-            Kalıcı Olarak Sil
-          </button>
-        </Sheet>
+        <ConfirmSheet
+          title="Kalıcı olarak silinsin mi?"
+          text={`“${confirm.name}” ve tüm geçmişi silinir. Bu geri alınamaz.`}
+          button="Kalıcı Olarak Sil"
+          onYes={remove}
+          onClose={() => setConfirm(null)}
+        />
       )}
       {confirmMany && chosen.length > 0 && <BulkDeleteSheet habits={chosen} busy={busy} onConfirm={removeMany} onClose={() => setConfirmMany(false)} />}
       {toastView}

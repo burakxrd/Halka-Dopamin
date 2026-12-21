@@ -5,7 +5,7 @@ import { NEWS_EVENT } from '../../core/events.js';
 import { usePrefs } from '../../core/PrefsContext.jsx';
 import { useAction } from '../../core/useAction.js';
 import { useQuery } from '../../core/useQuery.js';
-import { Alert, Sheet, Skeleton } from '../../ui/components.jsx';
+import { Alert, ConfirmSheet, Sheet, Skeleton } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
 import { sinceText } from '../friends/names.js';
 import { GAMES } from '../games/gameMeta.js';
@@ -27,11 +27,12 @@ export default function NewsSheet({ onClose }) {
     await circleApi.hidePoke(id);
     setPokes((d) => ({ ...d, pokes: d.pokes.filter((x) => x.id !== id) }));
   });
-  const removeAll = useAction(async () => {
+  // Hata ve mesgul durumu ConfirmSheet'te
+  const removeAll = async () => {
     await circleApi.hidePokes();
     setPokes({ pokes: [] });
     setConfirm(false);
-  });
+  };
   useEffect(() => {
     if (!friends) return;
     circleApi
@@ -53,13 +54,13 @@ export default function NewsSheet({ onClose }) {
 
   if (confirm)
     return (
-      <Sheet title="Bildirimler silinsin mi?" action="Vazgeç" onClose={() => setConfirm(false)}>
-        <div className="sub">Bütün dürtme bildirimlerin silinecek. Sıranın sende olduğu oyunlar listede kalır. Bu geri alınamaz.</div>
-        <Alert>{removeAll.error}</Alert>
-        <button className="btn btn-danger" disabled={removeAll.busy} onClick={removeAll.run}>
-          Tümünü Sil
-        </button>
-      </Sheet>
+      <ConfirmSheet
+        title="Bildirimler silinsin mi?"
+        text="Bütün dürtme bildirimlerin silinecek. Sıranın sende olduğu oyunlar listede kalır. Bu geri alınamaz."
+        button="Tümünü Sil"
+        onYes={removeAll}
+        onClose={() => setConfirm(false)}
+      />
     );
 
   return (
