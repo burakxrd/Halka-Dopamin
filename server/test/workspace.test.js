@@ -907,6 +907,23 @@ test('odev: teslim edilen odev listede kalir; ayni odev ikinci kez teslim edilme
   assert.equal((await uc.get('s2', id)).todos[0].submittedBy, undefined); // kimin teslim ettigini yalnizca ogretmen gorur
 });
 
+// Odevin kendisi teslimin konusudur: not isteğe bağlı (fotograf ya da dosya yeter). Odevsiz paylasimda not
+// yine zorunlu. Notsuz teslim duzenlenirken de not istenmez; bildirimde "null" yazmaz (UX-601).
+test('odev: teslim notsuz yapilabilir; odevsiz paylasimda not zorunlu', async () => {
+  const sent = [];
+  const { uc } = classroom({ push: { send: async (to, msg) => sent.push({ to, msg }) } });
+  const { id } = await uc.create('t', { classId: 'k1', title: 'Kesirler', description: DESC });
+  const { id: tid } = await uc.addTodo('t', id, { text: 'Sayfa 12' });
+  const { id: rid } = await uc.report('s1', id, { photo: PHOTO, todoId: tid });
+  await uc.report('s2', id, { note: '', todoId: tid });
+  assert.deepEqual((await uc.get('t', id)).todos[0].submittedBy.sort(), ['s1', 's2']);
+  await assert.rejects(uc.report('s1', id, { note: '' }), code('VALIDATION'));
+  await uc.editReport('s1', id, rid, { note: '' });
+  await uc.editReport('s1', id, rid, { note: 'Fotoğrafı ekledim' });
+  await new Promise((r) => setTimeout(r, 0));
+  assert.ok(sent.length > 0 && sent.every((x) => !JSON.stringify(x.msg).includes('null')));
+});
+
 test('odev: ogrenci yalnizca kendi ve ogretmenin paylasimlarini gorur', async () => {
   const { uc } = classroom();
   const { id } = await uc.create('t', { classId: 'k1', title: 'Kesirler', description: DESC });

@@ -681,7 +681,7 @@ TODO.md'deki satırlar sahiplerinin iş listesi olarak orada kalır; durumları 
 
 ## 6. Gruplar, oyunlar, sınıflar
 
-### UX-601 · Yüksek · Açık · Ödev teslimi not yazmadan yapılamıyor, pencere hangi ödev olduğunu göstermiyor
+### UX-601 · Yüksek · Düzeltildi (2026-12-21, #228) · Ödev teslimi not yazmadan yapılamıyor, pencere hangi ödev olduğunu göstermiyor
 - Yer: `workspace/ActivityPage.jsx:378-386,843,1009` · Kural: UI-12 · İlk: 2026-12-18
 - Düzeltme: Dosya, fotoğraf ya da not varsa düğme açık; not isteğe bağlı; `ReportSheet`'e `quote={sheet.submit.text}`.
 

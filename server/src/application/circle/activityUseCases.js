@@ -144,7 +144,7 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
         if (!p[s.isClass ? 'notifSubmission' : 'notifProject']) continue;
         await push.send(uid, {
           title: s.isClass ? `${author} teslim yaptı` : `${author} projeye ekleme yaptı`,
-          body: s.isClass ? `${a.title}: ${note}` : a.title, // arkadas grubunda kisa: not ve alinti yazilmaz
+          body: s.isClass && note ? `${a.title}: ${note}` : a.title, // arkadas grubunda kisa: not ve alinti yazilmaz; notsuz teslimde yalnizca baslik
           url: `/arkadaslar/aktivite/${a.id}`,
           tag: `project-${a.id}`, // ayni projenin yeni bildirimi eskisinin yerine gecer
         });
@@ -523,7 +523,8 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
       if (todoId !== null && typeof todoId !== 'string') throw ValidationError('Geçersiz değer.');
       const quoteId = input.quoteId ?? null;
       if (quoteId !== null && (typeof quoteId !== 'string' || todoId || s.isClass)) throw ValidationError('Geçersiz değer.');
-      const data = Activity.validateReport(input, { quoted: Boolean(todoId) && !s.isClass });
+      // Bitirilen is ya da teslim edilen odev paylasimin konusudur: not isteğe bağlı (UX-601)
+      const data = Activity.validateReport(input, { quoted: Boolean(todoId) });
       // Istege bagli baslik. Verilmezse (eski istemciler) bitirilen isin ya da alintinin basligi gecer; bos ise basliksiz.
       const topic = s.isClass || input.topic === undefined ? undefined : Activity.validateTopic(input);
       let quoted = null;
@@ -565,7 +566,8 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
       await requireOpen(s);
       const r = await activities.getReport(reportId);
       if (!r || r.activityId !== a.id || r.userId !== userId) throw NotFoundError('Paylaşım bulunamadı.');
-      const data = Activity.validateReport({ note, photo }, { quoted: Boolean(r.todoText) && !r.quotedUserId }); // alintilayan not bos birakilamaz
+      // Bitirilen is ve odev teslimi notsuz kalabilir; alintilayan paylasimin notu bos birakilamaz
+      const data = Activity.validateReport({ note, photo }, { quoted: Boolean(r.todoText || r.todoId) && !r.quotedUserId });
       await activities.updateReport(r.id, photo === undefined ? { note: data.note } : data);
     },
 
