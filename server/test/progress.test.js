@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { makeProgressUseCases } from '../src/application/progress/progressUseCases.js';
 import { Habit } from '../src/domain/Habit.js';
-import { addDays, todayIn } from '../src/domain/dates.js';
+import { addDays, todayIn, weekday } from '../src/domain/dates.js';
 import { TZ, makeHabits } from './fakes.js';
 
 test('bahce: yildan uzun seri yilbasinda kesilmez', async () => {
@@ -114,4 +114,87 @@ test('gelisim: tamamlama cubuklari kendi tarihini tasir', async (t) => {
   const y = await uc.progress('u', 'year');
   assert.deepEqual([y.bars[0].date, y.bars[11].date], ['2026-01-01', '2026-12-01']);
   t.mock.timers.reset();
+});
+
+// Aliskanlik cizgisi: gunun hedefe gore dolulugu; plan disi gunler bos (null), basari 100, mini yarim
+test('gelisim: aliskanlik cizgisi kismi ilerlemeyi gosterir, plan disi gunleri bos birakir', async () => {
+  const habits = makeHabits();
+  const t = todayIn(TZ);
+  const su = await habits.create('u', Habit.validate({ name: 'Su', icon: 'book', color: 'blue', measure: 'count', target: 8 }));
+  const skip = weekday(addDays(t, -2));
+  const yuru = await habits.create('u', Habit.validate({ name: 'Yuru', icon: 'book', color: 'blue', frequency: 'days', freqDays: [0, 1, 2, 3, 4, 5, 6].filter((d) => d !== skip) }));
+  for (const h of habits.habits) h.createdDay = addDays(t, -6);
+  await habits.upsertLog('u', su, addDays(t, -6), { value: 8, status: 'done' });
+  await habits.upsertLog('u', su, addDays(t, -5), { value: 6, status: null });
+  await habits.upsertLog('u', su, addDays(t, -4), { value: 1, status: 'mini' });
+  await habits.upsertLog('u', su, t, { value: 2, status: null });
+  const progress = makeProgressUseCases({ habits, cravings: { listSince: async () => [] }, focus: { minutesByDay: async () => [] }, timezone: TZ });
+  const r = await progress.progress('u', 'month'); // ay ve yilda cizgi son 7 gun
+  const spark = (id) => r.habits.find((h) => h.id === id).spark;
+  assert.deepEqual(spark(su), [100, 75, 50, 0, 0, 0, 25]);
+  assert.deepEqual(spark(yuru), [0, 0, 0, 0, null, 0, 0]);
+});
+
+// Haftalik gorunumde cizgi bu haftanin pazartesisinden pazarina; gelmemis gunler bos
+test('gelisim: haftalik cizgi pazartesiden baslar, gecen haftayi ve gelecek gunleri gostermez', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: new Date('2026-12-23T12:00:00Z') }); // carsamba
+  const habits = makeHabits();
+  const id = await habits.create('u', Habit.validate({ name: 'Oku', icon: 'book', color: 'blue' }));
+  habits.habits[0].createdDay = '2026-12-01';
+  for (const d of ['2026-12-18', '2026-12-20', '2026-12-21', '2026-12-23']) await habits.upsertLog('u', id, d, { value: 1, status: 'done' });
+  const progress = makeProgressUseCases({ habits, cravings: { listSince: async () => [] }, focus: { minutesByDay: async () => [] }, timezone: TZ });
+  const r = await progress.progress('u', 'week');
+  t.mock.timers.reset();
+  assert.deepEqual(r.habits[0].spark, [100, 0, 100, null, null, null, null]);
+});
+
+// Ay ve yilda donem icinde arsivlenen aliskanliklar ayri listelenir; orani arsivlendigi gune kadar hesaplanir
+test('gelisim: donemde birakilan aliskanliklar ay ve yilda listelenir, oran arsiv gunune kadar', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: new Date('2026-12-23T12:00:00Z') });
+  const habits = makeHabits();
+  const make = async (name, archivedAt) => {
+    const id = await habits.create('u', Habit.validate({ name, icon: 'book', color: 'blue' }));
+    const h = habits.habits.find((x) => x.id === id);
+    h.createdDay = '2026-11-01';
+    h.archivedAt = archivedAt ? new Date(archivedAt) : null;
+    return id;
+  };
+  await make('Oku', null);
+  const kosu = await make('Kos', '2026-12-11T10:00:00Z'); // 1-10 Aralik sayilir (10 gun)
+  const yoga = await make('Yoga', '2026-11-20T10:00:00Z'); // gecen ay birakildi
+  for (const d of ['2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05', '2026-12-15']) await habits.upsertLog('u', kosu, d, { value: 1, status: 'done' });
+  const progress = makeProgressUseCases({ habits, cravings: { listSince: async () => [] }, focus: { minutesByDay: async () => [] }, timezone: TZ });
+  const month = await progress.progress('u', 'month');
+  const year = await progress.progress('u', 'year');
+  const week = await progress.progress('u', 'week');
+  t.mock.timers.reset();
+  assert.deepEqual(month.habits.map((h) => h.name), ['Oku']);
+  assert.deepEqual(month.archivedHabits.map((h) => [h.id, h.rate, h.archivedDay]), [[kosu, 50, '2026-12-11']]);
+  assert.deepEqual(year.archivedHabits.map((h) => h.id).sort(), [kosu, yoga].sort());
+  assert.deepEqual(week.archivedHabits, []);
+});
+
+// Arsiv gunu "bugun" gibi: o gun yapildiysa sayilir, yapilmadiysa hesaba girmez. Gun, kullanicinin saat diliminde.
+test('gelisim: arsiv gunundeki tamamlama orana ve gunluk skora girer', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: new Date('2026-12-23T12:00:00Z') });
+  const habits = makeHabits();
+  const make = async (name, archivedAt) => {
+    const id = await habits.create('u', Habit.validate({ name, icon: 'book', color: 'blue' }));
+    const h = habits.habits.find((x) => x.id === id);
+    h.createdDay = '2026-12-20';
+    h.archivedAt = new Date(archivedAt);
+    return id;
+  };
+  const yapildi = await make('Uyu', '2026-12-23T10:00:00Z');
+  const yapilmadi = await make('Kos', '2026-12-22T22:30:00Z'); // Istanbul'da 23 Aralik 01.30
+  for (const d of ['2026-12-20', '2026-12-23']) await habits.upsertLog('u', yapildi, d, { value: 1, status: 'done' });
+  await habits.upsertLog('u', yapilmadi, '2026-12-20', { value: 1, status: 'done' });
+  const progress = makeProgressUseCases({ habits, cravings: { listSince: async () => [] }, focus: { minutesByDay: async () => [] }, timezone: TZ });
+  const r = await progress.progress('u', 'month');
+  t.mock.timers.reset();
+  const row = (id) => r.archivedHabits.find((h) => h.id === id);
+  assert.deepEqual([row(yapildi).rate, row(yapildi).archivedDay], [50, '2026-12-23']); // 20 ve 23 yapildi / 20-23
+  assert.deepEqual([row(yapilmadi).rate, row(yapilmadi).archivedDay], [33, '2026-12-23']); // 20 yapildi / 20-22
+  const bar = (d) => r.bars.find((b) => b.date === d)?.value;
+  assert.equal(bar('2026-12-23'), 100); // arsiv gunu: yalnizca yapilan sayilir
 });

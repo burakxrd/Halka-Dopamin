@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { activityApi, progressApi } from '../../core/api.js';
 import { usePrefs } from '../../core/PrefsContext.jsx';
 import { useQuery } from '../../core/useQuery.js';
@@ -29,11 +29,27 @@ const MOODS = {
 const pctText = (v) => (v == null ? '—' : `%${v}`);
 const change = (v) => (v == null ? '' : v > 0 ? `↑ +${v}` : v < 0 ? `↓ −${-v}` : '→ 0');
 
-function Spark({ values, color }) {
-  const pts = values.map((v, i) => `${((i * 56) / (values.length - 1)).toFixed(1)},${(26 - v * 0.24).toFixed(1)}`).join(' ');
+// 7 gunun dolulugu (0-100). null: plan disi ya da gelmemis gun; cizgi orada kesilir,
+// tek kalan gun nokta olarak cizilir. origin: haftada cizgi (0;0)'dan baslar, pazartesi x=1'dedir;
+// boylece haftanin ilk gunu de tek nokta degil, sifirdan cikan bir cizgi olur.
+function Spark({ values, color, origin = false }) {
+  const pts = origin ? [0, ...values] : values;
+  const segments = [[]];
+  pts.forEach((v, i) => {
+    if (v == null) segments.push([]);
+    else segments.at(-1).push([(i * 56) / (pts.length - 1), 26 - v * 0.24]);
+  });
+  // Pazartesi plan disiysa baslangic noktasi tek basina kalir; cizilmez
+  if (origin && segments[0].length === 1) segments.shift();
   return (
     <svg width="56" height="28" viewBox="0 0 56 28" aria-hidden="true">
-      <polyline points={pts} fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      {segments.filter((s) => s.length).map((s) =>
+        s.length === 1 ? (
+          <circle key={s[0][0]} cx={s[0][0]} cy={s[0][1]} r="1.5" fill={color} />
+        ) : (
+          <polyline key={s[0][0]} points={s.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ')} fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        ),
+      )}
     </svg>
   );
 }
@@ -442,8 +458,44 @@ async function loadGroups() {
   };
 }
 
+// Ay ve yilda donem icinde arsivlenen aliskanliklar: kapali tek satir, dokununca acilir.
+// Oran arsivlendigi gune kadar (ustteki skorlar da onlari sayiyor).
+function ArchivedHabits({ items, period }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" className="list-row" style={{ minHeight: 52, width: '100%', color: 'var(--sub)' }} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        <span style={{ flex: 1, textAlign: 'left' }}>
+          {period === 'month' ? 'Bu ay' : 'Bu yıl'} arşivlediklerin ({items.length})
+        </span>
+        <Sf name="chevron.down" size={14} stroke={2.2} style={{ color: 'var(--sub2)', transform: open ? 'rotate(180deg)' : undefined }} />
+      </button>
+      {open &&
+        items.map((h) => (
+          <Link key={h.id} to={`/aliskanlik/${h.id}`} state={{ from: 'progress' }} className="list-row" style={{ minHeight: 60 }}>
+            <span style={{ flex: 1, minWidth: 0 }}>
+              <span style={{ display: 'block', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', color: 'var(--sub)' }}>{h.name}</span>
+              <span className="small" style={{ color: 'var(--sub)' }}>
+                Arşivde · {shortDate(h.archivedDay)}
+              </span>
+            </span>
+            <b style={{ minWidth: 44, textAlign: 'right', color: 'var(--sub)' }}>{pctText(h.rate)}</b>
+            <Sf name="chevron.right" size={14} stroke={2.2} style={{ color: 'var(--sub2)' }} />
+          </Link>
+        ))}
+    </>
+  );
+}
+
 export default function ProgressPage() {
-  const [period, setPeriod] = useState('week');
+  // Secili donem gecmis kaydinda da tutulur: detaydan geri donunce ayni donem acilir (UI-10)
+  const location = useLocation();
+  const nav = useNavigate();
+  const [period, setPeriodState] = useState(() => (['week', 'month', 'year'].includes(location.state?.period) ? location.state.period : 'week'));
+  const setPeriod = (p) => {
+    setPeriodState(p);
+    nav('.', { replace: true, state: { ...location.state, period: p } });
+  };
   const { data, error, reload } = useQuery(`progress:${period}`, () => progressApi.get(period));
   const [selected, setSelected] = useState(null);
   const [sheet, setSheet] = useState(null);
@@ -650,25 +702,28 @@ export default function ProgressPage() {
         </>
       )}
 
-      {data?.habits.length > 0 && (
+      {(data?.habits.length > 0 || data?.archivedHabits?.length > 0) && (
         <>
           <h2 className="h2">Alışkanlıklar</h2>
           <div className="list-card">
             {data.habits.map((h) => (
-              <Link key={h.id} to={`/aliskanlik/${h.id}`} className="list-row" style={{ minHeight: 60 }}>
+              <Link key={h.id} to={`/aliskanlik/${h.id}`} state={{ from: 'progress' }} className="list-row" style={{ minHeight: 60 }}>
                 <span style={{ flex: 1, minWidth: 0 }}>
                   <span style={{ display: 'block', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{h.name}</span>
-                  {h.trend != null && (
+                  {/* Son 7 gun / onceki 7 gun farki; ay ve yilda yuzde baska donemi gosterdigi icin gizli */}
+                  {data.period === 'week' && h.trend != null && (
                     <span className="small" style={{ color: h.trend > 0 ? 'var(--green)' : 'var(--sub)' }}>
                       {change(h.trend)} bu hafta
                     </span>
                   )}
                 </span>
-                <Spark values={h.spark} color={h.color} />
+                {/* Ay ve yilda gidisat ustteki buyuk grafikte; satirda yalnizca yuzde kalir */}
+                {data.period === 'week' && <Spark values={h.spark} color={h.color} origin />}
                 <b style={{ minWidth: 44, textAlign: 'right' }}>{pctText(h.rate)}</b>
                 <Sf name="chevron.right" size={14} stroke={2.2} style={{ color: 'var(--sub2)' }} />
               </Link>
             ))}
+            {data.archivedHabits?.length > 0 && <ArchivedHabits key={data.period} items={data.archivedHabits} period={data.period} />}
           </div>
         </>
       )}

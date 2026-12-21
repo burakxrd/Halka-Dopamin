@@ -122,9 +122,17 @@ export const makeProgressUseCases = ({ habits, cravings, focus, focusTests, time
     const success = new Map();
     for (const l of logs) if (Habit.isSuccess(l)) (success.get(l.habitId) ?? success.set(l.habitId, new Set()).get(l.habitId)).add(l.day);
 
+    // Arsiv gunu kullanicinin saat diliminde (UTC'de gece yarisindan sonraki arsiv onceki gune kayardi).
+    // Arsiv gunu "bugun" gibidir: o gun yapildiysa sayilir, yapilmadiysa hesaba girmez.
+    const archivedDay = new Map(archived.map((h) => [h.id, todayIn(timezone, h.archivedAt)]));
+    const countsOn = (h, d) => {
+      const a = archivedDay.get(h.id);
+      return !a || a > d || (a === d && success.get(h.id)?.has(d));
+    };
+
     // Gunluk skor: vadesi gelen aliskanliklarin tamamlanma orani; mini hal yarim puan
     const score = (d) => {
-      const due = all.filter((h) => (!h.archivedAt || h.archivedAt.toISOString().slice(0, 10) > d) && Habit.isDue(h, d, success.get(h.id) ?? new Set()));
+      const due = all.filter((h) => countsOn(h, d) && Habit.isDue(h, d, success.get(h.id) ?? new Set()));
       if (!due.length || d > t) return null;
       const s = due.reduce((acc, h) => acc + ({ done: 1, mini: 0.5 }[status.get(`${h.id}|${d}`)] ?? 0), 0);
       return s / due.length;
@@ -161,7 +169,7 @@ export const makeProgressUseCases = ({ habits, cravings, focus, focusTests, time
       let due = 0;
       let hit = 0;
       for (let d = from; d <= to && d <= t; d = addDays(d, 1)) {
-        if (!Habit.isDue(h, d, success.get(h.id) ?? new Set())) continue;
+        if (!Habit.isDue(h, d, success.get(h.id) ?? new Set()) || !countsOn(h, d)) continue;
         const ok = success.get(h.id)?.has(d);
         if (d === t && !ok) continue;
         due++;
@@ -169,6 +177,27 @@ export const makeProgressUseCases = ({ habits, cravings, focus, focusTests, time
       }
       return due ? hit / due : null;
     };
+    // Cizginin bir gunu: plan disi gun bos (null), basari 100, mini yarim (gunluk skordaki gibi);
+    // miktar/sure hedefli aliskanlikta yapilmamis gun hedefe gore doluluk, digerlerinde 0
+    const valueOf = new Map(logs.map((l) => [`${l.habitId}|${l.day}`, Number(l.value) || 0]));
+    const fill = (h, d) => {
+      if (d > t || !Habit.isDue(h, d, success.get(h.id) ?? new Set())) return null;
+      const s = status.get(`${h.id}|${d}`);
+      if (s === 'done') return 100;
+      if (s === 'mini') return 50;
+      const partial = h.kind === 'build' && (h.measure === 'count' || h.measure === 'duration') && h.target > 0;
+      return partial ? Math.min(99, Math.round(((valueOf.get(`${h.id}|${d}`) ?? 0) / h.target) * 100)) : 0;
+    };
+    // Haftada cizgi bu haftanin pazartesisinden pazarina (yuzdeyle ayni gunler); ay ve yilda son 7 gun
+    const sparkDays = Array.from({ length: 7 }, (_, i) => (period === 'week' ? addDays(start, i) : addDays(t, i - 6)));
+    // Ay ve yilda donem icinde arsivlenen aliskanliklar: oran arsiv gunune kadar (countsOn), ustteki gunluk
+    // skor da onlari ayni sekilde sayar. Haftada liste yalnizca guncel aliskanliklar.
+    const archivedRows =
+      period === 'week'
+        ? []
+        : archived
+            .filter((h) => archivedDay.get(h.id) >= start)
+            .map((h) => ({ id: h.id, name: h.name, color: h.color, rate: pct(rate(h, start, archivedDay.get(h.id))), archivedDay: archivedDay.get(h.id) }));
     const habitRows = active.map((h) => {
       const now = rate(h, addDays(t, -6), t);
       const before = rate(h, addDays(t, -13), addDays(t, -7));
@@ -178,7 +207,7 @@ export const makeProgressUseCases = ({ habits, cravings, focus, focusTests, time
         color: h.color,
         rate: pct(rate(h, start, t)),
         trend: now != null && before != null ? pct(now) - pct(before) : null,
-        spark: Array.from({ length: 7 }, (_, i) => (success.get(h.id)?.has(addDays(t, i - 6)) ? 100 : 0)),
+        spark: sparkDays.map((d) => fill(h, d)),
       };
     });
 
@@ -239,6 +268,7 @@ export const makeProgressUseCases = ({ habits, cravings, focus, focusTests, time
         last: lastFocus ?? null,
       },
       habits: habitRows,
+      archivedHabits: archivedRows,
       insight,
       cravings: {
         total: cravingRows.length,
