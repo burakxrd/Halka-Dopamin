@@ -537,6 +537,8 @@ a:active, button:active:not(:disabled) { transform: scale(0.96); opacity: 0.85; 
 .island.wide { width: 100%; max-width: 340px; height: 64px; border-radius: 32px; }
 
 /* ---- Durumlar: cevrimdisi, yukleniyor ---- */
+/* Odak sayfasi disinda suren seans (FocusProvider): sag ustte kucuk hap, 44 px dokunma alani */
+.focus-pill { position: fixed; top: calc(env(safe-area-inset-top) + 8px); right: max(12px, env(safe-area-inset-right)); z-index: 9; min-height: 44px; display: flex; align-items: center; padding: 0 16px; border-radius: 22px; background: var(--strong-bg); color: var(--strong-fg); font-size: var(--fs-14); font-weight: 600; font-variant-numeric: tabular-nums; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18); }
 .offline { position: fixed; top: 0; padding-top: calc(10px + env(safe-area-inset-top)) !important; left: 50%; transform: translateX(-50%); width: min(430px, 100%); z-index: 30; background: #2c2c2e; color: #fff; font-size: var(--fs-14); padding: 8px 16px; text-align: center; animation: hfade 0.3s ease both; }
 /* Yuklenirken: kartlarla ayni cam zemin, ustunden secili paletin rengiyle isik gecer */
 .skeleton { border-radius: 26px; border: 1px solid var(--glass-border); background: linear-gradient(90deg, transparent 25%, color-mix(in srgb, var(--glow-2) 40%, transparent) 50%, transparent 75%) 0 0 / 200% 100%, var(--glass-base); animation: shimmer 1.4s ease-in-out infinite; }

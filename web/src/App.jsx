@@ -10,6 +10,7 @@ import QuoteSplash from './ui/QuoteSplash.jsx';
 import TabsLayout from './features/tabs/TabsLayout.jsx';
 import { ReminderPopup } from './features/reminder/Reminder.jsx';
 import PokeBanner from './features/friends/PokeBanner.jsx';
+import { FocusProvider } from './features/focus/FocusProvider.jsx';
 import TodayPage from './features/tabs/TodayPage.jsx';
 import { GlowBackground } from './ui/glass.jsx';
 import { localDay } from './core/localTime.js';
@@ -100,12 +101,12 @@ function Private() {
   const location = useLocation();
   if (user)
     return (
-      <>
+      <FocusProvider>
         <Outlet />
         <ReminderPopup />
         {/* Okunmamis dürtü: hangi ekranda olunursa olsun ustten iner */}
         <PokeBanner />
-      </>
+      </FocusProvider>
     );
   if (sessionError && tokenStore.get()) return <SessionRetry />;
   if (location.pathname !== '/') sessionStorage.setItem(RETURN_TO, location.pathname + location.search);

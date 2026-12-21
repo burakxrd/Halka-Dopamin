@@ -1,21 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { focusApi } from '../../core/api.js';
-import { play } from '../../core/sound.js';
-import { useAuth } from '../../core/AuthContext.jsx';
 import { Alert, BackLink, Screen, Sheet } from '../../ui/components.jsx';
 import { ChevronRightIcon, PauseIcon, PlayIcon } from '../../ui/icons.jsx';
 import PageHeader from '../tabs/PageHeader.jsx';
-import { useFocusTimer } from './useFocusTimer.js';
+import { useFocus, mmss } from './FocusProvider.jsx';
+import { FOCUS_EVENT } from '../../core/events.js';
 import { clockText as clock } from '../../core/localTime.js';
-import { haptic } from '../../core/haptic.js';
 
 const DURATIONS = [5, 15, 25, 50]; // sunucudaki FOCUS_DURATIONS ile ayni
 const R = 104;
 const CIRC = 2 * Math.PI * R; // 653.5
 const TASK_FALLBACK = 'Odak seansı';
 
-const mmss = (sec) => `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
 const hours = (min) => (min < 60 ? `${min} dk` : `${(min / 60).toFixed(1).replace(/\.0$/, '').replace('.', ',')} sa`);
 
 function Segmented({ value, onChange, options, tall }) {
@@ -281,7 +278,6 @@ function FinishSheet({ timer, onClose }) {
 }
 
 export default function FocusPage() {
-  const { user } = useAuth();
   const [summary, setSummary] = useState(null);
   const [summaryError, setSummaryError] = useState('');
   const [sheet, setSheet] = useState(null); // 'task' | 'finish'
@@ -302,23 +298,12 @@ export default function FocusPage() {
   );
   useEffect(() => {
     refresh();
+    window.addEventListener(FOCUS_EVENT, refresh); // seans baska ekrandayken kaydedildiyse de ozet guncellenir
+    return () => window.removeEventListener(FOCUS_EVENT, refresh);
   }, [refresh]);
 
-  // Kayit basarisiz olursa ozet ekraninda hata ve "Tekrar Dene" gorunur
-  const save = async (session) => {
-    try {
-      const { id } = await focusApi.log(session);
-      timer.setResult({ id, error: '' });
-    } catch (e) {
-      timer.setResult({ error: e.message });
-    }
-    refresh();
-  };
-  const timer = useFocusTimer(user.id, (session) => {
-    haptic('alert'); // sure bitti
-    play('bell');
-    save(session);
-  });
+  // Sayac ve kayit uygulama duzeyinde (FocusProvider): sayfadan cikinca da seans surer ve biter
+  const { timer, save } = useFocus();
 
   const active = timer.status === 'running' || timer.status === 'paused';
 
