@@ -54,7 +54,7 @@ export function BulkDeleteSheet({ habits, busy, onConfirm, onClose }) {
         {names}
         {more} ve tüm geçmişleri silinir; Gelişim’den de kalkar. Bu geri alınamaz.
       </div>
-      <button className="btn" style={{ background: 'var(--red)', color: '#fff' }} disabled={busy} onClick={onConfirm}>
+      <button className="btn btn-danger" disabled={busy} onClick={onConfirm}>
         {busy ? 'Siliniyor…' : `${habits.length} Alışkanlığı Sil`}
       </button>
     </Sheet>

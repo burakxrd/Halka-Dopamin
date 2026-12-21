@@ -206,7 +206,7 @@ function NewProjectSheet({ classId = null, circleId = null, w, onClose, onCreate
         <DateSelect label="Bitiş tarihi" optional value={endsOn} onChange={setEndsOn} />
       </div>
       {error && (
-        <div className="small" role="alert" style={{ color: 'var(--red)' }}>
+        <div className="small" role="alert" style={{ color: 'var(--red-text)' }}>
           {error}
         </div>
       )}

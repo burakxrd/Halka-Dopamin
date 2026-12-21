@@ -45,7 +45,7 @@ export default function RedeemSheet({ onDone, onClose }) {
           onChange={(e) => setCode(e.target.value.toUpperCase())}
         />
         {error && (
-          <div className="small" role="alert" style={{ color: 'var(--red)' }}>
+          <div className="small" role="alert" style={{ color: 'var(--red-text)' }}>
             {error}
           </div>
         )}

@@ -104,7 +104,7 @@ function Remove({ onDone }) {
       <div className="sub">Kaldırırsan girişte yalnızca e-postana gelen kod sorulur.</div>
       <EmailCodeField purpose="totp-off" value={code} onChange={(e) => setCode(e.target.value)} onError={setError} />
       <Alert>{error}</Alert>
-      <button className="btn" style={{ background: 'var(--red)', color: '#fff' }} disabled={!codeReady(code) || busy} onClick={remove}>
+      <button className="btn btn-danger" disabled={!codeReady(code) || busy} onClick={remove}>
         {busy ? 'Kaldırılıyor…' : 'Doğrulama uygulamasını kaldır'}
       </button>
     </>

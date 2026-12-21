@@ -61,7 +61,7 @@ export default function WordStartSheet({ friends = [], from, circleId, onClose }
         </>
       )}
       {error && (
-        <div className="small" role="alert" style={{ color: 'var(--red)' }}>
+        <div className="small" role="alert" style={{ color: 'var(--red-text)' }}>
           {error}
         </div>
       )}

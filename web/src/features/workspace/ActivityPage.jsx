@@ -283,7 +283,7 @@ export default function ActivityPage() {
               avatar={(p) => <MemberAvatar id={p.id} avatarKey={p.avatarKey} name={p.name} color={colorOf(p.id)} />}
             />}
           {search?.error && (
-            <div className="small" role="alert" style={{ color: 'var(--red)' }}>
+            <div className="small" role="alert" style={{ color: 'var(--red-text)' }}>
               {search.error}
             </div>
           )}
@@ -406,7 +406,7 @@ export default function ActivityPage() {
                   <Sf name="pencil" size={20} />
                   Düzenle
                 </button>
-                <button className="list-row" style={{ color: 'var(--red)' }} onClick={() => setSheet({ remove: sheet.more })}>
+                <button className="list-row" style={{ color: 'var(--red-text)' }} onClick={() => setSheet({ remove: sheet.more })}>
                   <Sf name="trash" size={20} />
                   Sil
                 </button>
@@ -461,7 +461,7 @@ export default function ActivityPage() {
               ? `“${sheet.removeTodo.text}” herkesin listesinden kalkar. Yapılan teslimler silinmez ama bu maddeyle bağı kopar.`
               : `“${sheet.removeTodo.text}” herkesin listesinden kalkar. Yapıldıysa silme, yanındaki daireye dokun.`}
           </div>
-          <button className="btn" style={{ background: 'var(--red)', color: '#fff' }} disabled={busy} onClick={() => act(() => activityApi.removeTodo(a.id, sheet.removeTodo.id), { sound: 'undo' })}>
+          <button className="btn btn-danger" disabled={busy} onClick={() => act(() => activityApi.removeTodo(a.id, sheet.removeTodo.id), { sound: 'undo' })}>
             {isClass ? 'Sil' : 'Yapılacağı Sil'}
           </button>
         </Sheet>
@@ -507,7 +507,7 @@ export default function ActivityPage() {
           <div className="sub" style={{ overflowWrap: 'anywhere' }}>
             {removeText(sheet.remove)}
           </div>
-          <button className="btn" style={{ background: 'var(--red)', color: '#fff' }} disabled={busy} onClick={() =>
+          <button className="btn btn-danger" disabled={busy} onClick={() =>
               act(
                 async () => {
                   const { todo } = await activityApi.removeReport(a.id, sheet.remove.id);
@@ -948,7 +948,7 @@ function ReportSheet({
         </div>
       )}
       {photoError && (
-        <div className="small" role="alert" style={{ color: 'var(--red)' }}>
+        <div className="small" role="alert" style={{ color: 'var(--red-text)' }}>
           {photoError}
         </div>
       )}
@@ -1051,7 +1051,7 @@ function ManageSheet({ a, busy, onSave, onDelete, onClose }) {
             ? `${wordsFor(a.type).tasks}, teslimler ve duyurular da silinir. Bu geri alınamaz.`
             : 'Roller, yapılacaklar ve yapılanlar da silinir. Bu geri alınamaz.'}
         </div>
-        <button className="btn" style={{ background: 'var(--red)', color: '#fff' }} disabled={busy} onClick={onDelete}>
+        <button className="btn btn-danger" disabled={busy} onClick={onDelete}>
           {a.isClass ? 'Kalıcı Olarak Sil' : 'Projeyi Sil'}
         </button>
       </Sheet>
@@ -1094,7 +1094,7 @@ function ManageSheet({ a, busy, onSave, onDelete, onClose }) {
           <button className="btn" style={{ background: 'var(--field)', color: 'var(--text)' }} onClick={() => onSave({ status: active ? 'done' : 'active' }, active ? `${word} bitti` : `${word} yeniden açıldı`)}>
             {active ? 'Bitti Olarak İşaretle' : 'Yeniden Aç'}
           </button>
-          <button className="nav-btn" style={{ alignSelf: 'center', color: 'var(--red)' }} onClick={() => setConfirm(true)}>
+          <button className="nav-btn" style={{ alignSelf: 'center', color: 'var(--red-text)' }} onClick={() => setConfirm(true)}>
             {a.isClass ? 'Kalıcı Olarak Sil' : 'Projeyi Sil'}
           </button>
         </>

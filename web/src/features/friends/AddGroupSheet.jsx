@@ -140,7 +140,7 @@ const useSubmit = (onSave) => {
     }
   };
   const errorView = error && (
-    <div className="small" role="alert" style={{ color: 'var(--red)' }}>
+    <div className="small" role="alert" style={{ color: 'var(--red-text)' }}>
       {error}
     </div>
   );

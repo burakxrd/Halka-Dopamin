@@ -490,7 +490,7 @@ function FriendGroup({ id }) {
             </div>
           )}
 
-          <button className="nav-btn" style={{ alignSelf: 'center', color: 'var(--red)' }} onClick={() => setSheet('leave')}>
+          <button className="nav-btn" style={{ alignSelf: 'center', color: 'var(--red-text)' }} onClick={() => setSheet('leave')}>
             Gruptan Ayrıl
           </button>
         </>
@@ -585,8 +585,7 @@ function FriendGroup({ id }) {
             {c.members.length === 1 && ' Gruptaki son kişi sensin: ayrılınca grup tamamen silinir.'}
           </div>
           <button
-            className="btn"
-            style={{ background: 'var(--red)', color: '#fff' }}
+            className="btn btn-danger"
             onClick={() => {
               setSheet(null);
               circleApi

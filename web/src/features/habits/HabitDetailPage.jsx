@@ -172,7 +172,7 @@ export default function HabitDetailPage() {
         <button className="list-row" disabled={busy} onClick={archive}>
           Arşivle
         </button>
-        <button className="list-row" style={{ color: 'var(--red)' }} onClick={() => setConfirm(true)}>
+        <button className="list-row" style={{ color: 'var(--red-text)' }} onClick={() => setConfirm(true)}>
           Alışkanlığı Sil
         </button>
       </div>
@@ -180,7 +180,7 @@ export default function HabitDetailPage() {
       {confirm && (
         <Sheet title="Alışkanlık silinsin mi?" action="Vazgeç" onClose={() => setConfirm(false)}>
           <div className="sub">“{h.name}” ve tüm geçmişi silinir. Yalnızca ara vermek istiyorsan arşivle; geçmişi silinmez.</div>
-          <button className="btn" style={{ background: 'var(--red)', color: '#fff' }} disabled={busy} onClick={remove}>
+          <button className="btn btn-danger" disabled={busy} onClick={remove}>
             Kalıcı Olarak Sil
           </button>
         </Sheet>

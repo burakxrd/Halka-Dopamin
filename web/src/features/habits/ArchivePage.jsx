@@ -123,7 +123,7 @@ export default function ArchivePage() {
                     <button className="shield" style={{ border: 0 }} disabled={busy} onClick={() => restore(h)}>
                       Geri Getir
                     </button>
-                    <button className="nav-btn" style={{ color: 'var(--red)' }} aria-haspopup="dialog" aria-label={`${h.name} kalıcı olarak sil`} onClick={() => setConfirm(h)}>
+                    <button className="nav-btn" style={{ color: 'var(--red-text)' }} aria-haspopup="dialog" aria-label={`${h.name} kalıcı olarak sil`} onClick={() => setConfirm(h)}>
                       Sil
                     </button>
                   </>
@@ -136,7 +136,7 @@ export default function ArchivePage() {
           </div>
           {selecting && (
             <SelectBar>
-              <button className="btn" style={{ background: 'var(--red)', color: '#fff' }} disabled={!chosen.length || busy} aria-haspopup="dialog" onClick={() => setConfirmMany(true)}>
+              <button className="btn btn-danger" disabled={!chosen.length || busy} aria-haspopup="dialog" onClick={() => setConfirmMany(true)}>
                 Sil{chosen.length ? ` (${chosen.length})` : ''}
               </button>
             </SelectBar>
@@ -159,7 +159,7 @@ export default function ArchivePage() {
       {confirm && (
         <Sheet title="Kalıcı olarak silinsin mi?" action="Vazgeç" onClose={() => setConfirm(null)}>
           <div className="sub">“{confirm.name}” ve tüm geçmişi silinir. Bu geri alınamaz.</div>
-          <button className="btn" style={{ background: 'var(--red)', color: '#fff' }} onClick={remove}>
+          <button className="btn btn-danger" onClick={remove}>
             Kalıcı Olarak Sil
           </button>
         </Sheet>

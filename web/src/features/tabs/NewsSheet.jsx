@@ -56,7 +56,7 @@ export default function NewsSheet({ onClose }) {
       <Sheet title="Bildirimler silinsin mi?" action="Vazgeç" onClose={() => setConfirm(false)}>
         <div className="sub">Bütün dürtme bildirimlerin silinecek. Sıranın sende olduğu oyunlar listede kalır. Bu geri alınamaz.</div>
         <Alert>{removeAll.error}</Alert>
-        <button className="btn btn-primary" style={{ background: 'var(--red)' }} disabled={removeAll.busy} onClick={removeAll.run}>
+        <button className="btn btn-danger" disabled={removeAll.busy} onClick={removeAll.run}>
           Tümünü Sil
         </button>
       </Sheet>

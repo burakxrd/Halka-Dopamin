@@ -206,7 +206,7 @@ export function HabitRow({ h, menuOpen, onMenu, onTap, onLong, onSwiped, onFull,
             <button className="list-row" onClick={onArchive}>
               Arşivle
             </button>
-            <button className="list-row" style={{ color: 'var(--red)' }} onClick={onDelete}>
+            <button className="list-row" style={{ color: 'var(--red-text)' }} onClick={onDelete}>
               Sil
             </button>
           </div>

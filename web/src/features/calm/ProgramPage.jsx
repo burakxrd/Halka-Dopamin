@@ -159,7 +159,7 @@ export default function ProgramPage() {
       )}
 
       {!p.paused && !p.finished && (
-        <button className="nav-btn" style={{ alignSelf: 'center', color: 'var(--red)' }} onClick={() => setConfirm(true)}>
+        <button className="nav-btn" style={{ alignSelf: 'center', color: 'var(--red-text)' }} onClick={() => setConfirm(true)}>
           Programa Ara Ver
         </button>
       )}
@@ -168,8 +168,7 @@ export default function ProgramPage() {
         <Sheet title="Programa ara ver?" action="Vazgeç" onClose={() => setConfirm(false)}>
           <div className="sub">İlerlemen saklanır; istediğin zaman kaldığın günden devam edersin.</div>
           <button
-            className="btn"
-            style={{ background: 'var(--red)', color: '#fff' }}
+            className="btn btn-danger"
             onClick={() => {
               update({ programPaused: true });
               navigate('/');
