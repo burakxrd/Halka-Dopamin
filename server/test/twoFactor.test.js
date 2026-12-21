@@ -150,6 +150,37 @@ test('dogrulama uygulamasi: yanlis kodla baglanmaz; kaldirmak e-posta kodu ister
   assert.deepEqual(await t.d.twoFactor.status(linked.user.id), { totp: false });
 });
 
+// Bagli uygulamanin yerine e-posta kodu istemeden yenisi kurulamaz: calinan bir oturum ikinci adimi
+// kendi uygulamasina tasiyamasin. Once kaldirmak (e-posta kodu) gerekir (UX-703).
+test('dogrulama uygulamasi: bagliyken yenisi kurulamaz; kaldirinca kurulur', async () => {
+  const s = setup();
+  const { user, secret } = await withApp(s);
+  await assert.rejects(s.d.twoFactor.startTotp(user.id), code('CONFLICT'));
+  await assert.rejects(s.d.twoFactor.startTotp(user.id), code('CONFLICT')); // tekrar istek de ayni
+  // eski uygulama girişte hala gecerli
+  const { twoFactor } = await s.login({ email: EMAIL, password: PASS });
+  const ok = await s.d.twoFactor.verify({ ticket: twoFactor.ticket, method: 'totp', code: appCode(secret, s.clock.t) });
+  assert.equal(await s.authenticate(ok.token), user.id);
+
+  await s.profile.sendCode(user.id, { purpose: 'totp-off' });
+  await s.d.twoFactor.removeTotp(user.id, { code: lastCode(s.d, 'totp-off') });
+  const fresh = await s.d.twoFactor.startTotp(user.id);
+  assert.ok(fresh.secret && fresh.secret !== secret);
+});
+
+// Ayni anda iki istek: kontrolden sonra bir bekleyen anahtar araya girse de veritabani bagli olanin
+// ustune yazmaz (etkinlestirme yalnizca bagli uygulama yokken olur)
+test('dogrulama uygulamasi: araya giren bekleyen anahtar bagli olanin yerine gecmez', async () => {
+  const s = setup();
+  const { user, secret } = await withApp(s);
+  const other = Totp.newSecret();
+  await s.d.totpState.setPending(user.id, s.d.secretBox.seal(other)); // yarisi taklit eder
+  await assert.rejects(s.d.twoFactor.confirmTotp(user.id, { code: appCode(other, s.clock.t) }), code('CONFLICT'));
+  const { twoFactor } = await s.login({ email: EMAIL, password: PASS });
+  const ok = await s.d.twoFactor.verify({ ticket: twoFactor.ticket, method: 'totp', code: appCode(secret, s.clock.t) });
+  assert.equal(await s.authenticate(ok.token), user.id);
+});
+
 test('anahtar sifreli saklanir; cozulemezse uygulama yok sayilir, e-posta calisir', async () => {
   const s = setup();
   const { user, secret } = await withApp(s);
@@ -158,9 +189,14 @@ test('anahtar sifreli saklanir; cozulemezse uygulama yok sayilir, e-posta calisi
   assert.equal(makeSecretBox('baska-anahtar').open(stored), null);
 
   // JWT_SECRET degisti: ayni veri yeni anahtarla cozulemiyor
-  const moved = withTwoFactor({ ...s.d, secretBox: makeSecretBox('baska-anahtar'), mailer: s.d.mailer });
+  const moved = withTwoFactor({ ...s.d, secretBox: makeSecretBox('baska-anahtar'), mailer: s.d.mailer }, { now: () => s.clock.t });
   const { twoFactor } = await makeLogin(moved)({ email: EMAIL, password: PASS });
   assert.deepEqual(twoFactor.methods, ['email']);
+
+  // Cozulemeyen eski anahtar yeni kurulumu engellemez: yerine yenisi baglanabilir
+  const { secret: next } = await moved.twoFactor.startTotp(user.id);
+  await moved.twoFactor.confirmTotp(user.id, { code: appCode(next, s.clock.t) });
+  assert.deepEqual(await moved.twoFactor.status(user.id), { totp: true });
 });
 
 test('e-posta maskesi', () => {

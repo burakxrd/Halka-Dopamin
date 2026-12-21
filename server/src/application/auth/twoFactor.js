@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { EMAIL_CODE_COOLDOWN_MS } from '../../domain/EmailCode.js';
 import { TOTP_MAX_FAILURES, Totp } from '../../domain/Totp.js';
-import { TooManyRequestsError, UnauthorizedError, ValidationError } from '../../domain/errors.js';
+import { ConflictError, TooManyRequestsError, UnauthorizedError, ValidationError } from '../../domain/errors.js';
 
 const TICKET_EXPIRED = 'Giriş adımının süresi doldu. E-posta ve şifrenle yeniden giriş yap.';
 const WRONG_EMAIL_CODE = 'Kod hatalı ya da süresi dolmuş. Tekrar dene ya da yeni kod iste.';
@@ -125,6 +125,14 @@ export const makeTwoFactor = ({ users, totpState, emailCodeService, tickets, tok
     async startTotp(userId) {
       const user = await users.findById(userId);
       if (!user) throw UnauthorizedError('Oturum geçersiz.');
+      // Bagli uygulamanin ustune kurulmaz: degistirmek once kaldirmayi (e-posta kodu) ister.
+      // Yoksa ele gecirilmis bir oturum ikinci adimi kendi uygulamasina tasirdi.
+      const state = await totpState.get(userId);
+      if (activeSecret(state)) {
+        throw ConflictError('Doğrulama uygulaman zaten bağlı. Yenisini bağlamak için önce mevcut olanı kaldır.');
+      }
+      // Cozulemeyen eski anahtar (JWT_SECRET degismis) hicbir ise yaramaz; silinir ki yenisi etkinlesebilsin
+      if (state?.secret) await totpState.remove(userId);
       const secret = Totp.newSecret();
       await totpState.setPending(userId, secretBox.seal(secret));
       return { secret, uri: Totp.uri(secret, user.email) };
@@ -136,7 +144,10 @@ export const makeTwoFactor = ({ users, totpState, emailCodeService, tickets, tok
       if (!secret) throw ValidationError('Önce doğrulama uygulamasını bağlamaya başla.');
       const step = Totp.match(secret, code, now());
       if (step === null) throw ValidationError('Kod tutmadı. Uygulamadaki güncel kodu yaz.');
-      await totpState.activate(userId, step); // bekleyen anahtar etkin olur, sayac sifirlanir
+      // bekleyen anahtar etkin olur, sayac sifirlanir; bagli olan varsa veritabani yazmaz
+      if (!(await totpState.activate(userId, step))) {
+        throw ConflictError('Doğrulama uygulaman zaten bağlı. Yenisini bağlamak için önce mevcut olanı kaldır.');
+      }
       return { totp: true };
     },
 

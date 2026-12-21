@@ -441,8 +441,9 @@ export function makeTotpState() {
     },
     async activate(id, step) {
       const r = row(id);
-      if (!r.pending) return;
+      if (!r.pending || r.secret) return false;
       Object.assign(r, { secret: r.pending, pending: null, lastStep: step, failures: 0 });
+      return true;
     },
     async remove(id) {
       Object.assign(row(id), { secret: null, pending: null, lastStep: null, failures: 0 });
