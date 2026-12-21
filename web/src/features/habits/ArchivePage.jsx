@@ -63,20 +63,13 @@ export default function ArchivePage() {
   };
 
   const chosen = (list ?? []).filter((h) => sel.has(h.id));
+  // Hata onay penceresinde kalir (ConfirmSheet); secim korunur
   const removeMany = async () => {
-    setBusy(true);
-    try {
-      const r = await habitApi.removeMany(chosen.map((h) => h.id));
-      setConfirmMany(false);
-      stopSelecting();
-      load();
-      toast(`${r.removed} alışkanlık kalıcı olarak silindi`);
-    } catch (e) {
-      setConfirmMany(false);
-      toast(e.message);
-    } finally {
-      setBusy(false);
-    }
+    const r = await habitApi.removeMany(chosen.map((h) => h.id));
+    setConfirmMany(false);
+    stopSelecting();
+    load();
+    toast(`${r.removed} alışkanlık kalıcı olarak silindi`);
   };
 
   return (
@@ -161,7 +154,7 @@ export default function ArchivePage() {
           onClose={() => setConfirm(null)}
         />
       )}
-      {confirmMany && chosen.length > 0 && <BulkDeleteSheet habits={chosen} busy={busy} onConfirm={removeMany} onClose={() => setConfirmMany(false)} />}
+      {confirmMany && chosen.length > 0 && <BulkDeleteSheet habits={chosen} onConfirm={removeMany} onClose={() => setConfirmMany(false)} />}
       {toastView}
     </Screen>
   );

@@ -155,20 +155,13 @@ export default function HabitsPage() {
       });
   };
 
+  // Hata onay penceresinde kalir (ConfirmSheet); secim korunur
   const removeSelected = async (chosen) => {
-    setBusy(true);
-    try {
-      const r = await habitApi.removeMany(chosen.map((h) => h.id));
-      setConfirmDelete(false);
-      finishEdit();
-      load();
-      toast(`${r.removed} alışkanlık kalıcı olarak silindi`);
-    } catch (e) {
-      setConfirmDelete(false);
-      toast(e.message);
-    } finally {
-      setBusy(false);
-    }
+    const r = await habitApi.removeMany(chosen.map((h) => h.id));
+    setConfirmDelete(false);
+    finishEdit();
+    load();
+    toast(`${r.removed} alışkanlık kalıcı olarak silindi`);
   };
 
   // Hata onay penceresinde kalir (ConfirmSheet)
@@ -256,7 +249,7 @@ export default function HabitsPage() {
         </SelectBar>
       )}
       {confirmDelete && chosen.length > 0 && (
-        <BulkDeleteSheet habits={chosen} busy={busy} onConfirm={() => removeSelected(chosen)} onClose={() => setConfirmDelete(false)} />
+        <BulkDeleteSheet habits={chosen} onConfirm={() => removeSelected(chosen)} onClose={() => setConfirmDelete(false)} />
       )}
       {removeCat && (
         <ConfirmSheet

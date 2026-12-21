@@ -1027,7 +1027,7 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .ghabit-acts button { flex: 1 1 0; min-width: 0; padding: 0; border: 0; border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #fff; font: inherit; font-size: var(--fs-12); font-weight: 600; white-space: nowrap; transition: flex-grow 0.2s ease; }
 .ghabit-acts .archive { background: #5a48d8; }
 .ghabit-acts .more { background: #6c6c74; }
-.ghabit-acts .del { background: #d92d25; } /* beyaz yazi 4.5:1 */
+.ghabit-acts .del { background: var(--danger-bg); } /* silme dugmeleriyle ayni kirmizi, beyazla 5.38:1 */
 .ghabit-acts.full .more { flex-grow: 0; } /* sonuna kadar kaydirinca yalnizca Sil kalir */
 @media (prefers-reduced-motion: reduce) { .ghabit-swipe > .ghabit, .ghabit-acts, .ghabit-acts button { transition: none; animation: none; } }
 .ghabit { position: relative; display: flex; align-items: center; gap: 12px; min-height: 66px; padding: 8px 8px 8px 16px; border: 1px solid var(--glass-border); border-radius: 18px; background: var(--glass-fill-sm); box-shadow: var(--glass-hi); }

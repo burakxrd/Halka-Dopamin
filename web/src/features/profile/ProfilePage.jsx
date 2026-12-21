@@ -5,7 +5,7 @@ import { useAuth } from '../../core/AuthContext.jsx';
 import { pushPermission } from '../../core/push.js';
 import { usePrefs } from '../../core/PrefsContext.jsx';
 import { getThemePref, setThemePref } from '../../core/theme.js';
-import { Alert, Field, PasswordField, PasswordRule, Screen, Sheet, Switch, passwordReady, useToast } from '../../ui/components.jsx';
+import { Alert, ConfirmSheet, Field, PasswordField, PasswordRule, Screen, Sheet, Switch, passwordReady, useToast } from '../../ui/components.jsx';
 import { play } from '../../core/sound.js';
 import { Sf } from '../../ui/sf.jsx';
 import { PhotoCropper, PhotoViewer } from '../../ui/photo.jsx';
@@ -30,7 +30,8 @@ function AvatarPicker({ user, onSaved, toast }) {
   const [file, setFile] = useState(null); // kirpilacak dosya
   const [viewing, setViewing] = useState(false);
   const [removing, setRemoving] = useState(false); // kaldirma onayi acik mi
-  const save = async (image, message) => {
+  // inline: hata onay penceresinde kalsin diye firlatilir (ConfirmSheet, UI-07)
+  const save = async (image, message, { inline = false } = {}) => {
     setBusy(true);
     try {
       const { user: u } = await profileApi.setAvatar(image);
@@ -38,6 +39,7 @@ function AvatarPicker({ user, onSaved, toast }) {
       setFile(null);
       toast(message);
     } catch (e) {
+      if (inline) throw e;
       toast(e.message || 'Fotoğraf yüklenemedi.');
     } finally {
       setBusy(false);
@@ -75,19 +77,17 @@ function AvatarPicker({ user, onSaved, toast }) {
         </button>
       )}
       {removing && (
-        <Sheet title="Profil fotoğrafın kaldırılsın mı?" action="Vazgeç" onClose={() => setRemoving(false)}>
-          <div className="sub">Fotoğrafın silinir, yerine adının baş harfi görünür. İstersen sonra yeni bir fotoğraf ekleyebilirsin.</div>
-          <button
-            className="btn btn-danger"
-            disabled={busy}
-            onClick={async () => {
-              await save(null, 'Profil fotoğrafı kaldırıldı');
-              setRemoving(false);
-            }}
-          >
-            {busy ? 'Kaldırılıyor…' : 'Fotoğrafı Kaldır'}
-          </button>
-        </Sheet>
+        <ConfirmSheet
+          title="Profil fotoğrafın kaldırılsın mı?"
+          text="Fotoğrafın silinir, yerine adının baş harfi görünür. İstersen sonra yeni bir fotoğraf ekleyebilirsin."
+          button="Fotoğrafı Kaldır"
+          busyLabel="Kaldırılıyor…"
+          onYes={async () => {
+            await save(null, 'Profil fotoğrafı kaldırıldı', { inline: true });
+            setRemoving(false);
+          }}
+          onClose={() => setRemoving(false)}
+        />
       )}
       {file && <PhotoCropper file={file} busy={busy} onCancel={() => setFile(null)} onSave={(img) => save(img, 'Profil fotoğrafın güncellendi')} />}
       {viewing && user.avatar && <PhotoViewer src={user.avatar} name={user.name} onClose={() => setViewing(false)} />}
@@ -155,35 +155,39 @@ function NameSheet({ onClose, onSaved }) {
 
 
 // Geri alinamaz: sunucu sifreyi (yalnizca Apple hesabinda e-postaya gelen kodu) kontrol eder
-function DeleteSheet({ hasPassword, onClose, onDeleted }) {
-  const [value, setValue] = useState('');
-  const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
-  const ready = hasPassword ? value.length > 0 : codeReady(value);
-  const remove = async () => {
-    setBusy(true);
-    setError('');
-    try {
-      await profileApi.remove(hasPassword ? { password: value } : { code: value });
-      onDeleted();
-    } catch (e) {
-      setError(e.message);
-      setBusy(false);
-    }
-  };
+// Yedek alma pencerenin icinde (UI-09): silmeden once tek dokunusla verileri indirir
+function BackupButton({ download, downloading }) {
   return (
-    <Sheet title="Hesap silinsin mi?" action="Vazgeç" onClose={onClose}>
-      <div className="sub">Hesabın, alışkanlıkların, geçmişin, oyunların ve arkadaş grubu üyeliğin kalıcı olarak silinir. Bu geri alınamaz. İstersen önce verilerini indir.</div>
+    <button className="btn btn-soft" disabled={downloading} onClick={download}>
+      {downloading ? 'Hazırlanıyor…' : 'Önce verilerimi indir'}
+    </button>
+  );
+}
+
+function DeleteSheet({ hasPassword, backup, onClose, onDeleted }) {
+  const [value, setValue] = useState('');
+  const [codeError, setCodeError] = useState(''); // kod gonderilemedi; silme hatasi ConfirmSheet'te
+  const ready = hasPassword ? value.length > 0 : codeReady(value);
+  return (
+    <ConfirmSheet
+      title="Hesap silinsin mi?"
+      text="Hesabın, alışkanlıkların, geçmişin, oyunların ve arkadaş grubu üyeliğin kalıcı olarak silinir. Bu geri alınamaz."
+      button="Hesabı Kalıcı Olarak Sil"
+      disabled={!ready}
+      onYes={async () => {
+        await profileApi.remove(hasPassword ? { password: value } : { code: value });
+        onDeleted();
+      }}
+      onClose={onClose}
+    >
+      <BackupButton {...backup} />
       {hasPassword ? (
         <PasswordField label="Onaylamak için şifren" autoComplete="current-password" value={value} onChange={(e) => setValue(e.target.value)} />
       ) : (
-        <EmailCodeField purpose="delete" value={value} onChange={(e) => setValue(e.target.value)} onError={setError} />
+        <EmailCodeField purpose="delete" value={value} onChange={(e) => setValue(e.target.value)} onError={setCodeError} />
       )}
-      <Alert>{error}</Alert>
-      <button className="btn btn-danger" disabled={!ready || busy} onClick={remove}>
-        {busy ? 'Siliniyor…' : 'Hesabı Kalıcı Olarak Sil'}
-      </button>
-    </Sheet>
+      <Alert>{codeError}</Alert>
+    </ConfirmSheet>
   );
 }
 
@@ -227,39 +231,33 @@ function PasswordSheet({ hasPassword, onClose, onSaved }) {
 }
 
 // Geri alinamaz: hesap, gruplar ve ayarlar kalir; kisisel kayitlar silinir. Sunucu sifreyi ya da kodu kontrol eder.
-function ResetSheet({ hasPassword, onClose }) {
+function ResetSheet({ hasPassword, backup, onClose }) {
   const [value, setValue] = useState('');
-  const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [codeError, setCodeError] = useState(''); // kod gonderilemedi; sifirlama hatasi ConfirmSheet'te
   const ready = hasPassword ? value.length > 0 : codeReady(value);
-  const reset = async () => {
-    setBusy(true);
-    setError('');
-    try {
-      await profileApi.resetData(hasPassword ? { password: value } : { code: value });
-      // Bellekteki ve ekrandaki eski kayitlar kalmasin diye uygulama bastan yuklenir
-      window.location.assign('/');
-    } catch (e) {
-      setError(e.message);
-      setBusy(false);
-    }
-  };
   return (
-    <Sheet title="Verilerin sıfırlansın mı?" action="Vazgeç" onClose={onClose}>
-      <div className="sub">
-        Alışkanlıkların ve kategorilerin, işaretleme geçmişin ve serilerin, gün notların, "canım çekiyor" kayıtların, odak seansların ve testlerin, hatırlatıcıların kalıcı olarak silinir. Bu geri alınamaz.
-      </div>
-      <div className="sub">Hesabın, arkadaş grupların, sınıfların, paketlerin ve ayarların kalır. İstersen önce verilerini indir.</div>
+    <ConfirmSheet
+      title="Verilerin sıfırlansın mı?"
+      text={'Alışkanlıkların ve kategorilerin, işaretleme geçmişin ve serilerin, gün notların, "canım çekiyor" kayıtların, odak seansların ve testlerin, hatırlatıcıların kalıcı olarak silinir. Bu geri alınamaz.'}
+      button="Verilerimi Sıfırla"
+      busyLabel="Sıfırlanıyor…"
+      disabled={!ready}
+      onYes={async () => {
+        await profileApi.resetData(hasPassword ? { password: value } : { code: value });
+        // Bellekteki ve ekrandaki eski kayitlar kalmasin diye uygulama bastan yuklenir
+        window.location.assign('/');
+      }}
+      onClose={onClose}
+    >
+      <div className="sub">Hesabın, arkadaş grupların, sınıfların, paketlerin ve ayarların kalır.</div>
+      <BackupButton {...backup} />
       {hasPassword ? (
         <PasswordField label="Onaylamak için şifren" autoComplete="current-password" value={value} onChange={(e) => setValue(e.target.value)} />
       ) : (
-        <EmailCodeField purpose="reset" value={value} onChange={(e) => setValue(e.target.value)} onError={setError} />
+        <EmailCodeField purpose="reset" value={value} onChange={(e) => setValue(e.target.value)} onError={setCodeError} />
       )}
-      <Alert>{error}</Alert>
-      <button className="btn btn-danger" disabled={!ready || busy} onClick={reset}>
-        {busy ? 'Sıfırlanıyor…' : 'Verilerimi Sıfırla'}
-      </button>
-    </Sheet>
+      <Alert>{codeError}</Alert>
+    </ConfirmSheet>
   );
 }
 
@@ -480,9 +478,9 @@ export default function ProfilePage() {
           </button>
         </Sheet>
       )}
-      {sheet === 'reset' && <ResetSheet hasPassword={s?.hasPassword !== false} onClose={() => setSheet(null)} />}
+      {sheet === 'reset' && <ResetSheet hasPassword={s?.hasPassword !== false} backup={{ download, downloading }} onClose={() => setSheet(null)} />}
       {sheet === 'delete' && (
-        <DeleteSheet hasPassword={s?.hasPassword !== false} onClose={() => setSheet(null)} onDeleted={logout} />
+        <DeleteSheet hasPassword={s?.hasPassword !== false} backup={{ download, downloading }} onClose={() => setSheet(null)} onDeleted={logout} />
       )}
       {toastView}
     </Screen>

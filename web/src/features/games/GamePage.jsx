@@ -3,7 +3,7 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { gameApi } from '../../core/api.js';
 import { usePoll } from '../../core/usePoll.js';
 import { play } from '../../core/sound.js';
-import { Alert, BackLink, Screen, Sheet, Skeleton, useToast } from '../../ui/components.jsx';
+import { Alert, BackLink, ConfirmSheet, Screen, Sheet, Skeleton, useToast } from '../../ui/components.jsx';
 import { ChessBoard, PairsBoard, WordBoard } from './boards.jsx';
 import { GAMES } from './gameMeta.js';
 
@@ -150,21 +150,18 @@ export default function GamePage() {
         </>
       )}
       {leaving && (
-        <Sheet title="Oyunu bırakmak istiyor musun?" action="Vazgeç" onClose={() => setLeaving(false)}>
-          <div className="sub">
-            {game.solo ? 'Oyunu bırakırsan kelimeyi bulamamış sayılırsın.' : `Oyunu bırakırsan ${game.friend.name} kazanır.`} Sonra devam etmek istiyorsan yalnızca bu
-            ekrandan çıkman yeterli; oyun kaydedilir.
-          </div>
-          <button
-            className="btn btn-danger"
-            onClick={() => {
-              setLeaving(false);
-              act(() => gameApi.resign(id));
-            }}
-          >
-            Oyunu Bırak
-          </button>
-        </Sheet>
+        <ConfirmSheet
+          title="Oyunu bırakmak istiyor musun?"
+          text={`${game.solo ? 'Oyunu bırakırsan kelimeyi bulamamış sayılırsın.' : `Oyunu bırakırsan ${game.friend.name} kazanır.`} Sonra devam etmek istiyorsan yalnızca bu ekrandan çıkman yeterli; oyun kaydedilir.`}
+          button="Oyunu Bırak"
+          busyLabel="Bırakılıyor…"
+          onYes={async () => {
+            // act hatayi bildirir ve oyunu yeniden yukler; pencere her durumda kapanir
+            await act(() => gameApi.resign(id));
+            setLeaving(false);
+          }}
+          onClose={() => setLeaving(false)}
+        />
       )}
       {toastView}
     </Screen>

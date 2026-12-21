@@ -253,11 +253,12 @@ export const Alert = ({ children }) =>
 // Yikici islem onayi, tek yol (UI-05, UI-09). title soru, text neyin kaybolacagini adiyla soyler;
 // children yedek alma gibi satir ici ek islem icin. onYes basarisiz olursa hata pencerede kalir,
 // dugme mesgulken ikinci dokunus yok sayilir (UI-07).
-export function ConfirmSheet({ title, text, button, busyLabel = 'Siliniyor…', onYes, onClose, children }) {
+// disabled: onay icin gereken alan (sifre, kod) bos; nedeni children'daki alanin etiketinde yazar
+export function ConfirmSheet({ title, text, button, busyLabel = 'Siliniyor…', disabled = false, onYes, onClose, children }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const yes = async () => {
-    if (busy) return;
+    if (busy || disabled) return;
     setBusy(true);
     setError('');
     try {
@@ -275,7 +276,7 @@ export function ConfirmSheet({ title, text, button, busyLabel = 'Siliniyor…', 
       </div>
       {children}
       <Alert>{error}</Alert>
-      <button className="btn btn-danger" disabled={busy} onClick={yes}>
+      <button className="btn btn-danger" disabled={busy || disabled} onClick={yes}>
         {busy ? busyLabel : button}
       </button>
     </Sheet>
