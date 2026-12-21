@@ -132,6 +132,7 @@ TODO.md'deki satırlar sahiplerinin iş listesi olarak orada kalır; durumları 
 - Sorun: 44 satır içi kırmızı stil. `--red` metin olarak açık zeminde 3.1-3.5:1; #ff3b30 üstünde beyaz yazı 3.55:1 (koyu temada 3.41:1). Kaydırınca çıkan "Sil" ise başka bir kırmızı (#d92d25). Onay pencereleri her ekranda ayrı yazılmış; ortak `Confirm` yalnızca ClassPage'de ve hatada meşgul durumu geri açılmıyor.
 - Düzeltme: `--danger-bg` ve `.btn-danger` ekle, `ui/`'ye `ConfirmSheet` koy (başlık, kaybolacaklar, meşgul ve hata durumu), metinde `--red-text` kullan.
 - 2026-12-21 (#216): silme düğmeleri `.btn-danger` (`--danger-bg`, beyazla 5.38:1), kırmızı metinler `--red-text`. Kalan: ortak `ConfirmSheet`.
+- 2026-12-21 (#230): ortak `ConfirmSheet` `ui/`'de; grup sayfası, ödeme ve hatırlatıcı onayları ona geçti. Kalan: diğer 13 onay penceresi.
 
 ### UX-107 · Yüksek · Düzeltildi (2026-12-20, #205) · Giriş ekranlarının ana düğmesi 3.04:1 kontrastlı
 - Yer: `ui/theme.css:34` (`--stage-blue` #4294ff), `auth/auth.css:44,81,126`, `auth/twoFactor.css:2,32` · Kural: UI-02 · İlk: 2026-12-18
