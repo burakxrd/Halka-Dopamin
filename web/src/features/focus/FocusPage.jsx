@@ -180,15 +180,7 @@ function RunningView({ timer, sessionIndex, onEditTask, onFinish }) {
 function DoneView({ timer, onRetrySave }) {
   const r = timer.result ?? {};
   const { setResult } = timer;
-  // Cevap, seans kaydi donmeden verilse de kaybolmaz: id gelince gonderilir
-  useEffect(() => {
-    if (!r.id || !r.answer || r.sent) return;
-    focusApi
-      .setTaskDone(r.id, r.answer === 'done')
-      .then(() => setResult({ sent: true, error: '' }))
-      .catch((e) => setResult({ error: e.message }));
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- yalnizca id, cevap ya da "tekrar dene" degisince
-  }, [r.id, r.answer, r.sent, r.retry]);
+  // Cevabi gondermek FocusProvider'in isi: sayfa acik olmasa da id gelince gider
   const retry = () => (r.id ? setResult({ error: '', retry: (r.retry ?? 0) + 1 }) : onRetrySave(r.session));
   // Seans sunucuya yazilamadiysa yeni seans onaysiz silmez: ne kaybolacagini soyler (UI-15, UX-503)
   const unsaved = Boolean(r.error && !r.id);
