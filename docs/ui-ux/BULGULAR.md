@@ -780,10 +780,11 @@ TODO.md'deki satırlar sahiplerinin iş listesi olarak orada kalır; durumları 
 - Sorun: Sabah, seri ("o gün hiçbir alışkanlık yapmadıysan") ve akşam bildirimleri henüz çalışmıyor ama açık; yayına çıktıkları gün ekranı hiç görmemiş herkese günde 3 bildirim başlar.
 - Düzeltme: Varsayılanı `false`; çalışmayanlara anahtar yerine "Hazır olunca haber ver"; seri metnini suçlamayan dile çevir.
 
-### UX-703 · Yüksek · Açık · 2FA durumu alınamazsa "Yok" diyor, bağlı uygulamanın yerine yenisi kurulabiliyor
+### UX-703 · Yüksek · Kısmen · 2FA durumu alınamazsa "Yok" diyor, bağlı uygulamanın yerine yenisi kurulabiliyor
 - Yer: `profile/ProfilePage.jsx:278-282,459-461`, `profile/TwoFactorSheet.jsx:122-150`, `server/src/application/auth/twoFactor.js:125-140` · Kural: UI-06 · İlk: 2026-12-18
 - Sorun: Hata sessizce yutuluyor, `Boolean(null)` "Doğrulama uygulaması: Yok" ve "bağla" gösteriyor; kuran kullanıcının eski doğrulayıcısı uyarısız geçersiz kalıyor.
 - Düzeltme: Bilinmeyen durumda "Durum alınamadı · Tekrar dene", kurulum düğmesi gizli; pencere açılınca durumu yeniden iste.
+- 2026-12-21 (#220): durum alınamazsa "Bilinmiyor" ve "Tekrar dene"; durum bilinmeden kurma düğmesi yok. Kalan: sunucu bağlı doğrulayıcı varken yeni kurulumu uyarısız kabul ediyor.
 
 ### UX-704 · Orta · Açık · 2FA kurulum anahtarı kopyalanınca ekrandan kalıcı kayboluyor
 - Yer: `profile/TwoFactorSheet.jsx:45-52,74-76` · Kural: UI-07 · İlk: 2026-12-18 · cihazda doğrula
