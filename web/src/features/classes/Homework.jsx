@@ -58,7 +58,7 @@ export default function Homework({ a, onAdd, onSubmit, onRemove, onRemind }) {
                     {t.text}
                   </span>
                   {due && (
-                    <span className="small" style={due.late && !t.submitted ? { color: 'var(--red)' } : undefined}>
+                    <span className="small" style={due.late && !t.submitted ? { color: 'var(--red-text)' } : undefined}>
                       {due.text}
                     </span>
                   )}

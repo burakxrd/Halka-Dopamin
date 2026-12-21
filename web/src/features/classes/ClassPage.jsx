@@ -169,7 +169,7 @@ export default function ClassPage() {
             </>
           )}
 
-          <button className="nav-btn" style={{ alignSelf: 'center', color: 'var(--red)', marginTop: 8 }} onClick={() => setSheet(c.owner ? 'delete' : 'leave')}>
+          <button className="nav-btn" style={{ alignSelf: 'center', color: 'var(--red-text)', marginTop: 8 }} onClick={() => setSheet(c.owner ? 'delete' : 'leave')}>
             {c.owner ? 'Grubu Sil' : 'Gruptan Ayrıl'}
           </button>
         </>
@@ -198,7 +198,7 @@ export default function ClassPage() {
               {w.managers} {lower(w.project)} açar, {lower(w.task)} verir, teslimleri görür, üye çıkarır ve kodu yeniler. Grubu yalnızca sen silebilirsin.
             </div>
           )}
-          <button className="btn" style={{ background: 'var(--red)', color: '#fff' }} onClick={() => setSheet({ remove: sheet.member })}>
+          <button className="btn btn-danger" onClick={() => setSheet({ remove: sheet.member })}>
             Gruptan Çıkar
           </button>
         </Sheet>
@@ -323,8 +323,7 @@ function Confirm({ title, text, button, onYes, onClose }) {
         {text}
       </div>
       <button
-        className="btn"
-        style={{ background: 'var(--red)', color: '#fff' }}
+        className="btn btn-danger"
         disabled={busy}
         onClick={async () => {
           setBusy(true);

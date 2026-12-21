@@ -24,7 +24,7 @@ export function BlockMenuSheet({ title, index, count, size, canResize, onMove, o
             {size === 'small' ? 'Genişlet' : 'Daralt'}
           </button>
         )}
-        <button className="list-row" style={{ color: 'var(--red)' }} onClick={onRemove}>
+        <button className="list-row" style={{ color: 'var(--red-text)' }} onClick={onRemove}>
           Kaldır
         </button>
       </div>
@@ -140,7 +140,7 @@ export function CloseDaySheet({ day, initial, onClose, onSaved }) {
       </label>
       <input id="niyet" className="input-plain" maxLength={100} placeholder="Örn. 10 sayfa kitap okumak" value={intention} onChange={(e) => setIntention(e.target.value)} />
       {error && (
-        <div role="alert" style={{ color: 'var(--red)', fontSize: 'var(--fs-16)' }}>
+        <div role="alert" style={{ color: 'var(--red-text)', fontSize: 'var(--fs-16)' }}>
           {error}
         </div>
       )}

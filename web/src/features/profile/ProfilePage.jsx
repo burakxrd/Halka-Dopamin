@@ -77,8 +77,7 @@ function AvatarPicker({ user, onSaved, toast }) {
         <Sheet title="Profil fotoğrafın kaldırılsın mı?" action="Vazgeç" onClose={() => setRemoving(false)}>
           <div className="sub">Fotoğrafın silinir, yerine adının baş harfi görünür. İstersen sonra yeni bir fotoğraf ekleyebilirsin.</div>
           <button
-            className="btn"
-            style={{ background: 'var(--red)', color: '#fff' }}
+            className="btn btn-danger"
             disabled={busy}
             onClick={async () => {
               await save(null, 'Profil fotoğrafı kaldırıldı');
@@ -101,7 +100,7 @@ function Row({ icon, label, value, to, onClick, danger }) {
       <span className="row-icon" style={{ background: danger ? 'var(--red)' : 'var(--glass2)', color: danger ? '#fff' : 'var(--text)' }}>
         <Sf name={icon} size={16} stroke={2} />
       </span>
-      <span style={{ flex: value != null ? 'none' : 1, whiteSpace: 'nowrap', color: danger ? 'var(--red)' : undefined }}>{label}</span>
+      <span style={{ flex: value != null ? 'none' : 1, whiteSpace: 'nowrap', color: danger ? 'var(--red-text)' : undefined }}>{label}</span>
       {value != null && (
         <span className="sub" style={{ flex: 1, minWidth: 0, textAlign: 'right', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           {value}
@@ -180,7 +179,7 @@ function DeleteSheet({ hasPassword, onClose, onDeleted }) {
         <EmailCodeField purpose="delete" value={value} onChange={(e) => setValue(e.target.value)} onError={setError} />
       )}
       <Alert>{error}</Alert>
-      <button className="btn" style={{ background: 'var(--red)', color: '#fff' }} disabled={!ready || busy} onClick={remove}>
+      <button className="btn btn-danger" disabled={!ready || busy} onClick={remove}>
         {busy ? 'Siliniyor…' : 'Hesabı Kalıcı Olarak Sil'}
       </button>
     </Sheet>
@@ -256,7 +255,7 @@ function ResetSheet({ hasPassword, onClose }) {
         <EmailCodeField purpose="reset" value={value} onChange={(e) => setValue(e.target.value)} onError={setError} />
       )}
       <Alert>{error}</Alert>
-      <button className="btn" style={{ background: 'var(--red)', color: '#fff' }} disabled={!ready || busy} onClick={reset}>
+      <button className="btn btn-danger" disabled={!ready || busy} onClick={reset}>
         {busy ? 'Sıfırlanıyor…' : 'Verilerimi Sıfırla'}
       </button>
     </Sheet>

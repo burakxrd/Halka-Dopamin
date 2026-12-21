@@ -176,7 +176,7 @@ function QuitSheet({ cfg, days, cigs, saved, value, ms, next, onSave, onReset, o
       </button>
       {cfg &&
         (confirmReset ? (
-          <button className="btn" style={{ background: 'var(--red)', color: '#fff' }} onClick={onReset}>
+          <button className="btn btn-danger" onClick={onReset}>
             Sayacı sil: süre ve birikim bu cihazdan kalkar
           </button>
         ) : (

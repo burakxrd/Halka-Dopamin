@@ -34,7 +34,7 @@ function useReminders() {
 
 const ErrorText = ({ children }) =>
   children ? (
-    <div className="small" role="alert" style={{ color: 'var(--red)' }}>
+    <div className="small" role="alert" style={{ color: 'var(--red-text)' }}>
       {children}
     </div>
   ) : null;
@@ -120,7 +120,7 @@ function ReminderSheet({ item, toast, onClose }) {
       <Sheet title="Hatırlatıcı silinsin mi?" action="Vazgeç" onClose={() => setConfirm(false)}>
         <div className="sub">“{item.text}” silinecek ve {item.daily ? 'artık her gün hatırlatılmayacak' : 'bildirimi gelmeyecek'}. Bu geri alınamaz.</div>
         <ErrorText>{remove.error}</ErrorText>
-        <button className="btn btn-primary" style={{ background: 'var(--red)' }} disabled={remove.busy} onClick={remove.run}>
+        <button className="btn btn-danger" disabled={remove.busy} onClick={remove.run}>
           Sil
         </button>
       </Sheet>
@@ -167,7 +167,7 @@ function ReminderSheet({ item, toast, onClose }) {
         {item ? 'Kaydet' : 'Hatırlat'}
       </button>
       {item && (
-        <button className="nav-btn" style={{ alignSelf: 'center', color: 'var(--red)' }} onClick={() => setConfirm(true)}>
+        <button className="nav-btn" style={{ alignSelf: 'center', color: 'var(--red-text)' }} onClick={() => setConfirm(true)}>
           Sil
         </button>
       )}

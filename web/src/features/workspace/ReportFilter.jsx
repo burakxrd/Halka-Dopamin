@@ -207,7 +207,7 @@ export function ReportFilterBar({ filter, onChange, people, avatar, today, topic
             <DateSelect label="Bitiş tarihi" optional yearsAhead={0} min="2025-01-01" value={range.to} onChange={(to) => setRange((r) => ({ ...r, to }))} />
           </div>
           {badRange && (
-            <div className="small" role="alert" style={{ color: 'var(--red)' }}>
+            <div className="small" role="alert" style={{ color: 'var(--red-text)' }}>
               Başlangıç, bitişten sonra olamaz.
             </div>
           )}

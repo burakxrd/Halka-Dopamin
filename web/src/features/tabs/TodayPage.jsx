@@ -686,7 +686,7 @@ export default function TodayPage() {
       {removing && (
         <Sheet title="Alışkanlık silinsin mi?" action="Vazgeç" onClose={() => setRemoving(null)}>
           <div className="sub">“{removing.name}” ve tüm geçmişi kalıcı olarak silinir. Yalnızca ara vermek istiyorsan arşivle; geçmişi silinmez.</div>
-          <button className="btn" style={{ background: 'var(--red)', color: '#fff' }} onClick={remove}>
+          <button className="btn btn-danger" onClick={remove}>
             Kalıcı Olarak Sil
           </button>
         </Sheet>

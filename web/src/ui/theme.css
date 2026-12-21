@@ -43,6 +43,7 @@
   --red: #ff3b30;
   /* Kucuk yazi icin koyu tonlar: acik cam zeminde 4.5:1 kontrast (--red yalnizca 3:1) */
   --red-text: #d70015;
+  --danger-bg: #d70015; /* silme dugmesi dolgusu: beyaz yaziyla 5.38:1, iki temada ayni (UI-02) */
   --late-text: #a35200;
   --field: rgba(118, 118, 128, 0.08);
   --edge: rgba(255, 255, 255, 0.95);
@@ -204,6 +205,8 @@ a:active, button:active:not(:disabled) { transform: scale(0.96); opacity: 0.85; 
 .btn { height: 54px; border-radius: 27px; border: 0; font-size: var(--fs-16); font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; }
 .btn:disabled { opacity: 0.45; cursor: default; }
 .btn-primary { background: var(--acc); color: #fff; }
+/* Geri alinamayan islemler (silme, ayrilma, sifirlama) icin tek dugme (UI-05, UX-106) */
+.btn-danger { background: var(--danger-bg); color: #ffffff; }
 .btn-strong { background: var(--strong-bg); color: var(--strong-fg); }
 .btn-soft { background: var(--glass2); border: 1px solid var(--edge); color: var(--text); font-size: var(--fs-16); }
 .btn-plain { background: var(--card); color: var(--acc); }
@@ -665,7 +668,7 @@ html.intro .intro-screen { visibility: visible; }
 .pvt-feedback { font-size: var(--fs-28); font-weight: 600; font-variant-numeric: tabular-nums; }
 .pvt-feedback.ok { color: var(--green); }
 .pvt-feedback.slow { color: var(--sub); }
-.pvt-feedback.warn { color: var(--red); }
+.pvt-feedback.warn { color: var(--red-text); }
 
 /* Ortak alan */
 .activity-card { display: flex; flex-direction: column; gap: 8px; }
@@ -1204,7 +1207,7 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .poke-actions > :only-child { grid-column: 1 / -1; } /* geri durtmede yalniz "Tamam" */
 .poke-actions .grad-btn { justify-content: center; min-height: 44px; font-size: var(--fs-16); box-shadow: 0 3px 10px rgba(40, 50, 90, 0.18); }
 .poke-later { min-height: 44px; border: 0; border-radius: 22px; background: var(--field); color: var(--text); font-size: var(--fs-16); font-weight: 600; }
-.poke-error { font-size: var(--fs-14); color: var(--red); }
+.poke-error { font-size: var(--fs-14); color: var(--red-text); }
 .poke-done { display: flex; align-items: center; gap: 12px; padding: 4px 0; }
 .poke-done b { display: block; font-size: var(--fs-16); font-weight: 600; }
 .poke-check { width: 40px; height: 40px; border-radius: 50%; background: var(--green); color: #fff; display: flex; align-items: center; justify-content: center; flex: none; animation: pop 0.4s ease both; }

@@ -92,7 +92,7 @@ function Categories({ list, habits, onRemove }) {
                 {c.name}
                 <span className="small" style={{ display: 'block' }}>{n ? `${n} alışkanlık` : 'Boş'}</span>
               </span>
-              <button className="nav-btn" style={{ color: 'var(--red)', minHeight: 44 }} aria-label={`${c.name} kategorisini sil`} aria-haspopup="dialog" onClick={() => onRemove({ ...c, n })}>
+              <button className="nav-btn" style={{ color: 'var(--red-text)', minHeight: 44 }} aria-label={`${c.name} kategorisini sil`} aria-haspopup="dialog" onClick={() => onRemove({ ...c, n })}>
                 Sil
               </button>
             </div>
@@ -256,7 +256,7 @@ export default function HabitsPage() {
           <button className="btn btn-soft" disabled={!chosen.length || busy} onClick={() => archiveSelected(chosen)}>
             Arşivle{chosen.length ? ` (${chosen.length})` : ''}
           </button>
-          <button className="btn" style={{ background: 'var(--red)', color: '#fff' }} disabled={!chosen.length || busy} aria-haspopup="dialog" onClick={() => setConfirmDelete(true)}>
+          <button className="btn btn-danger" disabled={!chosen.length || busy} aria-haspopup="dialog" onClick={() => setConfirmDelete(true)}>
             Sil{chosen.length ? ` (${chosen.length})` : ''}
           </button>
         </SelectBar>
@@ -269,7 +269,7 @@ export default function HabitsPage() {
           <div className="sub">
             {removeCat.n ? `İçindeki ${removeCat.n} alışkanlık ve geçmişi silinmez; Bugün’de “Diğer” altında görünür. ` : ''}Kategori geri getirilemez, istersen aynı adla yenisini açabilirsin.
           </div>
-          <button className="btn" style={{ background: 'var(--red)', color: '#fff' }} disabled={busy} onClick={removeCategory}>
+          <button className="btn btn-danger" disabled={busy} onClick={removeCategory}>
             {busy ? 'Siliniyor…' : 'Kategoriyi Sil'}
           </button>
         </Sheet>

@@ -199,7 +199,7 @@ function PaymentSheet({ item, onClose, onSaved }) {
       <Sheet title="Ödeme silinsin mi?" action="Vazgeç" onClose={() => setConfirm(false)}>
         <div className="sub">“{item.name}” ({tl(item.amount)}) silinecek; toplamlardan çıkar ve bildirimi gelmez. Bu geri alınamaz.</div>
         <ErrorText>{remove.error}</ErrorText>
-        <button className="btn btn-primary" style={{ background: 'var(--red)' }} disabled={remove.busy} onClick={remove.run}>Sil</button>
+        <button className="btn btn-danger" disabled={remove.busy} onClick={remove.run}>Sil</button>
       </Sheet>
     );
 

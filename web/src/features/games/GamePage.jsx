@@ -156,8 +156,7 @@ export default function GamePage() {
             ekrandan çıkman yeterli; oyun kaydedilir.
           </div>
           <button
-            className="btn"
-            style={{ background: 'var(--red)', color: '#fff' }}
+            className="btn btn-danger"
             onClick={() => {
               setLeaving(false);
               act(() => gameApi.resign(id));
