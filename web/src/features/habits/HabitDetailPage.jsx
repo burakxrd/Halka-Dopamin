@@ -12,6 +12,14 @@ const shiftMonth = (m, n) => {
 };
 const monthTitle = (m) => new Date(m + '-15T12:00').toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' });
 
+const DAY_STATUS = { done: 'yapıldı', mini: 'kolay hali yapıldı', none: 'yapılmadı', off: 'planda yok', future: 'henüz gelmedi' };
+// "3 Aralık, yapıldı" (gun adi tarihin kendisinden; bugun hesaplanmaz)
+const dayLabel = (d) => {
+  const [y, m, day] = d.day.split('-').map(Number);
+  const date = new Date(y, m - 1, day).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' });
+  return `${date}, ${DAY_STATUS[d.status] ?? ''}`;
+};
+
 export default function HabitDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -140,8 +148,9 @@ export default function HabitDetailPage() {
             <span key={'b' + i} />
           ))}
           {data.days.map((d) => (
-            <span key={d.day} className={`cal-day ${d.status}`} title={{ done: 'Yapıldı', mini: 'Kolay hali', none: 'Yapılmadı', off: '', future: '' }[d.status]}>
-              {Number(d.day.slice(8))}
+            // Durum renkle birlikte bicimle de ayrilir (kolay hali kesik cizgi) ve ekran okuyucu gunu durumuyla okur (UI-03, UI-16)
+            <span key={d.day} className={`cal-day ${d.status}`} role="img" aria-label={dayLabel(d)}>
+              <span aria-hidden="true">{Number(d.day.slice(8))}</span>
             </span>
           ))}
         </div>

@@ -474,7 +474,7 @@ TODO.md'deki satırlar sahiplerinin iş listesi olarak orada kalır; durumları 
 - Yer: `habits/LibraryPage.jsx:20-34,97-119`, `server/src/application/habits/habitUseCases.js:89-107,276-289` · Kural: UI-12 · İlk: 2026-12-18
 - Düzeltme: Aktif listeyi de çek; var olanlar "Eklendi" ve kapalı; alt çubukta "2 yerin var"; sınır dolunca + kapalı.
 
-### UX-403 · Yüksek · Açık · Takvimde gün durumu yalnızca renkle; ekran okuyucu yalnızca rakam okuyor
+### UX-403 · Yüksek · Düzeltildi (2026-12-21, #219) · Takvimde gün durumu yalnızca renkle; ekran okuyucu yalnızca rakam okuyor
 - Yer: `habits/HabitDetailPage.jsx:142-146`, `ui/theme.css:429-433`, `habits/habitMeta.js:73,78,84` · Kural: UI-03, UI-16 · İlk: 2026-12-18 · cihazda doğrula
 - Sorun: Yapıldı/kolay hali/yapılmadı `title` içinde, dokunmatikte duyulmuyor; "kolay hali" ile "yapılmadı" arasındaki tek fark çerçeve rengi. Renk kontrastı UX-117.
 - Düzeltme: Her güne `aria-label` ("3 Aralık, yapıldı"), kolay haline şekil işareti.
