@@ -479,7 +479,7 @@ export default function ProgressPage() {
       setSheet(null);
       if (msg) toast(msg);
     } catch (e) {
-      toast(e.message || 'Dışa aktarılamadı, tekrar dene');
+      toast.error(e.message || 'Dışa aktarılamadı, tekrar dene');
     } finally {
       setExporting(false);
     }

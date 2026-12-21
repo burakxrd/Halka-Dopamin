@@ -87,7 +87,7 @@ export default function PaymentsPage() {
       play(paid ? 'done' : 'undo');
       if (paid) toast(`${p.name} ödendi`, () => markPaid(p, false));
     } catch (e) {
-      toast(e.message);
+      toast.error(e.message);
     } finally {
       setBusy(false);
       reload();

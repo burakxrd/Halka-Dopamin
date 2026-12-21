@@ -40,7 +40,7 @@ function AvatarPicker({ user, onSaved, toast }) {
       toast(message);
     } catch (e) {
       if (inline) throw e;
-      toast(e.message || 'Fotoğraf yüklenemedi.');
+      toast.error(e.message || 'Fotoğraf yüklenemedi.');
     } finally {
       setBusy(false);
     }
@@ -296,7 +296,7 @@ export default function ProfilePage() {
       const msg = saveMessage(await saveFile('halka-verilerim.json', blob), 'Verilerin');
       if (msg) toast(msg);
     } catch (e) {
-      toast(e.message);
+      toast.error(e.message);
     } finally {
       setDownloading(false);
     }

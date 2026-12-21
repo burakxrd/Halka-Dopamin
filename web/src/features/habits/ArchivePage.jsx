@@ -39,11 +39,11 @@ export default function ArchivePage() {
           await habitApi.archive(h.id);
           load();
         } catch (e) {
-          toast(e.message || 'Geri alınamadı.');
+          toast.error(e.message || 'Geri alınamadı.');
         }
       });
     } catch (e) {
-      toast(e.message);
+      toast.error(e.message);
     } finally {
       setBusy(false);
     }

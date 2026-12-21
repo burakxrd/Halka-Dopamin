@@ -58,7 +58,7 @@ export default function GamePage() {
       play('move');
       return true;
     } catch (e) {
-      toast(e.message);
+      toast.error(e.message);
       load();
       return false;
     } finally {
@@ -75,7 +75,7 @@ export default function GamePage() {
       const next = game.solo ? await gameApi.create(game.type, null, { solo: true, length }) : await gameApi.create(game.type, game.friend.id, { length, circleId: game.circleId });
       navigate(`/oyun/${next.id}`, { replace: true, state: location.state });
     } catch (e) {
-      toast(e.message);
+      toast.error(e.message);
     } finally {
       setBusy(false);
     }
