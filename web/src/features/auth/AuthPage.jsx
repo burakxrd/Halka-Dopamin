@@ -4,7 +4,7 @@ import { useInverseTop } from '../../core/theme.js';
 import { IntroMark } from '../../ui/Intro.jsx';
 import { GlowBackground } from '../../ui/glass.jsx';
 import LoginForm from './LoginForm.jsx';
-import RegisterForm from './RegisterForm.jsx';
+import RegisterForm, { clearRegisterDraft } from './RegisterForm.jsx';
 import TwoFactorStep from './TwoFactorStep.jsx';
 import Welcome, { SCREENS } from './Welcome.jsx';
 import './auth.css';
@@ -73,7 +73,10 @@ export default function AuthPage() {
 
       <main className="auth-panel" ref={panel}>
         {step ? (
-          <TwoFactorStep signup={signup} step={step} onBack={() => setStep(null)} onVerified={(go) => (signup ? setEnter(() => go) : go())} />
+          <TwoFactorStep signup={signup} step={step} onBack={() => setStep(null)} onVerified={(go) => {
+            clearRegisterDraft();
+            return signup ? setEnter(() => go) : go();
+          }} />
         ) : (
           <>
             <nav className="auth-tabs" data-on={signup ? 'right' : 'left'} aria-label="Giriş ya da kayıt">

@@ -12,6 +12,9 @@ const EMPTY = { name: '', email: '', password: '', confirm: '' };
 // Yasal metne gidip donen kullanicinin yazdiklari kaybolmasin (UI-08). Yalnizca bellekte durur:
 // sayfa yenilenince ya da kayit kod adimina gecince silinir, sifre hicbir depoya yazilmaz.
 let draft = null;
+export const clearRegisterDraft = () => {
+  draft = null;
+};
 
 // onStep: kayit sonrasi e-posta kodu adiminin bilgisi
 export default function RegisterForm({ onStep }) {
@@ -24,9 +27,9 @@ export default function RegisterForm({ onStep }) {
     () => register({ name: form.name, email: form.email, password: form.password }),
     (next) => {
       if (!next) return;
-      latest.current = EMPTY;
-      draft = null;
-      onStep(next);
+      // Kod adiminda "Bilgileri duzelt" formu dolu bulsun (UI-08); kayit dogrulaninca taslak silinir.
+      // Yazilan e-posta kod ekraninda acik gosterilir: yazim hatasi gorulsun (UI-12, UX-204)
+      onStep({ ...next, typedEmail: form.email });
     },
   );
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
