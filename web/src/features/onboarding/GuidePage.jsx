@@ -5,6 +5,7 @@ import { Sf } from '../../ui/sf.jsx';
 // Profil > Uygulama tanitimi: ozellik rehberi. Her madde acilip kapanir, "Git" ilgili ekrana goturur.
 const TOPICS = [
   { icon: 'target', color: '#5e5ce6', title: 'Bugün', text: 'Alışkanlıkların burada listelenir. Yaptıkça yuvarlağa dokunup işaretlersin, günlük halkan dolar. Yeni alışkanlığı da buradan eklersin.', to: '/' },
+  { icon: 'square.grid.2x2', color: '#7c6cff', title: 'Bugün’ü düzenle', text: 'Kutuları ekler, kaldırır ve yerini değiştirirsin. Kaldırdığın kutunun kayıtları silinmez.', to: '/?duzenle=ekle' },
   { icon: 'list.bullet', color: '#30c48d', title: 'Gelişim', text: 'Serini, haftalık ilerlemeni ve grubunda kimin neye katkı sağladığını görürsün. Verini Excel olarak da indirebilirsin.', to: '/gelisim' },
   { icon: 'hand.point', color: '#20b8a0', title: 'Gruplar', text: 'Arkadaşlarını davet et. Birbirinizin yaptıklarını görün, dürtün ve satranç gibi oyunlar oynayın.', to: '/arkadaslar' },
   { icon: 'clock', color: '#ff9500', title: 'Odak testi', text: 'Her pazar 3 dakikalık testle dikkatini ölçersin. Puanının haftadan haftaya değişimini Gelişim’de görürsün.', to: '/odak-testi' },

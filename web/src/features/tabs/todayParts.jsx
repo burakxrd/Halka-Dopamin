@@ -24,9 +24,11 @@ export function BlockMenuSheet({ title, index, count, size, canResize, onMove, o
             {size === 'small' ? 'Genişlet' : 'Daralt'}
           </button>
         )}
-        <button className="list-row" style={{ color: 'var(--red-text)' }} onClick={onRemove}>
-          Kaldır
-        </button>
+        {onRemove && (
+          <button className="list-row" style={{ color: 'var(--red-text)' }} onClick={onRemove}>
+            Kaldır
+          </button>
+        )}
       </div>
     </Sheet>
   );

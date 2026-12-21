@@ -397,10 +397,11 @@ TODO.md'deki satırlar sahiplerinin iş listesi olarak orada kalır; durumları 
 - Sorun: Biten satır hemen listenin sonuna iniyor; çift dokunuşta ya da sayılı alışkanlıkta ikinci dokunuş yukarı kayan başka bir alışkanlığı işaretliyor. "Sıradaki" kutusunda 600 ms koruma var, satırlarda yok.
 - Düzeltme: Satırda `NEXT_GUARD_MS` benzeri koruma ya da yer değiştirmeyi ~1 sn geciktir.
 
-### UX-303 · Yüksek · Açık · Bir kutuyu kaldırmak özelliği erişilmez yapıyor, bildirimler sürüyor
+### UX-303 · Yüksek · Kısmen · Bir kutuyu kaldırmak özelliği erişilmez yapıyor, bildirimler sürüyor
 - Yer: `tabs/TodayPage.jsx:340-344,464`, `tabs/todayLayout.jsx:18,26,381-388`, `payments/PaymentBlock.jsx:14`, `reminder/Reminder.jsx:43`, `quit/QuitBlock.jsx:44`, `App.jsx:205`, `profile/ProfilePage.jsx:374-380` · Kural: UI-13 · İlk: 2026-12-18
 - Sorun: "Alışkanlıklar" kutusu tek dokunuşla kaldırılabiliyor ve işaretlemenin tek yeri kayboluyor. Düzenli ödemeler, hatırlatıcılar ve sigarasız sayaca yalnızca kutularından ulaşılıyor; Düzenli ödemeler varsayılan düzende de yok, yani çoğu kullanıcı varlığını bilmiyor. Kutu kaldırılınca bildirimler gelmeye devam ediyor ama kullanıcı onları bulup düzenleyemiyor.
 - Düzeltme: "Alışkanlıklar" kutusu kaldırılamasın; ödemeler, hatırlatıcılar ve sayaç için Profil › Uygulama'da kalıcı giriş; kaldırırken "Verilerin silinmez, Profil'den ulaşırsın".
+- 2026-12-21 (#237): Alışkanlıklar kutusu kaldırılamıyor (taşınabiliyor); kutu kaldırılınca mesaj geri dönüş yolunu söylüyor (Ekranı Düzenle › Kutu Ekle); Uygulama tanıtımında “Bugün’ü düzenle” maddesi; düzenlemede kısa dokunuş menü açmıyor (menü klavye ve ekran okuyucu için). Bilerek yapılmayan: Profil’de ayrı giriş. Her kutu zaten Kutu Ekle listesinde; aynı listeyi ikinci yerde tekrarlamak yerine yol söyleniyor. Kalan: Düzenli ödemeler varsayılan düzende yok (keşfedilmiyor).
 
 ### UX-304 · Yüksek · Düzeltildi (2026-12-19, #198) · "Günü değerlendir"de "Bitti" kaydetmeden kapatıyor, boş kayıt kutlama açıyor
 - Yer: `tabs/todayParts.jsx:119,126,147`, `ui/components.jsx:152,174`, `tabs/TodayPage.jsx:676-682` · Kural: UI-05, UI-08 · İlk: 2026-12-18
