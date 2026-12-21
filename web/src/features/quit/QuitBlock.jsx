@@ -3,8 +3,7 @@ import { useAuth } from '../../core/AuthContext.jsx';
 import { usePrefs } from '../../core/PrefsContext.jsx';
 import { GlassCard } from '../../ui/glass.jsx';
 import { Alert, Sheet } from '../../ui/components.jsx';
-import DateSelect from '../../ui/DateSelect.jsx';
-import TimeSelect from '../../ui/TimeSelect.jsx';
+import DateTimeField from '../../ui/DateTimeField.jsx';
 import { parseNumber } from '../../core/number.js';
 import { MILESTONES, nextMilestone, quitLevel } from './quitData.js';
 import lineUrl from './lung-line.png';
@@ -187,13 +186,10 @@ function QuitSheet({ cfg, days, cigs, saved, value, ms, next, onSave, onReset, o
           <div className="quit-sec">Ayarlar</div>
         </>
       )}
-      {/* gg.aa.yyyy ve 24 saat: tarayici alani cihaz diline gore aa/gg ve AM/PM gosterebiliyordu (UX-311) */}
+      {/* Metin her cihazda Turkce, secici cihazin kendisi (UX-311) */}
       <div className="quit-field">
-        <span className="blk-sub">Bıraktığın tarih ve saat</span>
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-          <DateSelect label="Bıraktığın tarih" min={`${new Date().getFullYear() - 50}-01-01`} yearsAhead={0} value={at.slice(0, 10)} onChange={(d) => setAt(`${d}T${at.slice(11, 16)}`)} />
-          <TimeSelect label="Bıraktığın saat" value={at.slice(11, 16)} onChange={(t) => setAt(`${at.slice(0, 10)}T${t}`)} />
-        </div>
+        <span className="blk-sub" aria-hidden="true">Bıraktığın tarih ve saat</span>
+        <DateTimeField label="Bıraktığın tarih ve saat" value={at} max={toLocalInput(new Date())} onChange={setAt} />
       </div>
       <label className="quit-field">
         <span className="blk-sub">Paket fiyatı (20'lik, ₺)</span>
