@@ -43,6 +43,7 @@
   --red: #ff3b30;
   /* Kucuk yazi icin koyu tonlar: acik cam zeminde 4.5:1 kontrast (--red yalnizca 3:1) */
   --red-text: #d70015;
+  --toast-edge: transparent; /* acik zeminde koyu toast zaten ayrilir */
   --danger-bg: #d70015; /* silme dugmesi dolgusu: beyaz yaziyla 5.38:1, iki temada ayni (UI-02) */
   --late-text: #a35200;
   --field: rgba(118, 118, 128, 0.08);
@@ -98,6 +99,7 @@
   --green: #30d158;
   --red: #ff453a;
   --red-text: #ff453a;
+  --toast-edge: rgba(255, 255, 255, 0.4); /* siyah zeminde toast kenari 3.6:1 (UI-02) */
   --late-text: #ffb340;
   --field: rgba(255, 255, 255, 0.07);
   --edge: rgba(255, 255, 255, 0.13);
@@ -320,7 +322,11 @@ a:active, button:active:not(:disabled) { transform: scale(0.96); opacity: 0.85; 
 /* ---- Bildirim (Geri Al) ---- */
 /* Akista yer kaplamaz (flex boslugu eklemez); display: contents Safari'de rolu siler */
 .toast-live { position: absolute; width: 0; height: 0; }
-.toast { position: fixed; left: 50%; transform: translateX(-50%); width: min(398px, calc(100% - 32px)); bottom: calc(var(--tab-bottom) + 74px); min-height: 54px; border-radius: 27px; background: #2c2c2e; color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 8px 8px 20px; font-size: var(--fs-16); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); animation: hfade 0.3s ease both; z-index: 25; }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); width: min(398px, calc(100% - 32px)); bottom: calc(var(--tab-bottom) + 74px); min-height: 54px; border-radius: 27px; background: #2c2c2e; border: 1px solid var(--toast-edge); color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 8px 8px 20px; font-size: var(--fs-16); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); animation: hfade 0.3s ease both; z-index: 25; }
+/* Acik pencere ya da secim cubugu varken toast onlarin ustune binmez (UX-109). :has desteklemeyen
+   eski iOS'ta yukaridaki yerinde kalir (UI-14) */
+body:has(.sheet-layer) .toast { bottom: auto; top: calc(env(safe-area-inset-top, 0px) + 12px); }
+body:has(.select-bar) .toast { bottom: calc(var(--tab-bottom) + 74px + 72px); }
 .toast button { height: 44px; padding: 0 16px; border: 0; background: transparent; color: #64a8ff; /* #2c2c2e ustunde 5.7:1 */ font-size: var(--fs-16); font-weight: 600; }
 
 /* ---- Bugun: halka karti ---- */
