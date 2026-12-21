@@ -436,7 +436,7 @@ TODO.md'deki satırlar sahiplerinin iş listesi olarak orada kalır; durumları 
 - Sorun: Yedi günün üçü gelecekte ve soluk; en soldaki gün "Bu hafta" penceresini açıyor; eski günler salt okunur bile açılmıyor; her dokunuş geçmişe kayıt ekliyor.
 - Düzeltme: Şerit yalnızca geçmiş günler, bugün sağda; eski günler salt okunur; `replace: true`.
 
-### UX-311 · Orta · Açık · Sigarasız sayaçta tarih alanı cihaz diline göre, fiyat ayrıştırması farklı
+### UX-311 · Orta · Düzeltildi (2026-12-21, #240) · Sigarasız sayaçta tarih alanı cihaz diline göre, fiyat ayrıştırması farklı
 - Yer: `quit/QuitBlock.jsx:105,163`, karşılaştırma `reminder/Reminder.jsx:156-159` · Kural: UI-05 · İlk: 2026-12-18
 - Sorun: Ham `datetime-local` İngilizce cihazda "12/18/2026, 3:45 PM" gösteriyor; "1.250,50" yazınca hata.
 - Düzeltme: `DateSelect` + `TimeSelect` ve `parseNumber`.
