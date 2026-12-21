@@ -112,7 +112,8 @@ function Remove({ onDone }) {
 }
 
 // Iki adimli giris: e-posta kodu her zaman acik; dogrulama uygulamasi isteyene ek yol
-export default function TwoFactorSheet({ totp, onClose, onChanged }) {
+// totp: true (bagli), false (yok), null (bilinmiyor: yukleniyor ya da alinamadi)
+export default function TwoFactorSheet({ totp, error, onRetry, onClose, onChanged }) {
   const [mode, setMode] = useState(null); // null | 'setup' | 'remove'
   const done = (on) => {
     onChanged(on);
@@ -135,10 +136,20 @@ export default function TwoFactorSheet({ totp, onClose, onChanged }) {
             </div>
             <div className="list-row">
               <span style={{ flex: 1 }}>Doğrulama uygulaması</span>
-              <span className="sub">{totp ? 'Bağlı' : 'Yok'}</span>
+              <span className="sub">{totp == null ? (error ? 'Bilinmiyor' : 'Yükleniyor…') : totp ? 'Bağlı' : 'Yok'}</span>
             </div>
           </div>
-          {totp ? (
+          {totp == null ? (
+            // Durum bilinmeden kurma dugmesi gosterilmez: bagli uygulamanin yerine yenisi kurulmasin
+            error && (
+              <>
+                <Alert>{`Doğrulama uygulamasının durumu alınamadı: ${error}`}</Alert>
+                <button className="btn btn-soft" onClick={onRetry}>
+                  Tekrar dene
+                </button>
+              </>
+            )
+          ) : totp ? (
             <button className="btn btn-soft" onClick={() => setMode('remove')}>
               Doğrulama uygulamasını kaldır
             </button>
@@ -147,7 +158,7 @@ export default function TwoFactorSheet({ totp, onClose, onChanged }) {
               Doğrulama uygulaması bağla
             </button>
           )}
-          <div className="small">Doğrulama uygulaması isteğe bağlı: mail beklemeden, internet olmadan da kod verir.</div>
+          <div className="small">Doğrulama uygulaması isteğe bağlı: e-posta beklemeden, internet olmadan da kod verir.</div>
         </>
       )}
     </Sheet>

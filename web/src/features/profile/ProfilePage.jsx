@@ -269,17 +269,22 @@ export default function ProfilePage() {
   const [s, setS] = useState(null);
   const [sError, setSError] = useState(false); // ozet gelmediyse 0 degil '—' ve yeniden dene gorunur
   const [totp, setTotp] = useState(null); // dogrulama uygulamasi bagli mi (null: bilinmiyor)
+  const [totpError, setTotpError] = useState('');
+  // Durum alinamazsa "Yok" denmez: satir "—", pencere "Tekrar dene" gosterir (UI-06, UX-703)
+  const loadTotp = () => {
+    setTotpError('');
+    return profileApi
+      .twoFactor()
+      .then((r) => setTotp(r.totp))
+      .catch((e) => setTotpError(e.message));
+  };
   const [theme, setTheme] = useState(getThemePref);
   const [sheet, setSheet] = useState(null);
   const [toast, toastView] = useToast();
 
   useEffect(() => {
     profileApi.summary().then(setS).catch(() => setSError(true));
-    // Hata olursa satir "—" gosterir; sheet acilinca durum yine dogru yazar
-    profileApi
-      .twoFactor()
-      .then((r) => setTotp(r.totp))
-      .catch(() => {});
+    loadTotp();
   }, []);
 
   const [downloading, setDownloading] = useState(false);
@@ -457,7 +462,9 @@ export default function ProfilePage() {
       )}
       {sheet === '2fa' && (
         <TwoFactorSheet
-          totp={Boolean(totp)}
+          totp={totp}
+          error={totpError}
+          onRetry={loadTotp}
           onClose={() => setSheet(null)}
           onChanged={(on) => {
             setTotp(on);
