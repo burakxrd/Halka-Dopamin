@@ -148,6 +148,7 @@ TODO.md'deki satırlar sahiplerinin iş listesi olarak orada kalır; durumları 
 - Sorun: Hata ve "Geri al" 4 sn sonra gidiyor, odak ya da dokunma süreyi durdurmuyor. `role=status` öğesi içerikle birlikte eklendiği için VoiceOver çoğu zaman okumuyor. "Geri al" #0a84ff ile #2c2c2e üstünde 3.82:1; toast koyu temada siyah zeminden ayrılmıyor (1.51:1). Toast (z 25) açık pencerenin (z 20) ve arşivdeki "Sil" çubuğunun üstüne biniyor.
 - Düzeltme: Canlı bölgeyi sürekli bağlı tut; hatayı satır içinde kalıcı göster; geri almalı toast en az 8 sn ve odakta dursun; renkleri tokenla 4.5:1 yap; pencere ve seçim çubuğu açıkken toast'ı onların üstüne konumla.
 - 2026-12-20 (#206): "Geri Al" 8 sn, dokunma ve odakta duruyor, canlı bölge hep ekranda, düğme rengi 5.7:1. Kalan: hataların yalnızca bildirimde gösterilmesi, koyu temada zeminden ayrılmama, açık pencerenin üstüne binme.
+- 2026-12-21 (#227): koyu temada toast kenarlığı (3.6:1); pencere ya da seçim çubuğu açıkken toast onların üstüne binmiyor. Kalan: hataların yalnızca toast'ta gösterilmesi.
 
 ### UX-110 · Yüksek · Açık · "Halka doldu" ve "seri" farklı anlamlarda kullanılıyor
 - Yer: `tabs/todayBlocks.jsx:29-31,56,71,228`, `tabs/todayLayout.jsx:12,16`, `moments/CelebrationPage.jsx:8-10`, `moments/StreakBrokenPage.jsx:48-50`, `friends/GroupTiles.jsx:11`, `server/src/application/habits/habitUseCases.js:64,359` · Kural: UI-17 · İlk: 2026-12-18
