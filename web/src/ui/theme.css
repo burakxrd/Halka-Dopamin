@@ -439,14 +439,14 @@ a:active, button:active:not(:disabled) { transform: scale(0.96); opacity: 0.85; 
 .cal-head { font-size: var(--fs-12); color: var(--sub2); font-weight: 600; }
 .cal-day { aspect-ratio: 1; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: var(--fs-14); color: var(--sub); border: 2px solid var(--track); }
 .cal-day.done { background: var(--c); border-color: var(--c); color: #fff; }
-.cal-day.mini { border-color: var(--c); }
+.cal-day.mini { border-color: var(--c); border-style: dashed; } /* yalnizca renkle ayrilmasin (UI-03) */
 .cal-day.off { border-color: transparent; } /* planda yok: "Yapilmadi" degil */
 .cal-day.future { opacity: 0.35; }
 .cal-legend { display: flex; gap: 16px; justify-content: center; font-size: var(--fs-14); color: var(--sub); }
 .cal-legend span { display: flex; align-items: center; gap: 8px; }
 .cal-legend span::before { content: ""; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--track); }
 .cal-legend .done::before { background: var(--c); border-color: var(--c); }
-.cal-legend .mini::before { border-color: var(--c); }
+.cal-legend .mini::before { border-color: var(--c); border-style: dashed; }
 .scroll-x { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; }
 .scroll-x > * { flex: none; }
 .add-btn { width: 32px; height: 32px; border-radius: 50%; border: 0; background: var(--glass2); color: var(--acc); font-size: var(--fs-20); font-weight: 600; flex: none; }
