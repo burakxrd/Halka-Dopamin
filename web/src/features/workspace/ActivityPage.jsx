@@ -381,6 +381,7 @@ export default function ActivityPage() {
       {sheet?.submit && (
         <ReportSheet
           title="Teslim et"
+          quote={sheet.submit.text} // hangi odev oldugu gorunur; not isteğe bağlı (UX-601)
           submitLabel="Teslim Et"
           busyLabel="Teslim ediliyor…"
           filesEnabled={a.filesEnabled}
@@ -431,7 +432,7 @@ export default function ActivityPage() {
           title="Paylaşımı düzenle"
           activityId={a.id}
           report={sheet.edit}
-          quote={sheet.edit.quote}
+          quote={sheet.edit.quote ?? a.todos.find((t) => t.id === sheet.edit.todoId)?.text ?? null} // odev tesliminde odevin metni
           quotedBy={sheet.edit.quotedBy}
           initialNote={sheet.edit.note ?? ''}
           submitLabel="Kaydet"

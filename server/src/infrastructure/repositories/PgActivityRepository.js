@@ -336,9 +336,9 @@ export const makeActivityRepository = (pool) => ({
   },
   async getReport(id) {
     if (!okId(id)) return null;
-    const { rows } = await pool.query('select id, activity_id, user_id, note, todo_text, topic, quoted_user_id from circle_activity_reports where id = $1', [id]);
+    const { rows } = await pool.query('select id, activity_id, user_id, note, todo_id, todo_text, topic, quoted_user_id from circle_activity_reports where id = $1', [id]);
     const r = rows[0];
-    return r ? { id: r.id, activityId: r.activity_id, userId: r.user_id, note: r.note, todoText: r.todo_text, topic: r.topic, quotedUserId: r.quoted_user_id } : null;
+    return r ? { id: r.id, activityId: r.activity_id, userId: r.user_id, note: r.note, todoId: r.todo_id, todoText: r.todo_text, topic: r.topic, quotedUserId: r.quoted_user_id } : null;
   },
   // patch: { note } ya da { note, photo }; photo alani yoksa fotografa dokunulmaz
   async updateReport(id, { note, photo }) {
