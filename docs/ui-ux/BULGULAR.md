@@ -122,7 +122,7 @@ TODO.md'deki satırlar sahiplerinin iş listesi olarak orada kalır; durumları 
 - Sorun: Bütün titreşimler `navigator.vibrate`; WebKit'te yok. Tamamlama, halka dolması, uzun basışın "tuttu" onayı ve kutlama iPhone'da hissedilmiyor.
 - Düzeltme: `@capacitor/haptics` ile tek bir `haptic(kind)` yardımcısı yaz, bütün çağrılar ondan geçsin; web'de `vibrate`'e düşsün.
 
-### UX-105 · Yüksek · Açık · Dışa aktarma iPhone'da inmiyor ama "indirildi" diyor
+### UX-105 · Yüksek · Düzeltildi (2026-12-21, #214) · Dışa aktarma iPhone'da inmiyor ama "indirildi" diyor
 - Yer: `tabs/ProgressPage.jsx:295,393-398` (Excel), `profile/ProfilePage.jsx:286-301` (Verilerimi indir) · Kural: UI-07, UI-14 · İlk: 2026-12-18 · cihazda doğrula
 - Sorun: `<a download>` + blob URL WKWebView'da çalışmaz, URL hemen iptal ediliyor. Dosya inmese de başarı bildirimi çıkıyor; KVKK veri taşınabilirliği için yanlış bilgi.
 - Düzeltme: Telefonda Filesystem ile yaz, Share ile paylaşım penceresini aç; başarıyı ancak paylaşım bitince göster. Web'de `revokeObjectURL`'u geciktir.

@@ -9,6 +9,7 @@ import GroupProgress from '../progress/GroupProgress.jsx';
 import PageHeader from './PageHeader.jsx';
 import ProgressChart, { CHART_TYPES, Heat } from './ProgressChart.jsx';
 import { DEFAULT_LAYOUT } from './todayLayout.jsx';
+import { saveFile, saveMessage } from '../../core/saveFile.js';
 
 const PERIODS = [
   { id: 'week', label: 'Hafta', noun: 'günün', title: 'BU HAFTA' },
@@ -473,12 +474,10 @@ export default function ProgressPage() {
         { name: 'Aylık', title: EXPORT_TITLES.month, data: month },
         { name: 'Yıllık', title: EXPORT_TITLES.year, data: year },
       ], groups);
-      const url = URL.createObjectURL(new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
-      const a = Object.assign(document.createElement('a'), { href: url, download: 'halka-gelisim.xlsx' });
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      const blob = new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const msg = saveMessage(await saveFile('halka-gelisim.xlsx', blob), 'Excel dosyası');
       setSheet(null);
-      toast('Excel dosyası indirildi');
+      if (msg) toast(msg);
     } catch (e) {
       toast(e.message || 'Dışa aktarılamadı, tekrar dene');
     } finally {

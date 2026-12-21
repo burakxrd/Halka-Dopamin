@@ -15,6 +15,7 @@ import PageHeader from '../tabs/PageHeader.jsx';
 import { NOTIF_KEYS } from './notifTypes.js';
 import TwoFactorSheet from './TwoFactorSheet.jsx';
 import EmailSheet from './EmailSheet.jsx';
+import { saveFile, saveMessage } from '../../core/saveFile.js';
 
 const THEMES = [
   { id: 'system', label: 'Sistemle aynı' },
@@ -288,11 +289,10 @@ export default function ProfilePage() {
     setDownloading(true);
     try {
       const data = await profileApi.exportData();
-      const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
-      const a = Object.assign(document.createElement('a'), { href: url, download: 'halka-verilerim.json' });
-      a.click();
-      URL.revokeObjectURL(url);
-      toast('Verilerin indirildi');
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      // Basari yalnizca dosya gercekten kaydedildiyse ya da indirme basladiysa soylenir (UI-07)
+      const msg = saveMessage(await saveFile('halka-verilerim.json', blob), 'Verilerin');
+      if (msg) toast(msg);
     } catch (e) {
       toast(e.message);
     } finally {
