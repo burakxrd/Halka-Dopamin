@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { activityApi } from '../../core/api.js';
 import { play } from '../../core/sound.js';
 import { usePoll } from '../../core/usePoll.js';
-import { Alert, BackLink, Screen, Sheet, Skeleton, useToast } from '../../ui/components.jsx';
+import { Alert, BackLink, ConfirmSheet, Screen, Sheet, Skeleton, useToast } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
 import Tip from '../../ui/Tip.jsx';
 import { PhotoViewer, shrinkImage } from '../../ui/photo.jsx';
@@ -89,7 +89,8 @@ export default function ActivityPage() {
   // Istek surerken ikinci dokunus yok sayilir: ayni silme iki kez gidip hata gostermesin
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
-  const act = async (fn, { msg, sound, close = true } = {}) => {
+  // inline: hata onay penceresinde kalsin diye firlatilir (ConfirmSheet gosterir, UI-07); yoksa toast
+  const act = async (fn, { msg, sound, close = true, inline = false } = {}) => {
     if (busyRef.current) return false;
     busyRef.current = true;
     setBusy(true);
@@ -102,6 +103,7 @@ export default function ActivityPage() {
       await load();
       return true;
     } catch (e) {
+      if (inline) throw e;
       toast(e.message);
       return false;
     } finally {
@@ -459,16 +461,17 @@ export default function ActivityPage() {
         />
       )}
       {sheet?.removeTodo && (
-        <Sheet title={isClass ? `${w.task} silinsin mi?` : 'Yapılacak silinsin mi?'} action="Vazgeç" onClose={() => setSheet(null)}>
-          <div className="sub">
-            {isClass
+        <ConfirmSheet
+          title={isClass ? `${w.task} silinsin mi?` : 'Yapılacak silinsin mi?'}
+          text={
+            isClass
               ? `“${sheet.removeTodo.text}” herkesin listesinden kalkar. Yapılan teslimler silinmez ama bu maddeyle bağı kopar.`
-              : `“${sheet.removeTodo.text}” herkesin listesinden kalkar. Yapıldıysa silme, yanındaki daireye dokun.`}
-          </div>
-          <button className="btn btn-danger" disabled={busy} onClick={() => act(() => activityApi.removeTodo(a.id, sheet.removeTodo.id), { sound: 'undo' })}>
-            {isClass ? 'Sil' : 'Yapılacağı Sil'}
-          </button>
-        </Sheet>
+              : `“${sheet.removeTodo.text}” herkesin listesinden kalkar. Yapıldıysa silme, yanındaki daireye dokun.`
+          }
+          button={isClass ? 'Sil' : 'Yapılacağı Sil'}
+          onYes={() => act(() => activityApi.removeTodo(a.id, sheet.removeTodo.id), { sound: 'undo', inline: true })}
+          onClose={() => setSheet(null)}
+        />
       )}
       {sheet?.role && (
         <RoleSheet
@@ -507,23 +510,22 @@ export default function ActivityPage() {
         </Sheet>
       )}
       {sheet?.remove && (
-        <Sheet title="Paylaşımın silinsin mi?" action="Vazgeç" onClose={() => setSheet(null)}>
-          <div className="sub" style={{ overflowWrap: 'anywhere' }}>
-            {removeText(sheet.remove)}
-          </div>
-          <button className="btn btn-danger" disabled={busy} onClick={() =>
-              act(
-                async () => {
-                  const { todo } = await activityApi.removeReport(a.id, sheet.remove.id);
-                  if (todo === 'full') return 'Paylaşım silindi. Yapılacaklar dolu olduğu için iş listeye dönmedi.';
-                  return todo === 'restored' ? 'İş yapılacaklara döndü' : undefined;
-                },
-                { sound: 'undo' },
-              )
-            }>
-            Paylaşımı Sil
-          </button>
-        </Sheet>
+        <ConfirmSheet
+          title="Paylaşımın silinsin mi?"
+          text={removeText(sheet.remove)}
+          button="Paylaşımı Sil"
+          onYes={() =>
+            act(
+              async () => {
+                const { todo } = await activityApi.removeReport(a.id, sheet.remove.id);
+                if (todo === 'full') return 'Paylaşım silindi. Yapılacaklar dolu olduğu için iş listeye dönmedi.';
+                return todo === 'restored' ? 'İş yapılacaklara döndü' : undefined;
+              },
+              { sound: 'undo', inline: true },
+            )
+          }
+          onClose={() => setSheet(null)}
+        />
       )}
       {sheet === 'manage' && a && (
         <ManageSheet
@@ -532,7 +534,7 @@ export default function ActivityPage() {
           onClose={() => setSheet(null)}
           onSave={(patch, msg) => act(() => activityApi.update(a.id, patch), { msg })}
           onDelete={async () => {
-            if (await act(() => activityApi.remove(a.id))) navigate(back, { replace: true });
+            if (await act(() => activityApi.remove(a.id), { inline: true })) navigate(back, { replace: true });
           }}
         />
       )}
@@ -1049,16 +1051,17 @@ function ManageSheet({ a, busy, onSave, onDelete, onClose }) {
   const descOk = (!a.description && !description.trim()) || description.trim().length >= DESCRIPTION_MIN;
   if (confirm) {
     return (
-      <Sheet title={`“${a.title}” silinsin mi?`} action="Vazgeç" onClose={onClose}>
-        <div className="sub">
-          {a.isClass
+      <ConfirmSheet
+        title={`“${a.title}” silinsin mi?`}
+        text={
+          a.isClass
             ? `${wordsFor(a.type).tasks}, teslimler ve duyurular da silinir. Bu geri alınamaz.`
-            : 'Roller, yapılacaklar ve yapılanlar da silinir. Bu geri alınamaz.'}
-        </div>
-        <button className="btn btn-danger" disabled={busy} onClick={onDelete}>
-          {a.isClass ? 'Kalıcı Olarak Sil' : 'Projeyi Sil'}
-        </button>
-      </Sheet>
+            : 'Roller, yapılacaklar ve yapılanlar da silinir. Bu geri alınamaz.'
+        }
+        button={a.isClass ? 'Kalıcı Olarak Sil' : 'Projeyi Sil'}
+        onYes={onDelete}
+        onClose={onClose}
+      />
     );
   }
   return (

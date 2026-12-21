@@ -5,7 +5,7 @@ import { useModule, usePrefs } from '../../core/PrefsContext.jsx';
 import { enablePush, pushPermission } from '../../core/push.js';
 import { usePoll } from '../../core/usePoll.js';
 import { play as playSound } from '../../core/sound.js';
-import { Alert, BackLink, Screen, Sheet, Skeleton, Switch, useToast } from '../../ui/components.jsx';
+import { Alert, BackLink, ConfirmSheet, Screen, Sheet, Skeleton, Switch, useToast } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
 import Tip, { useTips } from '../../ui/Tip.jsx';
 import { PhotoViewer } from '../../ui/photo.jsx';
@@ -579,27 +579,19 @@ function FriendGroup({ id }) {
         </Sheet>
       )}
       {sheet === 'leave' && c && (
-        <Sheet title={c.name ? `“${c.name}” grubundan ayrılmak istiyor musun?` : 'Gruptan ayrılmak istiyor musun?'} action="Vazgeç" onClose={() => setSheet(null)}>
-          <div className="sub">
-            Bu gruptaki süren oyunların biter; biten oyunlar ve skorlar kalır. Alışkanlıkların silinmez.
-            {c.members.length === 1 && ' Gruptaki son kişi sensin: ayrılınca grup tamamen silinir.'}
-          </div>
-          <button
-            className="btn btn-danger"
-            onClick={() => {
-              setSheet(null);
-              circleApi
-                .leave(id)
-                .then(() => {
-                  refreshNews();
-                  navigate('/arkadaslar', { replace: true });
-                })
-                .catch((e) => toast(e.message));
-            }}
-          >
-            Gruptan Ayrıl
-          </button>
-        </Sheet>
+        <ConfirmSheet
+          title={c.name ? `“${c.name}” grubundan ayrılmak istiyor musun?` : 'Gruptan ayrılmak istiyor musun?'}
+          text={`Bu gruptaki süren oyunların biter; biten oyunlar ve skorlar kalır. Alışkanlıkların silinmez.${c.members.length === 1 ? ' Gruptaki son kişi sensin: ayrılınca grup tamamen silinir.' : ''}`}
+          button="Gruptan Ayrıl"
+          busyLabel="Ayrılıyor…"
+          // Hata pencerede kalir; pencere yalnizca ayrilinca kapanir (UI-07)
+          onYes={async () => {
+            await circleApi.leave(id);
+            refreshNews();
+            navigate('/arkadaslar', { replace: true });
+          }}
+          onClose={() => setSheet(null)}
+        />
       )}
       {toastView}
     </Screen>

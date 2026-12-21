@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Sheet } from '../../ui/components.jsx';
+import { ConfirmSheet } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
 
 // Toplu secim: secili kimlikler, tek tek ve hepsini secme
@@ -44,19 +44,18 @@ export function SelectBar({ children }) {
   return <div className="select-bar">{children}</div>;
 }
 
-// Kalici silme onayi: kac aliskanlik ve hangileri silinecegini adiyla soyler
-export function BulkDeleteSheet({ habits, busy, onConfirm, onClose }) {
+// Kalici silme onayi: kac aliskanlik ve hangileri silinecegini adiyla soyler. onConfirm hata firlatirsa
+// hata pencerede kalir (ConfirmSheet)
+export function BulkDeleteSheet({ habits, onConfirm, onClose }) {
   const names = habits.slice(0, 5).map((h) => `“${h.name}”`).join(', ');
   const more = habits.length > 5 ? ` ve ${habits.length - 5} tane daha` : '';
   return (
-    <Sheet title={`${habits.length} alışkanlık kalıcı olarak silinsin mi?`} action="Vazgeç" onClose={onClose}>
-      <div className="sub">
-        {names}
-        {more} ve tüm geçmişleri silinir; Gelişim’den de kalkar. Bu geri alınamaz.
-      </div>
-      <button className="btn btn-danger" disabled={busy} onClick={onConfirm}>
-        {busy ? 'Siliniyor…' : `${habits.length} Alışkanlığı Sil`}
-      </button>
-    </Sheet>
+    <ConfirmSheet
+      title={`${habits.length} alışkanlık kalıcı olarak silinsin mi?`}
+      text={`${names}${more} ve tüm geçmişleri silinir; Gelişim’den de kalkar. Bu geri alınamaz.`}
+      button={`${habits.length} Alışkanlığı Sil`}
+      onYes={onConfirm}
+      onClose={onClose}
+    />
   );
 }
