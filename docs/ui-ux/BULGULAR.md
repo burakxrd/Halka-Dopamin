@@ -21,27 +21,26 @@ Bu dosya Halka arayüzündeki bütün UI/UX bulgularının tek kaydıdır. Her t
 
 2026-12-18 taraması kodu okuyarak yapıldı; uygulama telefonda çalıştırılmadı. Bir sonraki tarama bulguları telefonda (iPhone, 375 pt, büyük yazı, VoiceOver, uçak modu) doğrulamalı.
 
-## Özet (2026-12-18)
+## Özet (2026-12-21)
 
-| Önem | Açık ya da kısmen |
-|---|---|
-| Kritik | 3 |
-| Yüksek | 28 |
-| Orta | 94 |
-| Düşük | 47 |
-| Toplam | 172 |
+| Önem | Açık ya da kısmen | Düzeltildi |
+|---|---|---|
+| Kritik | 1 | 2 |
+| Yüksek | 20 | 8 |
+| Orta | 93 | 1 |
+| Düşük | 47 | 0 |
+| Toplam | 161 | 11 |
 
 **Önce bunlar** (kullanıcıyı en çok etkileyenler):
 1. UX-102 Telefon uygulamasında bildirimler hiç çalışmıyor.
-2. UX-101 Kamera izin metni yok; "Fotoğraf çek" iPhone'da uygulamayı kapatabilir.
-3. UX-301 Hatırlatma penceresi bağlantı yokken kapatılamıyor, uygulama kilitleniyor.
-4. UX-201 / UX-202 Bağlantı yokken açılış kullanıcıyı giriş ekranına atıyor ya da logo sonsuza dek dönüyor.
-5. UX-302 Hızlı dokununca yanlış alışkanlık işaretleniyor.
-6. UX-303 / UX-701 Bir Bugün kutusunu kaldırmak özelliği erişilmez yapıyor; modüller gerçekte özelleştirilemiyor.
-7. UX-502 / UX-503 / UX-501 Odak seansı sayfa dışında bitmiyor, kaydedilemeyen seans siliniyor, iPhone'da bitiş fark edilmiyor.
-8. UX-105 Dışa aktarma (Excel, verilerimi indir) iPhone'da inmiyor ama "indirildi" diyor.
-9. UX-304 "Günü değerlendir"de sağ üstteki "Bitti" yazılanı kaydetmeden siliyor.
-10. UX-103 / UX-106 / UX-107 Büyük yazı desteği yok; giriş ve silme düğmelerinde kontrast yetersiz.
+2. UX-303 / UX-701 Bir Bugün kutusunu kaldırmak özelliği erişilmez yapıyor; modüller gerçekte özelleştirilemiyor.
+3. UX-502 / UX-501 / UX-503 (kalan) Odak seansı sayfa dışında bitmiyor, iPhone'da bitiş fark edilmiyor, kayıt yoldayken uygulama kapanırsa seans kayboluyor.
+4. UX-105 Dışa aktarma (Excel, verilerimi indir) iPhone'da inmiyor ama "indirildi" diyor.
+5. UX-103 / UX-106 Büyük yazı desteği yok; silme düğmelerinde ve kırmızı metinlerde kontrast yetersiz.
+6. UX-104 iPhone'da dokunsal geri bildirim yok.
+7. UX-109 (kalan) Hatalar yalnızca kaybolan bildirimde gösteriliyor.
+
+1–4 ve 6 yeni Capacitor eklentisi (push, local notifications, filesystem/share, haptics) ve iOS derlemesi gerektirir.
 
 ---
 
