@@ -66,7 +66,10 @@ export default function ActivityPage() {
   const [reportCount, setReportCount] = useState(REPORT_PAGE); // yapilanlardan kac tanesi gorunur
   const [filterOpen, setFilterOpen] = useState(false);
   const [filter, setFilter] = useState(EMPTY_FILTER);
-  const search = useReportSearch(id, filter, a);
+  // Arama yalnizca paylasimlar gercekten degisince yenilenir. Yoklama her 20 sn'de yeni bir nesne getirir;
+  // nesnenin kendisi verilirse "Daha fazla goster" ile acilanlar her yoklamada kaybolurdu (UI-06, UX-602).
+  const reportsVersion = a?.reports.map((r) => `${r.id}:${r.editedAt ?? ''}`).join(',');
+  const search = useReportSearch(id, filter, reportsVersion);
   const [toast, toastView] = useToast();
 
   const load = useCallback(
