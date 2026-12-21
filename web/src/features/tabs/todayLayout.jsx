@@ -117,6 +117,9 @@ const SPRING = 'transform 0.42s cubic-bezier(0.34, 1.45, 0.64, 1)';
 
 // Bugun panosu: iki sutunlu izgara. Bir kutuya basili tutunca duzenleme modu acilir; kutu parmagi izler,
 // baska kutunun ustune gelince yer degistirir, digerleri yayli animasyonla kayar. Birakinca yerine oturur.
+// Aliskanliklar kutusu isaretlemenin tek yeri: kaldirilamaz (UX-303)
+export const removable = (id) => id !== 'habits';
+
 export function TodayGrid({ items, sizes, editing, titleOf, renderBlock, onStartEdit, onChange, onResize, onRemove, onMenu }) {
   const gridRef = useRef(null);
   const els = useRef(new Map()); // kimlik -> kutu ogesi
@@ -259,11 +262,11 @@ export function TodayGrid({ items, sizes, editing, titleOf, renderBlock, onStart
       setTimeout(() => (el.style.transition = ''), 450);
       setDragId(null);
       setOrder(null);
-      const { items: before, onChange: save, onMenu: menu } = latest.current;
+      const { items: before, onChange: save } = latest.current;
       if (d.order.some((x, k) => x !== before[k])) {
         save(d.order);
         play('tap');
-      } else if (!d.moved && d.fromEdit) menu(id); // tasimadan birakti: kutu menusu
+      }
     };
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', end);
@@ -329,15 +332,9 @@ export function TodayGrid({ items, sizes, editing, titleOf, renderBlock, onStart
     const p = pressRef.current;
     if (p && Math.hypot(e.clientX - p.x, e.clientY - p.y) > PRESS_SLOP) cancelPress();
   };
-  const onPressUp = (id) => {
-    // Duzenleme modunda kisa dokunus: kutu menusu
-    if (editing && pressRef.current) {
-      cancelPress();
-      onMenu(id);
-      return;
-    }
-    cancelPress();
-  };
+  // Duzenleme modunda kisa dokunus bir sey acmaz: tasima surukleyerek, kaldirma ve boyut kosedeki dugmelerle.
+  // Kutu menusu yalnizca klavye ve ekran okuyucu icin (UI-11), asagidaki block-shield'dan acilir.
+  const onPressUp = () => cancelPress();
   // Uzun basis tarayici menusunu acmasin
   const onContextMenu = (e) => {
     if (editing || pressRef.current || dragRef.current || e.nativeEvent.pointerType === 'touch') e.preventDefault();
@@ -364,7 +361,7 @@ export function TodayGrid({ items, sizes, editing, titleOf, renderBlock, onStart
             style={{ gridColumn: wide[i] ? '1 / -1' : undefined, '--i': i }}
             onPointerDown={(e) => onPointerDown(e, id)}
             onPointerMove={onPressMove}
-            onPointerUp={() => onPressUp(id)}
+            onPointerUp={onPressUp}
             onPointerCancel={cancelPress}
             onContextMenu={onContextMenu}
           >
@@ -379,14 +376,16 @@ export function TodayGrid({ items, sizes, editing, titleOf, renderBlock, onStart
                   onKeyDown={(e) => onKey(e, i)}
                   onClick={(e) => e.detail === 0 && onMenu(id)} // klavyeyle Enter/Bosluk; dokunus yukarida
                 />
+                {removable(id) && (
                 <button
-                  className="block-corner remove"
-                  aria-label={`${titleOf(id)} kaldır`}
-                  onPointerDown={(e) => e.stopPropagation()}
-                  onClick={() => onRemove(id)}
-                >
-                  <span aria-hidden="true" />
-                </button>
+                    className="block-corner remove"
+                    aria-label={`${titleOf(id)} kaldır`}
+                    onPointerDown={(e) => e.stopPropagation()}
+                    onClick={() => onRemove(id)}
+                  >
+                    <span aria-hidden="true" />
+                  </button>
+                )}
                 {resizable(id) && (
                   <button
                     className="block-corner resize"

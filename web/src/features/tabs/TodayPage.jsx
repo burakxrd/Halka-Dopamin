@@ -16,7 +16,7 @@ import { useDragSort } from '../habits/useDragSort.js';
 import { moveHabit, useHabitOrder } from '../habits/useHabitOrder.js';
 import { PROGRAM_DAYS, programState } from '../calm/programData.js';
 import { DayStrip, TodayHead } from './TodayHead.jsx';
-import { AddSheet, DEFAULT_LAYOUT, EditControls, GROUPS_SLOT, TodayGrid, WIDGETS, move, resizable, groupIdOf, groupWidget, projectIdOf, projectWidget, sizeOf, toSaved, widgetOf, widgetOn, withGroups } from './todayLayout.jsx';
+import { AddSheet, DEFAULT_LAYOUT, EditControls, GROUPS_SLOT, TodayGrid, WIDGETS, move, removable, resizable, groupIdOf, groupWidget, projectIdOf, projectWidget, sizeOf, toSaved, widgetOf, widgetOn, withGroups } from './todayLayout.jsx';
 import { HeatmapBlock, MyTodosBlock, NextBlock, ProjectBlock, RingBlock, ShortcutBlock, StreakBlock } from './todayBlocks.jsx';
 import { GlassCard } from '../../ui/glass.jsx';
 import { QuitBlock } from '../quit/QuitBlock.jsx';
@@ -374,7 +374,8 @@ export default function TodayPage() {
   const removeWidget = (id) => {
     setBlockMenu(null);
     saveLayout(editItems.filter((x) => x !== id));
-    toast(`${titleOf(id)} kaldırıldı`, () => saveLayout(editItems));
+    // Geri donus yolu soylenir: her kutu Kutu Ekle listesinde durur (UX-303)
+    toast(`${titleOf(id)} kaldırıldı. Ekranı Düzenle › Kutu Ekle’den geri ekleyebilirsin.`, () => saveLayout(editItems));
   };
   const moveWidget = (id, by) => {
     const i = editItems.indexOf(id);
@@ -745,7 +746,7 @@ export default function TodayPage() {
           canResize={resizable(blockMenu)}
           onMove={(by) => moveWidget(blockMenu, by)}
           onResize={() => resize(blockMenu)}
-          onRemove={() => removeWidget(blockMenu)}
+          onRemove={removable(blockMenu) ? () => removeWidget(blockMenu) : null}
           onClose={() => setBlockMenu(null)}
         />
       )}
