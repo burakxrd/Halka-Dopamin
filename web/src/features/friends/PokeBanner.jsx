@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { circleApi } from '../../core/api.js';
 import { NEWS_EVENT } from '../../core/events.js';
-import { useModule } from '../../core/PrefsContext.jsx';
 import { play } from '../../core/sound.js';
 import { Sf } from '../../ui/sf.jsx';
 import { accusative, namesText, sinceText } from './names.js';
@@ -49,7 +48,6 @@ const pokeBack = async (ids) => {
 };
 
 export default function PokeBanner() {
-  const friendsOn = useModule('modFriends');
   const location = useLocation();
   const navigate = useNavigate();
   const [state, setState] = useState(null); // { pokers, phase: 'show' | 'busy' | 'done' | 'leaving', error }
@@ -70,7 +68,7 @@ export default function PokeBanner() {
   }, []);
 
   const check = useCallback(async () => {
-    if (!friendsOn || document.visibilityState !== 'visible') return;
+    if (document.visibilityState !== 'visible') return;
     try {
       const n = await circleApi.news();
       if (n.pokers?.length) {
@@ -80,7 +78,7 @@ export default function PokeBanner() {
     } catch {
       // ag hatasi: bildirim bu sefer cikmaz, bir sonraki acilista denenir
     }
-  }, [friendsOn]);
+  }, []);
 
   // Telefon bildiriminden gelindiyse: dokunma = goruldu; "Geri dürt" eylemi = burada geri dürt
   const params = new URLSearchParams(location.search);

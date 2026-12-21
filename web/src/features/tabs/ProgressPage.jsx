@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { activityApi, progressApi } from '../../core/api.js';
-import { useModule, usePrefs } from '../../core/PrefsContext.jsx';
+import { usePrefs } from '../../core/PrefsContext.jsx';
 import { useQuery } from '../../core/useQuery.js';
 import { Screen, Sheet, Skeleton, useToast } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
@@ -449,8 +449,6 @@ export default function ProgressPage() {
   const [sheet, setSheet] = useState(null);
   const [dismissed, setDismissed] = useState(() => localStorage.getItem(DISMISSED));
   const [toast, toastView] = useToast();
-  const focusOn = useModule('modFocus');
-  const detailed = useModule('modDetailed'); // kapaliysa yalnizca ana kart gorunur
 
   const [exporting, setExporting] = useState(false);
   const [chart, setChart] = useState('bar'); // sayfa her acilista cubuk grafikle baslar
@@ -467,7 +465,7 @@ export default function ProgressPage() {
         progressApi.get('week'),
         progressApi.get('month'),
         progressApi.get('year'),
-        detailed ? loadGroups() : null, // ekranda grup gelisimi kapaliysa dosyada da yok
+        loadGroups(),
       ]);
       const bytes = buildProgressXlsx([
         { name: 'Haftalık', title: EXPORT_TITLES.week, data: week },
@@ -606,9 +604,9 @@ export default function ProgressPage() {
         </div>
       )}
 
-      {detailed && <GroupProgress period={period} />}
+      <GroupProgress period={period} />
 
-      {detailed && focusOn && data?.focusSessions && (
+      {data?.focusSessions && (
         <>
           <h2 className="h2">Odak seansları</h2>
           <FocusTodayTip />
@@ -616,14 +614,14 @@ export default function ProgressPage() {
         </>
       )}
 
-      {detailed && data && (
+      {data && (
         <>
           <h2 className="h2">Odak testi</h2>
           <FocusTestSection period={period} tests={data.focusTests ?? []} baseline={data.focusBaseline ?? null} />
         </>
       )}
 
-      {detailed && insight && (
+      {insight && (
         <>
           <h2 className="h2">Öneri</h2>
           <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -652,7 +650,7 @@ export default function ProgressPage() {
         </>
       )}
 
-      {detailed && data?.habits.length > 0 && (
+      {data?.habits.length > 0 && (
         <>
           <h2 className="h2">Alışkanlıklar</h2>
           <div className="list-card">
@@ -675,7 +673,7 @@ export default function ProgressPage() {
         </>
       )}
 
-      {detailed && data?.mirror && (
+      {data?.mirror && (
         <>
           <h2 className="h2">Bu ayın özeti</h2>
           <div className="tile-grid">
@@ -693,7 +691,7 @@ export default function ProgressPage() {
         </>
       )}
 
-      {detailed && data?.chain && (
+      {data?.chain && (
         <>
           <h2 className="h2">Yılın günleri</h2>
           <Link to="/bahce" className="row-card">

@@ -21,15 +21,12 @@ const NO_NEWS = { pokes: [], turns: 0 };
 export default function TabsLayout() {
   const { prefs } = usePrefs();
   const current = tabOf(useLocation().pathname);
-  const friends = prefs.modFriends !== false;
-  const tabs = TABS.filter((t) => t.to !== '/arkadaslar' || friends);
 
   // Durtmeler ve sira bekleyen oyunlar: sekmedeki sayi ve Bugun'deki bildirim
   const [news, setNews] = useState(NO_NEWS);
   const refresh = useCallback(() => {
-    if (!friends) return setNews(NO_NEWS);
     circleApi.news().then(setNews).catch((e) => console.error('Haberler alinamadi:', e.message)); // yalnizca sekmedeki sayi; 30 sn sonra yeniden denenir
-  }, [friends]);
+  }, []);
   usePoll(refresh, 30_000);
   // Dürtü bildirimi kapaninca ya da geri dürtülünce nokta hemen guncellensin
   useEffect(() => {
@@ -43,7 +40,7 @@ export default function TabsLayout() {
     <div className="tabbed">
       <Outlet context={context} />
       {/* Durtme ya da sira bekleyen oyun varsa sayi yerine gradyan nokta */}
-      <GlassTabBar items={tabs.map((t) => ({ ...t, active: t.to === current, dot: t.to === '/arkadaslar' && count > 0 }))} />
+      <GlassTabBar items={TABS.map((t) => ({ ...t, active: t.to === current, dot: t.to === '/arkadaslar' && count > 0 }))} />
     </div>
   );
 }

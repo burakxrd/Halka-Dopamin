@@ -38,17 +38,8 @@ export const PREF_DEFAULTS = {
   notifReminder: true, // kendi kurdugun hatirlaticilar
   notifPayment: true, // duzenli odemenin gunu yaklasti
   notifCircle: true, // eski ortak ayar: yalnizca asagidaki CIRCLE_NOTIFS icin okunur
-  // Moduller. Acip kapatan ekran kaldirildi: modGames disindakiler hep acik (bkz. withDefaults).
-  // Anahtarlar durur, yoksa eski surumu acik kalan uygulamanin kaydi hata verir.
-  modCraving: true,
-  modPause: true,
-  modFocus: true,
-  modFriends: true,
+  // Kapatilabilen tek modul. Digerleri (RETIRED) hep acik oldugu icin kaldirildi.
   modGames: true, // arkadaslarla oyunlar; kapaliyken kimse bu kisiye yeni oyun acamaz
-  modCategories: true,
-  modEvening: true,
-  modPrograms: true,
-  modDetailed: true,
   // Uygulama sesleri
   sounds: true,
   // Ilk acilis: tamamlandi mi, en zor saat
@@ -127,14 +118,13 @@ const RULES = {
   hardHour: (v) => ['', 'morning', 'afternoon', 'evening', 'night'].includes(v),
 };
 
-const ALWAYS_ON = ['modCraving', 'modPause', 'modFocus', 'modFriends', 'modCategories', 'modEvening', 'modPrograms', 'modDetailed'];
+// Ekrani kaldirilan modul anahtarlari: artik donmez. Eski surumu acik kalan uygulama gonderirse hata yerine yok sayilir.
+const RETIRED = new Set(['modCraving', 'modPause', 'modFocus', 'modFriends', 'modCategories', 'modEvening', 'modPrograms', 'modDetailed']);
 
 export const Prefs = {
   withDefaults: (data) => {
     const out = { ...PREF_DEFAULTS };
     for (const k of Object.keys(PREF_DEFAULTS)) if (k in (data ?? {})) out[k] = data[k];
-    // Ekrani kaldirilan moduller: onceden kapatmis kisi geri acamazdi, kayitli deger yok sayilir
-    for (const k of ALWAYS_ON) out[k] = true;
     // Cam anahtari gelmeden once palet secmis kisi cami kullaniyordu: kendisi kapatana kadar acik kalir
     if (!('glass' in (data ?? {})) && 'glowPalette' in (data ?? {})) out.glass = true;
     if (out.notifCircle === false) for (const k of CIRCLE_NOTIFS) if (!(k in data)) out[k] = false;
@@ -144,6 +134,7 @@ export const Prefs = {
   validatePatch(patch) {
     const out = {};
     for (const [k, v] of Object.entries(patch ?? {})) {
+      if (RETIRED.has(k)) continue;
       if (!(k in PREF_DEFAULTS)) throw ValidationError(`Bilinmeyen tercih: ${k}`);
       if (typeof v !== typeof PREF_DEFAULTS[k] || (RULES[k] && !RULES[k](v))) throw ValidationError(`Geçersiz değer: ${k}`);
       out[k] = v;

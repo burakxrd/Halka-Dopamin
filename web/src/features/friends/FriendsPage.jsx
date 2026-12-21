@@ -414,7 +414,7 @@ function FriendGroup({ id }) {
 
           <div className="section-label" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span>OYUNLAR</span>
-            <Switch checked={gamesOn} onChange={(v) => updatePrefs({ modGames: v })} label="Oyunlar" />
+            <Switch checked={gamesOn} onChange={(v) => updatePrefs({ modGames: v })} label="Oyunlar (tüm gruplarda)" />
           </div>
           {gamesOn ? (
             <>
@@ -486,7 +486,7 @@ function FriendGroup({ id }) {
             </>
           ) : (
             <div className="card sub" style={{ fontSize: 'var(--fs-16)' }}>
-              Oyunlar kapalı. Arkadaşların sana yeni oyun açamaz, süren oyunlarınız onlardan da gizlenir. Hiçbir oyun ve skor silinmez, açınca geri gelir.
+              Oyunlar tüm gruplarında kapalı. Arkadaşların sana yeni oyun açamaz, süren oyunlarınız onlardan da gizlenir. Hiçbir oyun ve skor silinmez, açınca geri gelir.
             </div>
           )}
 
