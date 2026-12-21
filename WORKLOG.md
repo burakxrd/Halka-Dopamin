@@ -36,7 +36,7 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 - Telefon uygulamasında titreşim çalışıyor; Excel ve "Verilerimi indir" iPhone'da paylaşım sayfasıyla kaydediliyor.
 - Odak seansı başka ekrana geçince de sürüyor ve bitiyor, sağ üstte görünüyor; telefonda süre bitince uygulama kapalıyken de bildirim geliyor (ilk seansta izin istenir).
 - Silme düğmeleri ve kırmızı yazılar daha okunur; alışkanlık takviminde "kolay hali" günleri kesik çerçeveli ve ekran okuyucu her günün durumunu söylüyor.
-- Ortak projede süzgeçle açılan kayıtlar artık kaybolmuyor; Profil'de 2FA durumu alınamazsa yanlışlıkla "Yok" yazmıyor.
+- Ortak projede süzgeçle açılan kayıtlar artık kaybolmuyor; Profil'de 2FA durumu alınamazsa yanlışlıkla "Yok" yazmıyor; kayıtta yazılan e-posta kod ekranında açık görünüyor ve "Bilgileri düzelt" formu silmiyor.
 - Henüz gönderilmeyen sabah, seri ve "günü değerlendir" bildirimleri varsayılan kapalı. Titreşim, dosya kaydetme ve bildirim bir sonraki iOS derlemesinde denenecek.
 
 ## 2026-12-20 Pazar
