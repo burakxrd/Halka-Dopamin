@@ -72,7 +72,7 @@ TODO.md'deki satırlar sahiplerinin iş listesi olarak orada kalır; durumları 
 - Yer: `classes/Homework.jsx:170` (Teslimler listesinde `minWidth:0`/`overflowWrap` yok) · Kural: UI-01 · İlk: 2026-12-14
 - 2026-12-18: ödev satırı (`Homework.jsx:54-58`) ve üye listesi (`ClassPage.jsx:145`) korunuyor. Telefonda doğrula. Bkz. UX-423.
 
-### UX-007 · Yüksek · Açık · Odak süresi arka planda bitince haber yok
+### UX-007 · Yüksek · Düzeltildi (2026-12-21, #217) · Odak süresi arka planda bitince haber yok
 - Yer: `focus/FocusPage.jsx:302-303` · Kural: UI-14 · İlk: 2026-12-15
 - 2026-12-18: yerel bildirim kodu yok. Ön planda da iPhone'da titreşim yok (UX-501), sayfa dışında sayaç duruyor (UX-502).
 
@@ -574,7 +574,7 @@ TODO.md'deki satırlar sahiplerinin iş listesi olarak orada kalır; durumları 
 
 ## 5. Gelişim, odak ve sakinlik
 
-### UX-501 · Yüksek · Açık · iPhone'da odak süresinin bittiği uygulama açıkken bile fark edilmiyor
+### UX-501 · Yüksek · Düzeltildi (2026-12-21, #217) · iPhone'da odak süresinin bittiği uygulama açıkken bile fark edilmiyor
 - Yer: `focus/FocusPage.jsx:53,302-303`, `core/sound.js:9` · Kural: UI-14 · İlk: 2026-12-18 · cihazda doğrula
 - Sorun: Ekran "süre bitince ses çalar ve telefonun titrer" diyor; iPhone'da titreşim yok, `ambient` ses oturumu sessiz modda çalmıyor.
 - Düzeltme: Haptics ve yerel bildirim (UX-007); metni gerçekle eşitle.

@@ -30,7 +30,15 @@ function Segmented({ value, onChange, options, tall }) {
 const durationOptions = DURATIONS.map((m) => ({ value: m, label: `${m} dk` }));
 
 // Hazirlik: gorev + sure + istatistikler + son seanslar
-function ReadyView({ timer, summary, summaryError, onRetry }) {
+// Sure bitince nasil haber verilecegi; her izin durumu kendi sozleriyle (UI-19). Soz verilmeyen sey yazilmaz (UI-17).
+const NOTIFY_TEXT = {
+  granted: 'Süre bitince sana bildirim göndeririz; uygulama kapalı olsa da gelir.',
+  prompt: 'Süre bitince sana bildirim gönderebilmemiz için başlatınca bildirim izni isteyeceğiz.',
+  denied: 'Bildirim izni kapalı: süre bitince yalnızca uygulama açıksa ses ve titreşimle haber veririz. İzni telefonun Ayarlar › Halka bölümünden açabilirsin.',
+  web: 'Süre bitince, sayfa açıksa ses çalar.',
+};
+
+function ReadyView({ timer, notify, summary, summaryError, onRetry }) {
   return (
     <div className="phase" style={{ marginTop: 8 }}>
       <div className="card" style={{ padding: '20px 16px', display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -48,7 +56,7 @@ function ReadyView({ timer, summary, summaryError, onRetry }) {
         <div className="sub">Süre</div>
         <Segmented value={timer.minutes} onChange={timer.setMinutes} options={durationOptions} />
         <div className="sub" style={{ fontSize: 'var(--fs-14)', lineHeight: 1.45 }}>
-          Uygulama açıkken süre bitince ses çalar ve telefonun titrer. Rahatsız edilmemek için bildirimlerini sessize al.
+          {NOTIFY_TEXT[notify] ?? NOTIFY_TEXT.web}
         </div>
       </div>
       <button className="btn btn-indigo" onClick={timer.start}>
@@ -303,7 +311,7 @@ export default function FocusPage() {
   }, [refresh]);
 
   // Sayac ve kayit uygulama duzeyinde (FocusProvider): sayfadan cikinca da seans surer ve biter
-  const { timer, save } = useFocus();
+  const { timer, save, notify } = useFocus();
 
   const active = timer.status === 'running' || timer.status === 'paused';
 
@@ -327,7 +335,7 @@ export default function FocusPage() {
       {timer.status === 'ready' && <BackLink to={back}>{back === '/gelisim' ? 'Gelişim' : 'Bugün'}</BackLink>}
       <PageHeader eyebrow={`Bugün ${summary?.todayCount ?? 0} seans · ${summary?.todayMinutes ?? 0} dk`} title="Odak" />
 
-      {timer.status === 'ready' && <ReadyView timer={timer} summary={summary} summaryError={summaryError} onRetry={refresh} />}
+      {timer.status === 'ready' && <ReadyView timer={timer} notify={notify} summary={summary} summaryError={summaryError} onRetry={refresh} />}
       {active && <RunningView timer={timer} sessionIndex={summary?.todayCount ?? 0} onEditTask={() => setSheet('task')} onFinish={() => setSheet('finish')} />}
       {timer.status === 'done' && <DoneView timer={timer} onRetrySave={save} />}
 

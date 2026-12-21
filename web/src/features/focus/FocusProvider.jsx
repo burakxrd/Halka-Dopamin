@@ -1,4 +1,4 @@
-import { createContext, useContext } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { focusApi } from '../../core/api.js';
 import { useAuth } from '../../core/AuthContext.jsx';
@@ -6,6 +6,7 @@ import { FOCUS_EVENT } from '../../core/events.js';
 import { haptic } from '../../core/haptic.js';
 import { play } from '../../core/sound.js';
 import { useFocusTimer } from './useFocusTimer.js';
+import { askNotifyPermission, cancelFocusEnd, notifyPermission, scheduleFocusEnd } from './focusNotify.js';
 
 // Odak sayaci uygulama duzeyinde yasar (UI-15, UX-502): kullanici Odak sayfasindan cikinca da sure isler,
 // sure dolunca seans hangi ekranda olunursa olsun biter ve kaydedilir. Odak sayfasi bu baglami okur.
@@ -32,8 +33,26 @@ export function FocusProvider({ children }) {
     play('bell');
     save(session);
   });
+  // Telefon uygulamasinda bitis bildirimi: seans surerken bitis anina kurulur, durunca kaldirilir.
+  // Kurulamazsa sayac yine calisir; uygulama aciksa ses ve titresim haber verir.
+  const { status, endsAt, task } = timer;
+  useEffect(() => {
+    const job = status === 'running' && endsAt ? scheduleFocusEnd(endsAt, task) : cancelFocusEnd();
+    job.catch((e) => console.error('Odak bildirimi kurulamadi:', e.message));
+  }, [status, endsAt, task]);
+
+  const [notify, setNotify] = useState('web');
+  useEffect(() => {
+    notifyPermission().then(setNotify, () => setNotify('denied'));
+  }, []);
+  // Ilk seansta izin, kullanici baslata basinca istenir (aciklama ekranda yazili, UI-19)
+  const start = async () => {
+    if (notify === 'prompt') setNotify(await askNotifyPermission().catch(() => 'denied'));
+    timer.start();
+  };
+
   return (
-    <FocusContext.Provider value={{ timer, save }}>
+    <FocusContext.Provider value={{ timer: { ...timer, start }, save, notify }}>
       {children}
       <FocusPill timer={timer} />
     </FocusContext.Provider>
