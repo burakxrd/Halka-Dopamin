@@ -1,12 +1,14 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { habitApi } from '../../core/api.js';
 import { Alert, Screen } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
-import { LIBRARY, libraryTag } from './habitMeta.js';
+import { HABIT_LIMIT, LIBRARY, libraryTag } from './habitMeta.js';
 
 const CATEGORIES = Object.keys(LIBRARY);
 const norm = (s) => s.toLocaleLowerCase('tr-TR');
+// Sunucudaki Habit.nameKey ile ayni: buyuk/kucuk harf ve bosluk farki sayilmaz
+const nameKey = (s) => String(s ?? '').trim().replace(/\s+/g, ' ').toLocaleLowerCase('tr');
 
 // Hazir aliskanliklar: secilenler tek dokunusla Bugun'e eklenir
 export default function LibraryPage() {
@@ -16,8 +18,22 @@ export default function LibraryPage() {
   const [picked, setPicked] = useState({}); // ad -> kategori
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  // Aktif aliskanliklar: var olanlar "Eklendi" gorunur, kalan yer secim yapilirken bilinir (UI-12, UX-402).
+  // null: yukleniyor; alinamazsa secim yine yapilir, sinir ve tekrar kaydederken sunucuda denetlenir
+  const [mine, setMine] = useState(null);
+  const [mineError, setMineError] = useState('');
+  const loadMine = useCallback(() => {
+    setMineError('');
+    habitApi
+      .list()
+      .then((d) => setMine(new Set(d.habits.map((h) => nameKey(h.name)))))
+      .catch((e) => setMineError(e.message));
+  }, []);
+  useEffect(loadMine, [loadMine]);
 
   const count = Object.keys(picked).length;
+  const left = mine ? Math.max(0, HABIT_LIMIT - mine.size - count) : null; // secimden sonra kalan yer
+  const full = left === 0;
   const toggle = (name, category) =>
     setPicked((p) => {
       const next = { ...p };
@@ -63,6 +79,15 @@ export default function LibraryPage() {
         <input aria-label="Alışkanlık ara" placeholder="Alışkanlık ara" value={query} onChange={(e) => setQuery(e.target.value)} />
       </div>
 
+      {mine && mine.size >= HABIT_LIMIT && (
+        <div className="card sub" style={{ fontSize: 'var(--fs-16)' }}>
+          En fazla {HABIT_LIMIT} alışkanlık takip edebilirsin ve listen dolu. Yenisini eklemek için{' '}
+          <Link to="/aliskanliklar" className="link">
+            birini arşivle
+          </Link>
+          .
+        </div>
+      )}
       <Link to="/aliskanlik/yeni" className="row-card">
         <span className="badge badge-mono">
           <Sf name="plus" size={20} stroke={2.2} />
@@ -105,6 +130,7 @@ export default function LibraryPage() {
           <div className="list-card">
             {s.list.map((h) => {
               const on = Boolean(picked[h.name]);
+              const owned = Boolean(mine?.has(nameKey(h.name)));
               return (
                 <div key={h.name} className="list-row" style={{ paddingTop: 8, paddingBottom: 8 }}>
                   <span style={{ width: 4, alignSelf: 'stretch', borderRadius: 2, background: h.color, flex: 'none' }} />
@@ -117,14 +143,21 @@ export default function LibraryPage() {
                   <span className="small" style={{ whiteSpace: 'nowrap' }}>
                     {libraryTag(h)}
                   </span>
-                  <button
-                    className="add-btn"
-                    aria-pressed={on}
-                    aria-label={on ? `${h.name} eklendi, kaldır` : `${h.name} ekle`}
-                    onClick={() => toggle(h.name, s.name)}
-                  >
-                    {on ? <Sf name="checkmark" size={16} stroke={2.6} /> : <Sf name="plus" size={16} stroke={2.4} />}
-                  </button>
+                  {owned ? (
+                    <span className="small" style={{ whiteSpace: 'nowrap' }}>
+                      Listende
+                    </span>
+                  ) : (
+                    <button
+                      className="add-btn"
+                      aria-pressed={on}
+                      aria-label={on ? `${h.name} seçildi, kaldır` : full ? `${h.name} eklenemez, yer kalmadı` : `${h.name} seç`}
+                      disabled={!on && full}
+                      onClick={() => toggle(h.name, s.name)}
+                    >
+                      {on ? <Sf name="checkmark" size={16} stroke={2.6} /> : <Sf name="plus" size={16} stroke={2.4} />}
+                    </button>
+                  )}
                 </div>
               );
             })}
@@ -132,11 +165,24 @@ export default function LibraryPage() {
         </div>
       ))}
 
+      {mineError && (
+        <div className="card sub" style={{ fontSize: 'var(--fs-16)' }}>
+          Listendeki alışkanlıklar alınamadı; eklerken yine denetlenir.{' '}
+          <button className="link" onClick={loadMine}>
+            Tekrar dene
+          </button>
+        </div>
+      )}
       <Alert>{error}</Alert>
       {count > 0 && (
         <div className="add-bar">
           <span>
             <b>{count} alışkanlık</b> eklenecek
+            {left != null && (
+              <span className="small" style={{ display: 'block' }}>
+                {left ? `${left} yerin daha var` : `Sınıra ulaştın (en fazla ${HABIT_LIMIT})`}
+              </span>
+            )}
           </span>
           <button className="btn btn-primary" style={{ width: 'auto', height: 44, padding: '0 16px' }} disabled={busy} onClick={addAll}>
             Bugün’e Ekle

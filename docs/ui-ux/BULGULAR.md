@@ -472,7 +472,7 @@ TODO.md'deki satırlar sahiplerinin iş listesi olarak orada kalır; durumları 
 - Sorun: "Şeker en fazla 1 kez" düzenlenirken − soluk, kutuya 1 yazınca 5 oluyor; kaydedilince sınır sessizce gevşiyor.
 - Düzeltme: Adımlayıcının min değeri ölçümden gelsin ("kez" ya da `max` için 1); sınıra çekilen değer alanın altında söylensin.
 
-### UX-402 · Yüksek · Açık · Kütüphane eklenmiş alışkanlıkları ve kalan yeri göstermiyor, tek çakışma bütün seçimi düşürüyor
+### UX-402 · Yüksek · Düzeltildi (2026-12-21, #229) · Kütüphane eklenmiş alışkanlıkları ve kalan yeri göstermiyor, tek çakışma bütün seçimi düşürüyor
 - Yer: `habits/LibraryPage.jsx:20-34,97-119`, `server/src/application/habits/habitUseCases.js:89-107,276-289` · Kural: UI-12 · İlk: 2026-12-18
 - Düzeltme: Aktif listeyi de çek; var olanlar "Eklendi" ve kapalı; alt çubukta "2 yerin var"; sınır dolunca + kapalı.
 
