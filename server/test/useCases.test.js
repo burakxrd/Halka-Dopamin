@@ -240,7 +240,8 @@ test('tercihler: dogrulanir ve varsayilanlarla doner', async () => {
   const { uc, user } = habitSetup();
   const p = await uc.updatePrefs(user, { showCraving: false });
   assert.equal(p.showCraving, false);
-  assert.equal(p.notifMorning, true);
+  assert.equal(p.notifPoke, true); // varsayilan acik bir tur
+  assert.equal(p.notifMorning, false); // henuz gonderilmeyen tur varsayilan kapali (UX-702)
   await assert.rejects(uc.updatePrefs(user, { showCraving: 1 }), code('VALIDATION'));
 });
 
