@@ -23,6 +23,15 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ---
 
+## 2026-12-21 Pazartesi
+
+**Burak — Arayüz bulgularının ilk düzeltmeleri**
+- Bağlantı yokken uygulama açılınca giriş ekranına atmıyor, "Tekrar dene" gösteriyor; açılış logosu takılırsa sonsuza dek dönmüyor.
+- Hatırlatma penceresi bağlantı yokken de kapanıyor; Bugün'de hızlı dokununca yanlış alışkanlık işaretlenmiyor.
+- Pencerelerdeki "Bitti" yazılanı kaydetmeden silmiyor; kayıtta KVKK metnine gidip dönünce form dolu kalıyor; "en fazla 1 kez" gibi hedefler kurulabiliyor.
+- Giriş düğmeleri ve sekme çubuğundaki "yeni" noktası daha okunur; "Geri al" bildirimi daha uzun kalıyor; kaydedilemeyen odak seansı sormadan silinmiyor.
+- iPhone uygulamasına kamera ve fotoğraf izin metinleri eklendi (bir sonraki iOS derlemesinde geçerli). Kalan bulgular ve öncelik sırası bulgu listesinde.
+
 ## 2026-12-20 Pazar
 
 **Muhammet — Gelişim'de odak seansı kartı**
