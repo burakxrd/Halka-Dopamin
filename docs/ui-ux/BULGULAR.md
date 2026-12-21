@@ -578,7 +578,7 @@ TODO.md'deki satırlar sahiplerinin iş listesi olarak orada kalır; durumları 
 - Sorun: Ekran "süre bitince ses çalar ve telefonun titrer" diyor; iPhone'da titreşim yok, `ambient` ses oturumu sessiz modda çalmıyor.
 - Düzeltme: Haptics ve yerel bildirim (UX-007); metni gerçekle eşitle.
 
-### UX-502 · Yüksek · Açık · Odak sayfasından çıkınca seans görünmez oluyor ve süre dolunca bitmiyor
+### UX-502 · Yüksek · Düzeltildi (2026-12-21, #215) · Odak sayfasından çıkınca seans görünmez oluyor ve süre dolunca bitmiyor
 - Yer: `focus/useFocusTimer.js:49-51`, `focus/FocusPage.jsx:301-305`, `tabs/TabsLayout.jsx:11-16` · Kural: UI-15 · İlk: 2026-12-18
 - Sorun: Sayaç yalnızca Odak sayfası açıkken çalışıyor; Bugün'e geçen kullanıcı bitişi duymuyor, seans ancak geri dönünce kaydediliyor, arada Gelişim eksik sayı gösteriyor.
 - Düzeltme: Sayacı uygulama düzeyinde bir sağlayıcıya taşı, seans sürerken sekme çubuğunda ya da üstte "Odak 12:30".
