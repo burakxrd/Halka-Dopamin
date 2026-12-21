@@ -24,12 +24,12 @@ Each rule has an ID. Findings in `BULGULAR.md` point to these IDs.
 
 **UI-05 Shared components first.** Before writing a component inside a feature, look in `web/src/ui/`. If two features need it, it moves to `ui/` and the copies are deleted. The only ways to do these things:
 - Bottom sheet: `Sheet`. Pass `action` explicitly. "Vazgeç" when the sheet holds input it does not save on close, "Kapat" for read-only sheets, "Bitti" only when that button saves. Do not show a grabber unless drag-to-close works.
-- Destructive confirmation: `ConfirmSheet` (to be added to `ui/`), danger button `.btn-danger`.
+- Destructive confirmation: `ConfirmSheet` from `ui/components.jsx` (busy label, error stays in the sheet, `disabled` while a required field is empty), danger button `.btn-danger`.
 - Text input: `Field` / `PasswordField` with a visible label. Placeholders hold examples only. No bare `.input-plain`.
 - Errors: `Alert` (or one shared `ErrorText`) with `role="alert"` and `--red-text`. No local `ErrorText` copies.
 - Choice groups: one shared `Segmented` / chip group: `role="radiogroup"`, labelled by its visible caption, `aria-checked` on options, a visible disabled state.
 - Icons: `<Sf name>` only. No Unicode glyphs or emoji as icons (✕, ×, ♞, ⚡). Add a missing symbol to `sf.jsx`.
-- Date and time: `DateSelect` / `TimeSelect`, never raw `datetime-local`. Numbers typed by users: `parseNumber` from `core/number.js`.
+- Date and time: `DateTimeField` (one field, Turkish text, the device's own picker; `timeOnly` for a time). `DateSelect` / `TimeSelect` remain only where a field must be clearable or limited to 5-minute steps, until they move to `DateTimeField`. Never show a raw `datetime-local`, `date` or `time` input. Numbers typed by users: `parseNumber` from `core/number.js`.
 - Copy-to-clipboard, share, confirm: one shared component each.
 
 **UI-06 Every data view has four states.** Loading (skeleton), empty, error with a retry button in place, and loaded. Never render unknown data as zero, "Yok" or "off". On a retry or a later page load, keep content already shown and ignore stale responses. Do not render an editable form before its data has loaded.

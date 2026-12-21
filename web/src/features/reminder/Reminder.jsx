@@ -9,8 +9,7 @@ import { useAction } from '../../core/useAction.js';
 import { useQuery } from '../../core/useQuery.js';
 import { ConfirmSheet, Sheet, Switch } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
-import TimeSelect from '../../ui/TimeSelect.jsx';
-import DateSelect from '../../ui/DateSelect.jsx';
+import DateTimeField from '../../ui/DateTimeField.jsx';
 import { inputToIso, nextDaily, quickTimes, reminderText, toInput, tomorrowSameTime } from './reminderTime.js';
 
 // Hatirlat: kullanici notu ve zamanini secer, birden fazla olabilir. Vakti yaklastikca sunucu telefona bildirim
@@ -154,11 +153,12 @@ function ReminderSheet({ item, toast, onClose }) {
           ))}
         </div>
       )}
-      {/* Tarih gg.aa.yyyy, saat 24 saatlik: tarayici alanlari cihaz diline gore aa/gg ve AM/PM gosterebiliyor */}
-      <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-        {!daily && <DateSelect label="Hatırlatma tarihi" value={when.slice(0, 10)} onChange={(d) => setWhen(`${d}T${when.slice(11, 16)}`)} />}
-        <TimeSelect label="Hatırlatma saati" value={when.slice(11, 16)} onChange={(t) => setWhen(`${when.slice(0, 10)}T${t}`)} />
-      </div>
+      {/* Tek alan, Turkce metin; secici cihazin kendisi. Her gun modunda yalnizca saat */}
+      {daily ? (
+        <DateTimeField label="Hatırlatma saati" timeOnly value={when.slice(11, 16)} onChange={(t) => setWhen(`${when.slice(0, 10)}T${t}`)} />
+      ) : (
+        <DateTimeField label="Hatırlatma zamanı" value={when.slice(0, 16)} onChange={setWhen} />
+      )}
       {prefs.notifReminder === false && <div className="small">Hatırlatıcı bildirimlerini kapattın; not yalnızca uygulama açıkken çıkar. Profil → Bildirimler’den açabilirsin.</div>}
       <div className="small">
         {PUSH_HINT[perm] ? PUSH_HINT[perm]() : daily ? 'Telefonuna her gün tam bu saatte bildirim gelir.' : 'Telefonuna 1 gün önce, 1 saat önce ve tam vaktinde bildirim gelir.'}
