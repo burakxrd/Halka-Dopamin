@@ -22,9 +22,7 @@ Numaralar 2026-12-07 kod taramasından (4 ajan, sayfa sayfa). Küçük numara da
 - [ ] **Yiğit:** Mobilde "Uygulamayı indir" bandı. Tarifi aşağıda (1).
 - [ ] **Yiğit:** Dürtme bildirimi büyük ölçüde yapıldı (service worker, abonelik, gönderim). Tarifteki (2) adımlarla karşılaştır, eksik kalanı tamamla ya da bu satırı sil.
 - [ ] **Kaan:** Kayıt ekranındaki "Kullanım Koşulları" ve "Gizlilik" yazıları gerçek sayfalara bağlansın (App Store için de gerekli).
-- [ ] **Yiğit:** Pencerelerin üst sağ düğmesi üç ayrı adla çıkıyor: "Bitti" (Teslimler), "Kapat" (iki adımlı giriş), "Vazgeç" (teslim formu). Tek bir kurala bağla (UI/UX testi, 2026-12-14).
 - [ ] **Yiğit:** Ödev takibinde uzun ad ve uzun ödev metniyle taşma denenemedi (adlar ilk isme kısalıyor, ödev metni 300 karakterle sınırlı). 300 karakterlik ödev metni ve uzun ilk isimle (ör. "Muhammedemirhan") telefon boyutunda ödev satırını, Teslimler penceresini ve üye listesini kontrol et (UI/UX testi, 2026-12-14).
-- [ ] **Yiğit:** Odak zamanlayıcısı: uygulama arka plandayken süre bitince titreşim/ses yok. Telefon uygulamasında süre bitişine yerel bildirim kur, durdur/bitir/sıfırla'da iptal et (UI/UX taraması, 2026-12-15).
 - [ ] **Kaan:** Ortak `Sheet` penceresi: Escape ile kapanmıyor, açılınca odak içeri gitmiyor, kapanınca geri gelmiyor; Android geri tuşu pencereyi değil sayfayı kapatıyor. İç içe pencerelerde yalnızca en üsttekini kapat. (UI/UX taraması, 2026-12-15).
 - [ ] **Kaan:** Çift dokunmada iki istek giden düğmeler (kalan): Arkadaşlar'da davet oluştur / oyun başlat (UI/UX taraması, 2026-12-15).
 - [ ] **Kaan:** Durum ve hata gösterimi (kalan, UI/UX taraması, 2026-12-15): Kütüphane ve alışkanlık formunda hata mesajı düğmeden uzakta; miktar penceresi Kaydet'i nedenini söylemeden kapatıyor; odak testi yüklenirken boş ekran, hata olunca sessizce ana sayfaya dönüyor; Yapılanlar süzgecinde ilk arama hata verirse "Aranıyor…" sonsuza dek kalıyor.
