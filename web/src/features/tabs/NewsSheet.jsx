@@ -17,9 +17,8 @@ const none = (empty) => () => Promise.resolve(empty);
 // Dürtmeler silinebilir; oyun satiri bildirim degil durumdur, hamle yapilinca kendiliginden kalkar.
 export default function NewsSheet({ onClose }) {
   const { prefs } = usePrefs();
-  const friends = prefs.modFriends !== false;
-  const gamesOn = friends && prefs.modGames !== false;
-  const { data: pokeData, error: pokeError, mutate: setPokes } = useQuery(friends ? 'pokes' : 'pokes:off', friends ? circleApi.pokes : none({ pokes: [] }));
+  const gamesOn = prefs.modGames !== false;
+  const { data: pokeData, error: pokeError, mutate: setPokes } = useQuery('pokes', circleApi.pokes);
   const { data: games, error: gameError } = useQuery(gamesOn ? 'games' : 'games:off', gamesOn ? gameApi.list : none([]));
   const [all, setAll] = useState(false);
   const [confirm, setConfirm] = useState(false);
@@ -34,12 +33,11 @@ export default function NewsSheet({ onClose }) {
     setConfirm(false);
   };
   useEffect(() => {
-    if (!friends) return;
     circleApi
       .seePokes()
       .then(() => window.dispatchEvent(new Event(NEWS_EVENT)))
       .catch(() => {}); // okundu isareti gitmezse nokta kalir, bir sonraki acilista yeniden denenir
-  }, [friends]);
+  }, []);
 
   const error = pokeError || gameError || removeOne.error;
   const rows = [

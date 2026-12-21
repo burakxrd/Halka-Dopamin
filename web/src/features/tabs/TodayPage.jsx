@@ -103,12 +103,11 @@ export default function TodayPage() {
   useEffect(() => {
     if (prefsLoaded) localStorage.setItem(cacheKey, JSON.stringify({ layout: p.todayLayout ?? null, sizes: p.todaySizes ?? null }));
   }, [prefsLoaded, p.todayLayout, p.todaySizes, cacheKey]);
-  // Eklenebilecek ve eklenmis ortak projeler (Arkadaslar modulu kapaliysa istek gitmez)
-  const friendsOn = p.modFriends !== false;
-  const { data: projectData, error: projectError } = useQuery(friendsOn ? 'activities' : 'activities:off', () => (friendsOn ? activityApi.list() : Promise.resolve({ activities: [] })));
+  // Eklenebilecek ve eklenmis ortak projeler
+  const { data: projectData, error: projectError } = useQuery('activities', activityApi.list);
   // Eklenebilecek ve eklenmis gruplar; arkadas gruplari istegi Gruplar ekraniyla ortaktir
-  const { data: circleData, error: circleError, reload: reloadGroups } = useQuery(friendsOn ? 'groups' : 'groups:off', () => (friendsOn ? circleApi.groups() : Promise.resolve({ groups: [] })));
-  const { data: classData, error: classError } = useQuery(friendsOn ? 'classes' : 'classes:off', () => (friendsOn ? classApi.list() : Promise.resolve({ classes: [] })));
+  const { data: circleData, error: circleError, reload: reloadGroups } = useQuery('groups', circleApi.groups);
+  const { data: classData, error: classError } = useQuery('classes', classApi.list);
   // Yeni durtme gelince ya da bildirimden geri durtunce grup kutulari da yenilensin
   useEffect(() => {
     window.addEventListener(NEWS_EVENT, reloadGroups);
@@ -116,12 +115,10 @@ export default function TodayPage() {
   }, [reloadGroups]);
   const news = useOutletContext(); // arkadaslardan gelenler (TabsLayout)
   const newsCount = news.pokes.length + (p.modGames !== false ? news.turns : 0); // alt menudeki noktayla ayni kural
-  // "Bugun'u duzenle" ayari ve modul birlikte acik olmali
   const prefs = {
     ...p,
-    showEvening: p.showEvening !== false && p.modEvening !== false,
+    showEvening: p.showEvening !== false,
     showCompleted: p.showCompleted !== false,
-    categories: p.modCategories !== false,
   };
 
   // Yeni kullanici: ilk acilis akisina yonlendir (alışkanligi yoksa ve henuz gecmediyse)
@@ -309,11 +306,11 @@ export default function TodayPage() {
   const isToday = data.day === data.today;
   const dayMood = MOODS.find((m) => m.id === data.dayNote?.mood);
 
-  // Kategorilere gore grupla; kategorisiz olanlar "Diger" altinda. Kategoriler modulu kapaliysa tek liste.
-  const groupDefs = prefs.categories ? [...categories, { id: null, name: 'Diğer' }] : [{ id: 'all', name: null }];
+  // Kategorilere gore grupla; kategorisiz olanlar "Diger" altinda
+  const groupDefs = [...categories, { id: null, name: 'Diğer' }];
   const groups = groupDefs
     .map((c) => {
-      const list = c.id === 'all' ? habits : habits.filter((h) => (h.categoryId ?? null) === c.id);
+      const list = habits.filter((h) => (h.categoryId ?? null) === c.id);
       const chain = list.some((h) => h.anchor);
       // Yeni isaretlenen satir SETTLE_MS boyunca eski yerinde kalir
       const sinks = (h) => isSuccess(h.log) && !settling.has(h.id);
@@ -349,12 +346,12 @@ export default function TodayPage() {
     return projectData ? projectOf(id)?.status === 'active' : !projectError;
   };
   const layout = ids.filter(shown);
-  // Gosterilmeyen kutular duzende saklanir: modul acilinca ya da proje yeniden acilinca donerler.
+  // Gosterilmeyen kutular duzende saklanir: proje yeniden acilinca donerler.
   // Kaldirilmis kutular ve silinmis projeler bir sonraki kayitta duzenden duser.
   const gone = (id) =>
     !widgetOf(id) ||
-    (friendsOn && projectData && projectIdOf(id) && !projectOf(id)) ||
-    (friendsOn && groupsLoaded && groupIdOf(id) && !circleOf(id) && !classOf(id));
+    (projectData && projectIdOf(id) && !projectOf(id)) ||
+    (groupsLoaded && groupIdOf(id) && !circleOf(id) && !classOf(id));
   const hidden = ids.filter((id) => !shown(id) && (id === GROUPS_SLOT || (custom && !gone(id))));
   const editItems = layout;
   // Gunu degerlendir aksam cikar; bugun zaten kaydedildiyse kalir. Duzenlerken hep gorunur ki tasinabilsin.
@@ -564,11 +561,9 @@ export default function TodayPage() {
               </div>
             );
           })}
-          {prefs.categories && (
-            <button className="dashed-btn" style={{ marginTop: 8 }} onClick={() => setSheet('category')}>
-              + Yeni Kategori
-            </button>
-          )}
+          <button className="dashed-btn" style={{ marginTop: 8 }} onClick={() => setSheet('category')}>
+            + Yeni Kategori
+          </button>
         </div>
       </GlassCard>
     ),

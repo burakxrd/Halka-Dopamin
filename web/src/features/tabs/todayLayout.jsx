@@ -5,7 +5,6 @@ import { Sf } from '../../ui/sf.jsx';
 import { haptic } from '../../core/haptic.js';
 
 // Bugun ekranina eklenebilen bloklar. Kimlikler sunucudaki TODAY_WIDGETS (domain/Prefs.js) ile ayni olmali.
-// mod: bagli oldugu modul kapaliysa blok gosterilmez ve eklenemez
 // size: varsayilan boyut. 'small' 1 sutun, 'wide' 2 sutun, 'tall' 2 sutun ve icerik kadar (yalnizca liste).
 // fixed: boyutu degismez (dar alanda kullanilamayan kutular)
 export const WIDGETS = {
@@ -13,13 +12,13 @@ export const WIDGETS = {
   streak: { title: 'Seri', desc: 'En az bir alışkanlık yaptığın art arda günler', icon: 'flame', color: '#ffa057', size: 'wide' },
   next: { title: 'Sıradaki', desc: 'Henüz yapmadığın ilk alışkanlık', icon: 'chevron.right', color: '#c47be0', size: 'wide' },
   habits: { title: 'Alışkanlıklar', desc: 'Her gün işaretlediğin alışkanlıkların', icon: 'checkmark', color: '#22c38e', size: 'tall' },
-  todos: { title: 'Bana verilen işler', desc: 'Ortak projelerde senin yapacağın işler', icon: 'checkmark', color: '#2fa8ff', mod: 'modFriends', size: 'wide' },
+  todos: { title: 'Bana verilen işler', desc: 'Ortak projelerde senin yapacağın işler', icon: 'checkmark', color: '#2fa8ff', size: 'wide' },
   heatmap: { title: 'Son 4 hafta', desc: 'En az bir alışkanlık yaptığın günler', icon: 'calendar', color: '#7c6cff', size: 'wide' },
   quit: { title: 'Sigarasız sayaç', desc: 'Akciğer barı, süre ve cebinde kalan para', icon: 'heart', color: '#ff7fa6', size: 'wide' },
   payments: { title: 'Düzenli ödemeler', desc: 'Sıradaki ödeme ve bu ayın toplamı', icon: 'banknote', color: '#7c6cff', size: 'wide' },
-  focus: { title: 'Odak seansı', desc: 'Süre tut ve çalış', icon: 'timer', color: '#7c6cff', mod: 'modFocus', size: 'small' },
-  program: { title: '21 günlük program', desc: 'Telefonu azaltmak için günün görevi', icon: 'iphone.slash', color: '#ffa057', mod: 'modPrograms', size: 'small' },
-  evening: { title: 'Günü değerlendir', desc: 'Akşam 20:00’den sonra görünür', icon: 'moon', color: '#7c6cff', mod: 'modEvening', size: 'wide', fixed: true },
+  focus: { title: 'Odak seansı', desc: 'Süre tut ve çalış', icon: 'timer', color: '#7c6cff', size: 'small' },
+  program: { title: '21 günlük program', desc: 'Telefonu azaltmak için günün görevi', icon: 'iphone.slash', color: '#ffa057', size: 'small' },
+  evening: { title: 'Günü değerlendir', desc: 'Akşam 20:00’den sonra görünür', icon: 'moon', color: '#7c6cff', size: 'wide', fixed: true },
   reminder: { title: 'Hatırlat', desc: 'Zamanı gelince telefonuna bildirim gönderen notlar', icon: 'bell', color: '#ffa057', size: 'wide', fixed: true },
 };
 
@@ -27,11 +26,11 @@ export const WIDGETS = {
 export const DEFAULT_LAYOUT = ['ring', 'streak', 'next', 'habits', 'todos', 'friends', 'heatmap'];
 
 // Ortak projeler tek tek eklenir; her kartin kimligi project:<proje kimligi>. Yeni proje kendiliginden gelmez.
-const PROJECT = { title: 'Ortak proje', desc: 'Ortak proje', icon: 'lightbulb', color: '#ffa057', mod: 'modFriends', size: 'small' };
+const PROJECT = { title: 'Ortak proje', desc: 'Ortak proje', icon: 'lightbulb', color: '#ffa057', size: 'small' };
 export const projectWidget = (projectId) => `project:${projectId}`;
 export const projectIdOf = (id) => (id.startsWith('project:') ? id.slice(8) : null);
 // Gruplar da (arkadas grubu, sinif, ekip...) tek tek eklenir: group:<grup kimligi>
-const GROUP = { title: 'Grup', desc: 'Grup', icon: 'person.2', color: '#2fa8ff', mod: 'modFriends', size: 'small' };
+const GROUP = { title: 'Grup', desc: 'Grup', icon: 'person.2', color: '#2fa8ff', size: 'small' };
 export const groupWidget = (groupId) => `group:${groupId}`;
 export const groupIdOf = (id) => (id.startsWith('group:') ? id.slice(6) : null);
 // Eskiden butun arkadas gruplari tek 'friends' kutusundaydi. Duzendeki yerine her grubun kendi kutusu gelir.
@@ -46,10 +45,8 @@ export const toSaved = (ids) => ids.map((id) => (id === GROUPS_SLOT ? 'friends' 
 export const widgetOf = (id) => WIDGETS[id] ?? (projectIdOf(id) ? PROJECT : groupIdOf(id) ? GROUP : undefined);
 
 // Kaldirilan kutular (Nefes, Gunun sozu, Durtu) kayitli duzende dursa da widgetOf onlari tanimaz: gosterilmez
-export const widgetOn = (prefs, id) => {
-  const w = widgetOf(id);
-  return Boolean(w) && (!w.mod || prefs[w.mod] !== false);
-};
+// Kutularin modul anahtari kalmadi (hepsi hep acik); prefs, cagiranlar degismesin diye durur
+export const widgetOn = (_prefs, id) => Boolean(widgetOf(id));
 
 const Badge = ({ icon, size = 36 }) => (
   <span className="badge badge-mono" style={{ width: size, height: size, borderRadius: size * 0.28, flex: 'none' }}>

@@ -212,11 +212,16 @@ test('Prefs: cam efekti varsayilan kapali, eskiden palet secmis kiside acik', ()
   rejects(() => Prefs.validatePatch({ glass: 'on' }));
 });
 
-test('ekrani kaldirilan bolumler hep acik; oyunlar kapatilabilir', () => {
+test('kaldirilan modul anahtarlari donmez; oyunlar kapatilabilir', () => {
   const p = Prefs.withDefaults({ modFriends: false, modFocus: false, modGames: false });
-  assert.equal(p.modFriends, true);
-  assert.equal(p.modFocus, true);
+  assert.equal('modFriends' in p, false);
+  assert.equal('modFocus' in p, false);
   assert.equal(p.modGames, false);
+});
+
+test('eski surumun gonderdigi kaldirilan anahtarlar hata vermez, yok sayilir', () => {
+  assert.deepEqual(Prefs.validatePatch({ modFriends: false, modDetailed: true, sounds: false }), { sounds: false });
+  rejects(() => Prefs.validatePatch({ modBilinmeyen: true }));
 });
 
 test('Prefs: arka plan paleti (glowPalette, glowCustom)', () => {

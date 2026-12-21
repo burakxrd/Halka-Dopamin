@@ -774,7 +774,7 @@ TODO.md'deki satırlar sahiplerinin iş listesi olarak orada kalır; durumları 
 
 ## 7. Profil, ayarlar, ödemeler
 
-### UX-701 · Yüksek · Açık · Modüller gerçekte özelleştirilemiyor
+### UX-701 · Yüksek · Düzeltildi (2026-12-21, #238) · Modüller gerçekte özelleştirilemiyor
 - Yer: `server/src/domain/Prefs.js:40-50,129`, `core/PrefsContext.jsx:9,44`, `tabs/TabsLayout.jsx:11-16`, `friends/FriendsPage.jsx:414-417,486-489`, `tabs/ProgressPage.jsx:368-369,526-540`, `focus/FocusPage.jsx:214`, `focusTest/FocusTestPage.jsx:320` · Kural: UI-13 · İlk: 2026-12-18
 - Sorun: Modül ekranı kaldırılmış; sunucu `ALWAYS_ON` ile odak, gruplar, program, akşam, ayrıntılı gelişim ve diğerlerini her okumada `true` yapıyor, yani web'deki `modDetailed`/`modFocus` kontrolleri ölü kod. Sekmeler ve modüller gizlenemiyor; kişiselleştirme yalnızca Bugün kutularıyla ve onu Profil'den bulmak mümkün değil. Tek gerçek anahtar (Oyunlar) bir grubun sayfasının ortasında ama bütün grupları etkiliyor ve başkalarının sana oyun açmasını da engelliyor. Ürün hedefi "özellik kaybetmeden özelleştirme" karşılanmıyor.
 - Düzeltme: Profil'e "Ana ekran ve modüller": Bugün düzenine kısayol, sekme görünürlüğü, modül anahtarları (Oyunlar dahil); kapatmak yalnızca girişleri gizlesin ve bunu söylesin. Ya modülleri geri aç ya da ölü bayrakları ve kontrolleri kaldır; bir özelliğe giden bağlantılar onu çizen bayrağa baksın.
