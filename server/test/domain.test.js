@@ -313,3 +313,20 @@ test('schema.sql: her kisit tek kez kurulur, e-posta kodu amaclari domain ile ay
   const [, list] = sql.match(/add constraint email_codes_purpose_check\s+check \(purpose in \(([^)]*)\)\)/);
   assert.deepEqual(list.match(/[\w-]+/g), EMAIL_CODE_PURPOSES);
 });
+
+test('Prefs: sigarasiz sayac hesapta (quit)', () => {
+  assert.equal(Prefs.withDefaults({}).quit, null);
+  const ok = { at: '2026-12-01T08:00:00.000Z', price: 100, perDay: 15 };
+  assert.deepEqual(Prefs.validatePatch({ quit: ok }), { quit: ok });
+  assert.deepEqual(Prefs.validatePatch({ quit: null }), { quit: null });
+  // Sinirlar formla ayni: fiyat 0-10.000, gunluk 1-100 tam sayi, tarih gecerli ve gelecekte degil
+  assert.deepEqual(Prefs.validatePatch({ quit: { ...ok, price: 10_000, perDay: 100 } }).quit.perDay, 100);
+  rejects(() => Prefs.validatePatch({ quit: { ...ok, price: 10_001 } }));
+  rejects(() => Prefs.validatePatch({ quit: { ...ok, perDay: 0 } }));
+  rejects(() => Prefs.validatePatch({ quit: { ...ok, perDay: 101 } }));
+  rejects(() => Prefs.validatePatch({ quit: { ...ok, perDay: 1.5 } }));
+  rejects(() => Prefs.validatePatch({ quit: { ...ok, at: 'dun' } }));
+  rejects(() => Prefs.validatePatch({ quit: { ...ok, at: new Date(Date.now() + 2 * 86_400_000).toISOString() } }));
+  rejects(() => Prefs.validatePatch({ quit: { ...ok, extra: 1 } }));
+  rejects(() => Prefs.validatePatch({ quit: [] }));
+});
