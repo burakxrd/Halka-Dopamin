@@ -3,6 +3,9 @@ import { useAuth } from '../../core/AuthContext.jsx';
 import { usePrefs } from '../../core/PrefsContext.jsx';
 import { GlassCard } from '../../ui/glass.jsx';
 import { Alert, Sheet } from '../../ui/components.jsx';
+import DateSelect from '../../ui/DateSelect.jsx';
+import TimeSelect from '../../ui/TimeSelect.jsx';
+import { parseNumber } from '../../core/number.js';
 import { MILESTONES, nextMilestone, quitLevel } from './quitData.js';
 import lineUrl from './lung-line.png';
 import fillUrl from './lung-fill.png';
@@ -128,8 +131,8 @@ function QuitSheet({ cfg, days, cigs, saved, value, ms, next, onSave, onReset, o
     }
   };
   const atMs = Date.parse(at);
-  const p = Number(price.replace(',', '.'));
-  const n = Number(perDay);
+  const p = parseNumber(price); // "1.250,50" gibi Turkce yazim da okunur
+  const n = parseNumber(perDay);
   const error = !Number.isFinite(atMs)
     ? 'Tarih seç.'
     : atMs > Date.now()
@@ -184,10 +187,14 @@ function QuitSheet({ cfg, days, cigs, saved, value, ms, next, onSave, onReset, o
           <div className="quit-sec">Ayarlar</div>
         </>
       )}
-      <label className="quit-field">
+      {/* gg.aa.yyyy ve 24 saat: tarayici alani cihaz diline gore aa/gg ve AM/PM gosterebiliyordu (UX-311) */}
+      <div className="quit-field">
         <span className="blk-sub">Bıraktığın tarih ve saat</span>
-        <input className="input-plain" type="datetime-local" max={toLocalInput(new Date())} value={at} onChange={(e) => setAt(e.target.value)} />
-      </label>
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+          <DateSelect label="Bıraktığın tarih" min={`${new Date().getFullYear() - 50}-01-01`} yearsAhead={0} value={at.slice(0, 10)} onChange={(d) => setAt(`${d}T${at.slice(11, 16)}`)} />
+          <TimeSelect label="Bıraktığın saat" value={at.slice(11, 16)} onChange={(t) => setAt(`${at.slice(0, 10)}T${t}`)} />
+        </div>
+      </div>
       <label className="quit-field">
         <span className="blk-sub">Paket fiyatı (20'lik, ₺)</span>
         <input className="input-plain" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} />
