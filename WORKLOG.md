@@ -39,6 +39,13 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 - Ortak projede süzgeçle açılan kayıtlar artık kaybolmuyor; Profil'de 2FA durumu alınamazsa yanlışlıkla "Yok" yazmıyor; kayıtta yazılan e-posta kod ekranında açık görünüyor ve "Bilgileri düzelt" formu silmiyor.
 - Henüz gönderilmeyen sabah, seri ve "günü değerlendir" bildirimleri varsayılan kapalı. Titreşim, dosya kaydetme ve bildirim bir sonraki iOS derlemesinde denenecek.
 
+**Burak — Arayüz bulgularının üçüncü düzeltmeleri**
+- Silme, ayrılma, sıfırlama gibi geri alınamaz işlemlerin hepsi aynı onay penceresini kullanıyor: düğme "Siliniyor…" der, hata olursa pencere açık kalır ve hata orada görünür. Hesap silme ve sıfırlamada pencerenin içinde "Önce verilerimi indir" düğmesi var.
+- Hata bildirimleri artık birkaç saniyede kaybolmuyor, "Kapat"a basılana kadar duruyor; koyu temada bildirim zeminden ayrılıyor ve açık pencerenin üstüne binmiyor.
+- Kütüphane'de listende olan alışkanlıklar "Listende" yazıyor ve kaç yerin kaldığı görünüyor. Sınıf ödevinde not yazmak zorunlu değil.
+- "Halka doldu" yalnızca günün bütün alışkanlıkları bitince deniyor; Seri ve Son 4 hafta kartları "en az bir alışkanlık yaptığın günler" diyor.
+- Doğrulama uygulaması bağlıyken ikinci kez bağlanamıyor; uygulama kapanırken kaydedilemeyen odak seansı bir sonraki açılışta kendiliğinden gönderiliyor.
+
 ## 2026-12-20 Pazar
 
 **Muhammet — Gelişim'de odak seansı kartı**
