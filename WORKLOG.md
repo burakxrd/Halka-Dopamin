@@ -23,6 +23,14 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ---
 
+## 2026-12-22 Salı
+
+**Muhammet — Gelişim'deki alışkanlık listesi**
+- Haftalık görünümde alışkanlığın yanındaki çizgi artık pazartesiden pazara çiziliyor ve sıfırdan başlıyor; yapılmasa da hedefe ne kadar yaklaşıldığı (8 bardaktan 6'sı gibi) çizgide görünüyor, alışkanlığın planında olmayan günler boş kalıyor.
+- Ay ve yıl görünümünde alışkanlıkların yanında yalnızca yüzde var; çizgi ve "bu hafta" karşılaştırması sadece haftalıkta.
+- Ay ve yılda, o dönem arşivlenen alışkanlıklar listenin altında açılıp kapanan bir satırda görünüyor; yüzdeleri arşivlendikleri güne kadar, o günkü tamamlama da dahil hesaplanıyor.
+- Gelişim'den bir alışkanlığa girip geri basınca, arşivleyince ya da silince yeniden Gelişim'e dönülüyor ve seçili dönem korunuyor; eskiden önce Alışkanlıklar'a, sonra Bugün'e atıyordu.
+
 ## 2026-12-21 Pazartesi
 
 **Burak — Arayüz bulgularının ilk düzeltmeleri**

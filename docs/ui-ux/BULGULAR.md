@@ -97,6 +97,7 @@ TODO.md'deki satırlar sahiplerinin iş listesi olarak orada kalır; durumları 
 
 ### UX-013 · Düşük · Açık · Küçükler: alışkanlık detayının geri bağlantısı, "Aynı görev için"
 - Yer: `habits/HabitDetailPage.jsx:18,40,48,63,73,84` (yalnızca `from === 'today'` tanınıyor; Gelişim `ProgressPage.jsx:576` state göndermiyor), `classes/Homework.jsx:196` (`wordsFor(...).task` kullanılmıyor) · Kural: UI-10, UI-17 · İlk: 2026-12-15
+- 2026-12-21: geri bağlantısı düzeltildi; Gelişim satırları `from: 'progress'` gönderiyor, detayın geri bağlantısı geçmişten Gelişim'e dönüyor ve seçili dönem korunuyor. "Aynı görev için" (`Homework.jsx`) hâlâ açık.
 
 ---
 

@@ -43,8 +43,9 @@ export function Screen({ children, className = '', glass = true }) {
   );
 }
 
-export const BackLink = ({ to = '/giris', children = 'Giriş' }) => (
-  <Link to={to} className="back">
+// onClick: gelinen sayfaya gecmisten donmek icin (to yalnizca yedek adres olur)
+export const BackLink = ({ to = '/giris', children = 'Giriş', onClick }) => (
+  <Link to={to} className="back" onClick={onClick}>
     <ChevronLeftIcon />
     {children}
   </Link>

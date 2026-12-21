@@ -23,7 +23,29 @@ const dayLabel = (d) => {
 export default function HabitDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const fromToday = useLocation().state?.from === 'today'; // Bugun'deki menuden gelindiyse oraya donulur
+  // Geri: Bugun'deki menuden gelindiyse Bugun'e; Gelisim'den gelindiyse gecmisten Gelisim'e
+  // (secili donem korunur); dogrudan acildiysa Aliskanliklar
+  const location = useLocation();
+  const from = location.state?.from;
+  // Arsivle/sil sonrasi gelinen sayfaya gecmisten donulur (Gelisim, Bugun ya da Aliskanliklar listesi);
+  // detay dogrudan acildiysa (gecmiste onceki sayfa yok) Aliskanliklar'a, detayin yerine gecerek
+  const leave = () => (location.key !== 'default' ? navigate(-1) : navigate('/aliskanliklar', { replace: true }));
+  const backLink =
+    from === 'today' ? (
+      <BackLink to="/">Bugün</BackLink>
+    ) : from === 'progress' ? (
+      <BackLink
+        to="/gelisim"
+        onClick={(e) => {
+          e.preventDefault();
+          navigate(-1);
+        }}
+      >
+        Gelişim
+      </BackLink>
+    ) : (
+      <BackLink to="/aliskanliklar">Alışkanlıklar</BackLink>
+    );
   const [month, setMonth] = useState(null);
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
@@ -45,7 +67,7 @@ export default function HabitDetailPage() {
   if (error) {
     return (
       <Screen>
-        <BackLink to={fromToday ? '/' : '/aliskanliklar'}>{fromToday ? 'Bugün' : 'Alışkanlıklar'}</BackLink>
+        {backLink}
         <div className="card empty sub">{error}</div>
       </Screen>
     );
@@ -53,7 +75,7 @@ export default function HabitDetailPage() {
   if (!data)
     return (
       <Screen>
-        <BackLink to={fromToday ? '/' : '/aliskanliklar'}>{fromToday ? 'Bugün' : 'Alışkanlıklar'}</BackLink>
+        {backLink}
         <Skeleton height={160} />
         <Skeleton height={88} count={2} />
       </Screen>
@@ -68,7 +90,7 @@ export default function HabitDetailPage() {
     try {
       await habitApi.archive(h.id);
       toast('Arşivlendi · Alışkanlıklar › Arşiv’den geri getirebilirsin');
-      setTimeout(() => navigate('/aliskanliklar'), 1200);
+      setTimeout(leave, 1200);
     } catch (e) {
       setBusy(false);
       toast.error(e.message);
@@ -77,13 +99,13 @@ export default function HabitDetailPage() {
   // Hata onay penceresinde kalir (ConfirmSheet)
   const remove = async () => {
     await habitApi.remove(h.id);
-    navigate('/aliskanliklar', { replace: true });
+    leave();
   };
 
   return (
     <Screen>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <BackLink to={fromToday ? '/' : '/aliskanliklar'}>{fromToday ? 'Bugün' : 'Alışkanlıklar'}</BackLink>
+        {backLink}
         <Link to={`/aliskanlik/${h.id}/duzenle`} className="nav-btn" style={{ display: 'flex', alignItems: 'center' }}>
           Düzenle
         </Link>
