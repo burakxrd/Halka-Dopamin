@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { focusApi } from '../../core/api.js';
 import { useAuth } from '../../core/AuthContext.jsx';
@@ -33,6 +33,31 @@ export function FocusProvider({ children }) {
     play('bell');
     save(session);
   });
+  // Yarim kalan kayit (UI-15, UX-503): kayit yoldayken uygulama kapandiysa ya da hata verdiyse seans
+  // cihazda durur ve acilista bir kez yeniden gonderilir. Sunucu ayni baslangici ikinci kez yazmaz,
+  // var olanin id'sini doner; bu yuzden yeniden denemek cift kayit yapmaz.
+  const resumed = useRef(false);
+  useEffect(() => {
+    if (resumed.current) return;
+    resumed.current = true;
+    const r = timer.result;
+    if (timer.status === 'done' && r?.session && !r.id) save(r.session);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- yalnizca acilista
+  }, []);
+
+  // "Bitti mi?" cevabi, seans kaydi donmeden verilse de kaybolmaz: id gelince gonderilir. Sayfadan
+  // bagimsiz calisir; cevap verilip sayfadan cikilsa da gider
+  const r = timer.result ?? {};
+  const { setResult } = timer;
+  useEffect(() => {
+    if (!r.id || !r.answer || r.sent) return;
+    focusApi
+      .setTaskDone(r.id, r.answer === 'done')
+      .then(() => setResult({ sent: true, error: '' }))
+      .catch((e) => setResult({ error: e.message }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- yalnizca id, cevap ya da "tekrar dene" degisince
+  }, [r.id, r.answer, r.sent, r.retry]);
+
   // Telefon uygulamasinda bitis bildirimi: seans surerken bitis anina kurulur, durunca kaldirilir.
   // Kurulamazsa sayac yine calisir; uygulama aciksa ses ve titresim haber verir.
   const { status, endsAt, task } = timer;
