@@ -25,6 +25,7 @@ import { ReminderBlock } from '../reminder/Reminder.jsx';
 import { PageErrorBoundary, withReload } from '../../core/chunkReload.jsx';
 import { HabitRow } from './HabitRow.jsx';
 import { BlockMenuSheet, ValueSheet, isSunday, FocusTestCard, MOODS, CloseDaySheet, WeekSheet, CategorySheet } from './todayParts.jsx';
+import { haptic } from '../../core/haptic.js';
 
 // Seyrek acilan sayfalar ilk indirmeye girmez, dokununca iner (inerken bir an hicbir sey gorunmez)
 const NewsSheet = lazy(withReload(() => import('./NewsSheet.jsx')));
@@ -187,7 +188,7 @@ export default function TodayPage() {
     const completes = isSuccess(next) && !isSuccess(prev);
     const ringFull = completes && data.habits.every((x) => x.id === h.id || isSuccess(x.log));
     if (isSuccess(next) !== isSuccess(prev)) settle(h.id);
-    if (completes) navigator.vibrate?.(20); // aliskanlik tamamlandi: kisa titresim
+    if (completes) haptic('success'); // aliskanlik tamamlandi
     play(ringFull ? 'ringFull' : completes ? 'done' : (isSuccess(prev) && !isSuccess(next)) || (next.value ?? 0) < (prev?.value ?? 0) ? 'undo' : 'tap');
     try {
       const saved = await sendLog(h.id, { day: data.day, ...next });
@@ -201,7 +202,7 @@ export default function TodayPage() {
       };
       toast(message, undo);
       const willComplete = data.habits.every((x) => (x.id === h.id ? isSuccess(next) : isSuccess(x.log)));
-      if (willComplete && completes) navigator.vibrate?.(30); // halka doldu: tek titresim
+      if (willComplete && completes) haptic('success'); // halka doldu
     } catch (e) {
       if (!isLatest()) return;
       patchHabit(h.id, prev);

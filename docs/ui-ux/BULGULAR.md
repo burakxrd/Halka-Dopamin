@@ -117,7 +117,7 @@ TODO.md'deki satırlar sahiplerinin iş listesi olarak orada kalır; durumları 
 - Sorun: iPhone'da metin büyütülse de Halka küçük kalıyor; az gören kullanıcı okuyamıyor. Büyütülürse sabit yükseklikli düğmeler yazıyı keser.
 - Düzeltme: `--fs-*`'yi `rem` yap, kökü iOS metin boyutuna bağla (`font: -apple-system-body` ya da TextZoom eklentisi). Metin taşıyan öğelerde `height` yerine `min-height`.
 
-### UX-104 · Yüksek · Açık · iPhone'da hiçbir dokunsal geri bildirim yok
+### UX-104 · Yüksek · Düzeltildi (2026-12-21, #213) · iPhone'da hiçbir dokunsal geri bildirim yok
 - Yer: `tabs/TodayPage.jsx:156,170`, `tabs/HabitRow.jsx:39,83,105,149`, `tabs/todayLayout.jsx:318`, `moments/CelebrationPage.jsx:21`, `focus/FocusPage.jsx:302`, `habits/useDragSort.js:43,66` · Kural: UI-14 · İlk: 2026-12-18
 - Sorun: Bütün titreşimler `navigator.vibrate`; WebKit'te yok. Tamamlama, halka dolması, uzun basışın "tuttu" onayı ve kutlama iPhone'da hissedilmiyor.
 - Düzeltme: `@capacitor/haptics` ile tek bir `haptic(kind)` yardımcısı yaz, bütün çağrılar ondan geçsin; web'de `vibrate`'e düşsün.

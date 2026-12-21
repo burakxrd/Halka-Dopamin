@@ -17,6 +17,7 @@ import PageHeader from '../tabs/PageHeader.jsx';
 import Workspace from '../workspace/Workspace.jsx';
 import { CIRCLE_NAME_MAX, NameSheet } from './AddGroupSheet.jsx';
 import { useAvatar } from './useAvatar.js';
+import { haptic } from '../../core/haptic.js';
 
 export const MEMBER_COLORS = ['#ff375f', '#5e5ce6', '#20b8a0', '#ff9f0a', '#30b0c7', '#bf5af2'];
 const STATUS_COLOR = { good: 'var(--green)', hard: '#F4A06B', quiet: 'var(--sub2)', paused: 'var(--sub2)' };
@@ -164,7 +165,7 @@ function PokeButton({ m, onPoke, onMessage }) {
     up();
     if (press.current.fired) return;
     press.current.fired = true;
-    navigator.vibrate?.(15);
+    haptic('tap');
     onMessage();
   };
   const down = (e) => {

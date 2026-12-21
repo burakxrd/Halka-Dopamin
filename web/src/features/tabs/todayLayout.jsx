@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { play } from '../../core/sound.js';
 import { Sheet, Switch } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
+import { haptic } from '../../core/haptic.js';
 
 // Bugun ekranina eklenebilen bloklar. Kimlikler sunucudaki TODAY_WIDGETS (domain/Prefs.js) ile ayni olmali.
 // mod: bagli oldugu modul kapaliysa blok gosterilmez ve eklenemez
@@ -315,7 +316,7 @@ export function TodayGrid({ items, sizes, editing, titleOf, renderBlock, onStart
       y,
       timer: setTimeout(() => {
         pressRef.current = null;
-        navigator.vibrate?.(15);
+        haptic('tap');
         // Parmak duzenleme modu cizilmeden kalkarsa surukleme hic baslamaz
         const lift = () => (pendingRef.current = null);
         window.addEventListener('pointerup', lift, { once: true });
