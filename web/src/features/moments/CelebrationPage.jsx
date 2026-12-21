@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { play } from '../../core/sound.js';
 import { Screen } from '../../ui/components.jsx';
+import { haptic } from '../../core/haptic.js';
 
 const MOMENTS = {
   day: { title: 'Kaydedildi', text: 'Bugünü değerlendirdin. Yarın görüşürüz.', button: 'Bugün’e Dön' },
@@ -18,7 +19,7 @@ export default function CelebrationPage() {
   const m = MOMENTS[key];
 
   useEffect(() => {
-    navigator.vibrate?.(30); // tek, yumusak titresim
+    haptic('success'); // tek, yumusak titresim
     play(key === 'day' ? 'done' : 'milestone');
   }, [key]);
 

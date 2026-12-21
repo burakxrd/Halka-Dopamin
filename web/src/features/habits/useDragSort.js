@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { flushSync } from 'react-dom';
+import { haptic } from '../../core/haptic.js';
 
 const HOLD_MS = 220; // dokunmatikte satiri kaldiran basili tutma (daha once kayarsa sayfa kaydirmasidir)
 const SLOP = 8; // beklerken bu kadar kayarsa tutma sayilmaz
@@ -40,7 +41,7 @@ export function useDragSort(onMove) {
       if (next === from) while (next > 0 && boxes[from].top + dy < (boxes[next - 1].top + boxes[next - 1].bottom) / 2) next--;
       if (next === to) return;
       to = next;
-      navigator.vibrate?.(8);
+      haptic('select');
       // Aradaki satirlar, tasinanin biraktigi yer kadar kayar
       const down = boxes[from].height + boxes[1].top - boxes[0].bottom;
       rows.forEach((r, i) => {
@@ -63,7 +64,7 @@ export function useDragSort(onMove) {
       scroll0 = window.scrollY;
       rows.forEach((r) => r !== own && (r.style.transition = SLIDE));
       own.dataset.dragging = '';
-      navigator.vibrate?.(15);
+      haptic('tap');
       onLift?.();
       raf = requestAnimationFrame(tick);
     };

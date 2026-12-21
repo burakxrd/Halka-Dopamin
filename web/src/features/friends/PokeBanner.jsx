@@ -7,6 +7,7 @@ import { play } from '../../core/sound.js';
 import { Sf } from '../../ui/sf.jsx';
 import { accusative, namesText, sinceText } from './names.js';
 import { AVATAR_COLORS } from '../tabs/todayBlocks.jsx';
+import { haptic } from '../../core/haptic.js';
 
 // Uygulama ici dürtü bildirimi: uygulama acilinca ya da one gelince okunmamis dürtü varsa, hangi ekranda
 // olunursa olsun ustten kayarak iner. "Geri dürt" herkese geri dürter; geri dürtmeye (reply) yeniden
@@ -18,7 +19,6 @@ const DONE_MS = 1500;
 const SWIPE_CLOSE = 40; // bu kadar yukari kaydirinca kapanir
 
 const notifyChanged = () => window.dispatchEvent(new Event(NEWS_EVENT));
-const vibrate = (p) => navigator.vibrate?.(p);
 
 function Avatar({ p, i }) {
   const [src, setSrc] = useState(null);
@@ -75,7 +75,7 @@ export default function PokeBanner() {
       const n = await circleApi.news();
       if (n.pokers?.length) {
         setState((s) => (s && s.phase !== 'leaving' ? { ...s, pokers: n.pokers } : { pokers: n.pokers, phase: 'show' }));
-        vibrate(12);
+        haptic('tap');
       }
     } catch {
       // ag hatasi: bildirim bu sefer cikmaz, bir sonraki acilista denenir
@@ -105,7 +105,7 @@ export default function PokeBanner() {
           }
           await pokeBack([who.id]);
           setState({ pokers: [who], phase: 'done' });
-          vibrate([10, 40, 10]);
+          haptic('alert');
           timers.current.push(setTimeout(close, DONE_MS));
         }
         await circleApi.seePokes();
@@ -138,7 +138,7 @@ export default function PokeBanner() {
     try {
       await pokeBack(targets.map((p) => p.id));
       setState((s) => ({ ...s, phase: 'done' }));
-      vibrate([10, 40, 10]);
+      haptic('alert');
       play('pop');
       timers.current.push(setTimeout(close, DONE_MS));
     } catch (e) {

@@ -5,6 +5,7 @@ import { Sf } from '../../ui/sf.jsx';
 import { ICONS, isCounter, isShield, isSuccess, todaySubtitle } from '../habits/habitMeta.js';
 import { progressOf } from './todayBlocks.jsx';
 import { ProgressRing } from '../../ui/glass.jsx';
+import { haptic } from '../../core/haptic.js';
 
 // Halka ortasindaki yuzde (yer darsa yalnizca sayi)
 const pctLabel = (v) => `${Math.round(v * 100)}`;
@@ -36,7 +37,7 @@ export function HabitRow({ h, menuOpen, onMenu, onTap, onLong, onSwiped, onFull,
     clearTimeout(press.current.timer);
     press.current.timer = setTimeout(() => {
       press.current.fired = true;
-      navigator.vibrate?.(15);
+      haptic('tap');
       onLong();
     }, LONG_PRESS_MS);
   };
@@ -80,7 +81,7 @@ export function HabitRow({ h, menuOpen, onMenu, onTap, onLong, onSwiped, onFull,
       if (!s.on) return;
     }
     const next = s.base + mx;
-    if (Math.abs(next) >= SWIPE_FULL && Math.abs(s.dx) < SWIPE_FULL) navigator.vibrate?.(10);
+    if (Math.abs(next) >= SWIPE_FULL && Math.abs(s.dx) < SWIPE_FULL) haptic('tap');
     s.dx = next;
     setDx(next);
   };

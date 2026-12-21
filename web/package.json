@@ -12,6 +12,7 @@
   "dependencies": {
     "@capacitor/android": "^8.7.1",
     "@capacitor/core": "^8.7.1",
+    "@capacitor/haptics": "^8.0.2",
     "@capacitor/ios": "^8.7.1",
     "qrcode-generator": "2.0.4",
     "react": "^19.3.1",

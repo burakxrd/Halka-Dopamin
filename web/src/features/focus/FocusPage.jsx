@@ -8,6 +8,7 @@ import { ChevronRightIcon, PauseIcon, PlayIcon } from '../../ui/icons.jsx';
 import PageHeader from '../tabs/PageHeader.jsx';
 import { useFocusTimer } from './useFocusTimer.js';
 import { clockText as clock } from '../../core/localTime.js';
+import { haptic } from '../../core/haptic.js';
 
 const DURATIONS = [5, 15, 25, 50]; // sunucudaki FOCUS_DURATIONS ile ayni
 const R = 104;
@@ -314,7 +315,7 @@ export default function FocusPage() {
     refresh();
   };
   const timer = useFocusTimer(user.id, (session) => {
-    navigator.vibrate?.(200); // sure bitti
+    haptic('alert'); // sure bitti
     play('bell');
     save(session);
   });
