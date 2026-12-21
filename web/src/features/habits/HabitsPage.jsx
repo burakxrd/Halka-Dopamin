@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { habitApi } from '../../core/api.js';
 import { play } from '../../core/sound.js';
-import { Alert, BackLink, Screen, Sheet, Skeleton, useToast } from '../../ui/components.jsx';
+import { Alert, BackLink, ConfirmSheet, Screen, Sheet, Skeleton, useToast } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
 import { BulkDeleteSheet, SelectAllRow, SelectBar, SelectDot, useSelection } from './BulkSelect.jsx';
 import { HABIT_LIMIT, ICONS, listSubtitle } from './habitMeta.js';
@@ -171,18 +171,12 @@ export default function HabitsPage() {
     }
   };
 
+  // Hata onay penceresinde kalir (ConfirmSheet)
   const removeCategory = async () => {
-    setBusy(true);
-    try {
-      await habitApi.removeCategory(removeCat.id);
-      toast(`“${removeCat.name}” kategorisi silindi`);
-    } catch (e) {
-      toast(e.message);
-    } finally {
-      setRemoveCat(null);
-      setBusy(false);
-      load();
-    }
+    await habitApi.removeCategory(removeCat.id);
+    toast(`“${removeCat.name}” kategorisi silindi`);
+    setRemoveCat(null);
+    load();
   };
 
   const saveOrder = useHabitOrder((e) => {
@@ -265,14 +259,13 @@ export default function HabitsPage() {
         <BulkDeleteSheet habits={chosen} busy={busy} onConfirm={() => removeSelected(chosen)} onClose={() => setConfirmDelete(false)} />
       )}
       {removeCat && (
-        <Sheet title={`“${removeCat.name}” kategorisi silinsin mi?`} action="Vazgeç" onClose={() => setRemoveCat(null)}>
-          <div className="sub">
-            {removeCat.n ? `İçindeki ${removeCat.n} alışkanlık ve geçmişi silinmez; Bugün’de “Diğer” altında görünür. ` : ''}Kategori geri getirilemez, istersen aynı adla yenisini açabilirsin.
-          </div>
-          <button className="btn btn-danger" disabled={busy} onClick={removeCategory}>
-            {busy ? 'Siliniyor…' : 'Kategoriyi Sil'}
-          </button>
-        </Sheet>
+        <ConfirmSheet
+          title={`“${removeCat.name}” kategorisi silinsin mi?`}
+          text={`${removeCat.n ? `İçindeki ${removeCat.n} alışkanlık ve geçmişi silinmez; Bugün’de “Diğer” altında görünür. ` : ''}Kategori geri getirilemez, istersen aynı adla yenisini açabilirsin.`}
+          button="Kategoriyi Sil"
+          onYes={removeCategory}
+          onClose={() => setRemoveCat(null)}
+        />
       )}
       {toastView}
     </Screen>

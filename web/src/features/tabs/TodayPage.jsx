@@ -8,7 +8,7 @@ import { NEWS_EVENT } from '../../core/events.js';
 import { play } from '../../core/sound.js';
 import { usePrefs } from '../../core/PrefsContext.jsx';
 import { useAuth } from '../../core/AuthContext.jsx';
-import { Screen, Sheet, Skeleton, useToast } from '../../ui/components.jsx';
+import { ConfirmSheet, Screen, Sheet, Skeleton, useToast } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
 import Tip, { useTips } from '../../ui/Tip.jsx';
 import { capOf, isCounter, isShield, isSuccess, stepOf, unitOf } from '../habits/habitMeta.js';
@@ -259,16 +259,13 @@ export default function TodayPage() {
 
   // Kaydirarak ya da menuden silme: once onay, aliskanlik ve tum gecmisi kalici olarak silinir
   const [removing, setRemoving] = useState(null);
+  // Hata onay penceresinde kalir (ConfirmSheet); pencere yalnizca silinince kapanir
   const remove = async () => {
     const h = removing;
+    await habitApi.remove(h.id);
     setRemoving(null);
-    try {
-      await habitApi.remove(h.id);
-      setData((d) => ({ ...d, habits: d.habits.filter((x) => x.id !== h.id) }));
-      toast(`${h.name} silindi`);
-    } catch (e) {
-      toast(e.message);
-    }
+    setData((d) => ({ ...d, habits: d.habits.filter((x) => x.id !== h.id) }));
+    toast(`${h.name} silindi`);
   };
 
   const archive = async (h) => {
@@ -684,12 +681,13 @@ export default function TodayPage() {
       )}
 
       {removing && (
-        <Sheet title="Alışkanlık silinsin mi?" action="Vazgeç" onClose={() => setRemoving(null)}>
-          <div className="sub">“{removing.name}” ve tüm geçmişi kalıcı olarak silinir. Yalnızca ara vermek istiyorsan arşivle; geçmişi silinmez.</div>
-          <button className="btn btn-danger" onClick={remove}>
-            Kalıcı Olarak Sil
-          </button>
-        </Sheet>
+        <ConfirmSheet
+          title="Alışkanlık silinsin mi?"
+          text={`“${removing.name}” ve tüm geçmişi kalıcı olarak silinir. Yalnızca ara vermek istiyorsan arşivle; geçmişi silinmez.`}
+          button="Kalıcı Olarak Sil"
+          onYes={remove}
+          onClose={() => setRemoving(null)}
+        />
       )}
       {toastView}
       {valueFor && habits.some((h) => h.id === valueFor) && (
