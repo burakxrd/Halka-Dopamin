@@ -288,10 +288,11 @@ TODO.md'deki satırlar sahiplerinin iş listesi olarak orada kalır; durumları 
 - Yer: `auth/RegisterForm.jsx:48-57`, `legal/LegalPage.jsx:15`, `ui/components.jsx:46-51`, `App.jsx:167-176` · Kural: UI-08, UI-10 · İlk: 2026-12-18
 - Düzeltme: Hukuki metni kayıt ekranının üstünde bir pencerede aç ya da taslağı sakla; oturumsuzken `BackLink` geçmişe dönsün.
 
-### UX-204 · Yüksek · Açık · Kayıtta e-posta yazım hatası görülemiyor, düzeltmek her alanı sildiriyor
+### UX-204 · Yüksek · Kısmen · Kayıtta e-posta yazım hatası görülemiyor, düzeltmek her alanı sildiriyor
 - Yer: `auth/TwoFactorStep.jsx:108,168-169`, `auth/AuthPage.jsx:75-83`, `server/src/application/auth/twoFactor.js:12-19,70` · Kural: UI-08, UI-12 · İlk: 2026-12-18
 - Sorun: Kod ekranı adresi maskeli gösteriyor ("b***@g***.com"), "gmial.com" fark edilmiyor ve kod hiç gelmiyor. "Bilgileri düzelt" ad, e-posta ve iki şifreyi siliyor. Girişte bilet süresi dolunca tek çıkış yanlış adlı "Başka bir hesapla giriş yap".
 - Düzeltme: Kayıtta kullanıcının yazdığı adresi istemcide açık göster; form durumunu `AuthPage`'e taşı; geri bağlantısı "Bilgileri düzelt" olsun ve e-postayı korusun.
+- 2026-12-21 (#222): kayıtta yazılan e-posta kod ekranında açık; "Bilgileri düzelt" formu dolu bırakıyor. Kalan: girişte bilet süresi dolunca tek çıkışın adı.
 
 ### UX-205 · Orta · Açık · Giriş ve ilk kurulum akışı çok uzun, "Atla" başka bir işe götürüyor
 - Yer: `auth/AuthPage.jsx:47`, `auth/Welcome.jsx:21-45`, `onboarding/OnboardingPage.jsx:74-86,117-126,153-155`, `server/src/application/auth/login.js:15` · Kural: UI-12 · İlk: 2026-12-18

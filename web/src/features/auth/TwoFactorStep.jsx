@@ -34,6 +34,8 @@ const Shield = () => (
 // onVerified(gec): kod dogru ve onay gosterildi; gec() uygulamayi acar
 // signup: kayittan gelindi (baslik ve alt baglantilar ona gore)
 export default function TwoFactorStep({ step, onBack, onVerified, signup = false }) {
+  // Kayitta kullanicinin kendi yazdigi adres acik gosterilir; giriste sunucunun maskeli hali
+  const email = (signup && step.typedEmail) || step.email;
   const { verify2fa } = useAuth();
   // Uygulamasi bagli olana once uygulama sorulur; e-posta yolu her zaman acik
   const [method, setMethod] = useState(step.methods.includes('totp') ? 'totp' : 'email');
@@ -53,7 +55,7 @@ export default function TwoFactorStep({ step, onBack, onVerified, signup = false
     await authApi.send2faEmail(step.ticket);
     setWait(RESEND_SECONDS);
     setError('');
-    setNote(`${step.email} adresine yeni kod gönderdik.`);
+    setNote(`${email} adresine yeni kod gönderdik.`);
   });
 
   useEffect(() => {
@@ -105,7 +107,7 @@ export default function TwoFactorStep({ step, onBack, onVerified, signup = false
       ? 'Her şey hazır.'
       : method === 'totp'
         ? 'Doğrulama uygulamandaki 6 haneli kodu yaz.'
-        : note || (send.error ? 'Kod gönderilemedi. Biraz sonra yeniden iste.' : `${step.email} adresine 6 haneli bir kod gönderdik. Kod 10 dakika geçerli.`);
+        : note || (send.error ? 'Kod gönderilemedi. Biraz sonra yeniden iste.' : `${email} adresine 6 haneli bir kod gönderdik. Kod 10 dakika geçerli.`);
 
   return (
     <form
