@@ -49,6 +49,8 @@ export const PREF_DEFAULTS = {
   programDone: 0,
   programLastDay: '',
   programPaused: false,
+  // Sigarasiz sayac: { at: ISO, price: paket fiyati (TL), perDay: gunluk sigara } ya da null (kurulmamis)
+  quit: null,
   // Ekran Suresi / Duraklama (iPhone uygulamasi bu ayarlari kullanir)
   pauseInstagram: true,
   pauseTiktok: true,
@@ -116,6 +118,18 @@ const RULES = {
   reminderAt: (v) => v === '' || (/^\d{4}-\d{2}-\d{2}T/.test(v) && !Number.isNaN(Date.parse(v))),
   reminderAfter: (v) => v === '' || /^\d{4}-\d{2}-\d{2}$/.test(v),
   hardHour: (v) => ['', 'morning', 'afternoon', 'evening', 'night'].includes(v),
+  // Sinirlar formla ayni (quit/QuitBlock.jsx); saat farki icin 1 gun pay
+  quit: (v) =>
+    v === null ||
+    (!Array.isArray(v) &&
+      Object.keys(v).length === 3 &&
+      typeof v.at === 'string' &&
+      /^\d{4}-\d{2}-\d{2}T/.test(v.at) &&
+      Date.parse(v.at) <= Date.now() + 86_400_000 &&
+      typeof v.price === 'number' &&
+      v.price >= 0 &&
+      v.price <= 10_000 &&
+      isInt(v.perDay, 1, 100)),
 };
 
 // Ekrani kaldirilan modul anahtarlari: artik donmez. Eski surumu acik kalan uygulama gonderirse hata yerine yok sayilir.

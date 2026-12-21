@@ -26,12 +26,14 @@ export function PrefsProvider({ children }) {
   }, [prefs]);
 
   // Iyimser guncelleme; sunucu reddederse sunucudaki hale doner
-  const update = async (patch) => {
+  // strict: hata cagirana firlatilir (formun icinde gostermek icin, UI-07); yoksa sessizce sunucudaki hale donulur
+  const update = async (patch, { strict = false } = {}) => {
     setPrefs((p) => ({ ...p, ...patch }));
     try {
       setPrefs(await prefsApi.update(patch));
-    } catch {
-      prefsApi.get().then(setPrefs).catch((e) => console.error('Tercihler yenilenemedi:', e.message)); // ekranda gosterilecek yer yok; secim sonraki yuklemede duzelir
+    } catch (e) {
+      prefsApi.get().then(setPrefs).catch((err) => console.error('Tercihler yenilenemedi:', err.message)); // ekranda gosterilecek yer yok; secim sonraki yuklemede duzelir
+      if (strict) throw e;
     }
   };
 

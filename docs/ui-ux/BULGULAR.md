@@ -408,7 +408,7 @@ TODO.md'deki satırlar sahiplerinin iş listesi olarak orada kalır; durumları 
 - Sorun: Ruh halini ve yarınki niyetini seçen kullanıcı sağ üstteki "Bitti"ye basınca hepsi gidiyor. Hiçbir şey seçmeden "Kaydet" tam ekran "Bugünü değerlendirdin" kutlaması açıyor.
 - Düzeltme: Sağ üst "Vazgeç" (değişiklik varsa sor); "Kaydet" boşken kapalı; boş kayıt kutlama açmasın.
 
-### UX-305 · Yüksek · Açık · Sigarasız sayaç yalnızca cihazda; yeniden kurulumda ya da cihaz değişince kayboluyor
+### UX-305 · Yüksek · Düzeltildi (2026-12-21, #239) · Sigarasız sayaç yalnızca cihazda; yeniden kurulumda ya da cihaz değişince kayboluyor
 - Yer: `quit/QuitBlock.jsx:9-10,55-59,179-181` · Kural: UI-14 · İlk: 2026-12-18 · cihazda doğrula
 - Sorun: Bırakma tarihi, fiyat ve sayı yalnızca localStorage'da; iOS depolama azalınca bunu silebilir; web ve telefonda iki ayrı sayaç. Kurulumda bunun söylenmediği yer yok.
 - Düzeltme: Hesaba kaydet; cihazda kalacaksa Capacitor Preferences ve kurulumda "Bu sayaç yalnızca bu cihazda saklanır".

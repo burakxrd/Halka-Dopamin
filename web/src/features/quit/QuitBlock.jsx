@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../core/AuthContext.jsx';
+import { usePrefs } from '../../core/PrefsContext.jsx';
 import { GlassCard } from '../../ui/glass.jsx';
-import { Sheet } from '../../ui/components.jsx';
+import { Alert, Sheet } from '../../ui/components.jsx';
 import { MILESTONES, nextMilestone, quitLevel } from './quitData.js';
 import lineUrl from './lung-line.png';
 import fillUrl from './lung-fill.png';
 
-// Sigara birakma sayaci. Bilgiler cihazda tutulur (kullanici kimligiyle); sunucuya gitmez.
+// Sigara birakma sayaci. Bilgiler hesapta (tercihlerde: quit) tutulur; her cihazda ayni sayac (UX-305).
+// Eski surum cihazda tutuyordu (KEY): ilk acilista hesaba bir kez tasinir, sonra cihazdan silinir.
 const KEY = 'halka.quit';
 const TICK_MS = 30_000; // dakika gosterildigi icin 30 sn yeter; istek yok, yalnizca ekran tazelenir
 const DAY_MS = 86_400_000;
@@ -43,8 +45,8 @@ const Lung = ({ value, width }) => (
 
 export function QuitBlock({ wide }) {
   const { user } = useAuth();
-  const key = `${KEY}.${user.id}`;
-  const [cfg, setCfg] = useState(() => read(key));
+  const { prefs, loaded, update } = usePrefs();
+  const cfg = loaded ? prefs.quit ?? null : null;
   const [now, setNow] = useState(() => Date.now());
   const [open, setOpen] = useState(false);
   useEffect(() => {
@@ -52,11 +54,20 @@ export function QuitBlock({ wide }) {
     return () => clearInterval(id);
   }, []);
 
-  const save = (v) => {
-    if (v) localStorage.setItem(key, JSON.stringify(v));
-    else localStorage.removeItem(key);
-    setCfg(v);
-  };
+  // Cihazdaki eski kayit: hesapta sayac yoksa tasinir; tasima basarili olunca cihazdan silinir
+  const key = `${KEY}.${user.id}`;
+  useEffect(() => {
+    if (!loaded) return;
+    const local = read(key);
+    if (!local) return;
+    if (prefs.quit) return localStorage.removeItem(key); // hesapta zaten var: hesaptaki gecerli
+    update({ quit: { at: local.at, price: local.price, perDay: local.perDay } }, { strict: true })
+      .then(() => localStorage.removeItem(key))
+      .catch((e) => console.error('Sayac hesaba tasinamadi, sonraki acilista denenir:', e.message)); // cihazdaki kopya durur, veri kaybolmaz
+  }, [loaded]); // eslint-disable-line react-hooks/exhaustive-deps -- yalnizca tercihler yuklendiginde bir kez
+
+  // Hata pencerede gosterilsin diye firlatilir
+  const save = (v) => update({ quit: v }, { strict: true });
 
   const ms = cfg ? Math.max(0, now - Date.parse(cfg.at)) : 0;
   const days = ms / DAY_MS;
@@ -71,8 +82,9 @@ export function QuitBlock({ wide }) {
         as="button"
         type="button"
         className={`blk blk-quit ${wide ? '' : 'col'}`}
-        onClick={() => setOpen(true)}
-        aria-label={cfg ? `Sigarasız ${elapsedText(ms)}. Cebinde kalan ${tl(saved)}. Ayrıntıları aç.` : 'Sigara bırakma sayacını kur'}
+        onClick={() => loaded && setOpen(true)}
+        aria-busy={!loaded}
+        aria-label={!loaded ? 'Sigara bırakma sayacı yükleniyor' : cfg ? `Sigarasız ${elapsedText(ms)}. Cebinde kalan ${tl(saved)}. Ayrıntıları aç.` : 'Sigara bırakma sayacını kur'}
       >
         <Lung value={value} width={wide ? 96 : 84} />
         {cfg ? (
@@ -87,11 +99,11 @@ export function QuitBlock({ wide }) {
         ) : (
           <span className="quit-main">
             <span className="blk-label">Sigara bırakma sayacı</span>
-            <span className="blk-sub">Bıraktığın anı seç; vücudundaki değişimi ve biriken parayı gör.</span>
+            <span className="blk-sub">{loaded ? 'Bıraktığın anı seç; vücudundaki değişimi ve biriken parayı gör.' : 'Yükleniyor…'}</span>
           </span>
         )}
       </GlassCard>
-      {open && <QuitSheet cfg={cfg} days={days} cigs={cigs} saved={saved} value={value} ms={ms} next={next} onSave={(v) => { save(v); setOpen(false); }} onReset={() => { save(null); setOpen(false); }} onClose={() => setOpen(false)} />}
+      {open && <QuitSheet cfg={cfg} days={days} cigs={cigs} saved={saved} value={value} ms={ms} next={next} onSave={async (v) => { await save(v); setOpen(false); }} onReset={async () => { await save(null); setOpen(false); }} onClose={() => setOpen(false)} />}
     </>
   );
 }
@@ -101,6 +113,20 @@ function QuitSheet({ cfg, days, cigs, saved, value, ms, next, onSave, onReset, o
   const [price, setPrice] = useState(String(cfg?.price ?? 100));
   const [perDay, setPerDay] = useState(String(cfg?.perDay ?? 15));
   const [confirmReset, setConfirmReset] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [saveError, setSaveError] = useState('');
+  // Kaydetme ve silme hesaba gider: mesgulken ikinci dokunus yok sayilir, hata pencerede kalir (UI-07)
+  const run = async (fn) => {
+    if (busy) return;
+    setBusy(true);
+    setSaveError('');
+    try {
+      await fn();
+    } catch (e) {
+      setSaveError(e.message || 'Kaydedilemedi. Biraz sonra tekrar dene.');
+      setBusy(false);
+    }
+  };
   const atMs = Date.parse(at);
   const p = Number(price.replace(',', '.'));
   const n = Number(perDay);
@@ -171,13 +197,14 @@ function QuitSheet({ cfg, days, cigs, saved, value, ms, next, onSave, onReset, o
         <input className="input-plain" inputMode="numeric" value={perDay} onChange={(e) => setPerDay(e.target.value)} />
       </label>
       {error && <div className="sub" style={{ color: 'var(--red-text)' }}>{error}</div>}
-      <button className="grad-btn" style={{ justifyContent: 'center' }} disabled={Boolean(error)} onClick={() => onSave({ at: new Date(atMs).toISOString(), price: p, perDay: n })}>
-        Kaydet
+      <Alert>{saveError}</Alert>
+      <button className="grad-btn" style={{ justifyContent: 'center' }} disabled={Boolean(error) || busy} onClick={() => run(() => onSave({ at: new Date(atMs).toISOString(), price: p, perDay: n }))}>
+        {busy ? 'Kaydediliyor…' : 'Kaydet'}
       </button>
       {cfg &&
         (confirmReset ? (
-          <button className="btn btn-danger" onClick={onReset}>
-            Sayacı sil: süre ve birikim bu cihazdan kalkar
+          <button className="btn btn-danger" disabled={busy} onClick={() => run(onReset)}>
+            Sayacı sil: süre ve birikim hesabından kalkar
           </button>
         ) : (
           <button className="nav-btn" onClick={() => setConfirmReset(true)}>
