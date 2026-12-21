@@ -104,7 +104,7 @@ export default function ActivityPage() {
       return true;
     } catch (e) {
       if (inline) throw e;
-      toast(e.message);
+      toast.error(e.message);
       return false;
     } finally {
       busyRef.current = false;
@@ -212,7 +212,7 @@ export default function ActivityPage() {
                     await load();
                     return true;
                   } catch (e) {
-                    toast(e.message);
+                    toast.error(e.message);
                     return false;
                   }
                 }}

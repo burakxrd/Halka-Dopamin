@@ -208,7 +208,17 @@ export function useToast() {
   };
   const release = () => {
     held.current = false;
-    arm(TOAST_MS);
+    if (!state?.error) arm(TOAST_MS);
+  };
+  // Hata kendiliginden kaybolmaz: kullanici "Kapat"a basana ya da yeni bir bildirim gelene kadar durur (UI-07)
+  show.error = (msg) => {
+    clearTimeout(timer.current);
+    setState({ msg, error: true, key: Date.now() });
+  };
+  const dismiss = () => {
+    clearTimeout(timer.current);
+    held.current = false;
+    setState(null);
   };
 
   // Canli bolge hep ekranda durur (bos); yeni mesaj sonradan eklenince ekran okuyucu okur
@@ -220,15 +230,14 @@ export function useToast() {
           {state.undo && (
             <button
               onClick={() => {
-                clearTimeout(timer.current);
-                held.current = false;
-                setState(null);
+                dismiss();
                 state.undo();
               }}
             >
               Geri Al
             </button>
           )}
+          {state.error && <button onClick={dismiss}>Kapat</button>}
         </div>
       )}
     </div>

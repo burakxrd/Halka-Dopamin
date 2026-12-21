@@ -206,7 +206,7 @@ export default function TodayPage() {
     } catch (e) {
       if (!isLatest()) return;
       patchHabit(h.id, prev);
-      toast(e.message);
+      toast.error(e.message);
     }
   };
 
@@ -239,13 +239,13 @@ export default function TodayPage() {
       if (next) toast('Sözünü tuttun');
     } catch (e) {
       setDone(!next);
-      toast(e.message);
+      toast.error(e.message);
     }
   };
 
   // Sira: aliskanligi kategorisindeki komsusunun yerine tasir
   const saveOrder = useHabitOrder((e) => {
-    toast(`Sıra kaydedilemedi: ${e.message}`);
+    toast.error(`Sıra kaydedilemedi: ${e.message}`);
     load();
   });
   const moveTo = (id, targetId) => {
@@ -278,11 +278,11 @@ export default function TodayPage() {
           await habitApi.restore(h.id);
           load();
         } catch (e) {
-          toast(e.message || 'Geri alınamadı. Arşivden geri getirebilirsin.');
+          toast.error(e.message || 'Geri alınamadı. Arşivden geri getirebilirsin.');
         }
       });
     } catch (e) {
-      toast(e.message);
+      toast.error(e.message);
     }
   };
 

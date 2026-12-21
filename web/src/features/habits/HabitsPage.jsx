@@ -151,7 +151,7 @@ export default function HabitsPage() {
         const undo = await Promise.allSettled(done.map((h) => habitApi.restore(h.id)));
         load();
         const miss = undo.filter((r) => r.status === 'rejected').length;
-        if (miss) toast(`${miss} alışkanlık geri alınamadı. Arşivden geri getirebilirsin.`);
+        if (miss) toast.error(`${miss} alışkanlık geri alınamadı. Arşivden geri getirebilirsin.`);
       });
   };
 
@@ -173,7 +173,7 @@ export default function HabitsPage() {
   };
 
   const saveOrder = useHabitOrder((e) => {
-    toast(`Sıra kaydedilemedi: ${e.message}`);
+    toast.error(`Sıra kaydedilemedi: ${e.message}`);
     load();
   });
   const move = (id, to) => {

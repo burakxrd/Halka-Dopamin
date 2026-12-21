@@ -314,7 +314,7 @@ function FriendGroup({ id }) {
       if (sound) playSound(sound);
       if (msg) toast(msg);
     } catch (e) {
-      toast(e.message);
+      toast.error(e.message);
     }
     await load();
     refreshNews();
@@ -324,12 +324,12 @@ function FriendGroup({ id }) {
     setInvite(i);
     setSheet('invite');
   };
-  const openInvite = () => circleApi.newInvite(id).then(showInvite).catch((e) => toast(e.message));
+  const openInvite = () => circleApi.newInvite(id).then(showInvite).catch((e) => toast.error(e.message));
   const play = (type, friend) =>
     gameApi
       .create(type, friend, { circleId: id })
       .then((g) => navigate(`/oyun/${g.id}`, { state: { from: path } }))
-      .catch((e) => toast(e.message));
+      .catch((e) => toast.error(e.message));
 
   const friends = c?.members.filter((m) => !m.me) ?? [];
   const [poking, setPoking] = useState(null); // mesaj yazilan arkadas
@@ -375,7 +375,7 @@ function FriendGroup({ id }) {
           {prefs.notifPoke && perm === 'default' && (
             <div className="banner">
               <span>Dürtüldüğünde telefonuna bildirim gelsin mi?</span>
-              <button className="nav-btn" style={{ fontSize: 'var(--fs-16)' }} onClick={() => enablePush().then(setPerm).catch((e) => toast(e.message))}>
+              <button className="nav-btn" style={{ fontSize: 'var(--fs-16)' }} onClick={() => enablePush().then(setPerm).catch((e) => toast.error(e.message))}>
                 İzin Ver
               </button>
             </div>

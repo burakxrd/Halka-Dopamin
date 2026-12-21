@@ -71,7 +71,7 @@ export default function HabitDetailPage() {
       setTimeout(() => navigate('/aliskanliklar'), 1200);
     } catch (e) {
       setBusy(false);
-      toast(e.message);
+      toast.error(e.message);
     }
   };
   // Hata onay penceresinde kalir (ConfirmSheet)

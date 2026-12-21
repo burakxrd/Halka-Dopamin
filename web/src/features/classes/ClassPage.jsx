@@ -51,7 +51,7 @@ export default function ClassPage() {
       else await load();
     } catch (e) {
       if (inline) throw e;
-      toast(e.message);
+      toast.error(e.message);
     }
   };
   const toList = () => navigate('/arkadaslar', { replace: true });

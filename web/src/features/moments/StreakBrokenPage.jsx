@@ -32,7 +32,7 @@ export default function StreakBrokenPage() {
     setReason(id);
     dayApi.setReason(id).catch((e) => {
       setReason(prev);
-      toast(e.message);
+      toast.error(e.message);
     });
   };
 
