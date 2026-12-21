@@ -13,13 +13,15 @@ export const makeTwoFactorRepository = (pool) => ({
   async setPending(userId, sealed) {
     await pool.query('update users set totp_pending = $2 where id = $1', [userId, sealed]);
   },
-  // Bekleyen anahtar etkin olur; onaylarken kullanilan adim tekrar kullanilamaz
+  // Bekleyen anahtar etkin olur; onaylarken kullanilan adim tekrar kullanilamaz.
+  // Bagli bir anahtar varken etkinlesmez (ayni anda gelen isteklere karsi); false: etkinlesmedi
   async activate(userId, step) {
-    await pool.query(
+    const r = await pool.query(
       `update users set totp_secret = totp_pending, totp_pending = null, totp_last_step = $2, totp_failures = 0
-        where id = $1 and totp_pending is not null`,
+        where id = $1 and totp_pending is not null and totp_secret is null`,
       [userId, step],
     );
+    return r.rowCount > 0;
   },
   async remove(userId) {
     await pool.query(
