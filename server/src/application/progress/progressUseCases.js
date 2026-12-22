@@ -23,14 +23,15 @@ export const makeProgressUseCases = ({ habits, cravings, focus, focusTests, time
     // Halkalar yalnizca bu yil; genel seri ise Bugun ekranindaki gibi son HISTORY_DAYS gunden ve
     // kurtarilan gunlerle hesaplanir (yoksa her 1 Ocak'ta sifirlanmis gorunurdu)
     const from = addDays(t, -HISTORY_DAYS);
-    const [logs, history, notes, active, archived] = await Promise.all([
+    const [logs, history, notes, active, archived, offList] = await Promise.all([
       habits.logs(userId, start, t),
       habits.successLogs(userId, from, t),
       habits.dayNotes(userId, from, t),
       habits.list(userId),
       habits.list(userId, { archived: true }),
+      habits.offDays(userId, from, t),
     ]);
-    const isRest = restDays([...active, ...archived], successByHabit(history));
+    const isRest = restDays([...active, ...archived], successByHabit(history), new Set(offList));
     const streakDays = new Set(history.map((l) => l.day));
     for (const n of notes) if (n.repaired) streakDays.add(n.day);
     const byDay = new Map();
@@ -95,7 +96,7 @@ export const makeProgressUseCases = ({ habits, cravings, focus, focusTests, time
     // yoksa pazar yapilan test pazartesi haftasi degisince kaybolurdu. Ay ve yil donemin basindan.
     const focusStart = period === 'week' ? addDays(t, -((weekday(t) + 1) % 7)) : start;
 
-    const [active, archived, logs, cravingRows, notes, tests, baseline, focusDays, lastFocus] = await Promise.all([
+    const [active, archived, logs, cravingRows, notes, tests, baseline, focusDays, lastFocus, offList] = await Promise.all([
       habits.list(userId),
       habits.list(userId, { archived: true }),
       habits.logs(userId, addDays(prevStart, -400), t),
@@ -106,7 +107,9 @@ export const makeProgressUseCases = ({ habits, cravings, focus, focusTests, time
       focusTests?.getBaseline ? focusTests.getBaseline(userId).catch(() => null) : null,
       focus.minutesByDay(userId, prevStart, t),
       focus.last ? focus.last(userId) : null, // en son seans (donemden bagimsiz)
+      habits.offDays(userId, addDays(prevStart, -400), t),
     ]);
+    const off = new Set(offList); // atlanan gunler hicbir orana girmez
     // Gunun degerlendirmesi: bugunku kayit gun icinde degisebilir, gun bitince (00.00) son hali yazilir
     const moodOf = new Map(notes.filter((n) => n.mood && n.day >= start && n.day < t).map((n) => [n.day, n.mood]));
     // Soz: bir onceki gun yazilan hedef, ertesi gune ait. Bugunku yalnizca yapildiysa sayilir (gun bitmedi).
@@ -132,7 +135,7 @@ export const makeProgressUseCases = ({ habits, cravings, focus, focusTests, time
 
     // Gunluk skor: vadesi gelen aliskanliklarin tamamlanma orani; mini hal yarim puan
     const score = (d) => {
-      const due = all.filter((h) => countsOn(h, d) && Habit.isDue(h, d, success.get(h.id) ?? new Set()));
+      const due = all.filter((h) => countsOn(h, d) && Habit.isDue(h, d, success.get(h.id) ?? new Set(), off));
       if (!due.length || d > t) return null;
       const s = due.reduce((acc, h) => acc + ({ done: 1, mini: 0.5 }[status.get(`${h.id}|${d}`)] ?? 0), 0);
       return s / due.length;
@@ -169,7 +172,7 @@ export const makeProgressUseCases = ({ habits, cravings, focus, focusTests, time
       let due = 0;
       let hit = 0;
       for (let d = from; d <= to && d <= t; d = addDays(d, 1)) {
-        if (!Habit.isDue(h, d, success.get(h.id) ?? new Set()) || !countsOn(h, d)) continue;
+        if (!Habit.isDue(h, d, success.get(h.id) ?? new Set(), off) || !countsOn(h, d)) continue;
         const ok = success.get(h.id)?.has(d);
         if (d === t && !ok) continue;
         due++;
@@ -181,7 +184,7 @@ export const makeProgressUseCases = ({ habits, cravings, focus, focusTests, time
     // miktar/sure hedefli aliskanlikta yapilmamis gun hedefe gore doluluk, digerlerinde 0
     const valueOf = new Map(logs.map((l) => [`${l.habitId}|${l.day}`, Number(l.value) || 0]));
     const fill = (h, d) => {
-      if (d > t || !Habit.isDue(h, d, success.get(h.id) ?? new Set())) return null;
+      if (d > t || !Habit.isDue(h, d, success.get(h.id) ?? new Set(), off)) return null;
       const s = status.get(`${h.id}|${d}`);
       if (s === 'done') return 100;
       if (s === 'mini') return 50;
@@ -232,7 +235,7 @@ export const makeProgressUseCases = ({ habits, cravings, focus, focusTests, time
       const due = Array(7).fill(0);
       for (let i = 1; i <= 28; i++) {
         const d = addDays(t, -i);
-        if (!Habit.isDue(h, d, success.get(h.id) ?? new Set())) continue;
+        if (!Habit.isDue(h, d, success.get(h.id) ?? new Set(), off)) continue;
         due[weekday(d)]++;
         if (!success.get(h.id)?.has(d)) miss[weekday(d)]++;
       }
@@ -292,7 +295,7 @@ export const makeProgressUseCases = ({ habits, cravings, focus, focusTests, time
     }
     if (period === 'year') {
       const counted = new Set(logs.filter(Habit.isSuccess).map((l) => l.day));
-      result.chain = { daysThisYear: [...counted].filter((d) => d >= start).length, streak: overallStreak(counted, t, restDays(all, success)) };
+      result.chain = { daysThisYear: [...counted].filter((d) => d >= start).length, streak: overallStreak(counted, t, restDays(all, success, off)) };
     }
     return result;
   },

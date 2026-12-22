@@ -36,6 +36,7 @@ export const PREF_DEFAULTS = {
   notifSubmission: true, // yonettigin grupta teslim yapildi
   notifHomework: true, // teslim etmedigin odev icin hatirlatma
   notifReminder: true, // kendi kurdugun hatirlaticilar
+  notifHabitTime: false, // aliskanligin secilen saatinde telefonun kendi bildirimi (yalnizca telefon uygulamasi)
   notifPayment: true, // duzenli odemenin gunu yaklasti
   notifCircle: true, // eski ortak ayar: yalnizca asagidaki CIRCLE_NOTIFS icin okunur
   // Kapatilabilen tek modul. Digerleri (RETIRED) hep acik oldugu icin kaldirildi.

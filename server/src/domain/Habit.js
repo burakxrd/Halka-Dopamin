@@ -13,6 +13,9 @@ export const HABIT_KINDS = ['build', 'quit']; // kazanmak / birakmak
 export const HABIT_MEASURES = ['check', 'count', 'duration', 'max', 'average']; // yaptim / miktar / sure / en fazla / ortalama
 export const HABIT_FREQUENCIES = ['daily', 'days', 'weekly', 'monthly', 'interval']; // her gun / belirli gunler / haftada X / ayda X / X gunde bir
 export const LOG_STATUSES = ['done', 'mini'];
+export const OFF_MAX_DAYS = 30; // "Bugünü atla" ve tatil modu: bugun dahil en fazla bu kadar gun
+export const REMINDER_WINDOW_DAYS = 14; // telefonda onceden kurulan aliskanlik bildirimleri
+export const REMINDER_WINDOW_MAX = 60; // iPhone bekleyen bildirimi 64 ile sinirlar; odak ve erteleme icin pay kalir
 const COLOR_RE = /^#[0-9a-fA-F]{6}$/;
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 
@@ -107,8 +110,10 @@ export const Habit = {
   isSuccess: (log) => log?.status === 'done' || log?.status === 'mini',
 
   // O gun Bugun ekraninda gorunmeli mi? successDays: alışkanligin basarili oldugu gunler (Set)
-  isDue(habit, day, successDays) {
+  // off: atlanan gunler (Set). Verilirse atlanan gun beklenmez; yine de yapildiysa sayilir.
+  isDue(habit, day, successDays, off) {
     if (day < habit.createdDay) return false;
+    if (off?.has(day) && !successDays.has(day)) return false;
     switch (habit.frequency) {
       case 'daily':
         return true;
@@ -133,17 +138,17 @@ export const Habit = {
   },
 
   // Guncel seri 'from' gunune kadar kesintisiz uzaniyor mu? Oyleyse daha eski gecmise bakmak gerekir.
-  streakReaches(habit, successDays, from, today) {
+  streakReaches(habit, successDays, from, today, off) {
     if (!['daily', 'days'].includes(habit.frequency) || habit.createdDay >= from) return false;
     const due = (d) => habit.frequency === 'daily' || habit.freqDays.includes(weekday(d));
-    for (let d = addDays(today, -1); d >= from; d = addDays(d, -1)) if (due(d) && !successDays.has(d)) return false;
+    for (let d = addDays(today, -1); d >= from; d = addDays(d, -1)) if (due(d) && !off?.has(d) && !successDays.has(d)) return false;
     return true;
   },
 
   // Seri yalnizca gunluk ve belirli gunlerde anlamli; digerlerinde null
-  streaks(habit, successDays, today) {
+  streaks(habit, successDays, today, off) {
     if (!['daily', 'days'].includes(habit.frequency)) return { current: null, longest: null };
-    const due = (d) => habit.frequency === 'daily' || habit.freqDays.includes(weekday(d));
+    const due = (d) => (habit.frequency === 'daily' || habit.freqDays.includes(weekday(d))) && (!off?.has(d) || successDays.has(d));
 
     let current = 0;
     for (let d = today; d >= habit.createdDay; d = addDays(d, -1)) {
@@ -179,11 +184,12 @@ export function successByHabit(logs) {
 // Bos gun: o gun aliskanligi vardi ama hicbirinin vadesi gelmemisti (or. yalnizca hafta ici planlayanin hafta sonu).
 // Genel seriyi bozmaz, seriye gun de eklemez. Hic aliskanligin olmadigi gun bos gun degildir, yoksa seri donup kalirdi.
 // habits arsivdekileri de icermeli: gecmis gunun plani o gunku aliskanliklara bakar.
-export function restDays(habits, success) {
+// off: kullanicinin atladigi gunler (Set); onlar da bos gundur.
+export function restDays(habits, success, off) {
   const none = new Set();
   return (day) => {
     const then = habits.filter((h) => h.createdDay <= day && (!h.archivedAt || h.archivedAt.toISOString().slice(0, 10) > day));
-    return then.length > 0 && !then.some((h) => Habit.isDue(h, day, success.get(h.id) ?? none));
+    return then.length > 0 && !then.some((h) => Habit.isDue(h, day, success.get(h.id) ?? none, off));
   };
 }
 const noRest = () => false;

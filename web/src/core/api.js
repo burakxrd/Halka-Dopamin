@@ -1,3 +1,5 @@
+import { HABITS_EVENT } from './events.js';
+
 const TOKEN_KEY = 'halka.token';
 export const SESSION_EXPIRED = 'halka:session-expired';
 // Web'de bos (Vite /api'yi yonlendirir). Telefon uygulamasinda sunucunun tam adresi: VITE_API_URL=https://...
@@ -12,6 +14,8 @@ export const tokenStore = {
     tokenStore.clear();
     store.setItem(TOKEN_KEY, token);
   },
+  // Anahtarin durdugu yer; cevrimdisi kopyalar da orada tutulur
+  place: () => (sessionStorage.getItem(TOKEN_KEY) === null ? localStorage : sessionStorage),
   clear: () => {
     sessionStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(TOKEN_KEY);
@@ -52,6 +56,7 @@ async function request(path, { method = 'GET', body, file } = {}) {
     window.dispatchEvent(new Event(SESSION_EXPIRED));
   }
   if (!res.ok) throw new ApiError(data.error || 'Bir şeyler ters gitti. Biraz sonra tekrar dene.', res.status);
+  if (method !== 'GET' && /^\/(habits|days\/off)/.test(path)) window.dispatchEvent(new Event(HABITS_EVENT));
   return data;
 }
 
@@ -62,6 +67,7 @@ export const habitApi = {
   setLog: (id, body) => request(`/habits/${id}/log`, { method: 'PUT', body }),
   list: () => request('/habits'),
   archived: () => request('/habits/archived'),
+  reminders: () => request('/habits/reminders'), // telefonun kuracagi bildirimler
   detail: (id, month) => request(`/habits/${id}${month ? `?month=${month}` : ''}`),
   create: (body) => post('/habits', body),
   createMany: (items) => post('/habits/bulk', { items }),
@@ -80,6 +86,7 @@ export const dayApi = {
   week: () => request('/days/week'),
   close: (body) => request('/days/close', { method: 'PUT', body }),
   setPromise: (day, done) => request('/days/promise', { method: 'PUT', body: { day, done } }),
+  setOff: (from, to, off) => request('/days/off', { method: 'PUT', body: { from, to, off } }), // atlanan gunler
   streak: () => request('/streak'),
   setReason: (reason) => request('/streak/reason', { method: 'PUT', body: { reason } }),
 };

@@ -17,7 +17,7 @@ const DAY_STATUS = { done: 'yapıldı', mini: 'kolay hali yapıldı', none: 'yap
 const dayLabel = (d) => {
   const [y, m, day] = d.day.split('-').map(Number);
   const date = new Date(y, m - 1, day).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' });
-  return `${date}, ${DAY_STATUS[d.status] ?? ''}`;
+  return `${date}, ${d.skipped ? 'atlandı' : (DAY_STATUS[d.status] ?? '')}`;
 };
 
 export default function HabitDetailPage() {
@@ -165,7 +165,7 @@ export default function HabitDetailPage() {
           ))}
           {data.days.map((d) => (
             // Durum renkle birlikte bicimle de ayrilir (kolay hali kesik cizgi) ve ekran okuyucu gunu durumuyla okur (UI-03, UI-16)
-            <span key={d.day} className={`cal-day ${d.status}`} role="img" aria-label={dayLabel(d)}>
+            <span key={d.day} className={`cal-day ${d.skipped ? 'skipped' : d.status}`} role="img" aria-label={dayLabel(d)}>
               <span aria-hidden="true">{Number(d.day.slice(8))}</span>
             </span>
           ))}
@@ -174,6 +174,7 @@ export default function HabitDetailPage() {
           <span className="done">Yapıldı</span>
           <span className="mini">Kolay hali</span>
           <span className="none">Yapılmadı</span>
+          {data.days.some((d) => d.skipped) && <span className="skipped">Atlandı</span>}
         </div>
       </div>
 

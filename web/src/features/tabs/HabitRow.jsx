@@ -166,7 +166,7 @@ export function HabitRow({ h, menuOpen, onMenu, onTap, onLong, onSwiped, onFull,
         </span>
         <button className="txt" onClick={click(onMenu)} {...pressProps} aria-label={`${h.name} seçenekleri`}>
           <b>{h.name}</b>
-          <span>{done && !counter ? 'tamamlandı' : todaySubtitle(h, h.log)}</span>
+          <span>{done && !counter ? 'tamamlandı' : todaySubtitle(h, h.log)}{h.log?.queued ? ' · gönderilecek' : ''}</span>
         </button>
         <button className="tap" onClick={click(onTap)} {...pressProps} aria-label={tapLabel}>
           <ProgressRing value={value} size={40} stroke={5}>

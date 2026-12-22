@@ -36,6 +36,18 @@ export default function StreakBrokenPage() {
     });
   };
 
+  const [skipping, setSkipping] = useState(false);
+  const skip = async () => {
+    setSkipping(true);
+    try {
+      await dayApi.setOff(s.yesterday, s.yesterday, true);
+      navigate('/', { replace: true });
+    } catch (e) {
+      setSkipping(false);
+      toast.error(e.message);
+    }
+  };
+
   if (!s) return <Screen />;
   const prev = s.previous;
 
@@ -55,8 +67,11 @@ export default function StreakBrokenPage() {
       <Link to={`/?gun=${s.yesterday}`} replace className="btn btn-glass" style={{ color: 'var(--acc)' }}>
         Dünü Aç ve İşaretle
       </Link>
+      <button className="btn btn-glass" disabled={skipping} onClick={skip}>
+        {skipping ? 'Kaydediliyor…' : 'Dünü atla'}
+      </button>
       <div className="small" style={{ textAlign: 'center' }}>
-        Dün yaptıysan ama işaretlemeyi unuttuysan kullan; serin kaldığı yerden sürer.
+        Dün yaptıysan ama işaretlemeyi unuttuysan dünü aç. Hastaysan ya da günün uygun değilse atla. İkisinde de serin kaldığı yerden sürer.
       </div>
 
       <div className="section-label" style={{ marginTop: 8 }}>

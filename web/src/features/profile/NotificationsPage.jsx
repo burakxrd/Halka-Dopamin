@@ -3,6 +3,8 @@ import { usePrefs } from '../../core/PrefsContext.jsx';
 import { enablePush, PUSH_HINT, pushPermission } from '../../core/push.js';
 import { isIosApp } from '../../core/screenTime.js';
 import { Alert, BackLink, Screen, Switch } from '../../ui/components.jsx';
+import { notifyNative } from '../focus/focusNotify.js';
+import { HabitNotifySetting } from '../habits/HabitReminders.jsx';
 import { NOTIF_GROUPS, NOTIF_KEYS, NOTIF_SOON } from './notifTypes.js';
 
 // Bildirim tercihleri: her bildirimin kendi anahtari. Telefonun izni cihaz basina tektir, ilk acilan anahtarda sorulur.
@@ -60,6 +62,11 @@ export default function NotificationsPage() {
         </div>
       )}
       <Alert>{pushError}</Alert>
+      {notifyNative && (
+        <div className="card notify-card">
+          <HabitNotifySetting />
+        </div>
+      )}
       {NOTIF_GROUPS.map((g) => section(g.title, g.items))}
       {!isIosApp && (
         <>

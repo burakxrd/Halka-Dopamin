@@ -26,15 +26,16 @@ const Label = ({ children, right }) => (
 
 // ---- Gunun halkasi: cember ortalama ilerleme kadar dolar (yarim kalan isler dahil), icinde tamamlanan sayisi yazar ----
 // Uzun halde solda gunun durumu ve siradaki aliskanlik, sagda cember; dar halde cember ustte.
-const ringTitle = (done, total, isToday) => {
+const ringTitle = (done, total, isToday, off) => {
   if (!total) return 'Alışkanlık ekle';
   if (done === total) return isToday ? 'Bugünü tamamladın' : 'Halka doldu';
+  if (off) return isToday ? 'Bugün dinleniyorsun' : 'Bu günü atladın';
   if (!isToday) return `${total - done} alışkanlık kaldı`;
   if (!done) return 'Güne başlama zamanı';
   if (done * 2 === total) return 'Bugün yarısına geldin';
   return done * 2 < total ? 'Güzel başladın, devam et' : 'Az kaldı, devam et';
 };
-export function RingBlock({ habits, next, isToday, wide }) {
+export function RingBlock({ habits, next, isToday, off, wide }) {
   const value = habits.length ? habits.reduce((t, h) => t + progressOf(h), 0) / habits.length : 0;
   const done = habits.filter((h) => isSuccess(h.log)).length;
   const left = habits.length - done;
@@ -47,13 +48,13 @@ export function RingBlock({ habits, next, isToday, wide }) {
       <span className="blk-ring-txt">
         {wide ? (
           <>
-            <b>{ringTitle(done, habits.length, isToday)}</b>
-            <span className="blk-sub">{next ? `Sırada: ${next.name}` : 'Günün halkası'}</span>
+            <b>{ringTitle(done, habits.length, isToday, off)}</b>
+            <span className="blk-sub">{next && !off ? `Sırada: ${next.name}` : 'Günün halkası'}</span>
           </>
         ) : (
           <>
             <span className="blk-sub">Günün halkası</span>
-            <b>{!habits.length ? 'Alışkanlık ekle' : left ? `${left} alışkanlık kaldı` : 'Halka doldu'}</b>
+            <b>{!habits.length ? 'Alışkanlık ekle' : left ? (off ? 'Gün atlandı' : `${left} alışkanlık kaldı`) : 'Halka doldu'}</b>
           </>
         )}
       </span>
