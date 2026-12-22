@@ -496,19 +496,19 @@ TODO.md'deki satırlar sahiplerinin iş listesi olarak orada kalır; durumları 
 - Yer: `habits/HabitFormPage.jsx:200,444-455` · Kural: UI-17 · İlk: 2026-12-18
 - Düzeltme: Ya gerçekten bildirim kursun ya da adı "Planlanan saat" olsun ve hatırlatıcı kurmak ayrı bir bağlantı olsun; varsayılan saat seçilen bağa göre.
 
-### UX-407 · Orta · Düzeltildi (2026-12-22) · Seçili ölçüm ya da sıklık çipine tekrar dokunmak hedefi sıfırlıyor
+### UX-407 · Orta · Düzeltildi (2026-12-22, #245) · Seçili ölçüm ya da sıklık çipine tekrar dokunmak hedefi sıfırlıyor
 - Yer: `habits/HabitFormPage.jsx:158-166,196-198` · Kural: UI-08 · İlk: 2026-12-18
 - Düzeltme: Değer değişmiyorsa hiçbir şey yapma; ölçüm başına eski hedefi sakla.
 
-### UX-408 · Orta · Düzeltildi (2026-12-22) · Sıklık sayısına ondalık yazılabiliyor, sunucu reddedince hata görünmüyor
+### UX-408 · Orta · Düzeltildi (2026-12-22, #245) · Sıklık sayısına ondalık yazılabiliyor, sunucu reddedince hata görünmüyor
 - Yer: `habits/HabitFormPage.jsx:122-125,137-146,409-416`, `server/src/domain/Habit.js:53-57` · Kural: UI-12 · İlk: 2026-12-18
 - Düzeltme: Adımlayıcıya `integer` seçeneği, `inputMode="numeric"`, tam sayıya yuvarla.
 
-### UX-409 · Orta · Düzeltildi (2026-12-22) · Düzenleme formu yüklenirken boş varsayılanları gösteriyor, yazılanlar ezilir
+### UX-409 · Orta · Düzeltildi (2026-12-22, #245) · Düzenleme formu yüklenirken boş varsayılanları gösteriyor, yazılanlar ezilir
 - Yer: `habits/HabitFormPage.jsx:173,180-188` · Kural: UI-06 · İlk: 2026-12-18
 - Düzeltme: Veri gelene kadar iskelet ve kapalı alanlar; hatada formu gizle, "Tekrar dene".
 
-### UX-410 · Orta · Düzeltildi (2026-12-22) · "Daha fazla seçenek" asıl seçimleri saklıyor ve parmağın üstünde açılıyor
+### UX-410 · Orta · Düzeltildi (2026-12-22, #245) · "Daha fazla seçenek" asıl seçimleri saklıyor ve parmağın üstünde açılıyor
 - Yer: `habits/HabitFormPage.jsx:175,289-387,460-462` · Kural: UI-12 · İlk: 2026-12-18 · cihazda doğrula
 - Sorun: "Yapmak / Bırakmak istiyorum" ve kategori kapalı bölümde; açılınca içerik PLAN kartının üstünde belirdiği için görünmüyor.
 - Düzeltme: Tür seçimi adın hemen altında hep görünsün; açılan bölüm düğmenin altında açılsın.
@@ -527,7 +527,7 @@ TODO.md'deki satırlar sahiplerinin iş listesi olarak orada kalır; durumları 
 - Yer: `habits/HabitFormPage.jsx:426-436`, `tabs/TodayPage.jsx:285-287`, `server/src/infrastructure/repositories/PgHabitRepository.js:95` · Kural: UI-17 · İlk: 2026-12-18
 - Düzeltme: Ya Bugün bağa göre sıralasın ya da metin gerçeği söylesin.
 
-### UX-414 · Orta · Düzeltildi (2026-12-22) · Ölçüm seçenekleri "Bırakmak" alışkanlıklarında etkisiz
+### UX-414 · Orta · Düzeltildi (2026-12-22, #245) · Ölçüm seçenekleri "Bırakmak" alışkanlıklarında etkisiz
 - Yer: `habits/HabitFormPage.jsx:345-385`, `habits/habitMeta.js:143-145`, `tabs/TodayPage.jsx:182-194` · Kural: UI-17 · İlk: 2026-12-18 · cihazda doğrula
 - Sorun: Bırakmakta Miktar, Süre, Ortalama seçilip hedef girilebiliyor ama Bugün'de yalnızca "Bugün başardım" kalkanı oluyor; "Ortalama" ölçümlü yapmak alışkanlığı da yalnızca tamamlandı oluyor.
 - Düzeltme: Yalnızca etkisi olan seçenekleri göster.

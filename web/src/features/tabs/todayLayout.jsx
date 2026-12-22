@@ -22,8 +22,9 @@ export const WIDGETS = {
   reminder: { title: 'Hatırlat', desc: 'Zamanı gelince telefonuna bildirim gönderen notlar', icon: 'bell', color: '#ffa057', size: 'wide', fixed: true },
 };
 
-// Hic duzenlenmemis hesaplarin Bugun'u (Odak varsayilanda kapali; 'todos' yalnizca arkadas grubu olana gorunur). 'friends' kutu degil, arkadas gruplarinin yeri (withGroups)
-export const DEFAULT_LAYOUT = ['ring', 'streak', 'next', 'habits', 'todos', 'friends', 'heatmap'];
+// Hic duzenlenmemis hesaplarin Bugun'u: halkadan hemen sonra isaretlenecek liste gelir. 'next' listeyi tekrarladigi icin varsayilanda yok, Kutu Ekle'de durur
+// (Odak varsayilanda kapali; 'todos' yalnizca arkadas grubu olana gorunur). 'friends' kutu degil, arkadas gruplarinin yeri (withGroups)
+export const DEFAULT_LAYOUT = ['ring', 'habits', 'streak', 'todos', 'friends', 'heatmap'];
 
 // Ortak projeler tek tek eklenir; her kartin kimligi project:<proje kimligi>. Yeni proje kendiliginden gelmez.
 const PROJECT = { title: 'Ortak proje', desc: 'Ortak proje', icon: 'lightbulb', color: '#ffa057', size: 'small' };

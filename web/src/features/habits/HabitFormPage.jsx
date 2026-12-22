@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { notifyNative } from '../focus/focusNotify.js';
 import { HabitNotifySetting } from './HabitReminders.jsx';
 import { parseNumber } from '../../core/number.js';
@@ -172,10 +172,9 @@ const Chips = ({ options, value, onChange }) => (
 
 export default function HabitFormPage() {
   const { id } = useParams();
-  const [params] = useSearchParams();
   const navigate = useNavigate();
   const editing = Boolean(id);
-  const [f, setF] = useState({ ...EMPTY, categoryId: params.get('kategori') });
+  const [f, setF] = useState(EMPTY);
   const [categories, setCategories] = useState([]);
   const [more, setMore] = useState(false);
   const [newCat, setNewCat] = useState(null); // yaziliyorsa metin
