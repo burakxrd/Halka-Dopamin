@@ -289,7 +289,7 @@ export const makeHabitRepository = (pool, { timezone }) => {
       }
       await pool.query(
         `insert into day_notes (user_id, day, off)
-         select $1, d::date, true from generate_series($2::date, $3::date, interval '1 day') d
+         select $1::uuid, d::date, true from generate_series($2::date, $3::date, interval '1 day') d
          on conflict (user_id, day) do update set off = true, updated_at = now()`,
         [userId, from, to],
       );
