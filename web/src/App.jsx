@@ -213,9 +213,7 @@ function AppContent({ ready, covered, skipQuote }) {
           <Route path="/gelisim" element={<ProgressPage />} />
                     <Route path="/aliskanliklar" element={<HabitsPage />} />
           <Route path="/aliskanliklar/arsiv" element={<ArchivePage />} />
-          <Route path="/aliskanlik/yeni" element={<HabitFormPage />} />
           <Route path="/aliskanlik/:id" element={<HabitDetailPage />} />
-          <Route path="/aliskanlik/:id/duzenle" element={<HabitFormPage />} />
           <Route path="/kutuphane" element={<LibraryPage />} />
           <Route path="/kutlama" element={<CelebrationPage />} />
           <Route path="/seri" element={<StreakBrokenPage />} />
@@ -235,6 +233,9 @@ function AppContent({ ready, covered, skipQuote }) {
           <Route path="/bahce" element={<ChainPage />} />
           <Route path="/odak-testi" element={<FocusTestPage />} />
         </Route>
+        {/* Form: sekme cubugu yok; yanlislikla sekmeye dokunup yazilanlar kaybolmasin, Kaydet altta dursun */}
+        <Route path="/aliskanlik/yeni" element={<HabitFormPage />} />
+        <Route path="/aliskanlik/:id/duzenle" element={<HabitFormPage />} />
         {/* Ilk kurulum: sekme cubugu yok, bitmeden uygulamaya gecilmez */}
         <Route path="/baslangic" element={<OnboardingPage />} />
       </Route>

@@ -25,6 +25,11 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-22 Salı
 
+**Yiğit — Alışkanlık ekleme formu sadeleşti**
+- Önce ad, "yapmak / bırakmak", sıklık ve saat görünüyor. Ölçüm, kolay hali, kategori ve ikon "Diğer ayarlar" altında; kapalıyken de seçilenler özet olarak yazıyor.
+- Kaydet düğmesi hep altta duruyor, kapalıysa nedenini söylüyor. Formda alt menü yok; yanlışlıkla dokununca yazılanlar kaybolmuyor.
+- Düzenlerken kayıt yüklenmeden boş form görünmüyor. Ölçüm değiştirip geri dönünce yazılan hedef korunuyor.
+
 **Yiğit — Günü atlama, alışkanlık bildirimi ve çevrimdışı işaretleme**
 - "Bugünü atla" ve tatil modu geldi: 1 günden 30 güne kadar ara verilebiliyor. Atlanan gün seriyi bozmuyor, yüzdelere girmiyor. Dün de sonradan atlanabiliyor.
 - Telefon uygulamasında alışkanlığın seçilen saatinde bildirim gelebiliyor; üzerinde "Tamamlandı" ve "1 saat ertele" düğmeleri var. Profil › Bildirimler'den ya da alışkanlık formundan açılıyor, başta kapalı.

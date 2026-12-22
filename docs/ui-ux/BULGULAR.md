@@ -27,9 +27,9 @@ Bu dosya Halka arayüzündeki bütün UI/UX bulgularının tek kaydıdır. Her t
 |---|---|---|
 | Kritik | 1 | 2 |
 | Yüksek | 20 | 8 |
-| Orta | 93 | 1 |
+| Orta | 87 | 7 |
 | Düşük | 47 | 0 |
-| Toplam | 161 | 11 |
+| Toplam | 155 | 17 |
 
 **Önce bunlar** (kullanıcıyı en çok etkileyenler):
 1. UX-102 Telefon uygulamasında bildirimler hiç çalışmıyor.
@@ -492,30 +492,31 @@ TODO.md'deki satırlar sahiplerinin iş listesi olarak orada kalır; durumları 
 - Yer: `habits/HabitDetailPage.jsx:58-79,172-174` · Kural: UI-07, UI-10 · İlk: 2026-12-18
 - Düzeltme: Hemen geldiği sayfaya dön ve bildirimi ("Geri al" ile) orada göster; zamanlayıcıyı temizle; silmeden sonra "Silindi".
 
-### UX-406 · Orta · Açık · "Saat" anahtarı hatırlatma gibi görünüyor ama bildirim kurmuyor
+### UX-406 · Orta · Düzeltildi (2026-12-22, #244) · "Saat" anahtarı hatırlatma gibi görünüyor ama bildirim kurmuyor
 - Yer: `habits/HabitFormPage.jsx:200,444-455` · Kural: UI-17 · İlk: 2026-12-18
 - Düzeltme: Ya gerçekten bildirim kursun ya da adı "Planlanan saat" olsun ve hatırlatıcı kurmak ayrı bir bağlantı olsun; varsayılan saat seçilen bağa göre.
 
-### UX-407 · Orta · Açık · Seçili ölçüm ya da sıklık çipine tekrar dokunmak hedefi sıfırlıyor
+### UX-407 · Orta · Düzeltildi (2026-12-22) · Seçili ölçüm ya da sıklık çipine tekrar dokunmak hedefi sıfırlıyor
 - Yer: `habits/HabitFormPage.jsx:158-166,196-198` · Kural: UI-08 · İlk: 2026-12-18
 - Düzeltme: Değer değişmiyorsa hiçbir şey yapma; ölçüm başına eski hedefi sakla.
 
-### UX-408 · Orta · Açık · Sıklık sayısına ondalık yazılabiliyor, sunucu reddedince hata görünmüyor
+### UX-408 · Orta · Düzeltildi (2026-12-22) · Sıklık sayısına ondalık yazılabiliyor, sunucu reddedince hata görünmüyor
 - Yer: `habits/HabitFormPage.jsx:122-125,137-146,409-416`, `server/src/domain/Habit.js:53-57` · Kural: UI-12 · İlk: 2026-12-18
 - Düzeltme: Adımlayıcıya `integer` seçeneği, `inputMode="numeric"`, tam sayıya yuvarla.
 
-### UX-409 · Orta · Açık · Düzenleme formu yüklenirken boş varsayılanları gösteriyor, yazılanlar ezilir
+### UX-409 · Orta · Düzeltildi (2026-12-22) · Düzenleme formu yüklenirken boş varsayılanları gösteriyor, yazılanlar ezilir
 - Yer: `habits/HabitFormPage.jsx:173,180-188` · Kural: UI-06 · İlk: 2026-12-18
 - Düzeltme: Veri gelene kadar iskelet ve kapalı alanlar; hatada formu gizle, "Tekrar dene".
 
-### UX-410 · Orta · Açık · "Daha fazla seçenek" asıl seçimleri saklıyor ve parmağın üstünde açılıyor
+### UX-410 · Orta · Düzeltildi (2026-12-22) · "Daha fazla seçenek" asıl seçimleri saklıyor ve parmağın üstünde açılıyor
 - Yer: `habits/HabitFormPage.jsx:175,289-387,460-462` · Kural: UI-12 · İlk: 2026-12-18 · cihazda doğrula
 - Sorun: "Yapmak / Bırakmak istiyorum" ve kategori kapalı bölümde; açılınca içerik PLAN kartının üstünde belirdiği için görünmüyor.
 - Düzeltme: Tür seçimi adın hemen altında hep görünsün; açılan bölüm düğmenin altında açılsın.
 
-### UX-411 · Orta · Açık · Form modal gibi ama sekme çubuğu açık, Kaydet ekranın dışında kalıyor
+### UX-411 · Orta · Kısmen · Form modal gibi ama sekme çubuğu açık, Kaydet ekranın dışında kalıyor
 - Yer: `App.jsx:188-191`, `habits/HabitFormPage.jsx:247-255`, `ui/theme.css:247`, `habits/LibraryPage.jsx:51-59` · Kural: UI-08, UI-10 · İlk: 2026-12-18
 - Sorun: Sekmeye dokunmak girilenleri uyarısız siliyor (bkz. UX-135); başlık yapışkan olmadığı için uzun formun altındayken "Ekle" görünmüyor.
+- Yapıldı (2026-12-22): Formda sekme çubuğu yok, Kaydet altta sabit. Kalan: Kütüphane.
 - Düzeltme: Form ve Kütüphane'de sekme çubuğunu gizle ya da `.nav-bar` yapışkan olsun.
 
 ### UX-412 · Orta · Açık · Form ↔ Kütüphane döngüsü, kaydettikten sonra belirsiz dönüş
@@ -526,7 +527,7 @@ TODO.md'deki satırlar sahiplerinin iş listesi olarak orada kalır; durumları 
 - Yer: `habits/HabitFormPage.jsx:426-436`, `tabs/TodayPage.jsx:285-287`, `server/src/infrastructure/repositories/PgHabitRepository.js:95` · Kural: UI-17 · İlk: 2026-12-18
 - Düzeltme: Ya Bugün bağa göre sıralasın ya da metin gerçeği söylesin.
 
-### UX-414 · Orta · Açık · Ölçüm seçenekleri "Bırakmak" alışkanlıklarında etkisiz
+### UX-414 · Orta · Düzeltildi (2026-12-22) · Ölçüm seçenekleri "Bırakmak" alışkanlıklarında etkisiz
 - Yer: `habits/HabitFormPage.jsx:345-385`, `habits/habitMeta.js:143-145`, `tabs/TodayPage.jsx:182-194` · Kural: UI-17 · İlk: 2026-12-18 · cihazda doğrula
 - Sorun: Bırakmakta Miktar, Süre, Ortalama seçilip hedef girilebiliyor ama Bugün'de yalnızca "Bugün başardım" kalkanı oluyor; "Ortalama" ölçümlü yapmak alışkanlığı da yalnızca tamamlandı oluyor.
 - Düzeltme: Yalnızca etkisi olan seçenekleri göster.

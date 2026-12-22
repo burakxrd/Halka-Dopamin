@@ -424,6 +424,11 @@ body:has(.select-bar) .toast { bottom: calc(var(--tab-bottom) + 74px + 72px); }
 
 /* ---- Aliskanlik formu ---- */
 .form-card { display: flex; flex-direction: column; gap: 12px; }
+/* Diger ayarlar: baslik ve kapaliyken secili olanlarin ozeti */
+.form-more { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; text-align: left; overflow-wrap: anywhere; }
+.form-more > * { font-size: var(--fs-16); }
+.form-extra { display: flex; flex-direction: column; gap: 16px; }
+.form-save { position: sticky; bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 5; display: flex; flex-direction: column; gap: 8px; padding: 8px; border-radius: 28px; background: var(--card); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25); text-align: center; }
 .form-label { font-size: var(--fs-16); font-weight: 600; }
 .icon-pick { width: 44px; height: 44px; border-radius: 12px; border: 2.5px solid transparent; color: #fff; display: flex; align-items: center; justify-content: center; }
 .icon-pick[aria-pressed="true"] { border-color: var(--acc); box-shadow: 0 0 0 2px var(--card) inset; }
