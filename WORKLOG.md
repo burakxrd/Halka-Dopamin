@@ -25,6 +25,10 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-22 Salı
 
+**Yiğit — Bugün ekranı sadeleşti**
+- Ekranını hiç düzenlememiş olanlarda alışkanlık listesi halkanın hemen altına geldi; seri listenin altında. Listeyi tekrarlayan "Sıradaki" kutusu varsayılandan çıktı, Kutu Ekle'den geri eklenebiliyor. Kendi düzenini kuranların ekranı değişmedi.
+- Listenin altındaki "Yeni Kategori" düğmesinin yerine "Alışkanlık ekle" geldi. Yeni kategori alışkanlık formunda, "Diğer ayarlar" altında açılıyor.
+
 **Yiğit — Alışkanlık ekleme formu sadeleşti**
 - Önce ad, "yapmak / bırakmak", sıklık ve saat görünüyor. Ölçüm, kolay hali, kategori ve ikon "Diğer ayarlar" altında; kapalıyken de seçilenler özet olarak yazıyor.
 - Kaydet düğmesi hep altta duruyor, kapalıysa nedenini söylüyor. Formda alt menü yok; yanlışlıkla dokununca yazılanlar kaybolmuyor.

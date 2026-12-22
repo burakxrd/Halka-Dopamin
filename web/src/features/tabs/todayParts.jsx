@@ -1,7 +1,7 @@
 import { parseNumber } from '../../core/number.js';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { dayApi, focusTestApi, habitApi } from '../../core/api.js';
+import { dayApi, focusTestApi } from '../../core/api.js';
 import { useQuery } from '../../core/useQuery.js';
 import { Alert, Sheet, Skeleton } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
@@ -190,38 +190,3 @@ export function WeekSheet({ onClose, onEdit, onSkip, skipLabel }) {
   );
 }
 
-export function CategorySheet({ existing, onClose, onCreated }) {
-  const [name, setName] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const suggestions = ['Spor', 'Aile', 'İş', 'Finans', 'Ev', 'Maneviyat', 'Yaratıcılık'].filter((s) => !existing.includes(s));
-  const add = async () => {
-    const value = name.trim();
-    if (!value) return onClose();
-    setBusy(true);
-    setError('');
-    try {
-      onCreated(await habitApi.createCategory(value));
-    } catch (e) {
-      setError(e.message);
-      setBusy(false);
-    }
-  };
-  return (
-    <Sheet title="Yeni Kategori" action="Vazgeç" onClose={onClose}>
-      <div className="sub">Kategoriyi ekledikten sonra içine ilk alışkanlığını eklersin.</div>
-      <input className="input-plain" maxLength={30} placeholder="Kategori adı" value={name} onChange={(e) => setName(e.target.value)} />
-      <div className="chips">
-        {suggestions.map((s) => (
-          <button key={s} className="chip" onClick={() => setName(s)}>
-            {s}
-          </button>
-        ))}
-      </div>
-      <Alert>{error}</Alert>
-      <button className="btn btn-primary" style={{ height: 54, borderRadius: 27 }} disabled={busy} onClick={add}>
-        Kategoriyi Ekle
-      </button>
-    </Sheet>
-  );
-}

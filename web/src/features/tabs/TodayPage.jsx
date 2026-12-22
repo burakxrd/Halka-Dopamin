@@ -26,7 +26,7 @@ import { PaymentBlock } from '../payments/PaymentBlock.jsx';
 import { ReminderBlock } from '../reminder/Reminder.jsx';
 import { PageErrorBoundary, withReload } from '../../core/chunkReload.jsx';
 import { HabitRow } from './HabitRow.jsx';
-import { BlockMenuSheet, ValueSheet, isSunday, FocusTestCard, MOODS, CloseDaySheet, WeekSheet, CategorySheet } from './todayParts.jsx';
+import { BlockMenuSheet, ValueSheet, isSunday, FocusTestCard, MOODS, CloseDaySheet, WeekSheet } from './todayParts.jsx';
 import { haptic } from '../../core/haptic.js';
 
 // Seyrek acilan sayfalar ilk indirmeye girmez, dokununca iner (inerken bir an hicbir sey gorunmez)
@@ -590,9 +590,11 @@ export default function TodayPage() {
               </div>
             );
           })}
-          <button className="dashed-btn" style={{ marginTop: 8 }} onClick={() => setSheet('category')}>
-            + Yeni Kategori
-          </button>
+          {habits.length > 0 && (
+            <Link to="/aliskanlik/yeni" className="dashed-btn" style={{ marginTop: 8 }}>
+              + Alışkanlık ekle
+            </Link>
+          )}
         </div>
       </GlassCard>
     ),
@@ -779,13 +781,6 @@ export default function TodayPage() {
             setSheet(null);
             setParams({ gun: day });
           }}
-        />
-      )}
-      {sheet === 'category' && (
-        <CategorySheet
-          existing={categories.map((c) => c.name)}
-          onClose={() => setSheet(null)}
-          onCreated={(c) => navigate(`/aliskanlik/yeni?kategori=${c.id}`)}
         />
       )}
       {blockMenu && editItems.includes(blockMenu) && (
