@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { makeSafetyUseCases } from '../src/application/circle/safetyUseCases.js';
+import { makeBlocks } from '../src/application/circle/blocks.js';
 import { makeCircleUseCases } from '../src/application/circle/circleUseCases.js';
 import { makeGameUseCases } from '../src/application/games/gameUseCases.js';
 import { BLOCK_MAX, COMPLAINT_DETAILS_MAX, COMPLAINT_MAX_PER_DAY } from '../src/domain/Safety.js';
@@ -159,4 +160,18 @@ test('suzgec: gunluk sozler takilmaz', () => {
   for (const t of ['Çok sıkıldım', 'sık sık su iç', 'Amasya gezisi', 'psikoloji okudum', 'epic picnic', 'müzik klasik', 'götürdüm', 'ambalaj', 'Sikke koleksiyonu', 'piknik', null, '']) {
     assert.doesNotThrow(() => assertClean(t), String(t));
   }
+});
+
+test('engelleme: kimligin baska yazimi (buyuk harf, tiresiz, suslu parantez) engeli asamaz', async () => {
+  const A = 'aaaaaaaa-1111-4111-8111-aaaaaaaaaaaa';
+  const B = 'bbbbbbbb-2222-4222-8222-bbbbbbbbbbbb';
+  const safety = makeSafety();
+  await safety.block(A, B, BLOCK_MAX);
+  const blocks = makeBlocks(safety);
+  for (const f of [(x) => x, (x) => x.toUpperCase(), (x) => x.replaceAll('-', ''), (x) => `{${x}}`]) {
+    await assert.rejects(blocks.requireContact(A, f(B)), code('FORBIDDEN'));
+    await assert.rejects(blocks.requireContact(B, f(A)), code('FORBIDDEN'));
+  }
+  const uc = makeSafetyUseCases({ safety, posts: {}, mailer: {}, complaintEmail: '' });
+  await assert.rejects(uc.block(A, A.toUpperCase()), code('VALIDATION')); // kendisi
 });

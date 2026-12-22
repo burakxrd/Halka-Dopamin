@@ -1,3 +1,4 @@
+import { sameId } from './blocks.js';
 import { BLOCK_MAX, COMPLAINT_MAX_PER_DAY, Safety } from '../../domain/Safety.js';
 import { ConflictError, NotFoundError, TooManyRequestsError, ValidationError } from '../../domain/errors.js';
 
@@ -7,7 +8,7 @@ const firstName = (name) => String(name).trim().split(/\s+/)[0];
 export const makeSafetyUseCases = ({ safety, posts, mailer, complaintEmail }) => {
   // Yalnizca ortak grubu olan kisi: rastgele kimlikle hesap var mi diye bakilamaz
   const requirePeer = async (userId, other) => {
-    if (other === userId) throw ValidationError('Bunu kendin için yapamazsın.');
+    if (sameId(other, userId)) throw ValidationError('Bunu kendin için yapamazsın.');
     if (typeof other !== 'string' || !(await safety.sharesGroup(userId, other))) throw NotFoundError('Bu kişi gruplarında değil.');
   };
 
