@@ -31,6 +31,7 @@
  * @property {Function} setArchived @property {Function} remove
  * @property {Function} logs @property {Function} upsertLog @property {Function} successLogs
  * @property {Function} dayNotes @property {Function} upsertDayNote @property {Function} repairsInMonth
+ * @property {Function} offDays @property {Function} offDaysMany @property {Function} setDaysOff  Atlanan gunler
  *
  * @typedef {Object} ActivityRepository  Grubun ortak projeleri: projeler, roller, yapilacaklar, paylasimlar
  * @property {Function} list @property {Function} get @property {Function} create

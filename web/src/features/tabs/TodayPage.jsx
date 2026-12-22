@@ -1,17 +1,19 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
 import { activityApi, circleApi, classApi, dayApi, habitApi } from '../../core/api.js';
+import { loadToday, saveLog as storeLog } from '../../core/offline.js';
+import { DaysOffSheet } from './DaysOffSheet.jsx';
 import { wordsFor } from '../classes/groupTypes.js';
 import { ClassTile, FriendTile } from '../friends/GroupTiles.jsx';
 import { useQuery } from '../../core/useQuery.js';
-import { NEWS_EVENT } from '../../core/events.js';
+import { NEWS_EVENT, SYNCED_EVENT } from '../../core/events.js';
 import { play } from '../../core/sound.js';
 import { usePrefs } from '../../core/PrefsContext.jsx';
 import { useAuth } from '../../core/AuthContext.jsx';
 import { ConfirmSheet, Screen, Sheet, Skeleton, useToast } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
 import Tip, { useTips } from '../../ui/Tip.jsx';
-import { capOf, isCounter, isShield, isSuccess, stepOf, unitOf } from '../habits/habitMeta.js';
+import { capOf, dayTitle, isCounter, isShield, isSuccess, stepOf, unitOf } from '../habits/habitMeta.js';
 import { useDragSort } from '../habits/useDragSort.js';
 import { moveHabit, useHabitOrder } from '../habits/useHabitOrder.js';
 import { PROGRAM_DAYS, programState } from '../calm/programData.js';
@@ -48,7 +50,12 @@ export default function TodayPage() {
   const [params, setParams] = useSearchParams();
   const pastDay = params.get('gun');
   // Son gorulen veri hemen gosterilir, arka planda yenilenir
-  const { data, error, reload: load, mutate: setData } = useQuery(`today:${pastDay ?? ''}`, () => habitApi.today(pastDay));
+  const { data, error, reload: load, mutate: setData } = useQuery(`today:${pastDay ?? ''}`, () => loadToday(pastDay));
+  // Baglantisizken yapilan isaretler gonderildi ya da bildirimden isaretlendi
+  useEffect(() => {
+    window.addEventListener(SYNCED_EVENT, load);
+    return () => window.removeEventListener(SYNCED_EVENT, load);
+  }, [load]);
   // Uygulama gece arka planda kalip sabah acilinca dunku liste kalmasin (isaretlemeler dune yazilirdi).
   // Gunu sunucu soyler: one gelince ve acik kaldikca 15 dakikada bir yenilenir.
   // Maliyet: /habits/today, ekran acikken en fazla saatte 4 kez.
@@ -166,8 +173,9 @@ export default function TodayPage() {
   // Ayni aliskanligin kayitlari sirayla gider (hizli dokunuslarda son yazilan kazanir, sira karismaz)
   const queues = useRef(new Map());
   const latest = useRef(new Map());
-  const sendLog = (id, body) => {
-    const p = (queues.current.get(id) ?? Promise.resolve()).catch(() => {}).then(() => habitApi.setLog(id, body));
+  const sendLog = (h, body) => {
+    const { id } = h;
+    const p = (queues.current.get(id) ?? Promise.resolve()).catch(() => {}).then(() => storeLog(h, body));
     queues.current.set(id, p);
     return p;
   };
@@ -188,16 +196,16 @@ export default function TodayPage() {
     if (completes) haptic('success'); // aliskanlik tamamlandi
     play(ringFull ? 'ringFull' : completes ? 'done' : (isSuccess(prev) && !isSuccess(next)) || (next.value ?? 0) < (prev?.value ?? 0) ? 'undo' : 'tap');
     try {
-      const saved = await sendLog(h.id, { day: data.day, ...next });
+      const saved = await sendLog(h, { day: data.day, value: next.value, status: next.status });
       if (!isLatest()) return; // arkadan yeni dokunus geldi; ekrani o belirler
       patchHabit(h.id, saved);
       const undo = async () => {
         latest.current.set(h.id, n + 1);
         play('undo');
         patchHabit(h.id, prev);
-        await sendLog(h.id, { day: data.day, value: prev?.value ?? 0, status: prev?.status ?? null }).catch(load);
+        await sendLog(h, { day: data.day, value: prev?.value ?? 0, status: prev?.status ?? null }).catch(load);
       };
-      toast(message, undo);
+      toast(saved.queued ? `${message} · Bağlantı gelince göndereceğiz` : message, undo);
       const willComplete = data.habits.every((x) => (x.id === h.id ? isSuccess(next) : isSuccess(x.log)));
       if (willComplete && completes) haptic('success'); // halka doldu
     } catch (e) {
@@ -223,6 +231,22 @@ export default function TodayPage() {
     if (isSuccess(h.log)) return saveLog(h, { value: 0, status: null }, `${h.name} sıfırlandı`);
     if (isShield(h)) return saveLog(h, { value, status: 'done' }, 'Bugün başardın');
     saveLog(h, { value, status: 'done' }, `${h.name} tamamlandı`);
+  };
+
+  // "Bugünü atla" ve tatil modu
+  const endOff = async (from, to, message) => {
+    try {
+      await dayApi.setOff(from, to, false);
+      load();
+      toast(message);
+    } catch (e) {
+      toast.error(e.message);
+    }
+  };
+  const offSaved = ({ from, to }) => {
+    setSheet(null);
+    load();
+    toast(from === to ? 'Gün atlandı, serin korunuyor' : 'Tatil modu açıldı, serin korunuyor', () => endOff(from, to, 'Geri alındı'));
   };
 
   // Dunku soz: iyimser isaretleme, hata olursa geri alinir
@@ -409,7 +433,7 @@ export default function TodayPage() {
 
   // Bloklar: tam genislikte mi cizildigini alanlar fonksiyon
   const blocks = {
-    ring: (wide) => <RingBlock habits={habits} next={next} isToday={isToday} wide={wide} />,
+    ring: (wide) => <RingBlock habits={habits} next={next} isToday={isToday} off={data.off?.day} wide={wide} />,
     streak: (wide) => <StreakBlock streak={data.streak} wide={wide} />,
     next: (wide) => <NextBlock habit={next} wide={wide} onTap={() => next && onTap(next)} />,
     todos: (wide) => <MyTodosBlock wide={wide} />,
@@ -493,6 +517,11 @@ export default function TodayPage() {
       <GlassCard className="blk-habits">
         <div className="habits-head">
           <h2>Alışkanlıklar</h2>
+          {habits.length > 0 && !data.off?.day && (
+            <button className="habits-link" onClick={() => setSheet('off')}>
+              {isToday ? 'Bugünü atla' : 'Günü atla'}
+            </button>
+          )}
           <Link to="/aliskanliklar" className="habits-link">
             Tümü
           </Link>
@@ -630,6 +659,30 @@ export default function TodayPage() {
         </div>
       )}
 
+      {!editing && data.off?.day && (
+        <div className="banner">
+          <span>
+            {isToday && data.off.until > data.today ? (
+              <>
+                <b>Tatil modu açık.</b> Son gün {dayTitle(data.off.until)}.
+              </>
+            ) : (
+              <>
+                <b>{isToday ? 'Bugünü atladın.' : 'Bu günü atladın.'}</b> Serin korunuyor.
+              </>
+            )}
+          </span>
+          <button
+            className="nav-btn"
+            onClick={() =>
+              isToday && data.off.until > data.today ? endOff(data.today, data.off.until, 'Tatil modu kapandı') : endOff(data.day, data.day, 'Gün yeniden listende')
+            }
+          >
+            {isToday && data.off.until > data.today ? 'Bitir' : 'Geri al'}
+          </button>
+        </div>
+      )}
+
       {/* Haftalik odak testi duzenden bagimsiz: her pazar kendiliginden cikar */}
       {!editing && isToday && isSunday(data.today) && <FocusTestCard />}
 
@@ -716,8 +769,11 @@ export default function TodayPage() {
         />
       )}
       {sheet === 'news' && <LazySheet><NewsSheet onClose={() => setSheet(null)} /></LazySheet>}
+      {sheet === 'off' && <DaysOffSheet day={data.day} today={data.today} onClose={() => setSheet(null)} onSaved={offSaved} />}
       {sheet === 'week' && (
         <WeekSheet
+          onSkip={data.off?.day ? null : () => setSheet('off')}
+          skipLabel={isToday ? 'Bugünü atla ya da tatil modunu aç' : 'Açık olan günü atla'}
           onClose={() => setSheet(null)}
           onEdit={(day) => {
             setSheet(null);

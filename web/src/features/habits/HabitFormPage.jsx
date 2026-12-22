@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { notifyNative } from '../focus/focusNotify.js';
+import { HabitNotifySetting } from './HabitReminders.jsx';
 import { parseNumber } from '../../core/number.js';
 import { habitApi } from '../../core/api.js';
 import { Alert, Screen, Switch } from '../../ui/components.jsx';
@@ -453,8 +455,11 @@ export default function HabitFormPage() {
               </span>
             </div>
             <div className="sub" style={{ fontSize: 'var(--fs-14)' }}>
-              Seçtiğin saat Bugün ekranında yazar. Bildirim gelmez; bildirim istersen Bugün ekranına “Hatırlat” kutusunu ekleyip her gün tekrarlanan bir hatırlatıcı kur.
+              {notifyNative
+                ? 'Seçtiğin saat Bugün ekranında yazar.'
+                : 'Seçtiğin saat Bugün ekranında yazar. Bu saatte bildirim yalnızca Halka’nın telefon uygulamasında gelir; tarayıcıda istersen Bugün ekranına “Hatırlat” kutusunu ekleyip her gün tekrarlanan bir hatırlatıcı kur.'}
             </div>
+            {notifyNative && f.reminderTime && <HabitNotifySetting />}
           </>
         )}
       </div>

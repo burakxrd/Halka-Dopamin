@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { prefsApi } from './api.js';
+import { loadPrefs, saveCopy } from './offline.js';
 import { useAuth } from './AuthContext.jsx';
 import { takePrefetch } from './useQuery.js';
 import { setSoundEnabled } from './sound.js';
@@ -16,7 +17,7 @@ export function PrefsProvider({ children }) {
   useEffect(() => {
     if (!user) return setPrefs(null);
     // Acilista erkenden baslatilan istek varsa o kullanilir (main.jsx)
-    (takePrefetch('prefs', prefsApi.get) ?? prefsApi.get)().then(setPrefs).catch(() => setPrefs({}));
+    (takePrefetch('prefs', loadPrefs) ?? loadPrefs)().then(setPrefs).catch(() => setPrefs({}));
   }, [user]);
   useEffect(() => setSoundEnabled(prefs?.sounds !== false), [prefs]);
   // Arka plan paleti: hesaptaki secim gelince (ve her degisince) uygulanir, cihaza da yazilir
@@ -30,7 +31,9 @@ export function PrefsProvider({ children }) {
   const update = async (patch, { strict = false } = {}) => {
     setPrefs((p) => ({ ...p, ...patch }));
     try {
-      setPrefs(await prefsApi.update(patch));
+      const next = await prefsApi.update(patch);
+      setPrefs(next);
+      saveCopy('prefs', next);
     } catch (e) {
       prefsApi.get().then(setPrefs).catch((err) => console.error('Tercihler yenilenemedi:', err.message)); // ekranda gosterilecek yer yok; secim sonraki yuklemede duzelir
       if (strict) throw e;

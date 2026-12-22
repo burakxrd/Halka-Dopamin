@@ -153,7 +153,7 @@ export function CloseDaySheet({ day, initial, onClose, onSaved }) {
   );
 }
 
-export function WeekSheet({ onClose, onEdit }) {
+export function WeekSheet({ onClose, onEdit, onSkip, skipLabel }) {
   const [days, setDays] = useState(null);
   const [error, setError] = useState('');
   useEffect(() => {
@@ -172,7 +172,7 @@ export function WeekSheet({ onClose, onEdit }) {
         {(days ?? []).map((d, i) => (
           <div key={d.day} className="week-row">
             <span>{label(d.day, i)}</span>
-            <b>{d.total ? `%${Math.round((d.done / d.total) * 100)}` : '—'}</b>
+            <b>{d.off && !d.done ? 'Atlandı' : d.total ? `%${Math.round((d.done / d.total) * 100)}` : '—'}</b>
             {d.editable && (
               <button className="nav-btn" style={{ fontSize: 'var(--fs-16)' }} onClick={() => onEdit(d.day)}>
                 Düzenle
@@ -181,6 +181,11 @@ export function WeekSheet({ onClose, onEdit }) {
           </div>
         ))}
       </div>
+      {onSkip && (
+        <button className="btn btn-glass" onClick={onSkip}>
+          {skipLabel}
+        </button>
+      )}
     </Sheet>
   );
 }

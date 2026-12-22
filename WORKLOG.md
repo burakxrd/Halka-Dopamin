@@ -25,6 +25,12 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-22 Salı
 
+**Yiğit — Günü atlama, alışkanlık bildirimi ve çevrimdışı işaretleme**
+- "Bugünü atla" ve tatil modu geldi: 1 günden 30 güne kadar ara verilebiliyor. Atlanan gün seriyi bozmuyor, yüzdelere girmiyor. Dün de sonradan atlanabiliyor.
+- Telefon uygulamasında alışkanlığın seçilen saatinde bildirim gelebiliyor; üzerinde "Tamamlandı" ve "1 saat ertele" düğmeleri var. Profil › Bildirimler'den ya da alışkanlık formundan açılıyor, başta kapalı.
+- Bağlantı yokken Bugün ekranı son listeyle açılıyor. İşaretler telefonda bekliyor, bağlantı gelince yapıldığı saatle gönderiliyor.
+- Yarım kalan: Bildirimler gerçek iPhone ve Android telefonda henüz denenmedi.
+
 **Yiğit — Mağaza kurallarına uyum**
 - Gruplarda bir paylaşım ya da kişi üç noktadan şikâyet edilebiliyor ve engellenebiliyor; engellenenler Profil'de görünüyor, engel oradan kalkıyor. Şikâyet gelince ekibe e-posta gidiyor. Ad, grup, proje ve paylaşımlarda ağır küfürler kabul edilmiyor.
 - Kullanım Koşulları ve herkese açık "Hesap silme" sayfası eklendi; gizlilik metinleri ödemeleri, sigarasız sayacı, oyunları ve şikâyetleri de anlatıyor. "Verilerimi indir" artık bunların çoğunu ve paylaşım metinlerini de veriyor.

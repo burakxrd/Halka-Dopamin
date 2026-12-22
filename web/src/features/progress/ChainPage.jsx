@@ -84,7 +84,7 @@ export default function ChainPage() {
               <i className="link-ring missed" /> yapılmadı
             </span>
             <span>
-              <i className="link-ring off" /> planlı iş yok
+              <i className="link-ring off" /> planlı iş yok ya da atlandı
             </span>
             <span>
               <i className="link-ring future" /> gelecek gün
@@ -107,7 +107,7 @@ export default function ChainPage() {
           <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
             <b>Bu takvim ne gösteriyor?</b>
             <span className="sub" style={{ lineHeight: 1.45 }}>
-              Her halka bir gündür. O gün en az bir alışkanlık yaptıysan halka renklenir. Yalnızca kolay halini yaptıysan halka ince görünür ve serin devam eder. Planlı alışkanlığın olmayan günler serini bozmaz.
+              Her halka bir gündür. O gün en az bir alışkanlık yaptıysan halka renklenir. Yalnızca kolay halini yaptıysan halka ince görünür ve serin devam eder. Planlı alışkanlığın olmayan ve atladığın günler serini bozmaz.
             </span>
           </div>
         </>

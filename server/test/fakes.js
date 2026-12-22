@@ -8,7 +8,7 @@ import { makeRegister } from '../src/application/auth/register.js';
 import { makeSecretBox } from '../src/infrastructure/security/secretBox.js';
 import { Habit } from '../src/domain/Habit.js';
 import { User } from '../src/domain/User.js';
-import { todayIn } from '../src/domain/dates.js';
+import { addDays, todayIn } from '../src/domain/dates.js';
 import { FREE_MAX_GROUPS, FREE_MAX_MEMBERS } from '../src/domain/Classroom.js';
 
 export const TZ = 'Europe/Istanbul';
@@ -276,9 +276,10 @@ export function makeHabits() {
         .filter((l) => userIds.includes(l.userId) && l.day >= from && l.day <= to && Habit.isSuccess(l))
         .map(({ userId, habitId, day, status }) => ({ userId, habitId, day, status }));
     },
-    async upsertLog(userId, habitId, day, { value, status }) {
+    async upsertLog(userId, habitId, day, { value, status }, at = null) {
       const k = `${habitId}|${day}`;
-      const l = { habitId, userId, day, value, status, updatedAt: new Date(), notified: logs.get(k)?.notified ?? false };
+      if (at && logs.get(k)?.updatedAt > at) return (await this.logs(userId, day, day, habitId))[0];
+      const l = { habitId, userId, day, value, status, updatedAt: at ?? new Date(), notified: logs.get(k)?.notified ?? false };
       logs.set(k, l);
       const { userId: _u, notified: _n, ...rest } = l;
       return rest;
@@ -291,6 +292,15 @@ export function makeHabits() {
     },
     async dayNotes(userId, from, to) {
       return [...notes.values()].filter((n) => n.userId === userId && n.day >= from && n.day <= to);
+    },
+    async offDays(userId, from, to) {
+      return [...notes.values()].filter((n) => n.userId === userId && n.off && n.day >= from && n.day <= to).map((n) => n.day);
+    },
+    async offDaysMany(userIds, from, to) {
+      return [...notes.values()].filter((n) => userIds.includes(n.userId) && n.off && n.day >= from && n.day <= to).map(({ userId, day }) => ({ userId, day }));
+    },
+    async setDaysOff(userId, from, to, off) {
+      for (let d = from; d <= to; d = addDays(d, 1)) await this.upsertDayNote(userId, d, { off });
     },
     async upsertDayNote(userId, day, patch) {
       const k = `${userId}|${day}`;

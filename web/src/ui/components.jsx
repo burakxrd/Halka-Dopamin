@@ -120,27 +120,6 @@ export const PasswordRule = ({ password, confirm }) => (
 // Yeni sifre belirlenen her formda: en az PASSWORD_MIN karakter ve iki alan ayni
 export const passwordReady = (password, confirm) => password.length >= PASSWORD_MIN && password === confirm;
 
-// Baglanti koparsa ustte sakin bir uyari
-export function OfflineBanner() {
-  const [online, setOnline] = useState(navigator.onLine);
-  useEffect(() => {
-    const on = () => setOnline(true);
-    const off = () => setOnline(false);
-    window.addEventListener('online', on);
-    window.addEventListener('offline', off);
-    return () => {
-      window.removeEventListener('online', on);
-      window.removeEventListener('offline', off);
-    };
-  }, []);
-  if (online) return null;
-  return (
-    <div className="offline" role="status">
-      <b>Çevrimdışısın.</b> Bağlantı gelince kaldığın yerden devam edebilirsin.
-    </div>
-  );
-}
-
 // Yuklenirken yer tutucu bloklar
 export const Skeleton = ({ height = 72, count = 1 }) =>
   Array.from({ length: count }, (_, i) => <div key={i} className="skeleton" style={{ height }} aria-hidden="true" />);

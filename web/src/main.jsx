@@ -8,7 +8,8 @@ import './core/theme.js';
 import './core/glow.js'; // son secilen arka plan paleti, ilk boyamadan once
 import './ui/theme.css';
 import { registerServiceWorker } from './core/push.js';
-import { habitApi, prefsApi, tokenStore } from './core/api.js';
+import { tokenStore } from './core/api.js';
+import { loadPrefs, loadToday } from './core/offline.js';
 import { prefetch } from './core/useQuery.js';
 
 registerServiceWorker();
@@ -17,8 +18,8 @@ registerServiceWorker();
 // beklemeden paralel istenir; ekranlar acilinca ayni cevabi devralir. Yalnizca Bugun ile acilista:
 // baska bir sayfa (davet baglantisi gibi) aciliyorsa Bugun listesi bosuna istenmez.
 if (tokenStore.get()) {
-  prefetch('prefs', prefsApi.get);
-  if (location.pathname === '/' && !location.search) prefetch('today:', () => habitApi.today());
+  prefetch('prefs', loadPrefs);
+  if (location.pathname === '/' && !location.search) prefetch('today:', () => loadToday());
 }
 
 // Android (Chrome ve uygulama icindeki WebView) ic ice cam efektini (backdrop-filter) kaydirirken

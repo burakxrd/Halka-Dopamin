@@ -194,6 +194,8 @@ alter table public.circle_members add column if not exists shared_habits uuid[];
 
 -- "Yarin yapmak istedigin": ertesi gun Bugun ekraninda isaretlenir (not, yazildigi gune aittir)
 alter table public.day_notes add column if not exists intention_done boolean not null default false;
+-- Atlanan gun ("Bugünü atla", tatil modu): seriyi bozmaz, yuzdeye girmez. Tatilin gelecek gunleri de onceden yazilir
+alter table public.day_notes add column if not exists off boolean not null default false;
 
 -- Ortak hedefi grup kendisi belirler; hazir hedef yok. Eski hazir hedef bir kez temizlenir:
 -- varsayilan deger hala 22:00 hedefiyse calisir, sonra varsayilan kalktigi icin bir daha calismaz.

@@ -16,6 +16,7 @@ export const makeHabitRoutes = ({ habits, limits }) => {
   r.post('/habits/bulk', limits.habitWrite, async (req, res) => res.status(201).json(await habits.createMany(req.userId, req.body)));
   r.post('/habits/bulk-delete', limits.habitWrite, async (req, res) => res.json(await habits.removeMany(req.userId, req.body)));
   r.put('/habits/order', limits.habitWrite, async (req, res) => ok(res, await habits.reorder(req.userId, req.body))); // '/:id'den once
+  r.get('/habits/reminders', async (req, res) => res.json({ items: await habits.reminders(req.userId) })); // '/:id'den once
   r.get('/habits/:id', async (req, res) => res.json(await habits.detail(req.userId, req.params.id, req.query.month)));
   r.put('/habits/:id', limits.habitWrite, async (req, res) => ok(res, await habits.update(req.userId, req.params.id, req.body)));
   r.post('/habits/:id/archive', limits.habitWrite, async (req, res) => ok(res, await habits.archive(req.userId, req.params.id)));
@@ -29,6 +30,7 @@ export const makeHabitRoutes = ({ habits, limits }) => {
   // Gunler ve seri
   r.get('/days/week', async (req, res) => res.json(await habits.week(req.userId)));
   r.put('/days/close', limits.habitWrite, async (req, res) => ok(res, await habits.closeDay(req.userId, req.body)));
+  r.put('/days/off', limits.habitWrite, async (req, res) => ok(res, await habits.setDaysOff(req.userId, req.body)));
   r.put('/days/promise', limits.habitWrite, async (req, res) => ok(res, await habits.setPromiseDone(req.userId, req.body)));
   r.get('/streak', async (req, res) => res.json(await habits.streakStatus(req.userId)));
   r.post('/streak/repair', limits.habitWrite, async (req, res) => res.json(await habits.repairYesterday(req.userId)));

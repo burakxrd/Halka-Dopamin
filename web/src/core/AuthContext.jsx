@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { SESSION_EXPIRED, authApi, tokenStore } from './api.js';
+import { clearCopies, readCopy, saveCopy, syncPending } from './offline.js';
 import { clearQueryCache } from './useQuery.js';
 import { detachPush, syncPush } from './push.js';
 
@@ -28,7 +29,12 @@ export function AuthProvider({ children }) {
         setSessionError('');
         setUser(user);
       })
-      .catch((e) => setSessionError(tokenStore.get() ? e.message : ''))
+      .catch((e) => {
+        setSessionError(tokenStore.get() ? e.message : '');
+        // Baglanti yok: telefondaki son bilgiyle acilir, oturum baglanti gelince dogrulanir
+        const copy = tokenStore.get() && readCopy('me');
+        if (copy) setUser((u) => u ?? copy);
+      })
       .finally(() => {
         clearTimeout(timer);
         setChecking(false);
@@ -44,6 +50,11 @@ export function AuthProvider({ children }) {
     return () => window.removeEventListener('online', check);
   }, [sessionError, check]);
 
+  // Baglantisiz acilis icin (offline.js)
+  useEffect(() => {
+    if (user) saveCopy('me', user);
+  }, [user]);
+
   // Bildirim izni verilmisse bu cihazi oturumdaki hesaba bagla
   const userId = user?.id;
   useEffect(() => {
@@ -52,13 +63,17 @@ export function AuthProvider({ children }) {
 
   // Herhangi bir istek 401 donerse oturumu kapat
   useEffect(() => {
-    const onExpired = () => setUser(null);
+    const onExpired = () => {
+      clearCopies();
+      setUser(null);
+    };
     window.addEventListener(SESSION_EXPIRED, onExpired);
     return () => window.removeEventListener(SESSION_EXPIRED, onExpired);
   }, []);
 
   const start = ({ token, user }) => {
     clearQueryCache(); // onceki hesabin verisi gorunmesin
+    clearCopies();
     tokenStore.set(token);
     setUser(user);
   };
@@ -79,6 +94,7 @@ export function AuthProvider({ children }) {
     verify2fa: async (body) => {
       const r = await authApi.verify2fa(body);
       clearQueryCache(); // onceki hesabin verisi gorunmesin
+      clearCopies();
       tokenStore.set(r.token);
       return () => setUser(r.user);
     },
@@ -90,11 +106,13 @@ export function AuthProvider({ children }) {
     },
     updateUser: setUser,
     logout: async () => {
+      await syncPending().catch(() => {}); // gonderilemeyen isaretler hesaba bagli kalir, yeniden girince gider
       await detachPush().catch(() => {}); // token silinmeden once
       // Sunucuda oturumu kapat: anahtarin kopyasi kalsa bile artik calismaz. Ag yoksa ya da hesap
       // zaten silindiyse hata yok sayilir; cikis yine de bu cihazda tamamlanir.
       await authApi.logout().catch(() => {});
       clearQueryCache();
+      clearCopies();
       tokenStore.clear();
       setUser(null);
     },

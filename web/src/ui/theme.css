@@ -372,11 +372,15 @@ body:has(.select-bar) .toast { bottom: calc(var(--tab-bottom) + 74px + 72px); }
 /* ---- Secim cipleri ---- */
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { min-height: 36px; padding: 0 16px; border-radius: 18px; border: 1.5px solid transparent; background: var(--field); color: var(--text); font-size: var(--fs-16); font-weight: 500; }
-.chip[aria-pressed="true"] { border-color: var(--acc); color: var(--acc); }
+.chip:is([aria-pressed="true"], [aria-checked="true"]) { border-color: var(--acc); color: var(--acc); }
 .mood { flex: 1; min-height: 48px; border-radius: 14px; border: 2px solid transparent; background: var(--field); color: var(--text); font-size: var(--fs-16); font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
 .mood[aria-pressed="true"] { border-color: var(--acc); }
 .mood i { width: 10px; height: 10px; border-radius: 50%; }
 .setting-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 52px; padding: 0 16px; border-bottom: 1px solid var(--line); font-size: var(--fs-16); }
+.notify-setting { padding: 0; border-bottom: 0; }
+.notify-setting > span:first-child { min-width: 0; }
+.notify-name { display: block; }
+.notify-card { display: flex; flex-direction: column; gap: 12px; }
 .setting-row:last-child { border-bottom: 0; }
 .week-row { display: flex; align-items: center; gap: 12px; min-height: 52px; border-bottom: 1px solid var(--line); font-size: var(--fs-16); }
 .week-row:last-child { border-bottom: 0; }
@@ -452,11 +456,13 @@ body:has(.select-bar) .toast { bottom: calc(var(--tab-bottom) + 74px + 72px); }
 .cal-day.done { background: var(--c); border-color: var(--c); color: #fff; }
 .cal-day.mini { border-color: var(--c); border-style: dashed; } /* yalnizca renkle ayrilmasin (UI-03) */
 .cal-day.off { border-color: transparent; } /* planda yok: "Yapilmadi" degil */
+.cal-day.skipped { border-style: dotted; border-color: var(--sub2); } /* atlandi: nokta cerceve */
 .cal-day.future { opacity: 0.35; }
-.cal-legend { display: flex; gap: 16px; justify-content: center; font-size: var(--fs-14); color: var(--sub); }
+.cal-legend { display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: center; font-size: var(--fs-14); color: var(--sub); }
 .cal-legend span { display: flex; align-items: center; gap: 8px; }
 .cal-legend span::before { content: ""; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--track); }
 .cal-legend .done::before { background: var(--c); border-color: var(--c); }
+.cal-legend .skipped::before { border-style: dotted; border-color: var(--sub2); }
 .cal-legend .mini::before { border-color: var(--c); border-style: dashed; }
 .scroll-x { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; }
 .scroll-x > * { flex: none; }
@@ -554,6 +560,7 @@ body:has(.select-bar) .toast { bottom: calc(var(--tab-bottom) + 74px + 72px); }
 /* Odak sayfasi disinda suren seans (FocusProvider): sag ustte kucuk hap, 44 px dokunma alani */
 .focus-pill { position: fixed; top: calc(env(safe-area-inset-top) + 8px); right: max(12px, env(safe-area-inset-right)); z-index: 9; min-height: 44px; display: flex; align-items: center; padding: 0 16px; border-radius: 22px; background: var(--strong-bg); color: var(--strong-fg); font-size: var(--fs-14); font-weight: 600; font-variant-numeric: tabular-nums; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18); }
 .offline { position: fixed; top: 0; padding-top: calc(10px + env(safe-area-inset-top)) !important; left: 50%; transform: translateX(-50%); width: min(430px, 100%); z-index: 30; background: #2c2c2e; color: #fff; font-size: var(--fs-14); padding: 8px 16px; text-align: center; animation: hfade 0.3s ease both; }
+.offline button { min-height: 44px; border: 0; padding: 0 12px; background: none; color: inherit; font: inherit; font-weight: 600; text-decoration: underline; }
 /* Yuklenirken: kartlarla ayni cam zemin, ustunden secili paletin rengiyle isik gecer */
 .skeleton { border-radius: 26px; border: 1px solid var(--glass-border); background: linear-gradient(90deg, transparent 25%, color-mix(in srgb, var(--glow-2) 40%, transparent) 50%, transparent 75%) 0 0 / 200% 100%, var(--glass-base); animation: shimmer 1.4s ease-in-out infinite; }
 @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
@@ -1019,7 +1026,7 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .blk-habits { padding-top: 16px; padding-bottom: 16px; display: flex; flex-direction: column; }
 .habits-head { display: flex; align-items: center; gap: 16px; padding-bottom: 8px; }
 .habits-head h2 { flex: 1; font-size: var(--fs-20); font-weight: 600; margin: 0; }
-.habits-link { font-size: var(--fs-16); font-weight: 600; min-height: 36px; display: flex; align-items: center; color: var(--sub); }
+.habits-link { font-size: var(--fs-16); font-weight: 600; min-height: 44px; display: flex; align-items: center; color: var(--sub); border: 0; padding: 0; background: none; }
 .ghabit-list { display: flex; flex-direction: column; gap: 8px; }
 /* Bugun'de saga/sola kaydirarak silme: satir kayar, arkadaki kirmizi alan gorunur */
 .ghabit-swipe { position: relative; border-radius: 18px; }

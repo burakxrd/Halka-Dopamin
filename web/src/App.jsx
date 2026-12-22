@@ -4,7 +4,8 @@ import { useAuth } from './core/AuthContext.jsx';
 import { tokenStore } from './core/api.js';
 import { PageErrorBoundary, withReload } from './core/chunkReload.jsx';
 import { isIosApp } from './core/screenTime.js';
-import { OfflineBanner, Screen, Skeleton, Splash } from './ui/components.jsx';
+import { Screen, Skeleton, Splash } from './ui/components.jsx';
+import OfflineBanner from './ui/OfflineBanner.jsx';
 import Intro, { introPending } from './ui/Intro.jsx';
 import IntroStory from './ui/IntroStory.jsx';
 import QuoteSplash from './ui/QuoteSplash.jsx';
@@ -13,6 +14,7 @@ import { ReminderPopup } from './features/reminder/Reminder.jsx';
 import PokeBanner from './features/friends/PokeBanner.jsx';
 import { FocusProvider } from './features/focus/FocusProvider.jsx';
 import TodayPage from './features/tabs/TodayPage.jsx';
+import { HabitReminders } from './features/habits/HabitReminders.jsx';
 import { GlowBackground } from './ui/glass.jsx';
 import { localDay } from './core/localTime.js';
 
@@ -105,6 +107,7 @@ function Private() {
       <FocusProvider>
         <Outlet />
         <ReminderPopup />
+        <HabitReminders />
         {/* Okunmamis dürtü: hangi ekranda olunursa olsun ustten iner */}
         <PokeBanner />
       </FocusProvider>
@@ -164,6 +167,7 @@ export default function App() {
 }
 
 function AppContent({ ready, covered, skipQuote }) {
+  const { user } = useAuth();
   const [quote, setQuote] = useState(() => !skipQuote && !quoteSeenToday());
   const endQuote = useCallback(() => {
     try {
@@ -181,7 +185,7 @@ function AppContent({ ready, covered, skipQuote }) {
   return (
     <>
     <ScrollToTop />
-    <OfflineBanner />
+    <OfflineBanner signedIn={Boolean(user)} />
     <Routes>
       <Route element={<GuestOnly />}>
         {/* Ikisi ayni sahne: sekme degisince ekran yeniden kurulmaz */}

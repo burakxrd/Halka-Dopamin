@@ -219,14 +219,16 @@ export const makeHabitRepository = (pool, { timezone }) => {
       );
       return rows.map(toLog);
     },
-    async upsertLog(userId, habitId, day, { value, status }) {
+    // at: baglantisizken yapilan isaretin ani; kayit ondan sonra degistiyse dokunulmaz, guncel hali doner
+    async upsertLog(userId, habitId, day, { value, status }, at = null) {
       const { rows } = await pool.query(
-        `insert into habit_logs (habit_id, user_id, day, value, status) values ($1, $2, $3, $4, $5)
-         on conflict (habit_id, day) do update set value = excluded.value, status = excluded.status, updated_at = now()
+        `insert into habit_logs (habit_id, user_id, day, value, status, updated_at) values ($1, $2, $3, $4, $5, coalesce($6::timestamptz, now()))
+         on conflict (habit_id, day) do update set value = excluded.value, status = excluded.status, updated_at = excluded.updated_at
+           where $6::timestamptz is null or habit_logs.updated_at <= $6::timestamptz
          returning habit_id, day, value, status, updated_at`,
-        [habitId, userId, day, value, status],
+        [habitId, userId, day, value, status, at],
       );
-      return toLog(rows[0]);
+      return rows[0] ? toLog(rows[0]) : (await this.logs(userId, day, day, habitId))[0];
     },
     // Tamamlanan aliskanligin bildirimi: kayit hala tamamsa ve o gun daha once bildirilmediyse isaretler.
     // Tek ifade: ayni anda gelen iki istekten yalnizca biri alir. Donen: { status } ya da null
@@ -262,10 +264,35 @@ export const makeHabitRepository = (pool, { timezone }) => {
     // ---- Gun notlari ----
     async dayNotes(userId, from, to) {
       const { rows } = await pool.query(
-        'select day, mood, intention, intention_done, miss_reason, repaired from day_notes where user_id = $1 and day between $2 and $3',
+        'select day, mood, intention, intention_done, miss_reason, repaired, off from day_notes where user_id = $1 and day between $2 and $3',
         [userId, from, to],
       );
-      return rows.map((r) => ({ day: r.day, mood: r.mood, intention: r.intention, intentionDone: r.intention_done, missReason: r.miss_reason, repaired: r.repaired }));
+      return rows.map((r) => ({ day: r.day, mood: r.mood, intention: r.intention, intentionDone: r.intention_done, missReason: r.miss_reason, repaired: r.repaired, off: r.off }));
+    },
+    // Atlanan gunler (YYYY-AA-GG listesi); gelecek gunleri de icerebilir
+    async offDays(userId, from, to) {
+      const { rows } = await pool.query('select day from day_notes where user_id = $1 and off and day between $2 and $3', [userId, from, to]);
+      return rows.map((r) => r.day);
+    },
+    async offDaysMany(userIds, from, to) {
+      const { rows } = await pool.query(
+        'select user_id, day from day_notes where user_id = any($1::uuid[]) and off and day between $2 and $3',
+        [userIds, from, to],
+      );
+      return rows.map((r) => ({ userId: r.user_id, day: r.day }));
+    },
+    // Tek ifade: aralik ya butunuyle yazilir ya hic
+    async setDaysOff(userId, from, to, off) {
+      if (!off) {
+        await pool.query('update day_notes set off = false, updated_at = now() where user_id = $1 and off and day between $2 and $3', [userId, from, to]);
+        return;
+      }
+      await pool.query(
+        `insert into day_notes (user_id, day, off)
+         select $1::uuid, d::date, true from generate_series($2::date, $3::date, interval '1 day') d
+         on conflict (user_id, day) do update set off = true, updated_at = now()`,
+        [userId, from, to],
+      );
     },
     async upsertDayNote(userId, day, patch) {
       const cols = { mood: 'mood', intention: 'intention', intentionDone: 'intention_done', missReason: 'miss_reason', repaired: 'repaired' };

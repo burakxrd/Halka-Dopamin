@@ -36,18 +36,19 @@ export const makeProfileUseCases = ({ users, resets, emailCodeService, mailer, h
   // Profil ekranindaki sayilar
   async summary(userId) {
     const t = todayIn(timezone);
-    const [user, active, archived, logs, cravingList, focusList] = await Promise.all([
+    const [user, active, archived, logs, cravingList, focusList, offList] = await Promise.all([
       users.findById(userId),
       habits.list(userId),
       habits.list(userId, { archived: true }),
       habits.logs(userId, EPOCH, t),
       cravings.listAll(userId),
       focus.listAll(userId),
+      habits.offDays(userId, EPOCH, t),
     ]);
     const counted = new Set(logs.filter(Habit.isSuccess).map((l) => l.day));
     return {
       rings: counted.size,
-      longestStreak: longestRun(counted, restDays([...active, ...archived], successByHabit(logs))),
+      longestStreak: longestRun(counted, restDays([...active, ...archived], successByHabit(logs), new Set(offList))),
       focusMinutes: focusList.reduce((s, f) => s + f.actual_minutes, 0),
       cravingsPassed: cravingList.filter((c) => c.outcome === 'passed').length,
       habitCount: active.length,
