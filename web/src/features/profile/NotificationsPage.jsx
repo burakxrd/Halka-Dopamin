@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { usePrefs } from '../../core/PrefsContext.jsx';
 import { enablePush, PUSH_HINT, pushPermission } from '../../core/push.js';
+import { isIosApp } from '../../core/screenTime.js';
 import { Alert, BackLink, Screen, Switch } from '../../ui/components.jsx';
 import { NOTIF_GROUPS, NOTIF_KEYS, NOTIF_SOON } from './notifTypes.js';
 
@@ -60,8 +61,12 @@ export default function NotificationsPage() {
       )}
       <Alert>{pushError}</Alert>
       {NOTIF_GROUPS.map((g) => section(g.title, g.items))}
-      {section('YAKINDA', NOTIF_SOON)}
-      <div className="small">Yakında bölümündekiler henüz gönderilmiyor; seçimin kaydedilir.</div>
+      {!isIosApp && (
+        <>
+          {section('YAKINDA', NOTIF_SOON)}
+          <div className="small">Yakında bölümündekiler henüz gönderilmiyor; seçimin kaydedilir.</div>
+        </>
+      )}
     </Screen>
   );
 }

@@ -2,7 +2,6 @@ import {
   Classroom,
   CLASS_MAX_ACTIVE,
   CLASS_ROLES,
-  FREE_MAX_GROUPS,
   FREE_MAX_MEMBERS,
   GROUP_MAX_MEMBERS,
   GROUP_SHARE_DEFAULT,
@@ -16,7 +15,8 @@ const firstName = (name) => String(name).trim().split(/\s+/)[0];
 const notFound = () => NotFoundError('Grup bulunamadı.');
 // Grubu kuranin paketi bitip grup ucretsiz sinirin disinda kalinca grup salt okunur:
 // okunur, ayrilinir, silinir ama yeni bir sey eklenmez
-export const CLASS_LOCKED = `Bu grup şu an yalnızca okunabilir: grubu kuranın Grup Paketi sona erdi. Paket yenilenince ya da grup ücretsiz sınıra (${FREE_MAX_GROUPS} grup, ${FREE_MAX_MEMBERS} üye) inince yeniden açılır.`;
+// Paket ve satin alma yazilmaz: bu metin iPhone uygulamasinda da gorunur (App Store 3.1.1)
+export const CLASS_LOCKED = 'Bu grup şu an yalnızca okunabilir. Yeniden açılması için grubu kuran kişiye sor.';
 const planOf = (paid) =>
   paid
     ? { paid: true, maxGroups: OWNER_MAX_GROUPS, maxMembers: GROUP_MAX_MEMBERS }
@@ -141,7 +141,7 @@ export const makeClassUseCases = ({ classes, packages, timezone }) => {
         throw TooManyRequestsError(
           r.paid
             ? `Bu grup dolu. Bir grupta en fazla ${GROUP_MAX_MEMBERS} üye olabilir.`
-            : `Bu grup dolu. Ücretsiz planda bir grupta en fazla ${FREE_MAX_MEMBERS} üye olabilir; grubu kuran Grup Paketi ile büyütebilir.`,
+            : `Bu grup dolu. Bu grupta en fazla ${FREE_MAX_MEMBERS} üye olabilir.`,
         );
       }
       if (r.result === 'limit') throw TooManyRequestsError(`En fazla ${MEMBER_MAX_GROUPS} grupta üye olabilirsin.`);

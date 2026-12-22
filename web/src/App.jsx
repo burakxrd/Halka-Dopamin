@@ -3,6 +3,7 @@ import { Navigate, Outlet, Route, Routes, useLocation, useNavigationType } from 
 import { useAuth } from './core/AuthContext.jsx';
 import { tokenStore } from './core/api.js';
 import { PageErrorBoundary, withReload } from './core/chunkReload.jsx';
+import { isIosApp } from './core/screenTime.js';
 import { OfflineBanner, Screen, Skeleton, Splash } from './ui/components.jsx';
 import Intro, { introPending } from './ui/Intro.jsx';
 import IntroStory from './ui/IntroStory.jsx';
@@ -194,6 +195,9 @@ function AppContent({ ready, covered, skipQuote }) {
       {/* Hukuki metinler girissiz de acilir */}
       <Route path="/kvkk" element={<LegalPage doc="kvkk" />} />
       <Route path="/gizlilik" element={<LegalPage doc="gizlilik" />} />
+      <Route path="/kosullar" element={<LegalPage doc="kosullar" />} />
+      {/* Google Play'e verilen adres: uygulamayi kurmadan hesap silme yolu */}
+      <Route path="/hesap-silme" element={<LegalPage doc="hesap-silme" />} />
 
       <Route element={<Private />}>
         {/* Sekme cubugu her ekranda (odak testinin olcum ekrani kendisi ustunu kaplar) */}
@@ -215,15 +219,15 @@ function AppContent({ ready, covered, skipQuote }) {
           <Route path="/bildirimler" element={<NotificationsPage />} />
           <Route path="/program" element={<ProgramPage />} />
           <Route path="/ekran-suresi" element={<ScreenTimePage />} />
-          <Route path="/duraklama" element={<PausePreviewPage />} />
+          {!isIosApp && <Route path="/duraklama" element={<PausePreviewPage />} />}
           <Route path="/arkadaslar/davet/:code" element={<InvitePage />} />
           <Route path="/oyun/:id" element={<GamePage />} />
           <Route path="/arkadaslar/aktivite/:id" element={<ActivityPage />} />
           <Route path="/siniflar/:id" element={<ClassPage />} />
-          <Route path="/paketler" element={<PackagesPage />} />
+          {!isIosApp && <Route path="/paketler" element={<PackagesPage />} />}
           <Route path="/rehber" element={<GuidePage />} />
           <Route path="/odemeler" element={<PaymentsPage />} />
-          <Route path="/planlananlar" element={<PlannedPage />} />
+          {!isIosApp && <Route path="/planlananlar" element={<PlannedPage />} />}
           <Route path="/bahce" element={<ChainPage />} />
           <Route path="/odak-testi" element={<FocusTestPage />} />
         </Route>

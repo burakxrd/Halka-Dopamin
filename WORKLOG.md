@@ -25,6 +25,12 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-22 Salı
 
+**Yiğit — Mağaza kurallarına uyum**
+- Gruplarda bir paylaşım ya da kişi üç noktadan şikâyet edilebiliyor ve engellenebiliyor; engellenenler Profil'de görünüyor, engel oradan kalkıyor. Şikâyet gelince ekibe e-posta gidiyor. Ad, grup, proje ve paylaşımlarda ağır küfürler kabul edilmiyor.
+- Kullanım Koşulları ve herkese açık "Hesap silme" sayfası eklendi; gizlilik metinleri ödemeleri, sigarasız sayacı, oyunları ve şikâyetleri de anlatıyor. "Verilerimi indir" artık bunların çoğunu ve paylaşım metinlerini de veriyor.
+- iPhone uygulamasında lisans koduyla paket açma ve "Yakında" bölümleri görünmüyor; Android'de uygulama verisi telefon yedeğine gitmiyor.
+- Yarım kalan: Ekran Süresi raporunun iPhone derlemesine eklenmesi ve gerçek telefon denemesi (Mac ve geliştirici hesabı gerekiyor). Şikâyetlere 24 saat içinde bakacak kişi belirlenmeli.
+
 **Muhammet — Gelişim'deki alışkanlık listesi**
 - Haftalık görünümde alışkanlığın yanındaki çizgi artık pazartesiden pazara çiziliyor ve sıfırdan başlıyor; yapılmasa da hedefe ne kadar yaklaşıldığı (8 bardaktan 6'sı gibi) çizgide görünüyor, alışkanlığın planında olmayan günler boş kalıyor.
 - Ay ve yıl görünümünde alışkanlıkların yanında yalnızca yüzde var; çizgi ve "bu hafta" karşılaştırması sadece haftalıkta.

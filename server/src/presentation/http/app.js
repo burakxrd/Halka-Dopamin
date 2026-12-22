@@ -12,6 +12,7 @@ import { makeCircleRoutes } from './circleRoutes.js';
 import { makeClassRoutes } from './classRoutes.js';
 import { makePackageRoutes } from './packageRoutes.js';
 import { makeGameRoutes } from './gameRoutes.js';
+import { makeSafetyRoutes } from './safetyRoutes.js';
 import { makeReminderRoutes } from './reminderRoutes.js';
 import { makePaymentRoutes } from './paymentRoutes.js';
 import { makePushRoutes } from './pushRoutes.js';
@@ -99,6 +100,8 @@ export const createApp = ({ useCases, ping, staticDir, trustProxy, push, pushSub
     invite: userLimit('invite'),
     inviteTry: userLimit('inviteTry'),
     licenseTry: userLimit('licenseTry'),
+    complaint: userLimit('complaint', (req) => req.body.reportId ?? req.body.userId),
+    blockWrite: userLimit('blockWrite', (req) => req.params.uid),
     circleWrite: userLimit('circleWrite'),
     pokeHide: userLimit('pokeHide'),
     reportCreate: userLimit('reportCreate'),
@@ -132,6 +135,7 @@ export const createApp = ({ useCases, ping, staticDir, trustProxy, push, pushSub
   app.use('/api/circle', requireAuth, makeCircleRoutes({ circle: useCases.circle, activities: useCases.activities, limit, limits }));
   if (useCases.packages) app.use('/api/packages', requireAuth, makePackageRoutes({ packages: useCases.packages, limit, limits }));
   if (useCases.classes) app.use('/api/classes', requireAuth, makeClassRoutes({ classes: useCases.classes, limit, limits }));
+  if (useCases.safety) app.use('/api/safety', requireAuth, makeSafetyRoutes({ safety: useCases.safety, limits }));
   app.use('/api/games', requireAuth, makeGameRoutes({ games: useCases.games, limits }));
   app.use('/api/profile', requireAuth, makeProfileRoutes({ profile: useCases.profile, twoFactor: useCases.twoFactor, limit, limits }));
   if (push && pushSubscriptions) app.use('/api/push', requireAuth, makePushRoutes({ push, subscriptions: pushSubscriptions, limits }));

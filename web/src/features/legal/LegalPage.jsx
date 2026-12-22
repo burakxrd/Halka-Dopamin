@@ -1,9 +1,9 @@
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../../core/AuthContext.jsx';
 import { BackLink, Screen } from '../../ui/components.jsx';
-import { AYDINLATMA, GIZLILIK, LEGAL_UPDATED } from './legalTexts.js';
+import { AYDINLATMA, GIZLILIK, HESAP_SILME, KOSULLAR, LEGAL_UPDATED } from './legalTexts.js';
 
-const DOCS = { kvkk: AYDINLATMA, gizlilik: GIZLILIK };
+const DOCS = { kvkk: AYDINLATMA, gizlilik: GIZLILIK, kosullar: KOSULLAR, 'hesap-silme': HESAP_SILME };
 
 // Girissiz de acilir: kayit ve giris ekranlarindan, magaza sayfalarindan baglanir
 export default function LegalPage({ doc }) {
@@ -11,7 +11,7 @@ export default function LegalPage({ doc }) {
   // Kayit formundan gelen geri dondugunde kayda doner, formu dolu bulur (UI-10)
   const from = useLocation().state?.from;
   const { title, intro, sections } = DOCS[doc];
-  const other = doc === 'kvkk' ? { to: '/gizlilik', label: 'Gizlilik Politikası' } : { to: '/kvkk', label: 'KVKK Aydınlatma Metni' };
+  const others = Object.keys(DOCS).filter((d) => d !== doc);
   return (
     <Screen>
       {user ? <BackLink to="/profil">Profil</BackLink> : from === '/kayit' ? <BackLink to="/kayit">Kayıt</BackLink> : <BackLink />}
@@ -38,9 +38,13 @@ export default function LegalPage({ doc }) {
           )}
         </section>
       ))}
-      <Link to={other.to} state={from ? { from } : undefined} replace className="link" style={{ textAlign: 'center', padding: '8px 0 24px' }}>
-        {other.label}
-      </Link>
+      <nav aria-label="Diğer metinler" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', paddingBottom: 24 }}>
+        {others.map((d) => (
+          <Link key={d} to={`/${d}`} state={from ? { from } : undefined} replace className="link" style={{ padding: '12px 16px' }}>
+            {DOCS[d].title}
+          </Link>
+        ))}
+      </nav>
     </Screen>
   );
 }

@@ -91,6 +91,10 @@ export default function LoginForm({ onStep }) {
         <Link to="/gizlilik" className="link">
           Gizlilik Politikası
         </Link>
+        {' · '}
+        <Link to="/kosullar" className="link">
+          Kullanım Koşulları
+        </Link>
       </div>
     </form>
   );

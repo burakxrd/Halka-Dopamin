@@ -9,6 +9,7 @@ import Tip from '../../ui/Tip.jsx';
 import { PhotoViewer, shrinkImage } from '../../ui/photo.jsx';
 import { MEMBER_COLORS } from '../friends/FriendsPage.jsx';
 import { useAvatar } from '../friends/useAvatar.js';
+import SafetySheet from '../safety/SafetySheet.jsx';
 import Homework from '../classes/Homework.jsx';
 import LockedBanner from '../classes/LockedBanner.jsx';
 import { upper, wordsFor } from '../classes/groupTypes.js';
@@ -148,7 +149,6 @@ export default function ActivityPage() {
   // Yapilanlari alintilama: arkadas grubunun acik projesinde, yazisi olan her paylasim
   const canQuote = (r) => active && !isClass && Boolean(r.note || r.quote);
   const w = wordsFor(a?.type);
-  const canTopic = !isClass && Boolean(a?.canManage); // baskasinin kaydina da baslik verebilen (sahibi her zaman verir)
   const back = isClass ? `/siniflar/${a.classId}` : a?.circleId ? `/arkadaslar/grup/${a.circleId}` : '/arkadaslar';
   const colorOf = (userId) => MEMBER_COLORS[Math.max(0, a.tasks.findIndex((t) => t.id === userId)) % MEMBER_COLORS.length];
   // Gruptan ayrilan kisi rol listesinde yoktur: fotografi istenmez, bas harfi gorunur
@@ -324,11 +324,9 @@ export default function ActivityPage() {
                       {r.editedAt && ' · mesaj düzenlendi'}
                     </span>
                   </span>
-                  {(r.me || canQuote(r) || canTopic) && (
-                    <button className="report-more" aria-haspopup="dialog" aria-label="Paylaşım seçenekleri" onClick={() => setSheet({ more: r })}>
-                      <Sf name="ellipsis" size={20} stroke={3} />
-                    </button>
-                  )}
+                  <button className="report-more" aria-haspopup="dialog" aria-label="Paylaşım seçenekleri" onClick={() => setSheet({ more: r })}>
+                    <Sf name="ellipsis" size={20} stroke={3} />
+                  </button>
                 </div>
                 ))}
                 {search?.more && (
@@ -418,8 +416,33 @@ export default function ActivityPage() {
                 </button>
               </>
             )}
+            {!sheet.more.me && (
+              <>
+                <button className="list-row" onClick={() => setSheet({ safety: sheet.more, start: 'complain' })}>
+                  <Sf name="hand.raised" size={20} />
+                  Paylaşımı şikâyet et
+                </button>
+                <button className="list-row" style={{ color: 'var(--red-text)' }} onClick={() => setSheet({ safety: sheet.more, start: 'block' })}>
+                  <Sf name="lock" size={20} />
+                  {sheet.more.name} adlı kişiyi engelle
+                </button>
+              </>
+            )}
           </div>
         </Sheet>
+      )}
+      {sheet?.safety && (
+        <SafetySheet
+          person={{ id: sheet.safety.userId, name: sheet.safety.name }}
+          post={{ activityId: a.id, reportId: sheet.safety.id }}
+          start={sheet.start}
+          onClose={() => setSheet(null)}
+          onDone={(msg) => {
+            setSheet(null);
+            toast(msg);
+            load();
+          }}
+        />
       )}
       {sheet?.topic && (
         <TopicSheet

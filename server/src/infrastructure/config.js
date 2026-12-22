@@ -45,6 +45,7 @@ export const config = {
   // Derlenmis web arayuzunun klasoru; varsa API ile ayni adresten sunulur
   staticDir: process.env.STATIC_DIR || fileURLToPath(new URL('../../../web/dist', import.meta.url)),
   appUrl: (process.env.APP_URL || 'http://localhost:8080').replace(/\/$/, ''),
+  complaintEmail: process.env.COMPLAINT_EMAIL || 'info@aegis.net.tr', // yeni sikayet haberi buraya gider
   timezone: process.env.APP_TIMEZONE || 'Europe/Istanbul', // "bu hafta" gibi hesaplar icin
   // Teslimlere dosya (Supabase Storage). Bos birakilirsa dosya eklenemez, uygulamanin geri kalani calisir.
   storage: {

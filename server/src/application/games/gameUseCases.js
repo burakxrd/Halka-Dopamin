@@ -1,6 +1,7 @@
 import { GAMES } from '../../domain/games/index.js';
 import { ConflictError, ValidationError } from '../../domain/errors.js';
 import { Prefs } from '../../domain/Prefs.js';
+import { makeBlocks } from '../circle/blocks.js';
 import { headToHead, scoreboard, soloStats } from '../../domain/games/score.js';
 
 const firstName = (name) => String(name).trim().split(/\s+/)[0];
@@ -8,7 +9,8 @@ const firstName = (name) => String(name).trim().split(/\s+/)[0];
 const SOLO_TYPES = ['word']; // tek basina oynanabilen oyunlar
 const isSolo = (g) => g.players[1] === null;
 
-export const makeGameUseCases = ({ games, circles, prefs }) => {
+export const makeGameUseCases = ({ games, circles, prefs, safety = null }) => {
+  const blocks = makeBlocks(safety);
   const load = async (userId, id) => {
     const g = await games.get(id);
     const seat = g ? g.players.indexOf(userId) : -1;
@@ -83,6 +85,7 @@ export const makeGameUseCases = ({ games, circles, prefs }) => {
       const members = shared ? await circles.members(shared) : [];
       const other = members.find((p) => p.userId === friend);
       if (!other) throw ValidationError('Bu kişi arkadaş grubunda değil.');
+      await blocks.requireContact(userId, friend);
       // Oyunlari kapatan kisiyle yeni oyun acilmaz, suren oyuna da girilmez; oyun silinmez, acinca surer
       const [mine, theirs] = await Promise.all([gamesOn(userId), gamesOn(friend)]);
       if (!mine) throw ConflictError('Oyunların kapalı. Oynamak için önce aç.');

@@ -62,7 +62,11 @@ export default function RegisterForm({ onStep }) {
         </Link>
       </div>
       <div className="small auth-legal">
-        Kişisel verilerinin nasıl işlendiği{' '}
+        Hesap oluşturarak{' '}
+        <Link to="/kosullar" state={{ from: '/kayit' }} className="link">
+          Kullanım Koşulları
+        </Link>
+        ’nı kabul edersin. Kişisel verilerinin nasıl işlendiği{' '}
         <Link to="/kvkk" state={{ from: '/kayit' }} className="link">
           KVKK Aydınlatma Metni
         </Link>{' '}

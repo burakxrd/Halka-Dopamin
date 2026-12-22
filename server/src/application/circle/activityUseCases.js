@@ -1,5 +1,6 @@
 import { Activity, ACTIVITY_MAX_ACTIVE, MY_TODOS_MAX, TODO_MAX_OPEN } from '../../domain/Activity.js';
 import { Classroom, CLASS_MAX_ACTIVE } from '../../domain/Classroom.js';
+import { makeBlocks } from './blocks.js';
 import { CLASS_LOCKED } from './classUseCases.js';
 import { ConflictError, ForbiddenError, NotFoundError, TooManyRequestsError, ValidationError } from '../../domain/errors.js';
 import { PREF_DEFAULTS, Prefs } from '../../domain/Prefs.js';
@@ -14,7 +15,8 @@ const firstName = (name) => String(name).trim().split(/\s+/)[0];
 // Ayni yapi gruplarda da calisir (sinif, ekip, kurs, topluluk): yapilacak = gorev/odev, paylasim = teslim.
 // Her islem once "bu kisi bu grupta/sinifta mi, proje oranin mi" diye bakar.
 // Dosyalar: reportFiles (kayit) ve storage (Supabase Storage). storage kapaliysa dosya eklenemez, var olanlar listelenir.
-export const makeActivityUseCases = ({ circles, classes = null, activities, prefs, push, timezone, reportFiles = null, storage = null }) => {
+export const makeActivityUseCases = ({ circles, classes = null, activities, prefs, push, timezone, reportFiles = null, storage = null, safety = null }) => {
+  const blocks = makeBlocks(safety);
   const today = () => todayIn(timezone);
 
   // circleId verilmezse (eski istemciler) kisinin en eski grubu
@@ -52,7 +54,7 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
   const visibleReport = async (userId, id, reportId) => {
     const { s, a } = await load(userId, id);
     const r = await activities.getReport(reportId);
-    if (!r || r.activityId !== a.id) throw NotFoundError('Paylaşım bulunamadı.');
+    if (!r || r.activityId !== a.id || (await blocks.of(userId)).mine.has(r.userId)) throw NotFoundError('Paylaşım bulunamadı.');
     if (
       isStudent(s) &&
       r.userId !== userId &&
@@ -135,9 +137,9 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
   // 40 ogrenciye tek tek bildirim yollanmaz. Alicilar sirayla gezilir: arka plan isi veritabani havuzunu doldurmasin.
   const notifyReport = async (s, a, userId, note) => {
     if (!push || isTeacher(s)) return;
-    const members = await membersOf(s);
+    const [members, { mine, theirs }] = await Promise.all([membersOf(s), blocks.of(userId)]);
     const author = firstName(members.find((p) => p.userId === userId)?.name ?? 'Bir arkadaşın');
-    const to = members.filter((p) => p.userId !== userId && (!s.isClass || p.role === 'teacher'));
+    const to = members.filter((p) => p.userId !== userId && !mine.has(p.userId) && !theirs.has(p.userId) && (!s.isClass || p.role === 'teacher'));
     for (const { userId: uid } of to) {
       try {
         const p = prefs ? Prefs.withDefaults(await prefs.get(uid)) : PREF_DEFAULTS;
@@ -156,7 +158,7 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
 
   // Rol ya da is verilen kisiye bildirim; kendine verene gitmez. Beklenmez, hatasi islemi bozmaz.
   const notifyAssigned = async (a, from, to, members, { what, text, tag }) => {
-    if (!push || from === to) return;
+    if (!push || from === to || (await blocks.between(from, to))) return;
     const p = prefs ? Prefs.withDefaults(await prefs.get(to)) : PREF_DEFAULTS;
     if (!p.notifAssigned) return;
     const author = firstName(members.find((x) => x.userId === from)?.name ?? 'Bir arkadaşın');
@@ -313,7 +315,8 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
     // Sinifta ogrenci yalnizca kendi ve ogretmenin paylasimlarini, odevlerde yalnizca kendi teslimini gorur.
     async get(userId, id) {
       const { s, a } = await load(userId, id);
-      const members = await membersOf(s);
+      const [members, { mine: blocked }] = await Promise.all([membersOf(s), blocks.of(userId)]);
+      const exclude = [...blocked]; // engelledigim kisilerin paylasimlari bana gelmez
       const teacherIds = members.filter((p) => p.role === 'teacher').map((p) => p.userId);
       const group = s.isClass ? await classes.get(s.circleId) : null;
       // Gizli grupta (shareReports kapali) uye yalnizca kendi ve yoneticilerin paylasimlarini gorur
@@ -324,7 +327,7 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
         activities.stats([a.id]),
         activities.roles(a.id),
         // Sinifta 40 kisinin teslimi 50'lik pencereye sigmaz; ogretmen daha fazlasini gorur
-        activities.reports(a.id, hidden ? { users: [userId, ...teacherIds] } : s.isClass ? { limit: 200 } : undefined),
+        activities.reports(a.id, { exclude, ...(hidden ? { users: [userId, ...teacherIds] } : s.isClass ? { limit: 200 } : {}) }),
         activities.todos(a.id),
         s.isClass ? activities.submissions(a.id) : [],
         s.isClass ? [] : activities.topics(a.id), // suzgec ve baslik secimi icin (sinifta baslik yok)
@@ -394,7 +397,7 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
     async findReports(userId, id, input = {}) {
       const f = Activity.validateReportFilter(input);
       const { s, a } = await load(userId, id);
-      const members = await membersOf(s);
+      const [members, { mine: blocked }] = await Promise.all([membersOf(s), blocks.of(userId)]);
       const group = s.isClass ? await classes.get(s.circleId) : null;
       const hidden = isStudent(s) && !group?.shareReports;
       let users = hidden ? [userId, ...members.filter((p) => p.role === 'teacher').map((p) => p.userId)] : null;
@@ -402,7 +405,7 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
       if (f.user && !members.some((p) => p.userId === f.user)) return { reports: [], more: false };
       if (f.user) users = users ? users.filter((u) => u === f.user) : [f.user];
       if (users && !users.length) return { reports: [], more: false };
-      const rows = await activities.reports(a.id, { users, q: f.q, topic: f.topic, from: f.from, to: f.to, before: f.before, limit: f.limit + 1 });
+      const rows = await activities.reports(a.id, { users, exclude: [...blocked], q: f.q, topic: f.topic, from: f.from, to: f.to, before: f.before, limit: f.limit + 1 });
       const names = new Map(members.map((p) => [p.userId, firstName(p.name)]));
       return { reports: await reportViews(s, userId, rows.slice(0, f.limit), names), more: rows.length > f.limit };
     },
@@ -550,6 +553,13 @@ export const makeActivityUseCases = ({ circles, classes = null, activities, pref
       }
       notifyReport(s, a, userId, data.note).catch((err) => console.error('Proje bildirimi:', err.message));
       return { id: saved.id };
+    },
+
+    // Sikayet icin: gorebildigi paylasimin sahibi ve metni
+    async postFor(userId, id, reportId) {
+      const { a, r } = await visibleReport(userId, id, reportId);
+      const text = [r.todoText, r.note].filter(Boolean).join('\n');
+      return { id: r.id, userId: r.userId, circleId: a.circleId, text: text || null };
     },
 
     // Paylasimin fotografi: yalnizca grup uyeleri gorur. Gizli grupta uye yalnizca kendininkini ve yoneticilerinkini.

@@ -8,6 +8,7 @@ import { Sf } from '../../ui/sf.jsx';
 import Tip from '../../ui/Tip.jsx';
 import { CLASS_NAME_MAX, NameSheet } from '../friends/AddGroupSheet.jsx';
 import Workspace from '../workspace/Workspace.jsx';
+import SafetySheet from '../safety/SafetySheet.jsx';
 import LockedBanner from './LockedBanner.jsx';
 import { lower, upper, wordsFor } from './groupTypes.js';
 
@@ -21,7 +22,7 @@ export default function ClassPage() {
   const navigate = useNavigate();
   const [c, setC] = useState(null);
   const [error, setError] = useState('');
-  // 'rename' | 'renew' | 'delete' | 'leave' | { member } | { remove: uye }
+  // 'rename' | 'renew' | 'delete' | 'leave' | { member } | { safety: uye } | { remove: uye }
   const [sheet, setSheet] = useState(null);
   const [allMembers, setAllMembers] = useState(false);
   const [toast, toastView] = useToast();
@@ -153,11 +154,9 @@ export default function ClassPage() {
                             </span>
                           )}
                         </span>
-                        {canAct && (
-                          <button className="nav-btn" style={{ color: 'var(--sub)' }} aria-label={`Seçenekler: ${m.name}`} onClick={() => setSheet({ member: m })}>
-                            <Sf name="ellipsis" size={18} stroke={2.2} />
-                          </button>
-                        )}
+                        <button className="nav-btn" style={{ color: 'var(--sub)' }} aria-label={`Seçenekler: ${m.name}`} onClick={() => setSheet(canAct ? { member: m } : { safety: m })}>
+                          <Sf name="ellipsis" size={18} stroke={2.2} />
+                        </button>
                       </div>
                     );
                   })}
@@ -203,7 +202,21 @@ export default function ClassPage() {
           <button className="btn btn-danger" onClick={() => setSheet({ remove: sheet.member })}>
             Gruptan Çıkar
           </button>
+          <button className="nav-btn" style={{ alignSelf: 'center' }} onClick={() => setSheet({ safety: sheet.member })}>
+            Şikâyet et ya da engelle
+          </button>
         </Sheet>
+      )}
+      {sheet?.safety && (
+        <SafetySheet
+          person={sheet.safety}
+          onClose={() => setSheet(null)}
+          onDone={(msg) => {
+            setSheet(null);
+            toast(msg);
+            load();
+          }}
+        />
       )}
       {sheet === 'rename' && (
         <NameSheet

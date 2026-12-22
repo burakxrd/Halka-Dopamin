@@ -1,3 +1,4 @@
+import { assertClean } from './contentFilter.js';
 import { isDay } from './dates.js';
 import { ValidationError } from './errors.js';
 import { validateImage } from './image.js';
@@ -36,6 +37,9 @@ export const Activity = {
       if (description.length > DESCRIPTION_MAX) throw ValidationError(`Proje tanımı en fazla ${DESCRIPTION_MAX} karakter olabilir.`);
     }
 
+    assertClean(title);
+    assertClean(description);
+
     let endsOn = null;
     if (input.endsOn) {
       if (!isDay(input.endsOn)) throw ValidationError('Geçersiz bitiş tarihi.');
@@ -51,6 +55,7 @@ export const Activity = {
     const n = clean(note);
     if (n.length < 2 && !(quoted && !n)) throw ValidationError('Ne yaptığını kısaca yaz.');
     if (n.length > NOTE_MAX) throw ValidationError(`Not en fazla ${NOTE_MAX} karakter olabilir.`);
+    assertClean(n);
     return { note: n || null, photo: validateImage(photo, PHOTO_MAX) };
   },
 
@@ -81,7 +86,7 @@ export const Activity = {
     const n = [...t].length; // emoji tek karakter: veritabanindaki char_length ile ayni sayim
     if (n < 2) throw ValidationError('Yapılacak işi kısaca yaz.');
     if (n > TODO_MAX) throw ValidationError(`Yapılacak iş en fazla ${TODO_MAX} karakter olabilir.`);
-    return t;
+    return assertClean(t);
   },
 
   // Yapilacagin basligi (konu). Bos = basliksiz (null).
@@ -89,14 +94,14 @@ export const Activity = {
     if (topic != null && typeof topic !== 'string') throw ValidationError('Geçersiz başlık.');
     const t = clean(topic).replace(/\s+/g, ' ');
     if ([...t].length > TOPIC_MAX) throw ValidationError(`Başlık en fazla ${TOPIC_MAX} karakter olabilir.`);
-    return t || null;
+    return assertClean(t) || null;
   },
 
   // Uyenin bu projedeki rolu. Bos rol = rolu kaldir (null).
   validateRole({ role } = {}) {
     const t = clean(role).replace(/\s+/g, ' ');
     if ([...t].length > ROLE_MAX) throw ValidationError(`Rol en fazla ${ROLE_MAX} karakter olabilir.`);
-    return t || null;
+    return assertClean(t) || null;
   },
 
   // Son gun bildiriminin yazisi. lead: kac gun kaldi; group: grubun adi (yoksa bos)

@@ -660,3 +660,40 @@ create table if not exists public.circle_departures (
 );
 create index if not exists circle_departures_user_idx on public.circle_departures(user_id);
 alter table public.circle_departures enable row level security;
+
+-- Engelleme: iki kisi birbirine durtme, destek, oyun ve bildirim gonderemez; engelleyen digerinin paylasimlarini gormez.
+-- Kisi basina en fazla BLOCK_MAX kayit (sayim kilit altinda).
+create table if not exists public.user_blocks (
+  blocker_id uuid not null references public.users(id) on delete cascade,
+  blocked_id uuid not null references public.users(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (blocker_id, blocked_id),
+  check (blocker_id <> blocked_id)
+);
+create index if not exists user_blocks_blocked_idx on public.user_blocks(blocked_id);
+alter table public.user_blocks enable row level security;
+
+-- Sikayetler. snapshot: paylasimin o anki metni (sonradan silinse de incelenebilsin).
+-- post_id bilerek yabanci anahtar degil: paylasim silinince sikayet kaydi durur.
+create table if not exists public.content_complaints (
+  id          uuid primary key default gen_random_uuid(),
+  reporter_id uuid references public.users(id) on delete set null,
+  reported_id uuid not null references public.users(id) on delete cascade,
+  kind        text not null check (kind in ('post', 'user')),
+  post_id     uuid,
+  circle_id   uuid references public.circles(id) on delete set null,
+  reason      text not null check (reason in ('abuse', 'sexual', 'violence', 'spam', 'other')),
+  details     text check (char_length(details) <= 500),
+  snapshot    text,
+  status      text not null default 'open' check (status in ('open', 'resolved')),
+  created_at  timestamptz not null default now(),
+  resolved_at timestamptz,
+  check ((kind = 'post') = (post_id is not null))
+);
+create index if not exists content_complaints_reporter_idx on public.content_complaints(reporter_id, created_at);
+create index if not exists content_complaints_reported_idx on public.content_complaints(reported_id);
+create index if not exists content_complaints_circle_idx on public.content_complaints(circle_id);
+-- Ayni kisi ayni paylasima ya da kisiye ayni anda tek acik sikayet yazar
+create unique index if not exists content_complaints_open_idx on public.content_complaints
+  (reporter_id, reported_id, coalesce(post_id, '00000000-0000-0000-0000-000000000000'::uuid)) where status = 'open';
+alter table public.content_complaints enable row level security;

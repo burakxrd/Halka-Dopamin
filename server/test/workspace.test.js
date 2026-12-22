@@ -9,7 +9,7 @@ import { makeHabitUseCases } from '../src/application/habits/habitUseCases.js';
 import { HABIT_LIMIT } from '../src/domain/Habit.js';
 import { DomainError } from '../src/domain/errors.js';
 import { diffDays, todayIn } from '../src/domain/dates.js';
-import { TZ, makeClasses, makeHabits, makePrefs, makeReportFiles, makeStorage } from './fakes.js';
+import { TZ, makeClasses, makeHabits, makePrefs, makeReportFiles, makeSafety, makeStorage } from './fakes.js';
 import { FILE_QUOTA_PER_USER } from '../src/domain/ReportFile.js';
 import { CLASS_MAX_ACTIVE } from '../src/domain/Classroom.js';
 
@@ -84,9 +84,9 @@ function makeActivities() {
       return true;
     },
     // Gercek sorgu gibi: yeniden eskiye, kisi / metin / gun araligi / sayfa (before) suzgecleri, limit
-    reports: async (id, { users = null, q = null, topic = null, from = null, to = null, before = null, limit = 50 } = {}) =>
+    reports: async (id, { users = null, exclude = [], q = null, topic = null, from = null, to = null, before = null, limit = 50 } = {}) =>
       reports
-        .filter((r) => r.activityId === id && (!users || users.includes(r.userId)))
+        .filter((r) => r.activityId === id && (!users || users.includes(r.userId)) && !exclude.includes(r.userId))
         .filter((r) => !q || [r.note, r.todoText].some((x) => x?.toLocaleLowerCase('tr').includes(q.toLocaleLowerCase('tr'))))
         .filter((r) => !topic || r.topic === topic)
         .filter((r) => (!from || r.day >= from) && (!to || r.day <= to) && (!before || r.createdAt < new Date(before)))
@@ -1126,6 +1126,7 @@ test('odev takibi: yonetici yalnizca teslim etmeyenlere hatirlatir; ayni odev gu
   const { id } = await uc.create('t', { classId: 'k1', title: 'Kesirler', description: DESC });
   const { id: tid } = await uc.addTodo('t', id, { text: 'Sayfa 12', dueOn: todayIn(TZ) });
   await uc.report('s1', id, { note: 'Yaptım', todoId: tid });
+  await flush();
   sent.length = 0; // teslim bildirimi ogretmene gitti; hatirlatmalari say
 
   await assert.rejects(uc.remind('s2', id, tid), code('FORBIDDEN'));
@@ -1147,6 +1148,7 @@ test('odev takibi: herkes teslim ettiyse hatirlatma bildirimsiz biter', async ()
   const { id: tid } = await uc.addTodo('t', id, { text: 'Sayfa 12' });
   await uc.report('s1', id, { note: 'Yaptım', todoId: tid });
   await uc.report('s2', id, { note: 'Ben de', todoId: tid });
+  await flush();
   sent.length = 0;
   await assert.rejects(uc.remind('t', id, tid), bad);
   await flush();
@@ -1252,4 +1254,30 @@ test('yapilanlar: basliga gore suzulur, eski kayda baslik atanir', async () => {
   assert.deepEqual((await uc.findReports('c', id, { topic: 'Saha' })).reports.map((r) => r.note), ['Adresleri topladım']);
   await uc.setReportTopic('b', id, r1, { topic: '' }); // bos: basligi kaldir
   assert.deepEqual((await uc.get('a', id)).topics, []);
+});
+
+test('engelleme: engelleyen digerinin paylasimini, fotografini gormez; iki yonde bildirim gitmez', async () => {
+  const sent = [];
+  const safety = makeSafety();
+  const { uc } = workspace({ push: { send: async (to) => void sent.push(to) }, safety });
+  const { id } = await uc.create('a', { title: 'Harita', description: DESC });
+  const { id: rid } = await uc.report('b', id, { note: 'Taslak hazır', photo: PHOTO });
+  await uc.report('c', id, { note: 'Ölçüm yaptım' });
+  await flush();
+  sent.length = 0;
+  await safety.block('a', 'b', 10);
+
+  assert.deepEqual((await uc.get('a', id)).reports.map((r) => r.userId), ['c']);
+  assert.deepEqual((await uc.findReports('a', id, {})).reports.map((r) => r.userId), ['c']);
+  await assert.rejects(uc.photo('a', id, rid), code('NOT_FOUND'));
+  await assert.rejects(uc.postFor('a', id, rid), code('NOT_FOUND'));
+  assert.equal((await uc.get('c', id)).reports.length, 2); // baskasi etkilenmez
+  assert.deepEqual(await uc.postFor('c', id, rid), { id: rid, userId: 'b', circleId: 'c1', text: 'Taslak hazır' });
+  await assert.rejects(uc.postFor('x', id, rid), code('NOT_FOUND')); // baska grup
+
+  await uc.report('b', id, { note: 'Bir ek daha' });
+  await uc.report('a', id, { note: 'Ben de ekledim' });
+  await uc.setRole('b', id, 'a', { role: 'Çizim' });
+  await flush();
+  assert.deepEqual(sent.sort(), ['c', 'c']);
 });
