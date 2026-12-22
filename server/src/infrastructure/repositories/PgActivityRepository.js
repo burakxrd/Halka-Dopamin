@@ -154,9 +154,10 @@ export const makeActivityRepository = (pool) => ({
   },
 
   // Son paylasimlar (varsayilan 50). users verilirse yalnizca o kisilerin paylasimlari (sinifta ogrenci gorunumu).
+  // exclude: bu kisilerin paylasimlari gelmez (engellenenler).
   // Suzgecler: q (not ya da bitirilen isin metninde, buyuk/kucuk harf duyarsiz), from/to (gun), before (sayfa).
   // (activity_id, created_at desc) index'i kullanilir; proje basina satir sayisi sinirli oldugu icin ilike yeterli.
-  async reports(activityId, { users = null, q = null, topic = null, from = null, to = null, before = null, limit = 50 } = {}) {
+  async reports(activityId, { users = null, exclude = [], q = null, topic = null, from = null, to = null, before = null, limit = 50 } = {}) {
     const like = q ? `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%` : null;
     const { rows } = await pool.query(
       `select r.id, r.user_id, u.name, to_char(r.day, 'YYYY-MM-DD') as day, r.note, r.created_at, r.edited_at, r.photo is not null as has_photo, r.todo_id, r.todo_text, r.topic, r.quoted_user_id, qu.name as quoted_name
@@ -166,8 +167,9 @@ export const makeActivityRepository = (pool) => ({
           and ($5::date is null or r.day >= $5::date) and ($6::date is null or r.day <= $6::date)
           and ($7::timestamptz is null or r.created_at < $7::timestamptz)
           and ($8::text is null or r.topic = $8)
+          and r.user_id <> all($9::uuid[])
         order by r.created_at desc limit $3`,
-      [activityId, users, Math.min(Number(limit) || 50, 200), like, from, to, before, topic],
+      [activityId, users, Math.min(Number(limit) || 50, 200), like, from, to, before, topic, exclude],
     );
     return rows.map((r) => ({
       id: r.id,
@@ -328,6 +330,18 @@ export const makeActivityRepository = (pool) => ({
   },
   async removeTodo(id) {
     await pool.query('delete from circle_activity_todos where id = $1', [id]);
+  },
+
+  // "Verilerimi indir": kisinin butun paylasimlari. Fotograf ve dosyalar projeden indirilir; burada yalnizca var mi bilgisi.
+  async reportsOf(userId, limit) {
+    const { rows } = await pool.query(
+      `select a.title, to_char(r.day, 'YYYY-MM-DD') as day, r.topic, r.todo_text, r.note, r.photo is not null as has_photo,
+              (select count(*)::int from circle_report_files f where f.report_id = r.id) as files
+         from circle_activity_reports r join circle_activities a on a.id = r.activity_id
+        where r.user_id = $1 order by r.created_at limit $2`,
+      [userId, limit],
+    );
+    return rows.map((r) => ({ project: r.title, day: r.day, topic: r.topic, task: r.todo_text, note: r.note, hasPhoto: r.has_photo, files: r.files }));
   },
 
   async reportPhoto(id) {

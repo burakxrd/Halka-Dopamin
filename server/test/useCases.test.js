@@ -329,3 +329,35 @@ test('bugun: basari gecmisi aliskanlik listesiyle ayni anda istenir', async () =
   release();
   assert.equal((await pending).habits.length, 0);
 });
+
+test('veri indirme: odemeler, odak testleri, tercihler (sigarasiz sayac), paketler, gruplar ve paylasimlar da gelir', async () => {
+  const users = makeUsers();
+  const u = await users.create({ name: 'Ece', email: 'ece@ornek.com', passwordHash: 'gizli-ozet' });
+  const none = async () => [];
+  const quit = { at: '2026-01-01T10:00:00Z', price: 100, perDay: 10 };
+  const profile = makeProfileUseCases({
+    users,
+    habits: makeHabits(),
+    cravings: { listAll: none },
+    focus: { listAll: none },
+    reminders: { list: none },
+    payments: { list: async () => [{ id: 'p1', userId: u.id, name: 'Kira', amount: 5000, day: 1 }] },
+    focusTests: { listAll: async () => [{ day: '2026-01-04', score: 80 }], getBaseline: async () => null },
+    prefs: { get: async () => ({ quit }) },
+    packages: { get: async () => [{ pkg: 'classroom', expiresAt: null }] },
+    circles: { groupsOf: async () => [{ id: 'c1', name: 'Ev', members: [{ userId: 'x', name: 'Baska Kisi' }] }] },
+    classes: { listFor: async () => [{ id: 'k1', name: '9-A', type: 'class', role: 'student', code: 'GRP-GIZLI1' }] },
+    activities: { reportsOf: async () => [{ project: 'Harita', note: 'Taslak' }] },
+    safety: { listBlocked: async () => [{ userId: 'y', name: 'Engelli Kisi' }] },
+    timezone: TZ,
+  });
+  const d = await profile.exportData(u.id);
+  assert.deepEqual(d.payments, [{ name: 'Kira', amount: 5000, day: 1 }]);
+  assert.equal(d.focusTests.length, 1);
+  assert.deepEqual(d.preferences.quit, quit);
+  assert.equal(d.packages[0].pkg, 'classroom');
+  assert.deepEqual(d.groups, [{ name: 'Ev', type: 'friends' }, { name: '9-A', type: 'class', role: 'student' }]);
+  assert.equal(d.posts[0].note, 'Taslak');
+  assert.equal(d.blockedPeople, 1);
+  assert.doesNotMatch(JSON.stringify(d), /Baska Kisi|Engelli Kisi|GRP-|gizli-ozet/); // baskasinin adi, kod ve sifre ozeti yok
+});

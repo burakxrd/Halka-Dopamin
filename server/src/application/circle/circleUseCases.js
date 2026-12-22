@@ -4,11 +4,13 @@ import { PREF_DEFAULTS, Prefs } from '../../domain/Prefs.js';
 import { HABIT_TOTAL_LIMIT } from '../../domain/Habit.js';
 import { todayIn } from '../../domain/dates.js';
 import { dayScoresMany } from '../habits/dayScores.js';
+import { makeBlocks } from './blocks.js';
 
 const tooManyGroups = () => TooManyRequestsError(`En fazla ${CIRCLE_MAX_PER_USER} arkadaş grubunda olabilirsin. Yenisi için birinden ayrıl.`);
 const firstName = (name) => String(name).trim().split(/\s+/)[0];
 
-export const makeCircleUseCases = ({ circles, habits, cravings, prefs, push, timezone }) => {
+export const makeCircleUseCases = ({ circles, habits, cravings, prefs, push, safety = null, timezone }) => {
+  const blocks = makeBlocks(safety);
   const today = () => todayIn(timezone);
 
   // circleId verilmezse (eski istemciler) kisinin en eski grubu
@@ -21,6 +23,7 @@ export const makeCircleUseCases = ({ circles, habits, cravings, prefs, push, tim
   const requireShared = async (userId, to, circleId) => {
     const id = await circles.sharedCircle(userId, to, circleId ?? null);
     if (!id) throw ValidationError('Bu kişi arkadaş grubunda değil.');
+    await blocks.requireContact(userId, to);
     return id;
   };
 
@@ -67,16 +70,34 @@ export const makeCircleUseCases = ({ circles, habits, cravings, prefs, push, tim
       const t = today();
       const ids = members.map((p) => p.userId);
       // Uye sayisi kadar ayri sorgu yok: her bilgi tum uyeler icin tek sorguda, hepsi ayni anda
-      const [scores, hardMoments, supports, activity, pokes, poked] = await Promise.all([
+      const [scores, hardMoments, supports, activity, pokes, poked, { mine, theirs }] = await Promise.all([
         dayScoresMany(habits, ids, t, 4),
         cravings.notifiedOnMany(ids, t),
         circles.supportsOn(m.circleId, t),
         circles.activityOn(m.circleId, t),
         circles.unseenPokes(userId),
         circles.recentlyPoked(userId),
+        blocks.of(userId),
       ]);
 
       const people = members.map((p) => {
+        const blocked = mine.has(p.userId);
+        // Engelleme iki yonlu kapanir: ne gun durumu ne fotograf gider. Karsi tarafa kimin engelledigi soylenmez.
+        if (blocked || theirs.has(p.userId)) {
+          return {
+            id: p.userId,
+            name: firstName(p.name),
+            avatarKey: null,
+            me: false,
+            gamesOn: false,
+            status: { kind: 'quiet', label: blocked ? 'Engelledin' : 'Durumu gizli' },
+            blocked,
+            contactOff: true,
+            pokedByMe: false,
+            done: [],
+            supportedByMe: false,
+          };
+        }
         const days = scores.get(p.userId);
         const hardMoment = hardMoments.has(p.userId);
         const todayScore = days[0];
@@ -88,6 +109,8 @@ export const makeCircleUseCases = ({ circles, habits, cravings, prefs, push, tim
           avatarKey: p.avatarKey ?? null, // fotograf ayri uctan, degisince ozet de degisir
           me: p.userId === userId,
           gamesOn: p.gamesOn !== false, // kapaliysa bu kisiye oyun acilamaz
+          blocked: false,
+          contactOff: false,
           status: Circle.status({ paused: p.paused, notifyStruggle: p.notifyStruggle, hardMoment, days }),
           ...closed,
           pokedByMe: poked.includes(p.userId),
@@ -120,13 +143,16 @@ export const makeCircleUseCases = ({ circles, habits, cravings, prefs, push, tim
       if (!list.length) return { groups: [], supportReceived: 0, max: CIRCLE_MAX_PER_USER };
       const t = today();
       const ids = [...new Set(list.flatMap((g) => g.members.map((p) => p.userId)))];
-      const [scores, pokes, poked, supportReceived] = await Promise.all([
+      const [scores, pokes, poked, supportReceived, { mine, theirs }] = await Promise.all([
         dayScoresMany(habits, ids, t, 1),
         circles.unseenPokes(userId),
         circles.recentlyPoked(userId),
         circles.supportersOf(userId, t),
+        blocks.of(userId),
       ]);
+      const off = (id) => mine.has(id) || theirs.has(id);
       const closed = (id) => {
+        if (off(id)) return false;
         const [s] = scores.get(id);
         return s.total > 0 && s.done === s.total;
       };
@@ -139,8 +165,9 @@ export const makeCircleUseCases = ({ circles, habits, cravings, prefs, push, tim
           members: g.members.map((p) => ({
             id: p.userId,
             name: firstName(p.name),
-            avatarKey: p.avatarKey ?? null,
+            avatarKey: off(p.userId) ? null : (p.avatarKey ?? null),
             me: p.userId === userId,
+            contactOff: off(p.userId),
             closedToday: closed(p.userId),
             pokedByMe: poked.includes(p.userId),
           })),
@@ -172,7 +199,7 @@ export const makeCircleUseCases = ({ circles, habits, cravings, prefs, push, tim
     // Davet sayfasi: kim davet etti, iceride kimler var
     // Ayni gruptaki bir uyenin fotografi (listede yalnizca ozeti gelir)
     async avatar(userId, memberId) {
-      const avatar = await circles.memberAvatar(userId, memberId);
+      const avatar = (await blocks.between(userId, memberId)) ? null : await circles.memberAvatar(userId, memberId);
       if (!avatar) throw NotFoundError('Fotoğraf bulunamadı.');
       return { avatar };
     },

@@ -233,6 +233,14 @@ export const paymentsApi = {
   remove: (id) => request(`/payments/${id}`, { method: 'DELETE' }),
 };
 
+// Sikayet ve engelleme. complain: { activityId, reportId } ya da { userId }, reason, details
+export const safetyApi = {
+  complain: (body) => post('/safety/complaints', body),
+  blocks: () => request('/safety/blocks'),
+  block: (id) => request(`/safety/blocks/${encodeURIComponent(id)}`, { method: 'PUT' }),
+  unblock: (id) => request(`/safety/blocks/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+};
+
 export const remindersApi = {
   list: () => request('/reminders'),
   create: (body) => post('/reminders', body),

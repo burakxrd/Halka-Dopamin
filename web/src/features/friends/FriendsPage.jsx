@@ -17,6 +17,7 @@ import PageHeader from '../tabs/PageHeader.jsx';
 import Workspace from '../workspace/Workspace.jsx';
 import { CIRCLE_NAME_MAX, NameSheet } from './AddGroupSheet.jsx';
 import { useAvatar } from './useAvatar.js';
+import SafetySheet from '../safety/SafetySheet.jsx';
 import { haptic } from '../../core/haptic.js';
 
 export const MEMBER_COLORS = ['#ff375f', '#5e5ce6', '#20b8a0', '#ff9f0a', '#30b0c7', '#bf5af2'];
@@ -203,7 +204,7 @@ function PokeButton({ m, onPoke, onMessage }) {
   );
 }
 
-function Friend({ m, color, onPoke, onMessage, onSupport }) {
+function Friend({ m, color, onPoke, onMessage, onSupport, onMore }) {
   const avatar = useAvatar(m.id, m.avatarKey);
   const [viewing, setViewing] = useState(false); // fotografin buyuk hali
   const [allDone, setAllDone] = useState(false);
@@ -230,6 +231,11 @@ function Friend({ m, color, onPoke, onMessage, onSupport }) {
             {m.status.label}
           </span>
         </span>
+        {!m.me && (
+          <button className="report-more" aria-haspopup="dialog" aria-label={`Seçenekler: ${m.name}`} onClick={onMore}>
+            <Sf name="ellipsis" size={20} stroke={3} />
+          </button>
+        )}
       </div>
       {m.done.length > 0 && (
         <div className="done-list" aria-label="Bugün yaptıkları">
@@ -253,7 +259,7 @@ function Friend({ m, color, onPoke, onMessage, onSupport }) {
           )}
         </div>
       )}
-      {!m.me && (
+      {!m.me && !m.contactOff && (
         <div className="friend-actions">
           <PokeButton m={m} onPoke={onPoke} onMessage={onMessage} />
           <button className={`btn ${m.supportedByMe ? 'sent' : ''}`} aria-pressed={m.supportedByMe} onClick={onSupport}>
@@ -333,6 +339,7 @@ function FriendGroup({ id }) {
 
   const friends = c?.members.filter((m) => !m.me) ?? [];
   const [poking, setPoking] = useState(null); // mesaj yazilan arkadas
+  const [person, setPerson] = useState(null); // sikayet ve engelleme penceresi acik olan arkadas
   const poke = (m, message) => act(() => circleApi.poke(m.id, message || undefined, id), `${m.name} dürtüldü`, 'pop');
 
   return (
@@ -387,7 +394,7 @@ function FriendGroup({ id }) {
             </div>
           )}
 
-          <Tip screen="friends" show={friends.length ? [friends.some((m) => !m.pokedByMe) && 'friend-poke', 'friend-privacy'].filter(Boolean) : []} />
+          <Tip screen="friends" show={friends.length ? [friends.some((m) => !m.pokedByMe && !m.contactOff) && 'friend-poke', 'friend-privacy'].filter(Boolean) : []} />
           <div className="section-label">BUGÜN YAPILANLAR</div>
           <div className="list-card">
             {c.members.map((m, i) => (
@@ -400,6 +407,7 @@ function FriendGroup({ id }) {
                   setPoking(m);
                   markTip('friend-poke');
                 }}
+                onMore={() => setPerson(m)}
                 onSupport={() => act(() => circleApi.support(m.id, !m.supportedByMe, id), null, m.supportedByMe ? null : 'pop')}
               />
             ))}
@@ -503,6 +511,17 @@ function FriendGroup({ id }) {
           onSend={(message) => {
             setPoking(null);
             poke(poking, message);
+          }}
+        />
+      )}
+      {person && (
+        <SafetySheet
+          person={person}
+          onClose={() => setPerson(null)}
+          onDone={(msg) => {
+            setPerson(null);
+            toast(msg);
+            load();
           }}
         />
       )}

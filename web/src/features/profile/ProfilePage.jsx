@@ -5,6 +5,7 @@ import { useAuth } from '../../core/AuthContext.jsx';
 import { pushPermission } from '../../core/push.js';
 import { usePrefs } from '../../core/PrefsContext.jsx';
 import { getThemePref, setThemePref } from '../../core/theme.js';
+import { isIosApp } from '../../core/screenTime.js';
 import { Alert, ConfirmSheet, Field, PasswordField, PasswordRule, Screen, Sheet, Switch, passwordReady, useToast } from '../../ui/components.jsx';
 import { play } from '../../core/sound.js';
 import { Sf } from '../../ui/sf.jsx';
@@ -16,6 +17,7 @@ import { NOTIF_KEYS } from './notifTypes.js';
 import TwoFactorSheet from './TwoFactorSheet.jsx';
 import EmailSheet from './EmailSheet.jsx';
 import { saveFile, saveMessage } from '../../core/saveFile.js';
+import BlockedSheet from '../safety/BlockedSheet.jsx';
 
 const THEMES = [
   { id: 'system', label: 'Sistemle aynı' },
@@ -344,6 +346,7 @@ export default function ProfilePage() {
         <Row icon="envelope" label="E-posta" value={user.email} onClick={() => setSheet('email')} />
         <Row icon="lock" label="Şifre" value={s?.hasPassword === false ? 'Yok' : '••••••••'} onClick={() => setSheet('password')} />
         <Row icon="shield" label="İki adımlı giriş" value={totp == null ? '—' : totp ? 'Uygulamalı' : 'E-posta'} onClick={() => setSheet('2fa')} />
+        <Row icon="hand.raised" label="Engellenenler" onClick={() => setSheet('blocked')} />
       </div>
 
       <div className="section-label">GÖRÜNÜM VE SES</div>
@@ -377,8 +380,12 @@ export default function ProfilePage() {
       <div className="list-card">
         <Row icon="bell" label="Bildirimler" value={!notifOn ? 'Kapalı' : pushPermission() === 'granted' ? `${notifOn} açık` : 'İzin verilmedi'} to="/bildirimler" />
         <Row icon="lightbulb" label="Uygulama tanıtımı" to="/rehber" />
-        <Row icon="star" label="Paketler" to="/paketler" />
-        <Row icon="sparkles" label="Gelecekte planlananlar" to="/planlananlar" />
+        {!isIosApp && (
+          <>
+            <Row icon="star" label="Paketler" to="/paketler" />
+            <Row icon="sparkles" label="Gelecekte planlananlar" to="/planlananlar" />
+          </>
+        )}
       </div>
 
       <div className="section-label">VERİ</div>
@@ -392,6 +399,7 @@ export default function ProfilePage() {
       <div className="list-card">
         <Row icon="hand.raised" label="Gizlilik Politikası" to="/gizlilik" />
         <Row icon="book" label="KVKK Aydınlatma Metni" to="/kvkk" />
+        <Row icon="list.bullet" label="Kullanım Koşulları" to="/kosullar" />
       </div>
 
       <div className="list-card">
@@ -401,6 +409,7 @@ export default function ProfilePage() {
         Halka · sürüm 1.0
       </div>
 
+      {sheet === 'blocked' && <BlockedSheet onClose={() => setSheet(null)} />}
       {sheet === 'palette' && <PaletteSheet onClose={() => setSheet(null)} />}
       {sheet === 'theme' && (
         <Sheet title="Görünüm" action="Bitti" onClose={() => setSheet(null)}>

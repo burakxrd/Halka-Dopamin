@@ -543,3 +543,35 @@ export function makeStorage({ enabled = true } = {}) {
   };
   return s;
 }
+
+// Sikayet ve engelleme (PgSafetyRepository ile ayni sozlesme). 'yabanci' ile kimsenin ortak grubu yoktur.
+export function makeSafety() {
+  const blocks = [];
+  const complaints = [];
+  return {
+    complaints,
+    involving: async (id) => ({
+      mine: new Set(blocks.filter((b) => b.from === id).map((b) => b.to)),
+      theirs: new Set(blocks.filter((b) => b.to === id).map((b) => b.from)),
+    }),
+    sharesGroup: async (_a, b) => b !== 'yabanci',
+    block: async (from, to, max) => {
+      const mine = blocks.filter((b) => b.from === from);
+      if (mine.some((b) => b.to === to)) return true;
+      if (mine.length >= max) return false;
+      blocks.push({ from, to });
+      return true;
+    },
+    unblock: async (from, to) => {
+      const i = blocks.findIndex((b) => b.from === from && b.to === to);
+      if (i >= 0) blocks.splice(i, 1);
+    },
+    listBlocked: async (id) => blocks.filter((b) => b.from === id).map((b) => ({ userId: b.to, name: b.to })),
+    createComplaint: async (c, max) => {
+      if (complaints.filter((x) => x.reporterId === c.reporterId).length >= max) return { result: 'limit' };
+      if (complaints.some((x) => x.reporterId === c.reporterId && x.reportedId === c.reportedId && x.postId === c.postId)) return { result: 'duplicate' };
+      complaints.push(c);
+      return { result: 'ok', id: `s${complaints.length}` };
+    },
+  };
+}

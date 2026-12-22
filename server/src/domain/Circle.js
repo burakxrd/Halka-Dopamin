@@ -1,4 +1,5 @@
 import { randomInt } from 'node:crypto';
+import { assertClean } from './contentFilter.js';
 import { ValidationError } from './errors.js';
 
 export const CIRCLE_MAX_MEMBERS = 6;
@@ -27,7 +28,7 @@ export const Circle = {
     const n = [...t].length;
     if (n < CIRCLE_NAME_MIN) throw ValidationError('Gruba bir ad ver.');
     if (n > CIRCLE_NAME_MAX) throw ValidationError(`Grup adı en fazla ${CIRCLE_NAME_MAX} karakter olabilir.`);
-    return t;
+    return assertClean(t);
   },
 
   // Bos ya da yoksa null (varsayilan metin gider). Satir sonu ve kontrol karakterleri tek bosluga iner.
@@ -37,7 +38,7 @@ export const Circle = {
     const text = raw.replace(/[\p{Cc}\s]+/gu, ' ').trim();
     if (!text) return null;
     if ([...text].length > POKE_MESSAGE_MAX) throw ValidationError(`Mesaj en fazla ${POKE_MESSAGE_MAX} karakter olabilir.`);
-    return text;
+    return assertClean(text);
   },
 
   normalizeCode: (code) => {

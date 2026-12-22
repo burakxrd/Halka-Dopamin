@@ -272,7 +272,7 @@ export const makeCircleRepository = (pool) => ({
   },
 
   // Bu aliskanligi gormesine izin verilen kisiler (activityOn ile ayni gizlilik kurali) ve bildirim tercihleri.
-  // Ayni kisi birden fazla ortak gruptaysa bir kez. Ara veren (paused) uyeye gitmez.
+  // Aralarinda engelleme olanlara gitmez. Ayni kisi birden fazla ortak gruptaysa bir kez. Ara veren (paused) uyeye gitmez.
   async habitAudience(userId, habitId) {
     const { rows } = await pool.query(
       `select distinct on (o.user_id) o.user_id, o.circle_id, u.name, h.name as habit, p.data as prefs
@@ -284,6 +284,8 @@ export const makeCircleRepository = (pool) => ({
         where m.user_id = $1 and m.share_habits and not m.paused
           and (m.shared_habits is null or h.id = any(m.shared_habits))
           and h.kind = 'build' and h.measure <> 'max' and h.archived_at is null
+          and not exists (select 1 from user_blocks b
+               where (b.blocker_id = m.user_id and b.blocked_id = o.user_id) or (b.blocker_id = o.user_id and b.blocked_id = m.user_id))
         order by o.user_id, m.joined_at`,
       [userId, habitId],
     );

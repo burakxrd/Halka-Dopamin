@@ -34,6 +34,11 @@ export const makeFocusTestRepository = (pool) => ({
     return rowCount > 0;
   },
 
+  async listAll(userId) {
+    const { rows } = await pool.query('select * from focus_tests where user_id = $1 order by day', [userId]);
+    return rows.map(row);
+  },
+
   async recent(userId, limit) {
     const { rows } = await pool.query('select * from focus_tests where user_id = $1 order by day desc limit $2', [userId, limit]);
     return rows.map(row);

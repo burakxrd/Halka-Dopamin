@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { formatMinutes, screenTime, screenTimePlatform } from '../../core/screenTime.js';
+import { formatMinutes, isIosApp, screenTime, screenTimePlatform } from '../../core/screenTime.js';
 import { Alert, BackLink, Screen, Sheet } from '../../ui/components.jsx';
 
 const SOON = [
@@ -102,20 +102,24 @@ export default function ScreenTimePage() {
       )}
 
       {/* Telefon tarafi henuz yok: calismayan anahtar gosterilmez. Hazir olunca prefs.pause*, nightLock, focusMute kullanilir. */}
-      <div className="section-label">YAKINDA</div>
-      <div className="list-card">
-        {SOON.map(([title, text]) => (
-          <div key={title} className="setting-row" style={{ padding: '8px 16px' }}>
-            <span>
-              <span style={{ display: 'block' }}>{title}</span>
-              <span className="small">{text}</span>
-            </span>
+      {!isIosApp && (
+        <>
+          <div className="section-label">YAKINDA</div>
+          <div className="list-card">
+            {SOON.map(([title, text]) => (
+              <div key={title} className="setting-row" style={{ padding: '8px 16px' }}>
+                <span>
+                  <span style={{ display: 'block' }}>{title}</span>
+                  <span className="small">{text}</span>
+                </span>
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
-      <Link to="/duraklama" className="nav-btn" style={{ alignSelf: 'center', display: 'flex', alignItems: 'center' }}>
-        Beklemenin Örneğini Gör
-      </Link>
+          <Link to="/duraklama" className="nav-btn" style={{ alignSelf: 'center', display: 'flex', alignItems: 'center' }}>
+            Beklemenin Örneğini Gör
+          </Link>
+        </>
+      )}
 
       {info && (
         <Sheet title="Telefon uygulaması gerekli" action="Kapat" onClose={() => setInfo(false)}>

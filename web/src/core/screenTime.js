@@ -7,6 +7,10 @@ const ScreenTime = registerPlugin('ScreenTime');
 
 export const screenTimePlatform = Capacitor.isNativePlatform() ? Capacitor.getPlatform() : 'web';
 
+// App Store kurali: iPhone uygulamasinda lisans koduyla ozellik acilmaz (3.1.1), henuz calismayan ozellik gosterilmez (2.1).
+// Baska yerde acilmis paket iPhone'da da calisir.
+export const isIosApp = screenTimePlatform === 'ios';
+
 export const screenTime = {
   status: () => ScreenTime.status(), // { granted, supported? }
   connect: () => ScreenTime.connect(), // Android: Kullanim erisimi ayarini acar. iPhone: Apple'in izin penceresi

@@ -2,14 +2,16 @@ import { User } from '../../domain/User.js';
 import { Habit, longestRun, restDays, successByHabit } from '../../domain/Habit.js';
 import { ConflictError, TooManyRequestsError, UnauthorizedError, ValidationError } from '../../domain/errors.js';
 import { PROFILE_CODE_PURPOSES } from '../../domain/EmailCode.js';
+import { BLOCK_MAX } from '../../domain/Safety.js';
 import { todayIn } from '../../domain/dates.js';
 
 const EPOCH = '2000-01-01';
+const EXPORT_POSTS_MAX = 5000; // veri indirmede en fazla paylasim
 
 const UNIQUE_VIOLATION = '23505'; // Postgres: yeni adres ayni anda baska hesaba alindi
 const WRONG_CODE = 'Kod hatalı ya da süresi dolmuş. Yeni kod iste.';
 
-export const makeProfileUseCases = ({ users, resets, emailCodeService, mailer, habits, cravings, focus, circles, reminders, hasher, tokens, timezone }) => {
+export const makeProfileUseCases = ({ users, resets, emailCodeService, mailer, habits, cravings, focus, circles, classes, activities, safety, reminders, payments, focusTests, prefs, packages, hasher, tokens, timezone }) => {
   // Token gecerli ama hesap silinmis olabilir
   const existing = async (userId) => {
     const user = await users.findById(userId);
@@ -145,7 +147,10 @@ export const makeProfileUseCases = ({ users, resets, emailCodeService, mailer, h
   async exportData(userId) {
     const t = todayIn(timezone);
     const user = await existing(userId);
-    const [cats, active, archived, logs, notes, cravingList, focusList, reminderList] = await Promise.all([
+    const [
+      cats, active, archived, logs, notes, cravingList, focusList, reminderList,
+      paymentList, tests, baseline, preferences, owned, friendGroups, otherGroups, posts, blockedPeople,
+    ] = await Promise.all([
       habits.listCategories(userId),
       habits.list(userId),
       habits.list(userId, { archived: true }),
@@ -154,6 +159,15 @@ export const makeProfileUseCases = ({ users, resets, emailCodeService, mailer, h
       cravings.listAll(userId),
       focus.listAll(userId),
       reminders.list(userId),
+      payments.list(userId),
+      focusTests.listAll(userId),
+      focusTests.getBaseline(userId),
+      prefs.get(userId), // sigarasiz sayac da burada
+      packages.get(userId),
+      circles.groupsOf(userId),
+      classes.listFor(userId),
+      activities.reportsOf(userId, EXPORT_POSTS_MAX),
+      safety.listBlocked(userId, BLOCK_MAX),
     ]);
     const strip = ({ createdDay, ...h }) => h;
     return {
@@ -166,6 +180,15 @@ export const makeProfileUseCases = ({ users, resets, emailCodeService, mailer, h
       cravings: cravingList,
       focusSessions: focusList,
       reminders: reminderList.map(({ text, remindAt, daily }) => ({ text, remindAt, daily })),
+      payments: paymentList.map(({ id: _id, userId: _u, ...p }) => p),
+      focusTests: tests,
+      focusBaseline: baseline,
+      preferences,
+      packages: owned,
+      // Yalnizca kisinin kendi uyelikleri: diger uyelerin adi ve kaydi baskasinin verisidir
+      groups: [...friendGroups.map((g) => ({ name: g.name ?? null, type: 'friends' })), ...otherGroups.map((g) => ({ name: g.name, type: g.type, role: g.role }))],
+      posts,
+      blockedPeople: blockedPeople.length,
     };
   },
 };

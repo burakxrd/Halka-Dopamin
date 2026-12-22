@@ -1,4 +1,5 @@
 import { randomInt } from 'node:crypto';
+import { assertClean } from './contentFilter.js';
 import { ValidationError } from './errors.js';
 import { isDay } from './dates.js';
 
@@ -40,7 +41,7 @@ export const Classroom = {
     const n = [...t].length;
     if (n < CLASS_NAME_MIN) throw ValidationError('Gruba bir ad ver.');
     if (n > CLASS_NAME_MAX) throw ValidationError(`Grup adı en fazla ${CLASS_NAME_MAX} karakter olabilir.`);
-    return t;
+    return assertClean(t);
   },
 
   // Verilmezse sinif (eski istemciler tur gondermez)

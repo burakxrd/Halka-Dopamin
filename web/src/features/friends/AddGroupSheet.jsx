@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { circleApi, classApi } from '../../core/api.js';
+import { isIosApp } from '../../core/screenTime.js';
 import { play } from '../../core/sound.js';
 import { Sheet } from '../../ui/components.jsx';
 import { Sf } from '../../ui/sf.jsx';
@@ -84,7 +85,8 @@ export default function AddGroupSheet({ circles, classes, onPackage, onClose }) 
           disabled={friendsFull}
           onClick={() => setStep('friends')}
         />
-        {TYPE_KEYS.map((k) => (
+        {/* iPhone uygulamasinda paketi olmayana kilitli turler gosterilmez (App Store 3.1.1) */}
+        {(plan.paid || !isIosApp) && TYPE_KEYS.map((k) => (
           <TypeRow
             key={k}
             icon={GROUP_TYPES[k].icon}

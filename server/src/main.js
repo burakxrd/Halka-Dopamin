@@ -29,6 +29,8 @@ import { makeClassRepository } from './infrastructure/repositories/PgClassReposi
 import { makePackageRepository } from './infrastructure/repositories/PgPackageRepository.js';
 import { makeGameRepository } from './infrastructure/repositories/PgGameRepository.js';
 import { makeGameUseCases } from './application/games/gameUseCases.js';
+import { makeSafetyRepository } from './infrastructure/repositories/PgSafetyRepository.js';
+import { makeSafetyUseCases } from './application/circle/safetyUseCases.js';
 import { makeCircleUseCases } from './application/circle/circleUseCases.js';
 import { makeActivityUseCases } from './application/circle/activityUseCases.js';
 import { makeClassUseCases } from './application/circle/classUseCases.js';
@@ -69,6 +71,7 @@ const deps = {
   activities: makeActivityRepository(pool),
   reportFiles: makeReportFileRepository(pool),
   storage: makeSupabaseStorage(config.storage),
+  safety: makeSafetyRepository(pool),
   classes: makeClassRepository(pool),
   packages: makePackageRepository(pool),
   games: makeGameRepository(pool),
@@ -82,12 +85,14 @@ const deps = {
   tickets: makeJwtTokenService({ secret: config.ticketSecret, expiresIn: '10m' }), // ikinci adim bileti
   mailer: makeMailer(config.smtp),
   appUrl: config.appUrl,
+  complaintEmail: config.complaintEmail,
 };
 
 deps.emailCodeService = makeEmailCodeService(deps);
 deps.twoFactor = makeTwoFactor(deps);
 
 const packageUseCases = makePackageUseCases(deps);
+const activityUseCases = makeActivityUseCases(deps);
 const useCases = {
   authenticate: makeAuthenticate(deps),
   logout: makeLogout(deps),
@@ -108,7 +113,8 @@ const useCases = {
   progress: makeProgressUseCases(deps),
   profile: makeProfileUseCases(deps),
   circle: makeCircleUseCases(deps),
-  activities: makeActivityUseCases(deps),
+  activities: activityUseCases,
+  safety: makeSafetyUseCases({ ...deps, posts: activityUseCases }),
   // Grup Paketi grup sinirlarini buyutur: gruplar paketlerin use case'ini kullanir
   classes: makeClassUseCases({ ...deps, packages: packageUseCases }),
   packages: packageUseCases,

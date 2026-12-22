@@ -1,3 +1,4 @@
+import { assertClean } from './contentFilter.js';
 import { ValidationError } from './errors.js';
 import { validateImage } from './image.js';
 
@@ -32,7 +33,7 @@ export class User {
     const value = String(name ?? '').trim();
     if (!value) throw ValidationError('Adını yazmalısın.');
     if (value.length > 60) throw ValidationError('Ad en fazla 60 karakter olabilir.');
-    return value;
+    return assertClean(value);
   }
 
   // Profil fotografi: istemci kucultup gonderir; yalnizca resim veri adresi kabul edilir
