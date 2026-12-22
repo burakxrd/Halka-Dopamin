@@ -9,6 +9,7 @@ const PATHS = {
   iphone: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/>',
   lightbulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/>',
   'chevron.down': '<path d="M6 9l6 6 6-6"/>',
+  'chevron.up': '<path d="M6 15l6-6 6 6"/>',
   'chevron.right': '<path d="M9 5l7 7-7 7"/>',
   'chevron.left': '<path d="M15 5l-7 7 7 7"/>',
   flame: '<path d="M12 21a5.5 5.5 0 0 0 5.5-5.5c0-4.5-5.5-9.5-5.5-12.5 0 0-5.5 5-5.5 11 0 1 .3 2 .8 2.8"/>',
