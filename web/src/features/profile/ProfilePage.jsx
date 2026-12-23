@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { profileApi } from '../../core/api.js';
 import { useAuth } from '../../core/AuthContext.jsx';
-import { pushPermission } from '../../core/push.js';
+import { pushPermission, syncPush } from '../../core/push.js';
 import { usePrefs } from '../../core/PrefsContext.jsx';
 import { getThemePref, setThemePref } from '../../core/theme.js';
 import { getFlow, isMotionReduced, setFlow } from '../../core/flowGlow.js';
@@ -209,6 +209,8 @@ function PasswordSheet({ hasPassword, onClose, onSaved }) {
     setError('');
     try {
       await profileApi.changePassword(current, next, code);
+      // Sunucu butun bildirim aboneliklerini sildi; bu cihaz yeniden baglanir. Olmazsa sonraki acilista baglanir.
+      syncPush().catch(() => {});
       onSaved();
     } catch (err) {
       setError(err.message);
