@@ -25,6 +25,12 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-23 Çarşamba
 
+**Yiğit — Profil'de cam anahtarlar**
+- Profil › Görünüm ve Ses'teki anahtarlar yenilendi: camdan bir düğme, kapalı ve açık halin simgeleri arasında kayıyor. Satırın her yerine dokunmak yetiyor.
+- Aydınlık / karanlık artık ayrı pencere açmadan güneş–ay anahtarıyla seçiliyor. "Sistem varsayılanı" açıkken telefonun teması kullanılıyor; elle seçince kendiliğinden kapanıyor.
+- Tema ya da cam efekti değişince bütün ekranın renkleri yumuşakça geçiyor. Telefonunda hareketi azaltma açık olanlarda değişiklik anında oluyor.
+- Yarım kalan: Gerçek telefonda denenmedi.
+
 **Burak — İki adımlı giriş sağlamlaştı**
 - Doğrulama uygulaması bağlarken artık önce şifren soruluyor; açık kalmış bir oturumla başkası kendi uygulamasını bağlayamıyor.
 - Uygulama koduyla girişte 10 yanlış deneme sınırı aynı anda gönderilen isteklerle aşılamıyor.

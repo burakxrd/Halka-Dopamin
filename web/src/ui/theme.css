@@ -267,6 +267,42 @@ a:active, button:active:not(:disabled) { transform: scale(0.96); opacity: 0.85; 
 .switch[aria-checked="true"] { background: var(--green); }
 .switch span { width: 28px; height: 28px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25); transition: transform 0.4s var(--ease); }
 .switch[aria-checked="true"] span { transform: translateX(20px); }
+/* Cam anahtar (Profil > Gorunum ve Ses) */
+:root {
+  --gs-track: rgba(112, 106, 140, 0.24);
+  --gs-track-on: rgba(28, 134, 74, 0.72);
+  --gs-ink: #2f2724;
+  --gs-ink-on: #18462c;
+  --gs-knob: linear-gradient(160deg, rgba(255, 255, 255, 0.92), rgba(222, 219, 234, 0.86) 55%, rgba(240, 238, 248, 0.92));
+  --gs-rim: inset 0 0 0 1px rgba(255, 255, 255, 0.8), inset 0 2px 5px rgba(30, 26, 50, 0.22), 0 0 0 0.5px rgba(40, 36, 60, 0.35);
+  --gs-knob-rim: inset 0 0 0 1.2px rgba(255, 255, 255, 0.95), inset 0 -3px 6px rgba(70, 64, 96, 0.22), 0 0 0 0.75px rgba(50, 44, 66, 0.6), 0 3px 7px rgba(30, 26, 50, 0.3);
+}
+:root[data-theme="dark"] {
+  --gs-track: rgba(130, 130, 165, 0.24);
+  --gs-track-on: rgba(26, 104, 60, 0.86);
+  --gs-ink: #efefed;
+  --gs-ink-on: #ebfaf0;
+  --gs-knob: linear-gradient(160deg, rgba(58, 58, 74, 0.94), rgba(22, 22, 32, 0.92) 55%, rgba(48, 47, 60, 0.94));
+  --gs-rim: inset 0 0 0 1px rgba(255, 255, 255, 0.22), inset 0 2px 5px rgba(0, 0, 0, 0.4);
+  --gs-knob-rim: inset 0 0 0 1px rgba(255, 244, 230, 0.46), inset 0 -3px 6px rgba(0, 0, 0, 0.35), 0 3px 8px rgba(0, 0, 0, 0.45);
+}
+.glass-switch { position: relative; width: 84px; height: 36px; flex: none; padding: 0; border: 0; border-radius: 18px; background: var(--gs-track); box-shadow: var(--gs-rim); color: var(--text); touch-action: pan-y; transition: background 0.4s; }
+.glass-switch.tint[aria-checked="true"] { background: var(--gs-track-on); }
+.glass-switch::after { content: ''; position: absolute; inset: -4px 0; }
+.glass-switch:active:not(:disabled) { transform: none; opacity: 1; }
+.gs-side { position: absolute; top: 0; left: 2px; width: 40px; height: 100%; display: grid; place-items: center; opacity: 0.8; }
+.gs-side + .gs-side { left: 42px; }
+.gs-knob { position: absolute; top: 2px; left: 2px; width: 40px; height: 32px; display: grid; place-items: center; border-radius: 16px; background: var(--gs-knob); box-shadow: var(--gs-knob-rim); color: var(--gs-ink); transition: transform 0.4s cubic-bezier(0.35, 0.15, 0.4, 0.95); }
+.glass-switch[aria-checked="true"] .gs-knob { transform: translateX(40px); }
+.glass-switch.tint .gs-on { color: var(--gs-ink-on); }
+/* Simge donusmez: dugme ortadayken biri gider digeri gelir */
+.gs-knob svg { grid-area: 1 / 1; transition: opacity 0.03s linear 0.18s; }
+.gs-knob .solid > :first-child { fill: currentColor; }
+.glass-switch[aria-checked="false"] .gs-on, .glass-switch[aria-checked="true"] .gs-off { opacity: 0; }
+/* Tema ve cam degisirken butun ekranin renk gecisi (core/theme.js fadeScreen) */
+::view-transition { pointer-events: none; }
+::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 0.4s; }
+::view-transition-old(root), ::view-transition-new(root) { animation-timing-function: linear; }
 .section-label { font-size: var(--fs-14); font-weight: 600; color: var(--sub); letter-spacing: 0.3px; padding: 8px 4px 0; }
 .list-card { background: var(--card); border-radius: 12px; overflow: hidden; }
 .list-row { width: 100%; display: flex; align-items: center; gap: 16px; padding: 0 16px; min-height: 56px; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--text); font-size: var(--fs-16); text-align: left; }

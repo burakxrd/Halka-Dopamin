@@ -4,10 +4,10 @@ import { profileApi } from '../../core/api.js';
 import { useAuth } from '../../core/AuthContext.jsx';
 import { pushPermission, syncPush } from '../../core/push.js';
 import { usePrefs } from '../../core/PrefsContext.jsx';
-import { getThemePref, setThemePref } from '../../core/theme.js';
+import { fadeScreen, setThemePref, useTheme } from '../../core/theme.js';
 import { getFlow, isMotionReduced, setFlow } from '../../core/flowGlow.js';
 import { isIosApp } from '../../core/screenTime.js';
-import { Alert, ConfirmSheet, Field, PasswordField, PasswordRule, Screen, Sheet, Switch, passwordReady, useToast } from '../../ui/components.jsx';
+import { Alert, ConfirmSheet, Field, GlassSwitch, PasswordField, PasswordRule, Screen, Sheet, passwordReady, useToast } from '../../ui/components.jsx';
 import { play } from '../../core/sound.js';
 import { Sf } from '../../ui/sf.jsx';
 import { PhotoCropper, PhotoViewer } from '../../ui/photo.jsx';
@@ -19,12 +19,6 @@ import TwoFactorSheet from './TwoFactorSheet.jsx';
 import EmailSheet from './EmailSheet.jsx';
 import { saveFile, saveMessage } from '../../core/saveFile.js';
 import BlockedSheet from '../safety/BlockedSheet.jsx';
-
-const THEMES = [
-  { id: 'system', label: 'Sistemle aynı' },
-  { id: 'light', label: 'Aydınlık' },
-  { id: 'dark', label: 'Karanlık' },
-];
 
 // Fotografa dokununca buyuk hali acilir; kamera dugmesi yeni fotograf secer, secilen fotograf kirpilir
 function AvatarPicker({ user, onSaved, toast }) {
@@ -266,6 +260,22 @@ function ResetSheet({ hasPassword, backup, onClose }) {
   );
 }
 
+// Anahtarli satir: satirin tamamina dokunmak anahtari degistirir (UI-04)
+function SwitchRow({ icon, label, note, name = label, ...rest }) {
+  return (
+    <label className="list-row">
+      <span className="row-icon" style={{ background: 'var(--glass2)', color: 'var(--text)' }}>
+        <Sf name={icon} size={16} stroke={2} />
+      </span>
+      <span style={{ flex: 1 }}>
+        {label}
+        {note && <span className="small" style={{ display: 'block' }}>{note}</span>}
+      </span>
+      <GlassSwitch label={name} {...rest} />
+    </label>
+  );
+}
+
 export default function ProfilePage() {
   const { user, logout, updateUser } = useAuth();
   const { prefs, update } = usePrefs();
@@ -281,7 +291,7 @@ export default function ProfilePage() {
       .then((r) => setTotp(r.totp))
       .catch((e) => setTotpError(e.message));
   };
-  const [theme, setTheme] = useState(getThemePref);
+  const { pref: theme, dark } = useTheme();
   const [flow, setFlowOn] = useState(getFlow);
   const [sheet, setSheet] = useState(null);
   const [toast, toastView] = useToast();
@@ -355,48 +365,43 @@ export default function ProfilePage() {
 
       <div className="section-label">GÖRÜNÜM VE SES</div>
       <div className="list-card">
-        <Row icon="sun.max" label="Görünüm" value={THEMES.find((t) => t.id === theme).label} onClick={() => setSheet('theme')} />
-        <div className="list-row">
-          <span className="row-icon" style={{ background: 'var(--glass2)', color: 'var(--text)' }}>
-            <Sf name="sparkles" size={16} stroke={2} />
-          </span>
-          <span style={{ flex: 1 }}>Cam efekti</span>
-          <Switch checked={Boolean(prefs.glass)} label="Cam efekti" onChange={(v) => update({ glass: v })} />
-        </div>
+        {/* Kapatinca ekrandaki tema oldugu gibi kalir; Gorunum'e dokunmak da elle secime gecirir */}
+        <SwitchRow
+          icon="iphone"
+          label="Sistem varsayılanı"
+          off="iphone.slash"
+          on="iphone.checkmark"
+          checked={theme === 'system'}
+          onChange={(v) => fadeScreen(() => setThemePref(v ? 'system' : dark ? 'dark' : 'light'))}
+        />
+        <SwitchRow icon="sun.max" label="Görünüm" name="Karanlık görünüm" off="sun.max" on="moon" tint={false} checked={dark} onChange={(v) => fadeScreen(() => setThemePref(v ? 'dark' : 'light'))} />
+        <SwitchRow icon="sparkles" label="Cam efekti" off="square" on="drop" checked={Boolean(prefs.glass)} onChange={(v) => fadeScreen(() => void update({ glass: v }))} />
         {prefs.glass && <Row icon="paintpalette" label="Renk paleti" value={paletteLabel(prefs)} onClick={() => setSheet('palette')} />}
         {prefs.glass && (
-          <div className="list-row">
-            <span className="row-icon" style={{ background: 'var(--glass2)', color: 'var(--text)' }}>
-              <Sf name="water.waves" size={16} stroke={2} />
-            </span>
-            <span style={{ flex: 1 }}>
-              Sıvı cam ve hareketli zemin
-              {isMotionReduced() && <span className="small" style={{ display: 'block' }}>Telefonunda hareketi azaltma açık, renkler sabit duruyor.</span>}
-            </span>
-            <Switch
-              checked={flow}
-              label="Sıvı cam ve hareketli zemin"
-              onChange={(v) => {
-                setFlow(v);
-                setFlowOn(v);
-              }}
-            />
-          </div>
-        )}
-        <div className="list-row">
-          <span className="row-icon" style={{ background: 'var(--glass2)', color: 'var(--text)' }}>
-            <Sf name={prefs.sounds === false ? 'speaker.slash' : 'speaker.wave.2'} size={16} stroke={2} />
-          </span>
-          <span style={{ flex: 1 }}>Sesler</span>
-          <Switch
-            checked={prefs.sounds !== false}
-            label="Sesler"
+          <SwitchRow
+            icon="water.waves"
+            label="Sıvı cam ve hareketli zemin"
+            note={isMotionReduced() && 'Telefonunda hareketi azaltma açık, renkler sabit duruyor.'}
+            off="water.waves.slash"
+            on="water.waves"
+            checked={flow}
             onChange={(v) => {
-              update({ sounds: v });
-              if (v) setTimeout(() => play('done'), 0);
+              setFlow(v);
+              setFlowOn(v);
             }}
           />
-        </div>
+        )}
+        <SwitchRow
+          icon={prefs.sounds === false ? 'speaker.slash' : 'speaker.wave.2'}
+          label="Sesler"
+          off="speaker.slash"
+          on="speaker.wave.2"
+          checked={prefs.sounds !== false}
+          onChange={(v) => {
+            update({ sounds: v });
+            if (v) setTimeout(() => play('done'), 0);
+          }}
+        />
       </div>
 
       <div className="section-label">UYGULAMA</div>
@@ -434,29 +439,6 @@ export default function ProfilePage() {
 
       {sheet === 'blocked' && <BlockedSheet onClose={() => setSheet(null)} />}
       {sheet === 'palette' && <PaletteSheet onClose={() => setSheet(null)} />}
-      {sheet === 'theme' && (
-        <Sheet title="Görünüm" action="Bitti" onClose={() => setSheet(null)}>
-          <div className="list-card" style={{ background: 'var(--field)' }}>
-            {THEMES.map((t) => (
-              <button
-                key={t.id}
-                className="list-row"
-                aria-pressed={theme === t.id}
-                onClick={() => {
-                  setThemePref(t.id);
-                  setTheme(t.id);
-                }}
-              >
-                <span style={{ flex: 1 }}>{t.label}</span>
-                <span className="check">
-                  <Sf name="checkmark" size={18} stroke={2.4} />
-                </span>
-              </button>
-            ))}
-          </div>
-          <div className="small">“Sistemle aynı” seçiliyken telefonunun aydınlık / karanlık ayarı kullanılır.</div>
-        </Sheet>
-      )}
       {sheet === 'name' && (
         <NameSheet
           onClose={() => setSheet(null)}
