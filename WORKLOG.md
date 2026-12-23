@@ -25,6 +25,12 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-23 Çarşamba
 
+**Yiğit — Cam temada akan arka plan**
+- Cam temada arka planın renkleri artık sıvı gibi birbirine karışarak akıyor; seçilen palet ve özel renkler aynen kullanılıyor. Düz tema değişmedi.
+- Profil › Görünüm ve Ses'te "Akan arka plan" anahtarı var, seçim o cihazda kalıyor. Android'de başta kapalı.
+- Odak seansı ve odak testi ekranlarında akış duruyor; telefonunda hareketi azaltma açık olanlar eski sabit renkleri görüyor.
+- Yarım kalan: Gerçek telefonda pil ve akıcılık denenmedi.
+
 **Yiğit — Alt bar ve günün halkası temaya uydu**
 - Alt bar artık ters renkte değil: açık temada beyaz, koyu temada koyu. Cam efektinde de aynı; seçili sekme dolu hap olarak görünüyor.
 - Günün halkası kutusu açık temada siyah yerine diğer kutular gibi beyaz; yeşil çember beyazda okunacak kadar koyulaştı.

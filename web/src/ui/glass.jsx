@@ -1,14 +1,18 @@
-import { useId } from 'react';
+import { useId, useLayoutEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
+import { attachFlow } from '../core/flowGlow.js';
 
 // Cam tasarim dili: Bugun panosunda baslayan, diger ekranlara da tasinabilecek ortak parcalar.
 // Renkler ve olculer theme.css'teki --grad, --glass-*, --glow-* tokenlarindan gelir; burada sabit renk yok.
 
 // Ekranin arkasindaki renkli bulanik isiklar. Sabit katman: icerikle birlikte kaymaz.
 // Kullanim: <Screen glass> zaten ekler; tek basina gerekirse sayfanin en basina koy.
-export function GlowBackground() {
+// flow: tercih aciksa isiklarin yerine renkler akar (core/flowGlow.js). Giris ve acilis animasyonunda sabit kalir.
+export function GlowBackground({ flow = false }) {
+  const ref = useRef(null);
+  useLayoutEffect(() => (flow ? attachFlow(ref.current) : undefined), [flow]);
   return (
-    <div className="glow-bg" aria-hidden="true">
+    <div ref={ref} className="glow-bg" aria-hidden="true">
       <i className="g1" />
       <i className="g2" />
       <i className="g3" />

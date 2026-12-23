@@ -36,7 +36,7 @@ export const Splash = () => (
 export function Screen({ children, className = '', glass = true }) {
   return (
     <div className={`screen ${glass ? 'glass-screen' : ''}`}>
-      {glass && <GlowBackground />}
+      {glass && <GlowBackground flow />}
       <div className={`scroll ${className}`}>{children}</div>
       {!glass && <div className="top-fade" aria-hidden="true" />}
     </div>

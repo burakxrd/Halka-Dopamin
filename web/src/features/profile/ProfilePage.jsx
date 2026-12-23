@@ -5,6 +5,7 @@ import { useAuth } from '../../core/AuthContext.jsx';
 import { pushPermission } from '../../core/push.js';
 import { usePrefs } from '../../core/PrefsContext.jsx';
 import { getThemePref, setThemePref } from '../../core/theme.js';
+import { getFlow, isMotionReduced, setFlow } from '../../core/flowGlow.js';
 import { isIosApp } from '../../core/screenTime.js';
 import { Alert, ConfirmSheet, Field, PasswordField, PasswordRule, Screen, Sheet, Switch, passwordReady, useToast } from '../../ui/components.jsx';
 import { play } from '../../core/sound.js';
@@ -279,6 +280,7 @@ export default function ProfilePage() {
       .catch((e) => setTotpError(e.message));
   };
   const [theme, setTheme] = useState(getThemePref);
+  const [flow, setFlowOn] = useState(getFlow);
   const [sheet, setSheet] = useState(null);
   const [toast, toastView] = useToast();
 
@@ -360,6 +362,25 @@ export default function ProfilePage() {
           <Switch checked={Boolean(prefs.glass)} label="Cam efekti" onChange={(v) => update({ glass: v })} />
         </div>
         {prefs.glass && <Row icon="paintpalette" label="Renk paleti" value={paletteLabel(prefs)} onClick={() => setSheet('palette')} />}
+        {prefs.glass && (
+          <div className="list-row">
+            <span className="row-icon" style={{ background: 'var(--glass2)', color: 'var(--text)' }}>
+              <Sf name="water.waves" size={16} stroke={2} />
+            </span>
+            <span style={{ flex: 1 }}>
+              Akan arka plan
+              {isMotionReduced() && <span className="small" style={{ display: 'block' }}>Telefonunda hareketi azaltma açık, renkler sabit duruyor.</span>}
+            </span>
+            <Switch
+              checked={flow}
+              label="Akan arka plan"
+              onChange={(v) => {
+                setFlow(v);
+                setFlowOn(v);
+              }}
+            />
+          </div>
+        )}
         <div className="list-row">
           <span className="row-icon" style={{ background: 'var(--glass2)', color: 'var(--text)' }}>
             <Sf name={prefs.sounds === false ? 'speaker.slash' : 'speaker.wave.2'} size={16} stroke={2} />
