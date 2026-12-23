@@ -151,16 +151,17 @@ export const makeCircleUseCases = ({ circles, habits, cravings, prefs, push, saf
         blocks.of(userId),
       ]);
       const off = (id) => mine.has(id) || theirs.has(id);
-      const closed = (id) => {
-        if (off(id)) return false;
-        const [s] = scores.get(id);
+      // Ara veren uyenin bugun islerini kapatip kapatmadigi kimseye gitmez (get ile ayni kural); ara verme gruba ozeldir
+      const closed = (p) => {
+        if (p.paused || off(p.userId)) return false;
+        const [s] = scores.get(p.userId);
         return s.total > 0 && s.done === s.total;
       };
       return {
         groups: list.map((g) => ({
           id: g.id,
           name: g.name ?? null,
-          closedCount: g.members.filter((p) => closed(p.userId)).length,
+          closedCount: g.members.filter(closed).length,
           pokes: pokes.filter((x) => g.members.some((p) => p.userId === x.userId)).map((x) => firstName(x.name)),
           members: g.members.map((p) => ({
             id: p.userId,
@@ -168,7 +169,7 @@ export const makeCircleUseCases = ({ circles, habits, cravings, prefs, push, saf
             avatarKey: off(p.userId) ? null : (p.avatarKey ?? null),
             me: p.userId === userId,
             contactOff: off(p.userId),
-            closedToday: closed(p.userId),
+            closedToday: closed(p),
             pokedByMe: poked.includes(p.userId),
           })),
         })),
