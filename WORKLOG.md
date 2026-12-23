@@ -25,6 +25,13 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-23 Çarşamba
 
+**Yiğit — Sıvı cam ve kıvrımlı zemin**
+- Cam temada kutular artık bulanık değil, gerçek cam gibi: içi berrak, kenarları arkadaki renkleri büküyor. Bugün eklenen akan zeminin yerine yavaşça hareket eden kıvrımlar geldi.
+- Açık temada cam daha belirgin: renkler biraz daha canlı, kutuların kenar çizgisi ve gölgesi var. Yazı renkleri bütün paletlerde okunacak şekilde ayarlandı.
+- Profil'deki anahtarın adı "Sıvı cam ve hareketli zemin" oldu; kapatınca eski bulanık cam ve sabit renkler geliyor. Android'de başta kapalı.
+- Odak ekranlarında ve telefonunda hareketi azaltma açık olanlarda zemin hareketsiz duruyor, cam görünümü kalıyor.
+- Yarım kalan: Gerçek telefonda pil ve kaydırma akıcılığı denenmedi.
+
 **Yiğit — Cam temada akan arka plan**
 - Cam temada arka planın renkleri artık sıvı gibi birbirine karışarak akıyor; seçilen palet ve özel renkler aynen kullanılıyor. Düz tema değişmedi.
 - Profil › Görünüm ve Ses'te "Akan arka plan" anahtarı var, seçim o cihazda kalıyor. Android'de başta kapalı.
