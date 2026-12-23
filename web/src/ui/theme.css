@@ -84,6 +84,7 @@
   --glow-3: var(--glow-l-3, #9fd4ff);
   --glow-4: var(--glow-l-4, #c9b5ff);
   --glow-alpha: 0.75;
+  --flow-alpha: 0.95; /* akan arka planda renklerin gucu */
   --tab-on-bg: #15131f;
   --tab-on-fg: #ffffff;
   --tab-glass: rgba(255, 255, 255, 0.72); /* cam alt menunun govdesi: altindan icerik gecerken de okunur */
@@ -133,6 +134,7 @@
   --glow-3: var(--glow-d-3, #1e90ff);
   --glow-4: var(--glow-d-4, #7a3cff);
   --glow-alpha: 0.55;
+  --flow-alpha: 0.6; /* beyaz yazi parlak paletlerde de okunsun */
   --tab-on-bg: #f5f4fa;
   --tab-on-fg: #15131f;
   --tab-glass: rgba(22, 26, 40, 0.72);
@@ -865,6 +867,8 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .glass-screen > .scroll { padding-left: 16px; padding-right: 16px; }
 .glow-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: var(--bg); } /* icerigin arkasinda */
 .glow-bg i { position: absolute; width: 320px; height: 320px; border-radius: 50%; filter: blur(62px); opacity: var(--glow-alpha); transition: background-color 1s ease; } /* palet degisince 1 sn yumusak gecis */
+.glow-bg canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.glow-bg.flowing i { display: none; }
 .glow-bg .g1 { background-color: var(--glow-1); top: -110px; left: -120px; }
 .glow-bg .g2 { background-color: var(--glow-2); width: 300px; height: 300px; top: 22%; right: -140px; }
 .glow-bg .g3 { background-color: var(--glow-3); width: 330px; height: 330px; bottom: 4%; left: -155px; }
@@ -884,7 +888,7 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 /* Seffafligi azalt: cam yerine duz kart */
 @media (prefers-reduced-transparency: reduce) {
   .glass, .sheet { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .glow-bg i { display: none; }
+  .glow-bg i, .glow-bg canvas { display: none; }
 }
 .grad-text { color: var(--grad-b); }
 .grad-btn { border: 0; min-height: 44px; padding: 0 24px; border-radius: 22px; background: var(--grad-b); color: var(--strong-fg); font-size: var(--fs-16); font-weight: 600; box-shadow: 0 4px 14px rgba(40, 50, 90, 0.18); display: inline-flex; align-items: center; gap: 8px; }
