@@ -107,8 +107,8 @@ test('aliskanliklar: olustur, isaretle, bugun ekrani ve seri', async () => {
   await assert.rejects(uc.setLog(user, 'baska-id', { value: 1 }), code('VALIDATION'));
 
   const week = await uc.week(user);
-  assert.equal(week.length, 5);
-  assert.deepEqual(week.map((w) => w.editable), [false, true, true, false, false]);
+  assert.equal(week.length, 7);
+  assert.deepEqual(week.map((w) => w.editable), [false, true, true, false, false, false, false]);
 
   const detail = await uc.detail(user, id);
   assert.equal(detail.current, 2);

@@ -8,7 +8,7 @@ const FPS = 30; // yavas akista 60 ile fark gorunmez, pil yarisi
 const MAX_PIXELS = 900_000; // kenarlar net kalsin ama buyuk ekranda ekran karti yorulmasin
 const SPEED = 0.96;
 const LENS = '.glass, .card, .list-card, .banner, .mini-stat, .type-tile, .choice, .row-card, .tip, .stat, .game-tiles button';
-const OVERLAY = '.sheet, .sheet-layer, .reminder-layer, .menu, .glass-tabbar'; // yazinin ustune gelen katmanlar bulanik cam kalir
+const OVERLAY = '.sheet, .sheet-layer, .reminder-layer, .menu, .glass-tabbar, .ring-float'; // yazinin ustune gelen katmanlar bulanik cam kalir
 const STILL_PATHS = ['/odak-seansi', '/odak-testi']; // dikkat isteyen ekranlarda akis donar
 
 const root = document.documentElement;

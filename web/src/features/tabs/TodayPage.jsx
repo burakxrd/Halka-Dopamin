@@ -74,6 +74,7 @@ export default function TodayPage() {
   if (data && data.today !== today) setToday(data.today);
   const dayStrip = <DayStrip today={today} selected={pastDay ?? today} onPick={(day) => setParams(day ? { gun: day } : {})} onWeek={() => setSheet('week')} />;
   const [menu, setMenu] = useState(null);
+  const [ringFills, setRingFills] = useState(0); // bugunun halkasi her doldugunda artar: RingBlock animasyonu oynatir
   const [valueFor, setValueFor] = useState(null); // deger girilen sayili aliskanlik
   const [blockMenu, setBlockMenu] = useState(null); // duzenleme modunda dokunulan kutu (erisilebilir tasima menusu)
   const [closed, setClosed] = useState({});
@@ -194,6 +195,7 @@ export default function TodayPage() {
     const ringFull = completes && data.habits.every((x) => x.id === h.id || isSuccess(x.log));
     if (isSuccess(next) !== isSuccess(prev)) settle(h.id);
     if (completes) haptic('success'); // aliskanlik tamamlandi
+    if (ringFull && data.day === data.today) setRingFills((x) => x + 1);
     play(ringFull ? 'ringFull' : completes ? 'done' : (isSuccess(prev) && !isSuccess(next)) || (next.value ?? 0) < (prev?.value ?? 0) ? 'undo' : 'tap');
     try {
       const saved = await sendLog(h, { day: data.day, value: next.value, status: next.status });
@@ -433,7 +435,7 @@ export default function TodayPage() {
 
   // Bloklar: tam genislikte mi cizildigini alanlar fonksiyon
   const blocks = {
-    ring: (wide) => <RingBlock habits={habits} next={next} isToday={isToday} off={data.off?.day} wide={wide} />,
+    ring: (wide) => <RingBlock habits={habits} next={next} day={data.day} fills={ringFills} isToday={isToday} off={data.off?.day} wide={wide} />,
     streak: (wide) => <StreakBlock streak={data.streak} wide={wide} />,
     next: (wide) => <NextBlock habit={next} wide={wide} onTap={() => next && onTap(next)} />,
     todos: (wide) => <MyTodosBlock wide={wide} />,

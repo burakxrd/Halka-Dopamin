@@ -153,6 +153,7 @@ export function CloseDaySheet({ day, initial, onClose, onSaved }) {
   );
 }
 
+const WEEK_ROWS = 5; // sunucu 7 gun gonderir (halka dolunca gorunen hafta); pencere kisa kalir
 export function WeekSheet({ onClose, onEdit, onSkip, skipLabel }) {
   const [days, setDays] = useState(null);
   const [error, setError] = useState('');
@@ -169,7 +170,7 @@ export function WeekSheet({ onClose, onEdit, onSkip, skipLabel }) {
       <Alert>{error}</Alert>
       {!days && !error && <Skeleton height={44} count={4} />}
       <div>
-        {(days ?? []).map((d, i) => (
+        {(days ?? []).slice(0, WEEK_ROWS).map((d, i) => (
           <div key={d.day} className="week-row">
             <span>{label(d.day, i)}</span>
             <b>{d.off && !d.done ? 'Atlandı' : d.total ? `%${Math.round((d.done / d.total) * 100)}` : '—'}</b>

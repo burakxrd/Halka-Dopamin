@@ -128,3 +128,17 @@ test('Bugün cevabi sonraki gunlerin planini tasir', async (t) => {
   assert.deepEqual(later.days['2026-12-19'], [daily.id]);
   assert.equal((await s.uc.today('u', '2026-12-16')).later, null);
 });
+
+test('son yedi gun: yarim kalan gun kendi oraniyla, atlanan ve henuz eklenmemis gun bos gelir', async (t) => {
+  const s = setup(t);
+  const a = await s.add({ name: 'Oku' }, '2026-12-11');
+  const b = await s.add({ name: 'Su' }, '2026-12-13');
+  await s.done(a, '2026-12-12', '2026-12-14', '2026-12-17');
+  await s.done(b, '2026-12-14', '2026-12-15', '2026-12-17');
+  await s.uc.setDaysOff('u', { from: '2026-12-16', off: true });
+  const week = await s.uc.week('u');
+  assert.deepEqual(
+    week.map((d) => [d.day.slice(8), d.done, d.total]),
+    [['17', 2, 2], ['16', 0, 0], ['15', 1, 2], ['14', 2, 2], ['13', 0, 2], ['12', 1, 1], ['11', 0, 1]],
+  );
+});
