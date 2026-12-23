@@ -86,6 +86,8 @@
   --glow-alpha: 0.75;
   --tab-on-bg: #15131f;
   --tab-on-fg: #ffffff;
+  --tab-glass: rgba(255, 255, 255, 0.72); /* cam alt menunun govdesi: altindan icerik gecerken de okunur */
+  --tab-shadow: 0 10px 28px rgba(40, 50, 90, 0.18);
   color-scheme: light;
 }
 
@@ -133,6 +135,8 @@
   --glow-alpha: 0.55;
   --tab-on-bg: #f5f4fa;
   --tab-on-fg: #15131f;
+  --tab-glass: rgba(22, 26, 40, 0.72);
+  --tab-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
   color-scheme: dark;
 }
 
@@ -891,20 +895,21 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .pring-arc { transition: stroke-dashoffset 0.4s ease, opacity 0.2s; }
 .pring-in { position: relative; display: flex; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1; }
 /* Alt menu: secili sekme dolu hap (simge + ad yan yana), digerleri yalnizca simge. Ad gorunmese de ekran
-   okuyucu icin yerinde durur. Renkler temaya gore: --tab-on-bg / --tab-on-fg; duz temada asagida ezilir.
+   okuyucu icin yerinde durur. Govde temanin kutu rengi, hap --tab-on-bg / --tab-on-fg.
    --tab-bottom: alttan bosluk. iPhone'da cizginin hizasina iner, Android'de sistem tuslarinin ustunde kalir. */
 :root { --tab-bottom: max(14px, calc(env(safe-area-inset-bottom) - 8px)); }
 :root.android { --tab-bottom: calc(12px + env(safe-area-inset-bottom)); }
-.glass-tabbar { --glass-fill: var(--glass-fill-sm); position: fixed; left: 50%; transform: translateX(-50%); width: min(380px, calc(100% - 32px)); bottom: var(--tab-bottom); height: 64px; border-radius: 32px; display: flex; gap: 4px; z-index: 8; }
+.glass-tabbar { --glass-fill: var(--glass-fill-sm); position: fixed; left: 50%; transform: translateX(-50%); width: min(380px, calc(100% - 32px)); bottom: var(--tab-bottom); height: 64px; border-radius: 32px; display: flex; gap: 4px; z-index: 8; box-shadow: var(--glass-hi), var(--tab-shadow); }
+:root[data-glass="on"] .glass-tabbar { --glass-fill: var(--glass-shine-sm), var(--tab-glass); }
 .glass.glass-tabbar { padding: 8px !important; }
 .glass-tabbar a { position: relative; flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; border-radius: 26px; color: var(--text); font-size: var(--fs-14); font-weight: 600; transition: flex-grow 0.3s var(--ease), background 0.25s, color 0.25s; }
 .glass-tabbar a svg { width: 23px; height: 23px; flex: none; }
 .glass-tabbar a span { max-width: 0; opacity: 0; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: max-width 0.3s var(--ease), opacity 0.2s; }
 .glass-tabbar a.active { flex-grow: 1.8; gap: 8px; background: var(--tab-on-bg); color: var(--tab-on-fg); }
 .glass-tabbar a.active span { max-width: 80px; opacity: 1; }
-.glass-tabbar a:focus-visible { outline: 2px solid #b3a8ff; outline-offset: -2px; }
+.glass-tabbar a:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
 @media (prefers-reduced-motion: reduce) { .glass-tabbar a, .glass-tabbar a span { transition: none; } }
-/* Ters renkli sekme cubugunda ve secili hapta dort gorunumde de en az 3:1 (UI-02) */
+/* Sekme cubugunda ve secili hapta dort gorunumde de en az 3:1 (UI-02) */
 .tab-dot { position: absolute; top: 8px; right: 10px; width: 8px; height: 8px; border-radius: 50%; background: var(--red); }
 .glass-tabbar .tab-dot { top: 6px; right: calc(50% - 18px); }
 .glass-tabbar a.active .tab-dot { right: 12px; }
@@ -1301,22 +1306,8 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 :root:not([data-glass="on"]) * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 :root:not([data-glass="on"]) .glow-bg i { display: none; }
 :root:not([data-glass="on"]) .ghabit:not(.done) { background: none; border-color: color-mix(in srgb, var(--text) 14%, transparent); }
-/* Alt menu temanin karsit rengi: aydinlikta siyah, karanlikta beyaz; secili sekme ters renkli hap.
-   Duz temada opak, camda yari saydam (--glass-fill ezilir, bulaniklik .glass'tan gelir). */
-:root .glass-tabbar { --text: #ffffff; --tab-on-bg: #ffffff; --tab-on-fg: #111114; --glass-fill: linear-gradient(180deg, rgba(60, 60, 66, 0.96), rgba(17, 17, 20, 0.96) 60%); border-color: rgba(255, 255, 255, 0.16); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 10px 28px rgba(0, 0, 0, 0.28); }
-:root:not([data-glass="on"]) .glass-tabbar { background: #111114; border-color: transparent; }
-:root[data-theme="dark"] .glass-tabbar { --text: #111114; --tab-on-bg: #111114; --tab-on-fg: #ffffff; --glass-fill: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(226, 226, 232, 0.96)); border-color: rgba(255, 255, 255, 0.9); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), 0 10px 28px rgba(0, 0, 0, 0.4); }
-:root[data-theme="dark"]:not([data-glass="on"]) .glass-tabbar { background: #f5f5f7; border-color: transparent; }
-/* Cam alt menu: govde yari saydam cam, dis cerceve govdeden daha uclarda (koyuda daha acik, aciktta daha koyu).
-   Secili sekme saydam pencere: arkadaki zemin gorunur. */
-:root[data-glass="on"] .glass-tabbar { --glass-fill: transparent; --tab-fill: rgba(44, 44, 50, 0.9); --tab-on-bg: transparent; --tab-on-fg: #111114; overflow: hidden; border: 2px solid rgba(0, 0, 0, 0.38); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 10px 28px rgba(0, 0, 0, 0.28); }
-:root[data-glass="on"][data-theme="dark"] .glass-tabbar { --tab-fill: rgba(240, 240, 246, 0.9); --tab-on-fg: #ffffff; border: 2px solid rgba(255, 255, 255, 0.45); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 10px 28px rgba(0, 0, 0, 0.45); }
-/* Cam: gövde dolgusunu seçili sekmenin dev gölgesi çizer, sekmenin kendisi boş kalır: arka plan içinden görünür (pencere) */
-:root[data-glass="on"] .glass-tabbar a { z-index: 1; }
-:root[data-glass="on"] .glass-tabbar a.active { z-index: 0; box-shadow: 0 0 0 400px var(--tab-fill); }
-/* Duz temada gunun halkasi: yesil cember; aydinlikta kart siyah */
-:root:not([data-glass="on"]) .blk-ring .pring-arc { stroke: #2fb574; }
-:root[data-theme="light"]:not([data-glass="on"]) .blk-ring { --text: #ffffff; --sub: rgba(255, 255, 255, 0.74); --track: rgba(255, 255, 255, 0.22); background: var(--strong-bg); border-color: transparent; color: var(--text); }
+/* Duz temada gunun halkasi: yesil cember */
+:root:not([data-glass="on"]) .blk-ring .pring-arc { stroke: var(--green); }
 
 /* Uygulama tanitimi rehberi: acilir maddeler */
 .guide-item > summary { list-style: none; cursor: pointer; }

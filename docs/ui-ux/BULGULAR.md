@@ -216,9 +216,10 @@ TODO.md'deki satırlar sahiplerinin iş listesi olarak orada kalır; durumları 
 - Sorun: Mesajla dürtmenin varlığı hiçbir yerde yazmıyor. VoiceOver kullanıcısı sırayı değiştiremiyor, taşınan satırın yeni yeri duyurulmuyor.
 - Düzeltme: Görünür "Mesajla dürt" seçeneği; satır menüsüne "Yukarı taşı / Aşağı taşı" (kutu menüsündeki gibi), taşıyınca "3. sıraya taşındı" duyur.
 
-### UX-123 · Orta · Açık · Sekme çubuğunda seçili olmayanların adı yok, odak halkası görünmüyor
+### UX-123 · Orta · Kısmen · Sekme çubuğunda seçili olmayanların adı yok, odak halkası görünmüyor
 - Yer: `ui/glass.jsx:69-79`, `ui/theme.css:866-869,1272` · Kural: UI-16 · İlk: 2026-12-18
 - Sorun: Yalnızca seçili sekmenin adı yazıyor; yeni kullanıcı simgelerin nereye gittiğini tahmin ediyor. Odak halkası sabit #b3a8ff (açıkta ~2:1, koyu temada beyaz çubukta 1.94:1).
+- Yapıldı (2026-12-23): Çubuk temanın kutu renginde, odak halkası sekmenin yazı rengini alıyor. Kalan: seçili olmayan sekmelerin adı.
 - Düzeltme: Bütün sekmelerde küçük etiket; odak rengi çubuğun kapsamında zıt bir tokendan.
 
 ### UX-124 · Orta · Açık · iOS uygulaması İngilizce bölgede, sistem parçaları İngilizce çıkabilir

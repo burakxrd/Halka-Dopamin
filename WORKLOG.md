@@ -23,6 +23,12 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ---
 
+## 2026-12-23 Çarşamba
+
+**Yiğit — Alt bar ve günün halkası temaya uydu**
+- Alt bar artık ters renkte değil: açık temada beyaz, koyu temada koyu. Cam efektinde de aynı; seçili sekme dolu hap olarak görünüyor.
+- Günün halkası kutusu açık temada siyah yerine diğer kutular gibi beyaz; yeşil çember beyazda okunacak kadar koyulaştı.
+
 ## 2026-12-22 Salı
 
 **Yiğit — Bugün ekranı sadeleşti**
