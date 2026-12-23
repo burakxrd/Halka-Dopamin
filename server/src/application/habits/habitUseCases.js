@@ -5,6 +5,7 @@ import { addDays, daysInMonth, diffDays, isDay, monthStart, todayIn, weekday } f
 
 const EDITABLE_DAYS_BACK = 2; // "Unuttugun bir gunu 2 gun icinde duzeltebilirsin"
 const LATE_DAYS_BACK = 7; // cevrimdisi isaretlenip sonradan gonderilen kayit bu kadar geriye yazilabilir
+const WEEK_DAYS = 7; // "Bu hafta" penceresi ve halka dolunca gorunen gunler
 const LATER_DAYS = 7; // Bugun cevabindaki sonraki gunler: telefon baglantisizken gun donerse listeyi buradan kurar
 const DAY_MS = 86_400_000;
 export const HISTORY_DAYS = 400; // seri hesaplari icin geriye bakilan en uzun sure
@@ -214,11 +215,11 @@ export const makeHabitUseCases = ({ habits, prefs, timezone, notifyDone = null }
       const [list, logs, offList] = await Promise.all([
         habits.list(userId),
         habits.successLogs(userId, addDays(t, -SHORT_DAYS), t),
-        habits.offDays(userId, addDays(t, -5), t),
+        habits.offDays(userId, addDays(t, 1 - WEEK_DAYS), t),
       ]);
       const success = successByHabit(logs);
       const off = new Set(offList);
-      return Array.from({ length: 5 }, (_, i) => {
+      return Array.from({ length: WEEK_DAYS }, (_, i) => {
         const d = addDays(t, -i);
         const { done, total } = dayProgress(list, success, d, off);
         return { day: d, done, total, off: off.has(d), editable: i > 0 && i <= EDITABLE_DAYS_BACK };

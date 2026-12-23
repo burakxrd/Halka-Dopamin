@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { activityApi, progressApi } from '../../core/api.js';
 import { useQuery } from '../../core/useQuery.js';
@@ -8,6 +9,7 @@ import { ICONS, isCounter, isSuccess, unitOf } from '../habits/habitMeta.js';
 import { useAvatar } from '../friends/useAvatar.js';
 import { CountdownText } from '../workspace/Countdown.jsx';
 import { endsLabel, progressText } from '../workspace/activityMeta.js';
+import { RingWeek, dayLetter, useRingWeek } from './RingWeek.jsx';
 
 // Cam Bugun panosunun kutulari. Her kutu kendi verisini okur; TodayPage yalnizca yerlesimi kurar.
 
@@ -35,30 +37,41 @@ const ringTitle = (done, total, isToday, off) => {
   if (done * 2 === total) return 'Bugün yarısına geldin';
   return done * 2 < total ? 'Güzel başladın, devam et' : 'Az kaldı, devam et';
 };
-export function RingBlock({ habits, next, isToday, off, wide }) {
+// day: gosterilen gun, fills: bugunun halkasi her doldugunda artan sayi (TodayPage)
+export function RingBlock({ habits, next, day, fills, isToday, off, wide }) {
   const value = habits.length ? habits.reduce((t, h) => t + progressOf(h), 0) / habits.length : 0;
   const done = habits.filter((h) => isSuccess(h.log)).length;
   const left = habits.length - done;
   const many = habits.length > 9; // "10/10" cembere sigsin
-  return (
-    <GlassCard className={`blk blk-ring ${wide ? 'wide' : ''}`} aria-label={`Günün halkası: ${habits.length} alışkanlıktan ${done} tamamlandı, yüzde ${pct(value)} dolu.`}>
-      <ProgressRing value={value} size={wide ? 92 : 84} stroke={11}>
+  const { week, away, box, stop } = useRingWeek({ day, fills, left, isToday });
+  const face = (big, play) => (
+    <>
+      <ProgressRing value={value} size={big ? 92 : 84} stroke={11}>
         <span className="ring-pct" style={{ fontSize: many ? 17 : undefined }}>{habits.length ? `${done}/${habits.length}` : 0}</span>
       </ProgressRing>
       <span className="blk-ring-txt">
-        {wide ? (
-          <>
+        {big ? (
+          <span className="ring-words">
             <b>{ringTitle(done, habits.length, isToday, off)}</b>
             <span className="blk-sub">{next && !off ? `Sırada: ${next.name}` : 'Günün halkası'}</span>
-          </>
+          </span>
         ) : (
-          <>
+          <span className="ring-words">
             <span className="blk-sub">Günün halkası</span>
             <b>{!habits.length ? 'Alışkanlık ekle' : left ? (off ? 'Gün atlandı' : `${left} alışkanlık kaldı`) : 'Halka doldu'}</b>
-          </>
+          </span>
         )}
       </span>
-    </GlassCard>
+      {play && <RingWeek days={week} floating={away} onDone={stop} />}
+    </>
+  );
+  return (
+    <>
+      <GlassCard ref={box} className={`blk blk-ring ${wide ? 'wide' : ''}`} aria-label={`Günün halkası: ${habits.length} alışkanlıktan ${done} tamamlandı, yüzde ${pct(value)} dolu.`}>
+        {face(wide, week && !away)}
+      </GlassCard>
+      {week && away && createPortal(<div className="glass blk blk-ring wide ring-float" aria-hidden="true">{face(true, true)}</div>, document.body)}
+    </>
   );
 }
 
@@ -73,8 +86,6 @@ const filled = (d) => d && (d.status === 'full' || d.status === 'mini');
 
 // ---- Seri: guncel seri, son 7 gun, en uzun ----
 // Genisken solda sayi, sagda gun harfli 7 sutun; darken altta 7 cizgi.
-const DAY_LETTERS = ['P', 'S', 'Ç', 'P', 'C', 'C', 'P']; // pazartesiden baslar
-const dayLetter = (day) => DAY_LETTERS[(new Date(`${day}T12:00:00Z`).getUTCDay() + 6) % 7];
 export function StreakBlock({ streak, wide }) {
   const { data: chain } = useQuery('chain', progressApi.chain);
   const days = lastDays(chain, 7);

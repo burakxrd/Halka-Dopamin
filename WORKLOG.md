@@ -25,6 +25,13 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-23 Çarşamba
 
+**Yiğit — Halka dolunca haftan görünüyor**
+- Bugünün son alışkanlığını işaretleyince halkanın küçük bir kopyası uçup son yedi günün yanındaki yerine oturuyor; halkadaki sayı kısa süre tike dönüyor.
+- Geçmiş günler gerçek: yarım kalan gün yarım, atlanan gün boş görünüyor.
+- Aşağı kaydırdığın için halka ekranda değilse aynı kutu kısa süre ekranın üstünde beliriyor. İşareti geri alırsan animasyon hemen kapanıyor.
+- Hareketi azaltma açıksa uçuş yok, bugünün halkası yerinde beliriyor. Bağlantı yoksa animasyon oynamıyor, halka yine doluyor.
+- Yarım kalan: Gerçek telefonda denenmedi.
+
 **Yiğit — Her ekran seçili temaya uyuyor**
 - Cam temada alt menü, kaydet ve seçim çubukları, ipucu kutuları, alışkanlık satırları, alttan açılan pencereler, kısa bildirimler ve çevrimdışı şeridi artık gerçekten cam: arkadaki renkler görünüyor.
 - Alttan açılan pencerenin arkasındaki yazılar artık bulanıklaşıyor. Duraklama ve hata ekranlarında da temanın zemini var.

@@ -1043,10 +1043,28 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .blk-strong { font-size: var(--fs-16); font-weight: 600; line-height: 1.3; margin-top: auto; }
 .ring-pct { font-size: var(--fs-24); letter-spacing: -0.5px; }
 .blk-ring { align-items: center; justify-content: center; text-align: center; gap: 12px; }
-.blk-ring-txt { display: flex; flex-direction: column; gap: 2px; }
+.blk-ring-txt, .ring-words { display: flex; flex-direction: column; gap: 2px; }
 .blk-ring-txt b { font-size: var(--fs-16); font-weight: 600; }
 .blk-ring.wide { flex-direction: row-reverse; justify-content: space-between; text-align: left; gap: 16px; }
-.blk-ring.wide .blk-ring-txt { min-width: 0; gap: 8px; }
+.blk-ring.wide .ring-words { min-width: 0; gap: 8px; }
+.blk-ring.wide .blk-ring-txt { flex: 1; min-width: 0; }
+/* Halka dolunca: kucuk kopyasi son yedi gunun yanina yerlesir (tabs/RingWeek.jsx) */
+.blk-ring { --ring-ink: var(--grad-b); }
+:root:not([data-glass="on"]) .blk-ring { --ring-ink: var(--green); }
+.ring-week { position: absolute; display: flex; flex-direction: column; justify-content: center; gap: 10px; pointer-events: none; }
+.ring-week b { font-size: var(--fs-16); font-weight: 700; }
+.ring-week div { display: flex; gap: 4px; }
+.ring-week div > span { flex: 1 1 0; max-width: 20px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.ring-week div svg { display: block; width: 100%; height: auto; }
+.ring-week small { font-size: var(--fs-12); color: var(--sub); }
+.ring-week circle { fill: none; stroke-width: 4; }
+.blk-ring:not(.wide) .ring-week b { display: none; }
+.blk-ring:not(.wide) .ring-week div { justify-content: center; gap: 3px; }
+.ring-copy, .ring-check { position: absolute; pointer-events: none; fill: none; }
+.ring-copy { stroke: var(--ring-ink); stroke-width: 18; }
+.ring-check { stroke: var(--text); stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
+/* Halka ekranin disindayken ayni kutu ustte belirir */
+.ring-float { position: fixed; z-index: 19; top: calc(env(safe-area-inset-top, 0px) + 12px); left: 0; right: 0; margin: 0 auto; width: min(398px, calc(100% - 32px)); min-height: 0; padding: 16px 20px; pointer-events: none; box-shadow: var(--glass-hi), var(--tab-shadow); }
 .blk-ring.wide .blk-ring-txt b { font-size: var(--fs-24); font-weight: 800; line-height: 1.2; letter-spacing: -0.4px; text-wrap: balance; }
 .blk-ring.wide .blk-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .today-block:not(.half) .blk.blk-ring.wide { padding: 16px 20px; }
@@ -1228,8 +1246,8 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-hi), var(--tab-shadow);
 }
-/* Kisa bildirim, cevrimdisi seridi ve suren odak hapi: duz temada ters renkte, cam temada cam */
-:root[data-glass="on"] :is(.toast, .offline, .focus-pill) {
+/* Kisa bildirim, cevrimdisi seridi suren odak hapi ve ekran disindaki halka: duz temada ters renkte, cam temada cam */
+:root[data-glass="on"] :is(.toast, .offline, .focus-pill, .ring-float) {
   background: var(--glass-shine-sm), var(--glass-sheet);
   color: var(--text);
   -webkit-backdrop-filter: blur(26px) saturate(1.6);
@@ -1249,7 +1267,7 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .menu { border-radius: 18px; }
 @media (prefers-reduced-transparency: reduce) {
   .game-tiles button, .note-card, .stat, .btn-plain, .btn-glass, .form-save, .select-bar, .add-bar, .menu, .reminder-pop { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
-  :root[data-glass="on"] :is(.toast, .offline, .focus-pill, .glass-tabbar) { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  :root[data-glass="on"] :is(.toast, .offline, .focus-pill, .ring-float, .glass-tabbar) { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
 /* ---- Arka plan paleti (features/appearance/PaletteSheet.jsx) ---- */
