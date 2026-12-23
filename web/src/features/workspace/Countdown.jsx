@@ -34,7 +34,7 @@ export default function Countdown({ endsAt, label }) {
   const p = parts(ms);
   return (
     // Saniyede bir degisen sayi ekran okuyucuda surekli okunmasin: rol "timer", ozet aria-label'da
-    <div className={`countdown ${tone(ms)}`} role="timer" aria-label={ms ? `${label}, ${p.d} gün ${p.h} saat kaldı` : `${label}, süre doldu`}>
+    <div className={`glass countdown ${tone(ms)}`} role="timer" aria-label={ms ? `${label}, ${p.d} gün ${p.h} saat kaldı` : `${label}, süre doldu`}>
       <span className="countdown-label">{label}</span>
       {ms ? (
         <span className="countdown-row" aria-hidden="true">
