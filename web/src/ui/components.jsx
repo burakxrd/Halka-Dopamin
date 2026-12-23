@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { CheckIcon, ChevronLeftIcon, EyeIcon, EyeSlashIcon, LockIcon } from './icons.jsx';
 import { GlowBackground } from './glass.jsx';
+import { Sf } from './sf.jsx';
 
 export const PASSWORD_MIN = 8;
 
@@ -231,6 +232,52 @@ export const Switch = ({ checked, onChange, label }) => (
     <span />
   </button>
 );
+
+// Cam anahtar: iki ucunda kapali ve acik halin simgesi durur, camdan dugme aralarinda kayar.
+// Dokunmak degistirir, yana kaydirmak o yone goturur. tint: acikken yesil (acik/kapali ayarlar);
+// iki secenekli ayarda (aydinlik / karanlik) renk verilmez.
+const GS_SOLID = new Set(['sun.max', 'moon', 'drop', 'square', 'speaker.slash', 'speaker.wave.2']); // dugmenin ustunde ici dolu cizilenler
+export function GlassSwitch({ checked, onChange, label, off, on, tint = true }) {
+  const start = useRef(null);
+  const swiped = useRef(false);
+  const release = (e) => {
+    const moved = start.current == null ? 0 : e.clientX - start.current;
+    start.current = null;
+    swiped.current = Math.abs(moved) > 10;
+    if (swiped.current && moved > 0 !== checked) onChange(moved > 0);
+  };
+  return (
+    <button
+      type="button"
+      role="switch"
+      className={`glass-switch${tint ? ' tint' : ''}`}
+      aria-checked={checked}
+      aria-label={label}
+      onPointerDown={(e) => {
+        start.current = e.clientX;
+        swiped.current = false;
+        e.currentTarget.setPointerCapture(e.pointerId);
+      }}
+      onPointerUp={release}
+      onPointerCancel={() => (start.current = null)}
+      onClick={(e) => {
+        // Farede kaydirmadan sonra tiklama da gelir: iki kez degismesin. Klavyeden ve satirdan gelen tiklama gecerli
+        if (swiped.current) {
+          swiped.current = false;
+          if (e.detail) return;
+        }
+        onChange(!checked);
+      }}
+    >
+      <span className="gs-side"><Sf name={off} size={15} stroke={1.7} /></span>
+      <span className="gs-side"><Sf name={on} size={15} stroke={1.7} /></span>
+      <span className="gs-knob">
+        <Sf name={off} size={18} stroke={2.1} className={`gs-off${GS_SOLID.has(off) ? ' solid' : ''}`} />
+        <Sf name={on} size={18} stroke={2.1} className={`gs-on${GS_SOLID.has(on) ? ' solid' : ''}`} />
+      </span>
+    </button>
+  );
+}
 
 export const Alert = ({ children }) =>
   children ? (
