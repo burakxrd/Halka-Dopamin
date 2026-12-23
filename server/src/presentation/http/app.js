@@ -18,7 +18,7 @@ import { makePaymentRoutes } from './paymentRoutes.js';
 import { makePushRoutes } from './pushRoutes.js';
 import { makeRequireAuth } from './requireAuth.js';
 import { makeRateLimit, makeUserRateLimit } from './rateLimit.js';
-import { LOGIN_EMAIL_LIMIT, NEW_EMAIL_TARGET_LIMIT, USER_RATE_LIMITS } from '../../domain/RateLimits.js';
+import { AUTH_IP_LIMIT, LOGIN_EMAIL_LIMIT, NEW_EMAIL_TARGET_LIMIT, USER_RATE_LIMITS } from '../../domain/RateLimits.js';
 import { makeClientIpCheck } from './clientIp.js';
 import { errorHandler } from './errorHandler.js';
 import { makeSecurityHeaders } from './securityHeaders.js';
@@ -35,7 +35,7 @@ import { makeSecurityHeaders } from './securityHeaders.js';
  * @param {object} [o.userLimits]  Kullanici basina sinirlar (varsayilan: domain/RateLimits.js)
  * @param {(msg: string) => void} [o.warn]  Yapilandirma uyarilari (varsayilan: console.warn)
  */
-export const createApp = ({ useCases, ping, staticDir, trustProxy, push, pushSubscriptions, authLimit = { windowMs: 15 * 60_000, max: 20 }, userLimits = USER_RATE_LIMITS, emailTargetLimit = NEW_EMAIL_TARGET_LIMIT, warn }) => {
+export const createApp = ({ useCases, ping, staticDir, trustProxy, push, pushSubscriptions, authLimit = AUTH_IP_LIMIT, userLimits = USER_RATE_LIMITS, emailTargetLimit = NEW_EMAIL_TARGET_LIMIT, warn }) => {
   const app = express();
   app.disable('x-powered-by');
   if (trustProxy !== undefined && trustProxy !== false) app.set('trust proxy', trustProxy);
