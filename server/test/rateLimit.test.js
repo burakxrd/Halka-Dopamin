@@ -46,6 +46,21 @@ test('hedef anahtarli sinir: ayni e-postaya farkli IP lerden gelen denemeler bir
   assert.equal(run(mw, { ip: '3.3.3.3', body: { email: 'baska@ornek.com' } }), 200);
 });
 
+// Express rotalari buyuk/kucuk harf ayirmaz: /API/x ile /api/x ayni uca gider, sayaci da ayni olmali
+test('sinir: adresin buyuk/kucuk harfini degistirmek yeni hak vermez', () => {
+  const byIp = makeRateLimit({ windowMs: 1000, max: 2, now: () => 0 });
+  assert.equal(run(byIp, { baseUrl: '/api/auth' }), 200);
+  assert.equal(run(byIp, { baseUrl: '/API/auth' }), 200);
+  assert.equal(run(byIp, { baseUrl: '/Api/Auth' }), 429);
+
+  const byUser = makeUserRateLimit({ windowMs: 1000, max: 3, perTarget: 1, target: (req) => req.body.to, now: () => 0 });
+  assert.equal(run(byUser, { userId: 'a', baseUrl: '/api/circle', body: { to: 'x' } }), 200);
+  assert.equal(run(byUser, { userId: 'a', baseUrl: '/API/circle', body: { to: 'x' } }), 429); // ayni kisi
+  assert.equal(run(byUser, { userId: 'a', baseUrl: '/api/CIRCLE', body: { to: 'y' } }), 200);
+  assert.equal(run(byUser, { userId: 'a', baseUrl: '/Api/Circle', body: { to: 'z' } }), 200);
+  assert.equal(run(byUser, { userId: 'a', baseUrl: '/api/circlE', body: { to: 'w' } }), 429); // toplam
+});
+
 test('sinirlar tanimli ve makul', () => {
   for (const name of ['poke', 'support', 'export', 'invite', 'inviteTry', 'circleWrite', 'pokeHide', 'reportCreate', 'habitLog', 'habitWrite', 'cravingWrite', 'focusWrite', 'focusTestWrite', 'gameCreate', 'gameMove', 'pushSubscribe', 'passwordConfirm', 'profileEdit']) {
     const l = USER_RATE_LIMITS[name];

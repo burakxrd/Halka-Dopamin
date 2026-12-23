@@ -27,7 +27,8 @@ const makeCounter = ({ windowMs, now }) => {
   return over;
 };
 
-const routeOf = (req) => `${req.baseUrl}${req.route?.path ?? req.path}`;
+// baseUrl istekte yazildigi gibi gelir, rota ise buyuk/kucuk harf ayirmaz: /API/auth ayri sayac acmasin
+const routeOf = (req) => `${req.baseUrl.toLowerCase()}${req.route?.path ?? req.path.toLowerCase()}`;
 
 // IP basina sinir: giris, kayit ve sifre sifirlama gibi tahmin saldirisina acik uclari korur.
 // key verilirse sayac IP yerine ona gore tutulur (or. giriste e-posta: farkli IP'lerden tek hesaba deneme)
