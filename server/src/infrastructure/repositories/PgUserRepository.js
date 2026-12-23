@@ -18,6 +18,18 @@ const toUser = (row) =>
 // Sabit liste (kullanici girdisi degil); sira yabanci anahtarlara gore
 const RESET_TABLES = ['habit_logs', 'day_notes', 'habits', 'habit_categories', 'craving_notes', 'cravings', 'focus_tests', 'focus_baselines', 'focus_sessions', 'reminders'];
 
+// Oturum surumu artinca bildirim abonelikleri de silinir: calinmis bir oturumla eklenen abonelik, oturum
+// kapandiktan sonra hatirlatici ve odeme metinlerini almaya devam etmesin. Acik cihaz yeniden abone olur (web: syncPush).
+const bumpSession = async (db, id, set = '', values = []) => {
+  const { rows } = await db.query(
+    `with u as (update users set ${set}token_version = token_version + 1 where id = $1 returning id, token_version),
+          gone as (delete from push_subscriptions where user_id in (select id from u))
+     select token_version from u`,
+    [id, ...values],
+  );
+  return rows[0]?.token_version ?? 0;
+};
+
 export const makeUserRepository = (pool) => ({
   async findByEmail(email) {
     const { rows } = await pool.query('select * from users where email = $1', [email]);
@@ -41,28 +53,21 @@ export const makeUserRepository = (pool) => ({
   },
   // Sifreyle birlikte oturum surumu de artar: eski oturumlar ayni anda gecersiz olur
   async updatePassword(id, passwordHash) {
-    const { rows } = await pool.query(
-      'update users set password_hash = $2, token_version = token_version + 1 where id = $1 returning token_version',
-      [id, passwordHash],
-    );
-    return rows[0]?.token_version ?? 0;
+    return bumpSession(pool, id, 'password_hash = $2, ', [passwordHash]);
   },
   // E-posta degisikligi tek transaction'da: adres degisir, oturum surumu artar (diger cihazlar cikar) ve
   // eski adrese gonderilmis kullanilmamis sifre sifirlama baglantilari kapanir. Yeni oturum surumunu dondurur.
   // Adres baska hesaptaysa users.email unique kisiti 23505 hatasi verir; hicbir sey degismez.
   async changeEmail(id, email) {
     return inTransaction(pool, async (client) => {
-      const { rows } = await client.query(
-        'update users set email = $2, token_version = token_version + 1 where id = $1 returning token_version',
-        [id, email],
-      );
+      const version = await bumpSession(client, id, 'email = $2, ', [email]);
       await client.query('update password_resets set used_at = now() where user_id = $1 and used_at is null', [id]);
-      return rows[0]?.token_version ?? 0;
+      return version;
     });
   },
   // Cikista: oturum surumu artar, eski anahtarlarin hepsi gecersiz olur (bkz. application/auth/logout.js)
   async endSessions(id) {
-    await pool.query('update users set token_version = token_version + 1 where id = $1', [id]);
+    await bumpSession(pool, id);
   },
   async updateAvatar(id, avatar) {
     await pool.query('update users set avatar = $2 where id = $1', [id, avatar]);

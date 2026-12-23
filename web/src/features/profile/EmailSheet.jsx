@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { profileApi } from '../../core/api.js';
+import { syncPush } from '../../core/push.js';
 import { Alert, Field, PasswordField, Sheet } from '../../ui/components.jsx';
 import { EmailCodeField, codeReady } from './EmailCodeField.jsx';
 
@@ -41,6 +42,8 @@ export default function EmailSheet({ currentEmail, hasPassword, onClose, onSaved
     setError('');
     try {
       const { user } = await profileApi.confirmEmailChange(code);
+      // Sunucu butun bildirim aboneliklerini sildi; bu cihaz yeniden baglanir. Olmazsa sonraki acilista baglanir.
+      syncPush().catch(() => {});
       onSaved(user);
     } catch (err) {
       setError(err.message);
