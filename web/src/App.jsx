@@ -24,7 +24,7 @@ function lazyPage(load, fallback) {
   const Page = lazy(withReload(load)); // yeni surum yayina ciktiysa eski dosya yerine sayfa yenilenir
   return function LazyPage(props) {
     return (
-      <PageErrorBoundary>
+      <PageErrorBoundary ground={<GlowBackground flow />}>
         <Suspense
           fallback={
             fallback ?? (

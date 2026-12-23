@@ -310,7 +310,7 @@ export default function HabitFormPage() {
             <input id="ad" className="input-plain" maxLength={60} placeholder="Örn. 20 sayfa kitap" value={f.name} onChange={(e) => setName(e.target.value)} />
           </div>
 
-          <div className="segmented in-card" role="group" aria-label="Tür">
+          <div className="segmented" role="group" aria-label="Tür">
             {[
               ['build', 'Yapmak istiyorum'],
               ['quit', 'Bırakmak istiyorum'],

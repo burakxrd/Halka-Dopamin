@@ -122,19 +122,13 @@ function RunningView({ timer, sessionIndex, onEditTask, onFinish }) {
       <div className="card" style={{ padding: '24px 16px 16px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16, marginTop: 8 }}>
         <div className="focus-ring">
           <svg width="236" height="236" viewBox="0 0 236 236" aria-hidden="true">
-            <defs>
-              <linearGradient id="og" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stopColor="#5e8bff" />
-                <stop offset="1" stopColor="#2a5bff" />
-              </linearGradient>
-            </defs>
             <circle cx="118" cy="118" r={R} fill="none" stroke="var(--track)" strokeWidth="12" />
             <circle
               cx="118"
               cy="118"
               r={R}
               fill="none"
-              stroke="url(#og)"
+              stroke="var(--grad-b)"
               strokeWidth="12"
               strokeLinecap="round"
               transform="rotate(-90 118 118)"
@@ -143,7 +137,7 @@ function RunningView({ timer, sessionIndex, onEditTask, onFinish }) {
               style={{ transition: 'stroke-dashoffset 1s linear' }}
             />
             <circle cx="118" cy="118" r="84" fill="var(--focus-inner)" stroke="var(--edge)" />
-            <circle cx={118 + R * Math.sin(a)} cy={118 - R * Math.cos(a)} r="8" fill="#fff" style={{ transition: 'cx 1s linear, cy 1s linear' }} />
+            <circle cx={118 + R * Math.sin(a)} cy={118 - R * Math.cos(a)} r="3.5" fill="var(--strong-fg)" style={{ transition: 'cx 1s linear, cy 1s linear' }} />
           </svg>
           <div className="focus-ring-label" role="timer" aria-label={`${mmss(timer.remaining)} kaldı`}>
             <b>{mmss(timer.remaining)}</b>

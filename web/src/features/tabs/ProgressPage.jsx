@@ -424,12 +424,12 @@ function ShareSheet({ data, period, onClose, onShared }) {
   return (
     <Sheet title="Paylaş" action="Kapat" onClose={onClose}>
       <div className="share-card">
-        <span className="eyebrow" style={{ color: 'rgba(255,255,255,.8)' }}>
+        <span className="eyebrow">
           HALKA · {period.title}
         </span>
         <b style={{ fontSize: 48 }}>{pctText(data.average)}</b>
         <span>ortalama tamamlama</span>
-        <span className="small" style={{ color: 'rgba(255,255,255,.7)' }}>
+        <span className="small">
           Yalnızca bu oran paylaşılır.
         </span>
       </div>

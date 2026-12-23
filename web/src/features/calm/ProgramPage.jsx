@@ -131,7 +131,7 @@ export default function ProgramPage() {
                       aria-label={`Gün ${i + 1}: ${PROGRAM_DAYS[i][0]}`}
                       style={{
                         background: ok ? 'var(--green)' : now ? 'var(--acc)' : undefined,
-                        color: ok || now ? '#fff' : undefined,
+                        color: ok || now ? 'var(--strong-fg)' : undefined,
                         outline: selected === i ? '2px solid var(--acc)' : 'none',
                         outlineOffset: 2,
                       }}

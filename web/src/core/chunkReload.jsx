@@ -29,7 +29,7 @@ window.addEventListener('vite:preloadError', (event) => {
   if (reloadOnce()) event.preventDefault();
 });
 
-// Sayfa cizilirken hata olursa bos ekran yerine yenileme onerisi
+// Sayfa cizilirken hata olursa bos ekran yerine yenileme onerisi. ground: tam sayfada temanin zemini
 export class PageErrorBoundary extends Component {
   state = { error: null };
   static getDerivedStateFromError(error) {
@@ -42,15 +42,18 @@ export class PageErrorBoundary extends Component {
     if (!this.state.error) return this.props.children;
     const update = isChunkError(this.state.error);
     return (
-      <div className="card" role="alert" style={{ margin: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <b style={{ fontSize: 'var(--fs-16)' }}>{update ? 'Uygulamanın yeni sürümü hazır' : 'Bu sayfa açılamadı'}</b>
-        <div className="sub" style={{ fontSize: 'var(--fs-16)' }}>
-          {update ? 'Devam etmek için uygulamayı yenile.' : 'Bir şeyler ters gitti. Yenilemek çoğu zaman düzeltir.'}
+      <>
+        {this.props.ground}
+        <div className="card" role="alert" style={{ margin: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <b style={{ fontSize: 'var(--fs-16)' }}>{update ? 'Uygulamanın yeni sürümü hazır' : 'Bu sayfa açılamadı'}</b>
+          <div className="sub" style={{ fontSize: 'var(--fs-16)' }}>
+            {update ? 'Devam etmek için uygulamayı yenile.' : 'Bir şeyler ters gitti. Yenilemek çoğu zaman düzeltir.'}
+          </div>
+          <button className="btn btn-primary" onClick={() => location.reload()}>
+            Yenile
+          </button>
         </div>
-        <button className="btn btn-primary" onClick={() => location.reload()}>
-          Yenile
-        </button>
-      </div>
+      </>
     );
   }
 }
