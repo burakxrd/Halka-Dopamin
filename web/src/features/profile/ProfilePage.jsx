@@ -491,6 +491,7 @@ export default function ProfilePage() {
       {sheet === '2fa' && (
         <TwoFactorSheet
           totp={totp}
+          hasPassword={s?.hasPassword !== false}
           error={totpError}
           onRetry={loadTotp}
           onClose={() => setSheet(null)}

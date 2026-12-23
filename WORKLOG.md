@@ -25,6 +25,10 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-23 Çarşamba
 
+**Burak — İki adımlı giriş sağlamlaştı**
+- Doğrulama uygulaması bağlarken artık önce şifren soruluyor; açık kalmış bir oturumla başkası kendi uygulamasını bağlayamıyor.
+- Uygulama koduyla girişte 10 yanlış deneme sınırı aynı anda gönderilen isteklerle aşılamıyor.
+
 **Yiğit — Sıvı cam ve kıvrımlı zemin**
 - Cam temada kutular artık bulanık değil, gerçek cam gibi: içi berrak, kenarları arkadaki renkleri büküyor. Bugün eklenen akan zeminin yerine yavaşça hareket eden kıvrımlar geldi.
 - Açık temada cam daha belirgin: renkler biraz daha canlı, kutuların kenar çizgisi ve gölgesi var. Yazı renkleri bütün paletlerde okunacak şekilde ayarlandı.

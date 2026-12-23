@@ -31,7 +31,7 @@ const appCode = (secret, ms) => totpAt(secret, Totp.stepAt(ms));
 // Kullaniciyi kaydedip dogrulama uygulamasini baglar; uygulamanin anahtarini doner
 async function withApp(s) {
   const { user } = await signUp(s.d, { name: 'Ece', email: EMAIL, password: PASS });
-  const { secret, uri } = await s.d.twoFactor.startTotp(user.id);
+  const { secret, uri } = await s.d.twoFactor.startTotp(user.id, { password: PASS });
   assert.match(uri, /^otpauth:\/\/totp\/Halka%3Aece%40ornek\.com\?secret=[A-Z2-7]+&issuer=Halka/);
   await s.d.twoFactor.confirmTotp(user.id, { code: appCode(secret, s.clock.t) });
   s.clock.t += 30_000; // onaylarken kullanilan kod girişte tekrar kullanilamaz
@@ -135,10 +135,49 @@ test('dogrulama uygulamasi: 10 yanlistan sonra yalnizca e-posta; e-postayla giri
   assert.deepEqual((await s.login({ email: EMAIL, password: PASS })).twoFactor.methods, ['totp', 'email']);
 });
 
+// Hak koddan once tek sorguda dusulur: ayni anda gelen istekler siniri asamaz
+test('dogrulama uygulamasi: ayni anda gelen denemelerde de en fazla 10 kod kontrol edilir', async () => {
+  const s = setup();
+  const { user, secret } = await withApp(s);
+  const { twoFactor } = await s.login({ email: EMAIL, password: PASS });
+  const good = appCode(secret, s.clock.t);
+  const wrong = ['000000', '111111'].find((c) => c !== good);
+  const tries = [...Array(TOTP_MAX_FAILURES).fill(wrong), good]; // dogru kod sinirdan sonra gelir
+  const results = await Promise.allSettled(tries.map((c) => s.d.twoFactor.verify({ ticket: twoFactor.ticket, method: 'totp', code: c })));
+  assert.deepEqual(results.map((r) => r.status), tries.map(() => 'rejected'));
+  assert.equal((await s.d.totpState.get(user.id)).failures, TOTP_MAX_FAILURES);
+});
+
+test('dogrulama uygulamasi: 9 yanlistan sonra dogru kod girer ve sayaci sifirlar', async () => {
+  const s = setup();
+  const { user, secret } = await withApp(s);
+  const { twoFactor } = await s.login({ email: EMAIL, password: PASS });
+  const good = appCode(secret, s.clock.t);
+  const wrong = ['000000', '111111'].find((c) => c !== good);
+  for (let i = 0; i < TOTP_MAX_FAILURES - 1; i++) {
+    await assert.rejects(s.d.twoFactor.verify({ ticket: twoFactor.ticket, method: 'totp', code: wrong }), code('VALIDATION'));
+  }
+  assert.ok((await s.d.twoFactor.verify({ ticket: twoFactor.ticket, method: 'totp', code: good })).token);
+  assert.equal((await s.d.totpState.get(user.id)).failures, 0);
+});
+
+// Calinan bir oturum tek basina ikinci adimi kendi uygulamasina baglayamasin
+test('dogrulama uygulamasi: baglamak mevcut sifreyi ister; sifresiz hesap once sifre belirler', async () => {
+  const s = setup();
+  const { user } = await signUp(s.d, { name: 'Ece', email: EMAIL, password: PASS });
+  await assert.rejects(s.d.twoFactor.startTotp(user.id), code('VALIDATION'));
+  await assert.rejects(s.d.twoFactor.startTotp(user.id, { password: 'yanlis-sifre' }), code('VALIDATION'));
+  assert.equal((await s.d.totpState.get(user.id)).pending, null);
+  assert.ok((await s.d.twoFactor.startTotp(user.id, { password: PASS })).secret);
+
+  const apple = await s.d.users.create({ name: 'Ali', email: 'ali@ornek.com', appleSub: 'x' });
+  await assert.rejects(s.d.twoFactor.startTotp(apple.id, { password: '' }), code('VALIDATION'));
+});
+
 test('dogrulama uygulamasi: yanlis kodla baglanmaz; kaldirmak e-posta kodu ister', async () => {
   const s = setup();
   const { user } = await signUp(s.d, { name: 'Ece', email: EMAIL, password: PASS });
-  await s.d.twoFactor.startTotp(user.id);
+  await s.d.twoFactor.startTotp(user.id, { password: PASS });
   await assert.rejects(s.d.twoFactor.confirmTotp(user.id, { code: '000000' }), code('VALIDATION'));
   assert.deepEqual(await s.d.twoFactor.status(user.id), { totp: false });
 
@@ -155,8 +194,8 @@ test('dogrulama uygulamasi: yanlis kodla baglanmaz; kaldirmak e-posta kodu ister
 test('dogrulama uygulamasi: bagliyken yenisi kurulamaz; kaldirinca kurulur', async () => {
   const s = setup();
   const { user, secret } = await withApp(s);
-  await assert.rejects(s.d.twoFactor.startTotp(user.id), code('CONFLICT'));
-  await assert.rejects(s.d.twoFactor.startTotp(user.id), code('CONFLICT')); // tekrar istek de ayni
+  await assert.rejects(s.d.twoFactor.startTotp(user.id, { password: PASS }), code('CONFLICT'));
+  await assert.rejects(s.d.twoFactor.startTotp(user.id, { password: PASS }), code('CONFLICT')); // tekrar istek de ayni
   // eski uygulama girişte hala gecerli
   const { twoFactor } = await s.login({ email: EMAIL, password: PASS });
   const ok = await s.d.twoFactor.verify({ ticket: twoFactor.ticket, method: 'totp', code: appCode(secret, s.clock.t) });
@@ -164,7 +203,7 @@ test('dogrulama uygulamasi: bagliyken yenisi kurulamaz; kaldirinca kurulur', asy
 
   await s.profile.sendCode(user.id, { purpose: 'totp-off' });
   await s.d.twoFactor.removeTotp(user.id, { code: lastCode(s.d, 'totp-off') });
-  const fresh = await s.d.twoFactor.startTotp(user.id);
+  const fresh = await s.d.twoFactor.startTotp(user.id, { password: PASS });
   assert.ok(fresh.secret && fresh.secret !== secret);
 });
 
@@ -194,7 +233,7 @@ test('anahtar sifreli saklanir; cozulemezse uygulama yok sayilir, e-posta calisi
   assert.deepEqual(twoFactor.methods, ['email']);
 
   // Cozulemeyen eski anahtar yeni kurulumu engellemez: yerine yenisi baglanabilir
-  const { secret: next } = await moved.twoFactor.startTotp(user.id);
+  const { secret: next } = await moved.twoFactor.startTotp(user.id, { password: PASS });
   await moved.twoFactor.confirmTotp(user.id, { code: appCode(next, s.clock.t) });
   assert.deepEqual(await moved.twoFactor.status(user.id), { totp: true });
 });
@@ -210,7 +249,7 @@ test('HTTP: /api/auth/2fa ve profil uclari bagli', async () => {
     verify: async (b) => (calls.push(['verify', b.method]), { token: 't', user: {} }),
     sendEmail: async () => void calls.push(['send']),
     status: async () => ({ totp: false }),
-    startTotp: async () => ({ secret: 'S', uri: 'otpauth://x' }),
+    startTotp: async (_id, b) => (calls.push(['startTotp', b.password]), { secret: 'S', uri: 'otpauth://x' }),
     confirmTotp: async () => ({ totp: true }),
     removeTotp: async () => ({ totp: false }),
   };
@@ -228,8 +267,8 @@ test('HTTP: /api/auth/2fa ve profil uclari bagli', async () => {
     assert.equal((await post('/auth/2fa/email', {})).status, 200);
     assert.equal((await fetch(`${base}/profile/2fa`)).status, 401);
     assert.deepEqual(await (await fetch(`${base}/profile/2fa`, { headers: { Authorization: 'Bearer ok' } })).json(), { totp: false });
-    assert.equal((await post('/profile/2fa/totp', {}, true)).status, 200);
-    assert.deepEqual(calls, [['verify', 'email'], ['send']]);
+    assert.equal((await post('/profile/2fa/totp', { password: 'p' }, true)).status, 200);
+    assert.deepEqual(calls, [['verify', 'email'], ['send'], ['startTotp', 'p']]);
   } finally {
     server.close();
   }

@@ -464,8 +464,9 @@ export function makeTotpState() {
       Object.assign(r, { lastStep: step, failures: 0 });
       return true;
     },
-    async recordFailure(id) {
-      return ++row(id).failures;
+    async takeAttempt(id, max) {
+      const r = row(id);
+      return r.failures < max ? ++r.failures : null;
     },
     async resetFailures(id) {
       row(id).failures = 0;
