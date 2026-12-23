@@ -26,10 +26,10 @@ export const makeProfileRoutes = ({ profile, twoFactor, limit = (_q, _s, n) => n
     const { token } = await profile.changePassword(req.userId, req.body);
     res.json({ ok: true, token });
   });
-  // Dogrulama uygulamasi (iki adimli giris). Kaldirmak e-postaya gelen kodla (amac totp-off) onaylanir.
+  // Dogrulama uygulamasi (iki adimli giris). Baglamak mevcut sifreyi ister. Kaldirmak e-postaya gelen kodla (amac totp-off) onaylanir.
   if (twoFactor) {
     r.get('/2fa', async (req, res) => res.json(await twoFactor.status(req.userId)));
-    r.post('/2fa/totp', limits.twoFactor, async (req, res) => res.json(await twoFactor.startTotp(req.userId)));
+    r.post('/2fa/totp', limit, limits.passwordConfirm, async (req, res) => res.json(await twoFactor.startTotp(req.userId, req.body)));
     r.post('/2fa/totp/confirm', limits.twoFactor, async (req, res) => res.json(await twoFactor.confirmTotp(req.userId, req.body)));
     r.delete('/2fa/totp', limit, limits.twoFactor, async (req, res) => res.json(await twoFactor.removeTotp(req.userId, req.body)));
   }

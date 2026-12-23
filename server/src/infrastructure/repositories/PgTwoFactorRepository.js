@@ -38,12 +38,13 @@ export const makeTwoFactorRepository = (pool) => ({
     );
     return rowCount === 1;
   },
-  async recordFailure(userId) {
+  // Deneme hakki: sinir kontrolu ve artirma tek sorguda. Kacinci deneme oldugunu doner; hak bittiyse null.
+  async takeAttempt(userId, max) {
     const { rows } = await pool.query(
-      'update users set totp_failures = least(totp_failures + 1, 1000) where id = $1 returning totp_failures',
-      [userId],
+      'update users set totp_failures = totp_failures + 1 where id = $1 and totp_failures < $2 returning totp_failures',
+      [userId, max],
     );
-    return rows[0]?.totp_failures ?? 0;
+    return rows[0]?.totp_failures ?? null;
   },
   async resetFailures(userId) {
     await pool.query('update users set totp_failures = 0 where id = $1 and totp_failures > 0', [userId]);

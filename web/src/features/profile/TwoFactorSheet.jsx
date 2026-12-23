@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { profileApi } from '../../core/api.js';
-import { Alert, Field, Sheet, Skeleton } from '../../ui/components.jsx';
+import { Alert, Field, PasswordField, Sheet } from '../../ui/components.jsx';
 import { EmailCodeField, codeReady } from './EmailCodeField.jsx';
 
 // Telefonda kimse kendi ekranindaki QR'i okuyamaz: telefonda (uygulama ya da dokunmatik ekran) "uygulamada ac"
@@ -28,19 +28,27 @@ function QrCode({ uri }) {
 // Anahtar 4'erli gruplar halinde gosterilir: elle yazmasi kolay olsun
 const groups = (secret) => secret.match(/.{1,4}/g).join(' ');
 
-function Setup({ onDone }) {
+function Setup({ hasPassword, onDone }) {
   const [setup, setSetup] = useState(null);
+  const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => {
-    profileApi
-      .startTotp()
-      .then(setSetup)
-      .catch((e) => setError(e.message));
-  }, []);
+  // Anahtar ancak sifre dogrulaninca gelir: acik kalmis bir oturumla baskasi kendi uygulamasini baglayamasin
+  const start = async (e) => {
+    e.preventDefault();
+    if (!password || busy) return;
+    setBusy(true);
+    setError('');
+    try {
+      setSetup(await profileApi.startTotp(password));
+    } catch (err) {
+      setError(err.message);
+    }
+    setBusy(false);
+  };
 
   const copy = async () => {
     try {
@@ -62,7 +70,18 @@ function Setup({ onDone }) {
     }
   };
 
-  if (!setup) return error ? <Alert>{error}</Alert> : <Skeleton height={120} />;
+  if (!hasPassword) return <div className="sub">Doğrulama uygulaması bağlamak için önce Profil’den bir şifre belirle.</div>;
+  if (!setup)
+    return (
+      <form onSubmit={start} style={{ display: 'contents' }}>
+        <div className="sub">Hesabını senden başkası değiştiremesin diye önce şifreni soruyoruz.</div>
+        <PasswordField label="Onaylamak için şifren" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+        <Alert>{error}</Alert>
+        <button type="submit" className="btn btn-primary" disabled={!password || busy}>
+          {busy ? 'Kontrol ediliyor…' : 'Devam et'}
+        </button>
+      </form>
+    );
   return (
     <>
       <div className="sub">1. Google Authenticator, 2FAS ya da benzeri bir doğrulama uygulamasına Halka'yı ekle.</div>
@@ -113,7 +132,7 @@ function Remove({ onDone }) {
 
 // Iki adimli giris: e-posta kodu her zaman acik; dogrulama uygulamasi isteyene ek yol
 // totp: true (bagli), false (yok), null (bilinmiyor: yukleniyor ya da alinamadi)
-export default function TwoFactorSheet({ totp, error, onRetry, onClose, onChanged }) {
+export default function TwoFactorSheet({ totp, hasPassword, error, onRetry, onClose, onChanged }) {
   const [mode, setMode] = useState(null); // null | 'setup' | 'remove'
   const done = (on) => {
     onChanged(on);
@@ -121,7 +140,7 @@ export default function TwoFactorSheet({ totp, error, onRetry, onClose, onChange
   };
   return (
     <Sheet title="İki adımlı giriş" action={mode ? 'Geri' : 'Kapat'} onAction={mode ? () => setMode(null) : undefined} onClose={onClose}>
-      {mode === 'setup' && <Setup onDone={done} />}
+      {mode === 'setup' && <Setup hasPassword={hasPassword} onDone={done} />}
       {mode === 'remove' && <Remove onDone={done} />}
       {!mode && (
         <>

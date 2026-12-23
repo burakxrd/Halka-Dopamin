@@ -215,7 +215,7 @@ export const profileApi = {
   sendCode: (purpose) => post('/profile/code', { purpose }),
   // Dogrulama uygulamasi (iki adimli giris)
   twoFactor: () => request('/profile/2fa'),
-  startTotp: () => post('/profile/2fa/totp'),
+  startTotp: (password) => post('/profile/2fa/totp', { password }),
   confirmTotp: (code) => post('/profile/2fa/totp/confirm', { code }),
   removeTotp: (code) => request('/profile/2fa/totp', { method: 'DELETE', body: { code } }),
   // Sifresi olan hesap sifresiyle, yalnizca Apple hesabi e-postaya gelen kodla onaylar

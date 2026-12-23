@@ -23,7 +23,7 @@ export const maskEmail = (email) => {
  * tickets: sifre dogrulandiktan sonra verilen kisa omurlu bilet. Oturum anahtarindan ayri bir anahtarla imzalanir,
  * bu yuzden oturum yerine gecmez.
  */
-export const makeTwoFactor = ({ users, totpState, emailCodeService, tickets, tokens, secretBox, now = Date.now }) => {
+export const makeTwoFactor = ({ users, totpState, emailCodeService, tickets, tokens, hasher, secretBox, now = Date.now }) => {
   // Cozulemeyen anahtar (JWT_SECRET degismis) "uygulama yok" sayilir: e-posta kodu calismaya devam eder
   const activeSecret = (state) => (state?.secret ? secretBox.open(state.secret) : null);
   const totpUsable = (state) => Boolean(activeSecret(state)) && state.failures < TOTP_MAX_FAILURES;
@@ -99,11 +99,13 @@ export const makeTwoFactor = ({ users, totpState, emailCodeService, tickets, tok
       if (method === 'totp') {
         const state = await totpState.get(user.id);
         if (!totpUsable(state)) throw ValidationError(TOTP_UNUSABLE);
+        // Hak kod kontrolunden once, tek sorguda dusulur: ayni anda gelen istekler siniri asamaz. Dogru kod sayaci sifirlar.
+        const attempts = await totpState.takeAttempt(user.id, TOTP_MAX_FAILURES);
+        if (attempts === null) throw ValidationError(TOTP_UNUSABLE);
         const step = Totp.match(activeSecret(state), code, now(), state.lastStep ?? -1);
         // Adim tek sorguda ve yalnizca ileri yazilir: ayni kod ayni anda iki kez kullanilamaz
         if (step === null || !(await totpState.useStep(user.id, step))) {
-          const failures = await totpState.recordFailure(user.id);
-          if (failures >= TOTP_MAX_FAILURES) throw ValidationError('Çok fazla yanlış kod. Bu girişte kodu e-postana gönder.');
+          if (attempts >= TOTP_MAX_FAILURES) throw ValidationError('Çok fazla yanlış kod. Bu girişte kodu e-postana gönder.');
           throw ValidationError('Kod hatalı. Uygulamadaki güncel kodu yaz.');
         }
       } else if (method === 'email') {
@@ -121,10 +123,13 @@ export const makeTwoFactor = ({ users, totpState, emailCodeService, tickets, tok
       return { totp: Boolean(activeSecret(await totpState.get(userId))) };
     },
 
-    // Yeni anahtar bekleyen olarak saklanir; uygulamadan gelen kodla onaylanmadikca girise etki etmez
-    async startTotp(userId) {
+    // Yeni anahtar bekleyen olarak saklanir; uygulamadan gelen kodla onaylanmadikca girise etki etmez.
+    // Mevcut sifre istenir: calinan bir oturum tek basina kendi uygulamasini baglayamasin.
+    async startTotp(userId, { password } = {}) {
       const user = await users.findById(userId);
       if (!user) throw UnauthorizedError('Oturum geçersiz.');
+      if (!user.passwordHash) throw ValidationError('Önce Profil’den bir şifre belirle.');
+      if (!(await hasher.compare(String(password ?? ''), user.passwordHash))) throw ValidationError('Şifre hatalı.');
       // Bagli uygulamanin ustune kurulmaz: degistirmek once kaldirmayi (e-posta kodu) ister.
       // Yoksa ele gecirilmis bir oturum ikinci adimi kendi uygulamasina tasirdi.
       const state = await totpState.get(userId);
