@@ -265,6 +265,23 @@ test('gruplar ozeti: her grubun uyeleri, halkasini kapatanlar ve durtenler; uye 
   assert.deepEqual((await circle.groups('yabanci')).groups, []);
 });
 
+test('gruplar ozeti: ara veren uyenin gunu kapatip kapatmadigi gonderilmez, sayiya girmez; ara verme gruba ozeldir', async () => {
+  const { circle, circles } = await setup();
+  const person = (userId, paused = false) => ({ userId, name: `${userId} Soyad`, avatarKey: null, paused });
+  circles.groupsOf = async () => [
+    { id: 'c1', name: 'Ev', members: [person(ME, true), person(FRIEND)] },
+    { id: 'c2', name: 'İş', members: [person(ME), person(FRIEND)] },
+  ];
+  circles.unseenPokes = async () => [];
+  circles.supportersOf = async () => 0;
+  const { groups } = await circle.groups(FRIEND);
+  const me = groups.map((g) => g.members.find((m) => m.id === ME));
+  assert.equal(me[0].closedToday, false); // isleri kapatmis olsa da
+  assert.equal(groups[0].closedCount, 0);
+  assert.equal(me[1].closedToday, true); // ara vermedigi grupta gorunur
+  assert.equal(groups[1].closedCount, 1);
+});
+
 test('durtme ve destek: ortak grubu olmayan kisiye gitmez', async () => {
   const { circle, pokeCount } = await pokeSetup();
   await assert.rejects(circle.poke(ME, { to: 'yabanci', circleId: 'c1' }), groupCode('VALIDATION'));
