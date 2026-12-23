@@ -368,12 +368,12 @@ export default function ProfilePage() {
               <Sf name="water.waves" size={16} stroke={2} />
             </span>
             <span style={{ flex: 1 }}>
-              Akan arka plan
+              Sıvı cam ve hareketli zemin
               {isMotionReduced() && <span className="small" style={{ display: 'block' }}>Telefonunda hareketi azaltma açık, renkler sabit duruyor.</span>}
             </span>
             <Switch
               checked={flow}
-              label="Akan arka plan"
+              label="Sıvı cam ve hareketli zemin"
               onChange={(v) => {
                 setFlow(v);
                 setFlowOn(v);

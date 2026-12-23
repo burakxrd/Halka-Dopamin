@@ -84,7 +84,11 @@
   --glow-3: var(--glow-l-3, #9fd4ff);
   --glow-4: var(--glow-l-4, #c9b5ff);
   --glow-alpha: 0.75;
-  --flow-alpha: 0.95; /* akan arka planda renklerin gucu */
+  /* kivrimli zeminde aydinlik palete katilan koyu tonlar (core/flowGlow.js) */
+  --glow-deep-1: var(--glow-d-1, #14c8b4);
+  --glow-deep-2: var(--glow-d-2, #4b4bff);
+  --glow-deep-3: var(--glow-d-3, #1e90ff);
+  --glow-deep-4: var(--glow-d-4, #7a3cff);
   --tab-on-bg: #15131f;
   --tab-on-fg: #ffffff;
   --tab-glass: rgba(255, 255, 255, 0.72); /* cam alt menunun govdesi: altindan icerik gecerken de okunur */
@@ -134,7 +138,6 @@
   --glow-3: var(--glow-d-3, #1e90ff);
   --glow-4: var(--glow-d-4, #7a3cff);
   --glow-alpha: 0.55;
-  --flow-alpha: 0.6; /* beyaz yazi parlak paletlerde de okunsun */
   --tab-on-bg: #f5f4fa;
   --tab-on-fg: #15131f;
   --tab-glass: rgba(22, 26, 40, 0.72);
@@ -1360,3 +1363,17 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .chip, .small-pill, .icon-btn { position: relative; }
 .chip::after, .small-pill::after { content: ''; position: absolute; inset: -4px 0; }
 .icon-btn::after { content: ''; position: absolute; inset: -2px; }
+
+/* ---- Sivi cam: dolguyu ve bukulmeyi core/flowGlow.js tuvale cizer; burada kenar cizgisi, golge ve yazi tonlari ----
+   Renkli zeminde kucuk ve renkli yazilar okunsun diye tonlar koyulasir / acilir (UI-02). */
+:root {
+  --lens-edge: rgba(48, 44, 130, 0.34);
+  --lens-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.72), 0 10px 24px -4px rgba(40, 40, 110, 0.36);
+}
+:root[data-theme="dark"] {
+  --lens-edge: rgba(255, 255, 255, 0.36);
+  --lens-shadow: 0 0 18px rgba(0, 0, 0, 0.28);
+}
+:root[data-glass="on"][data-lenses="on"] { --sub: rgba(21, 19, 31, 0.86); --sub2: rgba(21, 19, 31, 0.86); --acc: #3a2ab0; --green: #0c4a20; --red-text: #8f000e; --late-text: #6b3500; }
+:root[data-glass="on"][data-lenses="on"][data-theme="dark"] { --sub: rgba(255, 255, 255, 0.9); --sub2: rgba(255, 255, 255, 0.9); --acc: #b3a8ff; --green: #30d158; --red-text: #ffd0cc; --late-text: #ffe0a8; }
+:root[data-glass="on"][data-lenses="on"] [data-lens] { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; border-color: var(--lens-edge); box-shadow: var(--lens-shadow); }
