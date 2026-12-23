@@ -134,4 +134,4 @@ Tüm uçlar `/api` altındadır. `auth` dışındaki her uç `Authorization: Bea
 | Oyunlar | `GET/POST /games`, `GET /games/:id`, `POST /games/:id/move`, `POST /games/:id/resign` |
 | Profil | `GET /profile/summary`, `PATCH /profile`, `POST /profile/password`, `GET /profile/export`, `DELETE /profile` |
 
-Giriş, kayıt, şifre sıfırlama, şifre değiştirme, hesap silme ve davet kodu uçları IP başına 15 dakikada 20 istekle sınırlıdır.
+Giriş, kayıt, şifre sıfırlama, şifre değiştirme, hesap silme ve davet kodu uçlarının her biri IP başına 15 dakikada 200 istekle sınırlıdır (okul Wi-Fi'ında çok kişi aynı IP'den çıkar). Tek hesaba tahmini ayrı sayaçlar durdurur: aynı e-postaya 15 dakikada 10 şifre denemesi, e-posta kodunda 5, doğrulama uygulamasında 10 yanlış.

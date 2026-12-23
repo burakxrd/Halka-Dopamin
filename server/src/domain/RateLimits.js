@@ -31,11 +31,15 @@ export const USER_RATE_LIMITS = Object.freeze({
   cravingWrite: { windowMs: HOUR, max: 60 },
   focusWrite: { windowMs: HOUR, max: 60 },
   focusTestWrite: { windowMs: HOUR, max: 10 },
-  passwordConfirm: { windowMs: HOUR, max: 5 },
+  passwordConfirm: { windowMs: 15 * MINUTE, max: 10 }, // sifresini birkac kez yanlis yazan bir saat beklemesin
   logout: { windowMs: HOUR, max: 30 }, // cikis: oturum surumunu artirir
   profileEdit: { windowMs: HOUR, max: 30 }, // ad ve fotograf
   twoFactor: { windowMs: HOUR, max: 10 }, // dogrulama uygulamasi bagla/onayla/kaldir
 });
+
+// IP basina, her uc icin ayri. Okul Wi-Fi'inda ve mobil operatorde cok kisi ayni IP'den cikar: bir sinif ayni anda
+// kayit olabilmeli. Tek hesaba tahmini bu sinir degil, hesap basina sayaclar durdurur (e-posta, kod, TOTP).
+export const AUTH_IP_LIMIT = Object.freeze({ windowMs: 15 * MINUTE, max: 200 });
 
 // Giris: ayni e-postaya, IP'den bagimsiz, 15 dakikada en fazla bu kadar deneme
 export const LOGIN_EMAIL_LIMIT = Object.freeze({ windowMs: 15 * MINUTE, max: 10 });
