@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { usePrefs } from '../../core/PrefsContext.jsx';
+import { GlowBackground } from '../../ui/glass.jsx';
 import { Sf } from '../../ui/sf.jsx';
 
 const RESULTS = {
@@ -29,6 +30,7 @@ export default function PausePreviewPage() {
 
   return (
     <div className="pause-screen">
+      <GlowBackground flow />
       <div className="pause-app">
         <b>Instagram</b>
         <span>açılmak üzere · önizleme</span>

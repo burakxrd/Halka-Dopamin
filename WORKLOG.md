@@ -25,6 +25,13 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-23 Çarşamba
 
+**Yiğit — Her ekran seçili temaya uyuyor**
+- Cam temada alt menü, kaydet ve seçim çubukları, ipucu kutuları, alışkanlık satırları, alttan açılan pencereler, kısa bildirimler ve çevrimdışı şeridi artık gerçekten cam: arkadaki renkler görünüyor.
+- Alttan açılan pencerenin arkasındaki yazılar artık bulanıklaşıyor. Duraklama ve hata ekranlarında da temanın zemini var.
+- Odak sayacı, kart eşleştirme oyunu, program günleri ve paylaşım kartı sabit renkler yerine seçili temanın renklerini kullanıyor.
+- Hazır alışkanlık seçince çıkan çubuk sağa kayıyordu ve "Bugün’e Ekle" düğmesi ekranın dışında kalıyordu; düzeldi.
+- Yarım kalan: Gerçek telefonda denenmedi.
+
 **Yiğit — Profil'de cam anahtarlar**
 - Profil › Görünüm ve Ses'teki anahtarlar yenilendi: camdan bir düğme, kapalı ve açık halin simgeleri arasında kayıyor. Satırın her yerine dokunmak yetiyor.
 - Aydınlık / karanlık artık ayrı pencere açmadan güneş–ay anahtarıyla seçiliyor. "Sistem varsayılanı" açıkken telefonun teması kullanılıyor; elle seçince kendiliğinden kapanıyor.
