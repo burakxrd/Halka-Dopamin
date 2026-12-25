@@ -9,6 +9,12 @@ const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz'
 const BUCKETS = ['Sabah', 'Öğle', 'Akşam', '22+'];
 const bucketOf = (h) => (h >= 5 && h < 11 ? 0 : h >= 11 && h < 17 ? 1 : h >= 17 && h < 22 ? 2 : 3);
 const BUCKET_TEXT = ['sabahları', 'öğlenleri', 'akşamları', 'geceleri'];
+// Donem sonu ozetinin metinleri; minDue: bir aliskanligin oneriye girmesi icin donemde en az kac gun planli olmasi gerektigi
+const SUMMARY_WORDS = {
+  week: { last: 'geçen hafta', Last: 'Geçen hafta', this: 'Bu hafta', than: 'bir önceki haftaya', minDue: 3 },
+  month: { last: 'geçen ay', Last: 'Geçen ay', this: 'Bu ay', than: 'bir önceki aya', minDue: 8 },
+  year: { last: 'geçen yıl', Last: 'Geçen yıl', this: 'Bu yıl', than: 'bir önceki yıla', minDue: 30 },
+};
 const avg = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
 const pct = (v) => (v == null ? null : Math.round(v * 100));
 const focusRow = (x) => (x ? { day: x.day, score: x.score, medianRt: x.medianRt, lapses: x.lapses, falseStarts: x.falseStarts } : null);
@@ -168,7 +174,7 @@ export const makeProgressUseCases = ({ habits, cravings, focus, focusTests, time
     const best = bars.filter((b) => b.value != null).sort((a, b) => b.value - a.value)[0];
 
     // Aliskanlik bazinda: donem orani, son 7 gun vs onceki 7 gun, son 7 gunun cizgisi
-    const rate = (h, from, to) => {
+    const tally = (h, from, to) => {
       let due = 0;
       let hit = 0;
       for (let d = from; d <= to && d <= t; d = addDays(d, 1)) {
@@ -178,6 +184,10 @@ export const makeProgressUseCases = ({ habits, cravings, focus, focusTests, time
         due++;
         if (ok) hit++;
       }
+      return { due, hit };
+    };
+    const rate = (h, from, to) => {
+      const { due, hit } = tally(h, from, to);
       return due ? hit / due : null;
     };
     // Cizginin bir gunu: plan disi gun bos (null), basari 100, mini yarim (gunluk skordaki gibi);
@@ -250,6 +260,51 @@ export const makeProgressUseCases = ({ habits, cravings, focus, focusTests, time
       }
     }
 
+    const summarize = () => {
+      const total = pct(avg(scoresBetween(prevStart, prevEnd)));
+      if (total == null) return null;
+      const w = SUMMARY_WORDS[period];
+      const beforeStart = period === 'week' ? addDays(prevStart, -7) : period === 'month' ? monthStart(addDays(prevStart, -1)) : `${Number(year) - 2}-01-01`;
+      const before = pct(avg(scoresBetween(beforeStart, addDays(prevStart, -1))));
+      const rows = active
+        .map((h) => ({ h, ...tally(h, prevStart, prevEnd) }))
+        .filter((x) => x.due >= w.minDue)
+        .map((x) => ({ ...x, r: x.hit / x.due }));
+      const good = [];
+      const strong = [...rows].sort((a, b) => b.r - a.r)[0];
+      if (strong && strong.r >= 0.7) good.push({ kind: 'good', habitId: strong.h.id, text: `“${strong.h.name}” ${w.last} en istikrarlı alışkanlığındı: ${strong.hit}/${strong.due} gün.` });
+      // En iyi birim: haftada gun, ayda haftanin gunu (ortalama), yilda ay
+      const units = Array.from({ length: period === 'year' ? 12 : 7 }, () => []);
+      for (let d = prevStart; d <= prevEnd; d = addDays(d, 1)) {
+        const s = score(d);
+        if (s != null) units[period === 'year' ? Number(d.slice(5, 7)) - 1 : weekday(d)].push(s);
+      }
+      const means = units.map(avg);
+      const top = Math.max(...means.filter((x) => x != null));
+      if (top > 0 && means.filter((x) => x === top).length === 1) {
+        const i = means.indexOf(top);
+        good.push({ kind: 'good', text: period === 'year' ? `En iyi ayın ${MONTHS[i]} oldu.` : period === 'month' ? `En iyi günlerin ${WEEKDAYS[i]} günleriydi.` : `En iyi günün ${WEEKDAYS[i]} oldu.` });
+      }
+      if (before != null && total > before) good.push({ kind: 'good', text: `Genel oranın ${w.than} göre ${total - before} puan arttı.` });
+      const focusMin = sum(focusBetween(prevStart, prevEnd), 'minutes');
+      if (focusMin > 0) good.push({ kind: 'good', text: `${w.Last} ${focusMin} dakika odak seansı yaptın.` });
+
+      let tip = null;
+      const weak = [...rows].sort((a, b) => a.r - b.r)[0];
+      if (weak && weak.r < 0.5 && weak !== strong) {
+        tip = {
+          kind: 'tip',
+          habitId: weak.h.id,
+          text: `“${weak.h.name}” ${w.last} ${weak.hit}/${weak.due} gün yapıldı. ${weak.h.mini ? `${w.this} zor günlerde kolay halini yapmayı dene.` : 'Hedefini küçültmeyi ya da kolay bir hal eklemeyi dene.'}`,
+          action: weak.h.mini ? 'Kolay halini değiştir' : 'Kolay hali ekle',
+        };
+      } else if (total < 50) {
+        tip = { kind: 'tip', text: `${w.this} tek bir alışkanlık seç ve her gün yalnızca onu işaretle.` };
+      }
+      const tips = tip ? [...good.slice(0, 2), tip] : good.slice(0, 3);
+      return { key: prevStart, from: prevStart, to: prevEnd, average: total, change: before != null ? total - before : null, tips };
+    };
+
     const result = {
       period,
       average,
@@ -282,6 +337,10 @@ export const makeProgressUseCases = ({ habits, cravings, focus, focusTests, time
       },
     };
 
+    // Donem sonu ozeti: biten haftanin / ayin / yilin orani ve en fazla 3 oneri (once iyi giden, sonra
+    // en fazla bir tavsiye). key istemcinin "bu ozeti kapattim" bilgisini doneme baglamasi icin.
+    // Veri zaten yuklu (kayitlar prevStart-400 gunden), ek sorgu yok.
+    result.summary = summarize();
     if (period === 'month') {
       const pages = logs
         .filter((l) => l.day >= start && all.find((h) => h.id === l.habitId)?.unit === 'sayfa')

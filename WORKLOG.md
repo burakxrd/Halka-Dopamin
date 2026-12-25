@@ -23,6 +23,14 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ---
 
+## 2026-12-25 Cuma
+
+**Muhammet — Gelişim'de dönem sonu özeti**
+- Gelişim ekranının Hafta, Ay ve Yıl sekmelerinin en üstünde, biten dönemi özetleyen bir kart çıkıyor: geçen haftanın, geçen ayın ya da geçen yılın ortalama tamamlama oranı ve bir önceki döneme göre değişim.
+- Kartta kullanıcının kendi kayıtlarından çıkan en fazla üç öneri var. Önce iyi gidenler geliyor (en istikrarlı alışkanlık, en iyi gün ya da ay, odak süresi), sonra zorlanılan alışkanlık için bir öneri ve "Kolay hali ekle" butonu.
+- Kart "Kapat" ile gizleniyor ve o dönem bir daha çıkmıyor. Sonraki dönem bitince yenisi geliyor.
+- Yıllık özet ilk kez 1 Ocak'ta, 2026'yı özetleyerek görünecek.
+
 ## 2026-12-23 Çarşamba
 
 **Yiğit — Halka dolunca haftan görünüyor**

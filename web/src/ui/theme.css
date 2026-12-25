@@ -543,6 +543,20 @@ body:has(.select-bar) .toast { bottom: calc(var(--tab-bottom) + 74px + 72px); }
 .chart-pick select { appearance: none; -webkit-appearance: none; border: 0; border-radius: 14px; background: var(--track); color: var(--text); font: inherit; font-size: var(--fs-14); font-weight: 600; height: 28px; padding: 0 26px 0 12px; cursor: pointer; }
 .chart-pick svg { position: absolute; right: 10px; pointer-events: none; }
 .mood-legend { display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: center; font-size: var(--fs-14); color: var(--sub); }
+/* Gelisim: donem sonu ozeti karti (hafta, ay, yil) */
+.period-summary { display: flex; flex-direction: column; gap: var(--sp-3); }
+.period-summary-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--sp-3); }
+.period-summary-title { font-size: var(--fs-20); font-weight: 700; margin: 0; }
+.period-summary-close { flex-shrink: 0; font-weight: 600; margin-top: calc(var(--sp-2) * -1); }
+.period-summary-score { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-1) var(--sp-2); }
+.period-summary-score b { font-size: var(--fs-36); font-weight: 800; line-height: 1; }
+.period-summary-score .small { flex-basis: 100%; }
+.period-summary-tips { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-3); }
+.period-summary-tips li { display: flex; gap: var(--sp-3); align-items: flex-start; }
+.period-summary-icon { width: var(--sp-8); height: var(--sp-8); border-radius: 9px; flex-shrink: 0; }
+.period-summary-icon.is-good { color: var(--green); }
+.period-summary-tip { display: flex; flex-direction: column; gap: var(--sp-2); min-width: 0; font-size: var(--fs-16); line-height: 1.4; overflow-wrap: anywhere; }
+.period-summary-action { align-self: flex-start; min-height: 44px; font-size: var(--fs-16); }
 .mood-legend span { display: inline-flex; align-items: center; gap: 4px; }
 .mood-legend .bar-mood { margin: 0; }
 .heat { display: grid; grid-template-columns: 52px repeat(7, 1fr); gap: 4px; align-items: center; }

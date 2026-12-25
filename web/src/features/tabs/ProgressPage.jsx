@@ -487,6 +487,61 @@ function ArchivedHabits({ items, period }) {
   );
 }
 
+// Donem sonu ozeti: biten haftanin / ayin / yilin orani ve sunucunun urettigi en fazla 3 oneri. Kapatilinca o donem
+// (summary.key) bir daha gelmez; yenisi bitince cikar. Her donem ayri anahtarda (hafta ve ay ayni gun baslayabilir).
+// Yalnizca bir gorunum tercihi, veri degil.
+const SUMMARY_DISMISSED = (p) => `halka.summaryDismissed.${p}`;
+const SUMMARY_WORDS = {
+  week: { title: 'Geçen haftanın özeti', than: 'bir önceki haftaya göre', same: 'bir önceki haftayla aynı' },
+  month: { title: 'Geçen ayın özeti', than: 'bir önceki aya göre', same: 'bir önceki ayla aynı' },
+  year: { title: 'Geçen yılın özeti', than: 'bir önceki yıla göre', same: 'bir önceki yılla aynı' },
+};
+
+function PeriodSummary({ period, summary, onClose }) {
+  const w = SUMMARY_WORDS[period];
+  return (
+    <section className="card period-summary" aria-labelledby="period-summary-title">
+      <div className="period-summary-head">
+        <div>
+          <h2 id="period-summary-title" className="period-summary-title">
+            {w.title}
+          </h2>
+          <span className="small">
+            {shortDate(summary.from)} – {shortDate(summary.to)} {summary.to.slice(0, 4)}
+          </span>
+        </div>
+        <button className="nav-btn period-summary-close" onClick={onClose}>
+          Kapat
+        </button>
+      </div>
+      <div className="period-summary-score">
+        <b>%{summary.average}</b>
+        <span className="sub">ortalama tamamlama</span>
+        {summary.change != null && <span className="small">{summary.change ? `${w.than} ${change(summary.change)} puan` : w.same}</span>}
+      </div>
+      {summary.tips.length > 0 && (
+        <ul className="period-summary-tips">
+          {summary.tips.map((tip) => (
+            <li key={tip.text}>
+              <span className={`badge badge-mono period-summary-icon${tip.kind === 'good' ? ' is-good' : ''}`} role="img" aria-label={tip.kind === 'good' ? 'İyi giden' : 'Öneri'}>
+                <Sf name={tip.kind === 'good' ? 'checkmark' : 'lightbulb'} size={16} stroke={2.2} />
+              </span>
+              <div className="period-summary-tip">
+                <span>{tip.text}</span>
+                {tip.action && tip.habitId && (
+                  <Link to={`/aliskanlik/${tip.habitId}/duzenle`} className="btn btn-primary period-summary-action">
+                    {tip.action}
+                  </Link>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
 export default function ProgressPage() {
   // Secili donem gecmis kaydinda da tutulur: detaydan geri donunce ayni donem acilir (UI-10)
   const location = useLocation();
@@ -500,6 +555,7 @@ export default function ProgressPage() {
   const [selected, setSelected] = useState(null);
   const [sheet, setSheet] = useState(null);
   const [dismissed, setDismissed] = useState(() => localStorage.getItem(DISMISSED));
+  const [summaryDismissed, setSummaryDismissed] = useState(() => Object.fromEntries(PERIODS.map((x) => [x.id, localStorage.getItem(SUMMARY_DISMISSED(x.id))])));
   const [toast, toastView] = useToast();
 
   const [exporting, setExporting] = useState(false);
@@ -541,6 +597,7 @@ export default function ProgressPage() {
   const sel = selected ?? lastIdx;
   const hasMoods = bars.some((b) => b.mood);
   const insight = data?.insight && dismissed !== data.insight.text ? data.insight : null;
+  const summary = data?.period === period && data.summary && summaryDismissed[period] !== data.summary.key ? data.summary : null;
 
   return (
     <Screen>
@@ -566,6 +623,17 @@ export default function ProgressPage() {
           </button>
         ))}
       </div>
+
+      {summary && (
+        <PeriodSummary
+          period={period}
+          summary={summary}
+          onClose={() => {
+            localStorage.setItem(SUMMARY_DISMISSED(period), summary.key);
+            setSummaryDismissed((d) => ({ ...d, [period]: summary.key }));
+          }}
+        />
+      )}
 
       {/* Veri yokken sayi yerine durum yazilir: bos kart "kayitlarim silindi" sandirmasin */}
       {!data && !error ? (
