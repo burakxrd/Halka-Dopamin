@@ -25,6 +25,10 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-25 Cuma
 
+**Halka (Claude ile) — Cam temada kutular kaydırmada geride kalmıyor**
+- Cam temada sayfayı kaydırınca kartların arkasındaki sıvı cam görüntüsü bir an eski yerinde kalıyor, kartların altında hayalet kutular beliriyordu. Artık cam efekti her kartla birlikte kayıyor, iPhone'daki esneyerek kaydırmada da.
+- Görünüş aynı kaldı; yalnızca kaydırırken cam kartla birlikte hareket ediyor.
+
 **Muhammet — Gelişim'de dönem sonu özeti**
 - Gelişim ekranının Hafta, Ay ve Yıl sekmelerinin en üstünde, biten dönemi özetleyen bir kart çıkıyor: geçen haftanın, geçen ayın ya da geçen yılın ortalama tamamlama oranı ve bir önceki döneme göre değişim.
 - Kartta kullanıcının kendi kayıtlarından çıkan en fazla üç öneri var. Önce iyi gidenler geliyor (en istikrarlı alışkanlık, en iyi gün ya da ay, odak süresi), sonra zorlanılan alışkanlık için bir öneri ve "Kolay hali ekle" butonu.
