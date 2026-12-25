@@ -926,6 +926,9 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 /* Icerige z-index verilmez: alt pencereler (z 20) sayfa katmaninda hapsolup alt menunun (z 8) altinda kalmasin */
 .glass-screen > .scroll { padding-left: 16px; padding-right: 16px; }
 .glow-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: var(--bg); } /* icerigin arkasinda */
+/* Boy ekranin tamami: iPhone'da ana ekrandan ilk acilista sabit katmanin alti durum cubugu kadar kisa kaliyor,
+   altta duz zemin seridi gorunuyordu. lvh o anda da ekranin tamamini verir (acilis ekrani da boyle, .intro-screen) */
+.glow-bg { bottom: auto; height: 100%; height: max(100%, 100lvh); }
 .glow-bg i { position: absolute; width: 320px; height: 320px; border-radius: 50%; filter: blur(62px); opacity: var(--glow-alpha); transition: background-color 1s ease; } /* palet degisince 1 sn yumusak gecis */
 .glow-bg canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* Sivi camin mercekleri: sayfayla birlikte kayan tuval (core/flowGlow.js). Zeminin ustunde, icerigin altinda */
