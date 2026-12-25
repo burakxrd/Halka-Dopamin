@@ -1,7 +1,9 @@
 // Cam temada kivrimli zemin ve sivi cam. Paletin renkleri yavasca kivrilir; kutular bu zemini kenarlarinda
-// mercek gibi buker. backdrop-filter ile bukme iPhone'da yok, bu yuzden kutular da ayni WebGL tuvaline cizilir:
+// mercek gibi buker. backdrop-filter ile bukme iPhone'da yok, bu yuzden kutular da WebGL ile cizilir:
 // kutunun yeri her karede olculur, cizgisi ve golgesi CSS'te kalir (theme.css [data-lens]).
-// Tek tuval var; ekran degisince yeni ekranin zeminine tasinir, akis kaldigi yerden surer.
+// Iki tuval var: zemin ekrana sabit, mercekler sayfayla birlikte kayan ikinci tuvalde (.lens-layer). Telefon
+// kaydirmayi JS'ten once kendisi yapar; mercekler sabit tuvalde olsaydi kutularin bir iki kare gerisinde kalirdi.
+// Ekran degisince tuvaller yeni ekranin zeminine tasinir, akis kaldigi yerden surer.
 // Cizilemiyorsa eski sabit isiklar ve bulanik cam gorunur.
 const KEY = 'halka.flow'; // cihaza ozel: pil ve ekran karti telefona gore degisir, hesaba yazilmaz
 const FPS = 30; // yavas akista 60 ile fark gorunmez, pil yarisi
@@ -9,6 +11,7 @@ const MAX_PIXELS = 900_000; // kenarlar net kalsin ama buyuk ekranda ekran karti
 const SPEED = 0.96;
 const LENS = '.glass, .card, .list-card, .banner, .mini-stat, .type-tile, .choice, .row-card, .tip, .stat, .game-tiles button';
 const OVERLAY = '.sheet, .sheet-layer, .reminder-layer, .menu, .glass-tabbar, .ring-float'; // yazinin ustune gelen katmanlar bulanik cam kalir
+const LENS_MARGIN = 160; // mercek tuvali ekranin ustune ve altina bu kadar tasar: hizli kaydirmada yeni gelen kutu bos kalmasin
 const STILL_PATHS = ['/odak-seansi', '/odak-testi']; // dikkat isteyen ekranlarda akis donar
 
 const root = document.documentElement;
@@ -28,7 +31,7 @@ export function setFlow(on) {
 
 const VERTEX = 'attribute vec2 p; void main() { gl_Position = vec4(p, 0., 1.); }';
 const FRAGMENT = `precision highp float;
-uniform vec2 size; uniform float scale, t, dark, lens, radius; uniform vec4 box; uniform vec3 bg, c0, c1, c2, c3;
+uniform vec2 size, origin; uniform float flip, scale, t, dark, lens, radius; uniform vec4 box; uniform vec3 bg, c0, c1, c2, c3;
 float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p) {
   vec2 i = floor(p), f = fract(p); f = f * f * f * (f * (f * 6. - 15.) + 10.);
@@ -62,7 +65,7 @@ vec3 ground(vec2 x) {
 }
 float edge(vec2 p) { vec2 d = abs(p - box.xy - box.zw * .5) - box.zw * .5 + radius; return length(max(d, 0.)) + min(max(d.x, d.y), 0.) - radius; }
 void main() {
-  vec2 x = vec2(gl_FragCoord.x, size.y * scale - gl_FragCoord.y) / scale;
+  vec2 x = origin + vec2(gl_FragCoord.x, flip - gl_FragCoord.y) / scale; // tuvalin noktasi -> zemin noktasi
   if (lens < .5) { gl_FragColor = vec4(readable(ground(x)), 1.); return; }
   float d = edge(x);
   if (d > .5) discard;
@@ -83,9 +86,11 @@ void main() {
 }`;
 
 const hosts = []; // ekrandaki zeminler; sonuncusu tuvali tasir
-let canvas = null;
-let gl = null;
-let uniforms = null;
+let canvas = null; // zemin: ekrana sabit
+let lensCanvas = null; // mercekler: sayfayla kayar
+let layer = null; // mercek tuvalinin kabi; zeminin yanina, sayfanin icine girer
+let ground = null; // { gl, uniforms }
+let glass = null;
 let failed = false;
 let frame = 0;
 let last = 0;
@@ -96,7 +101,8 @@ let lenses = []; // [{ el, radius }] ekrandaki mercek kutular
 let stale = true; // sayfaya kutu eklendi ya da cikti: listeyi yenile
 let drawn = ''; // son cizilen yerler; donukken degismediyse yeniden cizme
 
-function build() {
+function build(gl) {
+  if (!gl) return null;
   const program = gl.createProgram();
   for (const [type, source] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]]) {
     const shader = gl.createShader(type);
@@ -105,33 +111,49 @@ function build() {
     gl.attachShader(program, shader);
   }
   gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return false;
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
   gl.useProgram(program);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   const p = gl.getAttribLocation(program, 'p');
   gl.enableVertexAttribArray(p);
   gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0);
-  uniforms = Object.fromEntries(['size', 'scale', 't', 'dark', 'lens', 'radius', 'box', 'bg', 'c0', 'c1', 'c2', 'c3'].map((n) => [n, gl.getUniformLocation(program, n)]));
+  const uniforms = Object.fromEntries(['size', 'origin', 'flip', 'scale', 't', 'dark', 'lens', 'radius', 'box', 'bg', 'c0', 'c1', 'c2', 'c3'].map((n) => [n, gl.getUniformLocation(program, n)]));
+  // Mercek tuvali saydam: kenardaki yari saydam noktalar onceden carpilmis renkle yazilir
   gl.enable(gl.BLEND);
-  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-  return true;
+  gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  gl.clearColor(0, 0, 0, 0);
+  return { gl, uniforms };
 }
 
 function init() {
   canvas = document.createElement('canvas');
-  gl = canvas.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' });
-  failed = !gl || !build();
+  lensCanvas = document.createElement('canvas');
+  layer = document.createElement('div');
+  layer.className = 'lens-layer';
+  layer.setAttribute('aria-hidden', 'true');
+  layer.append(lensCanvas);
+  const open = (c, alpha) => build(c.getContext('webgl', { alpha, antialias: false, powerPreference: 'low-power' }));
+  ground = open(canvas, false);
+  glass = open(lensCanvas, true);
+  failed = !ground || !glass;
   // Telefon bellegi geri alirsa sabit isiklara don, baglam gelince yeniden kur
-  canvas.addEventListener('webglcontextlost', (e) => {
-    e.preventDefault();
-    failed = true;
-    update();
-  });
-  canvas.addEventListener('webglcontextrestored', () => {
-    failed = !build();
-    update();
-  });
+  const lost = new Set();
+  for (const c of [canvas, lensCanvas]) {
+    c.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      lost.add(c);
+      failed = true;
+      update();
+    });
+    c.addEventListener('webglcontextrestored', () => {
+      lost.delete(c);
+      if (c === canvas) ground = build(c.getContext('webgl'));
+      else glass = build(c.getContext('webgl'));
+      failed = lost.size > 0 || !ground || !glass;
+      update();
+    });
+  }
 }
 
 // CSS rengi (hex ya da hsl) -> 0..1 rgb. Tarayici fillStyle'i #rrggbb'ye cevirir
@@ -144,21 +166,35 @@ const rgb = (color) => {
 function paintSetup() {
   const css = getComputedStyle(root);
   const dark = root.dataset.theme === 'dark';
-  gl.uniform1f(uniforms.dark, dark ? 1 : 0);
-  gl.uniform3fv(uniforms.bg, rgb(css.getPropertyValue('--bg')));
-  [1, 2, 3, 4].forEach((n) => {
+  const colors = [1, 2, 3, 4].map((n) => {
     const c = rgb(css.getPropertyValue(`--glow-${n}`));
     // Aydinlikta pastel renkler beyaz camin arkasinda kaybolur: koyu paletten biraz katilir
     const deep = dark ? c : rgb(css.getPropertyValue(`--glow-deep-${n}`));
-    gl.uniform3fv(uniforms[`c${n - 1}`], c.map((v, i) => v * 0.62 + deep[i] * 0.38));
+    return c.map((v, i) => v * 0.62 + deep[i] * 0.38);
   });
+  const bg = rgb(css.getPropertyValue('--bg'));
   const { clientWidth: w, clientHeight: h } = canvas;
   scale = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(MAX_PIXELS / Math.max(w * h, 1)));
   canvas.width = Math.max(1, Math.round(w * scale));
   canvas.height = Math.max(1, Math.round(h * scale));
-  gl.viewport(0, 0, canvas.width, canvas.height);
-  gl.uniform2f(uniforms.size, w, h);
-  gl.uniform1f(uniforms.scale, scale);
+  // Mercek tuvali zeminle ayni genislikte, ustten ve alttan LENS_MARGIN kadar uzun
+  lensCanvas.style.width = `${w}px`;
+  lensCanvas.style.height = `${h + LENS_MARGIN * 2}px`;
+  lensCanvas.width = canvas.width;
+  lensCanvas.height = Math.max(1, Math.round((h + LENS_MARGIN * 2) * scale));
+  for (const [{ gl, uniforms }, c, flip, origin] of [
+    [ground, canvas, h * scale, 0],
+    [glass, lensCanvas, lensCanvas.height, -LENS_MARGIN],
+  ]) {
+    gl.uniform1f(uniforms.dark, dark ? 1 : 0);
+    gl.uniform3fv(uniforms.bg, bg);
+    colors.forEach((v, i) => gl.uniform3fv(uniforms[`c${i}`], v));
+    gl.viewport(0, 0, c.width, c.height);
+    gl.uniform2f(uniforms.size, w, h);
+    gl.uniform2f(uniforms.origin, 0, origin);
+    gl.uniform1f(uniforms.flip, flip);
+    gl.uniform1f(uniforms.scale, scale);
+  }
   stale = true;
   drawn = '';
 }
@@ -201,24 +237,32 @@ function findLenses() {
 
 function draw() {
   if (stale) findLenses();
+  // Once butun olculer, sonra yazilanlar: tek yerlesim hesabi yeter
   const o = canvas.getBoundingClientRect();
+  const l = layer.getBoundingClientRect();
   const boxes = [];
   for (const { el, radius } of lenses) {
     const b = el.getBoundingClientRect();
-    if (b.width && b.height && b.bottom > o.top && b.top < o.bottom) boxes.push([b.left - o.left, b.top - o.top, b.width, b.height, Math.min(radius, b.height / 2, b.width / 2)]);
+    if (b.width && b.height && b.bottom > o.top - LENS_MARGIN && b.top < o.bottom + LENS_MARGIN) boxes.push([b.left - o.left, b.top - o.top, b.width, b.height, Math.min(radius, b.height / 2, b.width / 2)]);
   }
   const key = still ? boxes.join() : '';
   if (still && drawn === key + time) return;
   drawn = key + time;
+  ground.gl.uniform1f(ground.uniforms.t, time);
+  ground.gl.uniform1f(ground.uniforms.lens, 0);
+  ground.gl.drawArrays(ground.gl.TRIANGLES, 0, 3);
+  // Mercek tuvali sayfanin icinde: bu karede zeminin LENS_MARGIN ustune oturur, sonra telefon onu kutularla birlikte kaydirir
+  const at = `translate(${o.left - l.left}px, ${o.top - LENS_MARGIN - l.top}px)`;
+  if (lensCanvas.style.transform !== at) lensCanvas.style.transform = at;
+  const { gl, uniforms } = glass;
+  gl.clear(gl.COLOR_BUFFER_BIT);
   gl.uniform1f(uniforms.t, time);
-  gl.uniform1f(uniforms.lens, 0);
-  gl.drawArrays(gl.TRIANGLES, 0, 3);
   gl.uniform1f(uniforms.lens, 1);
   gl.enable(gl.SCISSOR_TEST);
   for (const [x, y, w, h, radius] of boxes) {
     gl.uniform4f(uniforms.box, x, y, w, h);
     gl.uniform1f(uniforms.radius, radius);
-    gl.scissor(Math.floor((x - 1) * scale), Math.floor(canvas.height - (y + h + 1) * scale), Math.ceil((w + 2) * scale), Math.ceil((h + 2) * scale));
+    gl.scissor(Math.floor((x - 1) * scale), Math.floor(lensCanvas.height - (y + LENS_MARGIN + h + 1) * scale), Math.ceil((w + 2) * scale), Math.ceil((h + 2) * scale));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   gl.disable(gl.SCISSOR_TEST);
@@ -248,9 +292,16 @@ function update() {
   if (!on) {
     clearLenses();
     canvas?.remove();
+    layer?.remove();
     return;
   }
   if (canvas.parentNode !== host) host.append(canvas);
+  // Mercek kabi zeminin kardesi olur ve sayfanin boyunca uzanir; kap konumsuzsa ona gore yerlesemez
+  const page = host.parentElement;
+  if (layer.parentNode !== page) {
+    if (getComputedStyle(page).position === 'static') page.style.position = 'relative';
+    page.append(layer);
+  }
   still = reduced.matches || STILL_PATHS.some((p) => window.location.pathname.startsWith(p));
   paintSetup();
   draw();
