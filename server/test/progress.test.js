@@ -198,3 +198,77 @@ test('gelisim: arsiv gunundeki tamamlama orana ve gunluk skora girer', async (t)
   const bar = (d) => r.bars.find((b) => b.date === d)?.value;
   assert.equal(bar('2026-12-23'), 100); // arsiv gunu: yalnizca yapilan sayilir
 });
+
+// Hafta sonu ozeti: biten haftanin orani ve en fazla 3 oneri (once iyi giden, sonra zorlanilan)
+test('gelisim: haftalik ozet biten haftayi ozetler ve oneri verir', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: new Date('2026-12-16T12:00:00Z') }); // carsamba
+  const habits = makeHabits();
+  const add = async (name, extra = {}) => {
+    const id = await habits.create('u', Habit.validate({ name, icon: 'book', color: 'blue', ...extra }));
+    habits.habits.find((x) => x.id === id).createdDay = '2026-11-01';
+    return id;
+  };
+  const oku = await add('Oku');
+  const yuru = await add('Yuru');
+  const prevWeek = Array.from({ length: 7 }, (_, i) => addDays('2026-12-07', i)); // 7-13 Aralik
+  for (const d of prevWeek) await habits.upsertLog('u', oku, d, { value: 1, status: 'done' });
+  await habits.upsertLog('u', yuru, '2026-12-08', { value: 1, status: 'done' });
+  const none = { listSince: async () => [], minutesByDay: async () => [] };
+  const progress = makeProgressUseCases({ habits, cravings: none, focus: none, timezone: TZ });
+
+  const r = await progress.progress('u', 'week');
+  const m = await progress.progress('u', 'month');
+  t.mock.timers.reset();
+
+  const s = r.summary;
+  assert.equal(s.key, '2026-12-07');
+  assert.equal(s.from, '2026-12-07');
+  assert.equal(s.to, '2026-12-13');
+  assert.equal(s.average, Math.round(((7 + 1) / 14) * 100));
+  assert.ok(s.tips.length >= 2 && s.tips.length <= 3);
+  assert.equal(s.tips[0].kind, 'good');
+  assert.match(s.tips[0].text, /Oku/);
+  const hard = s.tips.find((x) => x.habitId === yuru);
+  assert.equal(hard.kind, 'tip');
+  assert.equal(m.summary.key, '2026-11-01'); // ay gorunumunde gecen ayin ozeti
+});
+
+test('gelisim: biten haftada hic veri yoksa ozet gelmez', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: new Date('2026-12-16T12:00:00Z') });
+  const none = { listSince: async () => [], minutesByDay: async () => [] };
+  const r = await makeProgressUseCases({ habits: makeHabits(), cravings: none, focus: none, timezone: TZ }).progress('u', 'week');
+  t.mock.timers.reset();
+  assert.equal(r.summary, null);
+});
+
+// Ay ve yil ozeti: biten ay / yil, en iyi gun / ay ve zorlanilan aliskanlik onerisi
+test('gelisim: aylik ve yillik ozet biten donemi ozetler', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: new Date('2027-01-10T12:00:00Z') });
+  const habits = makeHabits();
+  const add = async (name) => {
+    const id = await habits.create('u', Habit.validate({ name, icon: 'book', color: 'blue' }));
+    habits.habits.find((x) => x.id === id).createdDay = '2026-01-01';
+    return id;
+  };
+  const oku = await add('Oku');
+  const yuru = await add('Yuru');
+  for (let d = '2026-01-01'; d <= '2026-12-31'; d = addDays(d, 1)) {
+    await habits.upsertLog('u', oku, d, { value: 1, status: 'done' });
+    if (d.slice(5, 7) === '03' || weekday(d) === 1) await habits.upsertLog('u', yuru, d, { value: 1, status: 'done' }); // mart ve sali gunleri
+  }
+  const none = { listSince: async () => [], minutesByDay: async () => [] };
+  const progress = makeProgressUseCases({ habits, cravings: none, focus: none, timezone: TZ });
+  const m = await progress.progress('u', 'month');
+  const y = await progress.progress('u', 'year');
+  t.mock.timers.reset();
+
+  assert.deepEqual([m.summary.key, m.summary.from, m.summary.to], ['2026-12-01', '2026-12-01', '2026-12-31']);
+  assert.match(m.summary.tips[0].text, /Oku.*geçen ay/);
+  assert.ok(m.summary.tips.some((x) => /Salı/.test(x.text))); // en iyi gun
+  assert.equal(m.summary.tips.at(-1).habitId, yuru);
+
+  assert.deepEqual([y.summary.key, y.summary.from, y.summary.to], ['2026-01-01', '2026-01-01', '2026-12-31']);
+  assert.match(y.summary.tips[0].text, /Oku.*geçen yıl/);
+  assert.ok(y.summary.tips.some((x) => /Mart/.test(x.text))); // en iyi ay
+  assert.ok(y.summary.tips.length <= 3);
+});
