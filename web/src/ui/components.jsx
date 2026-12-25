@@ -25,7 +25,7 @@ export const LogoMark = ({ size = 74, label = 'halka' }) => (
 
 export const Splash = () => (
   <>
-    <GlowBackground />
+    <GlowBackground flow />
     <div className="splash" role="status" aria-label="Yükleniyor">
       <LogoMark size={104} />
       <div style={{ animationDelay: '.12s' }}>halka</div>

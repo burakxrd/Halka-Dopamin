@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { refreshTheme } from '../core/theme.js';
 import { GlowBackground } from './glass.jsx';
 
@@ -6,7 +6,8 @@ import { GlowBackground } from './glass.jsx';
 // logo hafifce buyuyerek kaybolur ve altindaki ekran ortaya cikar. Sureler theme.css "Acilis animasyonu" ile ayni.
 // Uygulama her acildiginda bir kez oynar: isareti index.html'deki betik koyar (<html class="intro">), sayfa
 // yenilenince tekrar etmez.
-// Renkler temaya gore theme.css'teki --intro-* tokenlarindan gelir; cam efekti acikken arkada renkli isiklar durur.
+// Renkler temaya gore theme.css'teki --intro-* tokenlarindan gelir; cam efekti acikken arkada uygulamanin kivrimli zemini akar.
+// Zemin animasyon boyunca bu ekranda kalir; kaybolurken alttaki ekrana gecer, logo onun ustunde soner (theme.css).
 const SETTLE_MS = 1580; // son hareket (kolun cizilmesi) 1540'ta biter
 const PLAY_MS = 2100;
 const STILL_MS = 900; // hareketi azalt acikken logo hareketsiz durur
@@ -68,7 +69,8 @@ export default function Intro({ ready, onSettled, onLeave, onDone }) {
       clearTimeout(play);
     };
   }, [onSettled]);
-  useEffect(() => {
+  // Boyamadan once: zemin alttaki ekrana gecerken arada zeminsiz bir kare gorunmesin
+  useLayoutEffect(() => {
     if (!leaving) return undefined;
     document.documentElement.classList.remove('intro');
     refreshTheme();
@@ -79,7 +81,7 @@ export default function Intro({ ready, onSettled, onLeave, onDone }) {
 
   return (
     <div className={`intro-screen ${leaving ? 'leaving' : ''}`} role="status" aria-label="Halka açılıyor">
-      <GlowBackground />
+      <GlowBackground flow={!leaving} cover />
       <IntroMark />
     </div>
   );

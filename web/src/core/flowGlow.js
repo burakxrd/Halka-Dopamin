@@ -86,6 +86,8 @@ void main() {
 }`;
 
 const hosts = []; // ekrandaki zeminler; sonuncusu tuvali tasir
+const covers = new Set(); // sayfanin ustunu kapatan zeminler (acilis animasyonu): alttaki ekran sonradan kurulsa da tuval onlarda kalir
+let bare = false; // tuval ortu zemininde: alttaki ekranin kutulari gizli, mercek cizilmez
 let canvas = null; // zemin: ekrana sabit
 let lensCanvas = null; // mercekler: sayfayla kayar
 let layer = null; // mercek tuvalinin kabi; zeminin yanina, sayfanin icine girer
@@ -236,7 +238,7 @@ function findLenses() {
 }
 
 function draw() {
-  if (stale) findLenses();
+  if (stale && !bare) findLenses();
   // Once butun olculer, sonra yazilanlar: tek yerlesim hesabi yeter
   const o = canvas.getBoundingClientRect();
   const l = layer.getBoundingClientRect();
@@ -282,12 +284,14 @@ function tick(now) {
 // Tema, palet, cam, tercih ya da ekran degisince: dogru zemine tasi, renkleri yenile, akisi baslat ya da durdur
 function update() {
   cancelAnimationFrame(frame);
-  const host = hosts.at(-1);
+  const host = hosts.findLast((h) => covers.has(h)) ?? hosts.at(-1);
   const wanted = Boolean(host) && root.dataset.glass === 'on' && getFlow() && !opaque.matches;
   if (wanted && !canvas) init();
   const on = wanted && !failed;
   hosts.forEach((h) => h.classList.toggle('flowing', on && h === host));
-  if (on) root.dataset.lenses = 'on';
+  bare = on && covers.has(host);
+  if (bare) clearLenses();
+  if (on && !bare) root.dataset.lenses = 'on';
   else delete root.dataset.lenses;
   if (!on) {
     clearLenses();
@@ -308,11 +312,14 @@ function update() {
   if (!document.hidden) frame = requestAnimationFrame(tick);
 }
 
-export function attachFlow(host) {
+// cover: zemin sayfanin ustunu kapatir (acilis animasyonu); kalkana kadar tuval onda kalir, mercek cizilmez
+export function attachFlow(host, cover = false) {
   hosts.push(host);
+  if (cover) covers.add(host);
   update();
   return () => {
     hosts.splice(hosts.indexOf(host), 1);
+    covers.delete(host);
     update();
   };
 }

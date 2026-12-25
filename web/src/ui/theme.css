@@ -725,6 +725,9 @@ html.intro .intro-screen { visibility: visible; }
   .intro-screen.leaving svg { animation: intro-grow 0.34s ease-in both; }
 }
 .intro-screen.leaving { opacity: 0; transition: opacity 0.32s ease-in-out; pointer-events: none; }
+/* Kivrimli zemin alttaki ekrana gecti (core/flowGlow.js): kaybolurken zemin degismesin, yalnizca logo sonsun */
+:root[data-lenses="on"] .intro-screen.leaving { background: none; }
+:root[data-lenses="on"] .intro-screen.leaving .glow-bg { display: none; }
 /* Halkalar gelir, aralarinda kisa bosluk kalir, gecip hafifce asar ve yerine oturur */
 @keyframes intro-link {
   0% { transform: translateY(calc(var(--from) * 2800px)); animation-timing-function: cubic-bezier(0.215, 0.61, 0.355, 1); }

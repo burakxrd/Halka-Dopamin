@@ -7,10 +7,11 @@ import { attachFlow } from '../core/flowGlow.js';
 
 // Ekranin arkasindaki renkli bulanik isiklar. Sabit katman: icerikle birlikte kaymaz.
 // Kullanim: <Screen glass> zaten ekler; tek basina gerekirse sayfanin en basina koy.
-// flow: tercih aciksa isiklarin yerine renkler akar (core/flowGlow.js). Giris ve acilis animasyonunda sabit kalir.
-export function GlowBackground({ flow = false }) {
+// flow: tercih aciksa isiklarin yerine renkler akar (core/flowGlow.js). Giris ekraninda sabit kalir.
+// cover: zemin sayfanin ustunu kapatir (acilis animasyonu); alttaki ekran kurulsa da kivrimli zemin onda kalir
+export function GlowBackground({ flow = false, cover = false }) {
   const ref = useRef(null);
-  useLayoutEffect(() => (flow ? attachFlow(ref.current) : undefined), [flow]);
+  useLayoutEffect(() => (flow ? attachFlow(ref.current, cover) : undefined), [flow, cover]);
   return (
     <div ref={ref} className="glow-bg" aria-hidden="true">
       <i className="g1" />
