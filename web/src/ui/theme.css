@@ -703,6 +703,9 @@ html.intro .intro-screen { visibility: visible; }
 .intro-screen { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--intro-bg); }
 .intro-screen { bottom: auto; height: 100vh; height: 100lvh; } /* adres cubugu oynasa da orta yeri degismez */
 :is(.intro-screen, .story-screen) .glow-bg { background: none; }
+/* Zemin acilis ekraninin kendi kutusunu doldurur (o 100lvh ile tam boy). Sabit ekranin icindeki sabit katman iPhone'da
+   ana ekrandan ilk acilista durum cubugu kadar kisa kaliyor, altta duz serit gorunuyordu */
+:is(.intro-screen, .story-screen) .glow-bg { position: absolute; inset: 0; height: auto; }
 /* Isiklar burada blur yerine ayni gorunen renk gecisi: blur her karede yeniden hesaplanip animasyonu takiltmasin */
 :is(.intro-screen, .story-screen) .glow-bg i { filter: none; transform: scale(1.6); background: radial-gradient(closest-side, var(--c), color-mix(in srgb, var(--c) 90%, transparent) 25%, color-mix(in srgb, var(--c) 72%, transparent) 42%, color-mix(in srgb, var(--c) 46%, transparent) 56%, color-mix(in srgb, var(--c) 22%, transparent) 70%, color-mix(in srgb, var(--c) 7%, transparent) 84%, transparent); }
 :is(.intro-screen, .story-screen) .g1 { --c: var(--glow-1); }
