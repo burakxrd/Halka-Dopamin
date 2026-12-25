@@ -25,6 +25,11 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-25 Cuma
 
+**Halka (Claude ile) — Açılış animasyonunda kıvrımlı zemin**
+- Cam temada uygulama açılırken halka animasyonunun arkasında artık uygulamanın kendi kıvrımlı, akan zemini var; önce eski sabit ışıklı ekran görünüyordu.
+- Animasyon biterken zemin aynı kalıyor, yalnızca logo sönüp Bugün ekranı açılıyor. Yükleniyor ekranı ve günün sözü ekranı da aynı zemini kullanıyor.
+- iPhone uygulamasında bu değişiklik yeni bir uygulama sürümüyle gelir; sitede ve ana ekrana eklenen uygulamada hemen görünür.
+
 **Halka (Claude ile) — Cam temada kutular kaydırmada geride kalmıyor**
 - Cam temada sayfayı kaydırınca kartların arkasındaki sıvı cam görüntüsü bir an eski yerinde kalıyor, kartların altında hayalet kutular beliriyordu. Artık cam efekti her kartla birlikte kayıyor, iPhone'daki esneyerek kaydırmada da.
 - Görünüş aynı kaldı; yalnızca kaydırırken cam kartla birlikte hareket ediyor.
