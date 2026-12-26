@@ -31,7 +31,7 @@ export function setFlow(on) {
 
 const VERTEX = 'attribute vec2 p; void main() { gl_Position = vec4(p, 0., 1.); }';
 const FRAGMENT = `precision highp float;
-uniform vec2 size, origin; uniform float flip, scale, t, dark, lens, radius, cap; uniform vec4 box; uniform vec3 bg, c0, c1, c2, c3;
+uniform vec2 size, origin; uniform float flip, scale, t, dark, lens, radius; uniform vec4 box; uniform vec3 bg, c0, c1, c2, c3;
 float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p) {
   vec2 i = floor(p), f = fract(p); f = f * f * f * (f * (f * 6. - 15.) + 10.);
@@ -61,8 +61,6 @@ vec3 ground(vec2 x) {
     l += .38 * exp(-d * 170.) + .07 * exp(-d * 14.);
     c = mix(c, l, smoothstep(0., .005, d) * .96);
   }
-  // Durum cubugunun alti duz tek renk, altinda yumusakca kivrimlara gecer: telefon orayi tek renkle boyar (bkz. setEdge)
-  if (cap > 0.) c = mix(dark > .5 ? bg : mix(bg, c0, .5), c, smoothstep(cap, cap + 90., x.y));
   return c;
 }
 float edge(vec2 p) { vec2 d = abs(p - box.xy - box.zw * .5) - box.zw * .5 + radius; return length(max(d, 0.)) + min(max(d.x, d.y), 0.) - radius; }
@@ -104,10 +102,9 @@ let scale = 1;
 let lenses = []; // [{ el, radius }] ekrandaki mercek kutular
 let stale = true; // sayfaya kutu eklendi ya da cikti: listeyi yenile
 let drawn = ''; // son cizilen yerler; donukken degismediyse yeniden cizme
-// Zeminin ust kenarinin rengi. iOS 26'da ana ekrandan acilan uygulamada telefon durum cubugunun altini duz tek renkle
-// boyar; rengi ustteki tam genislikte sabit kutunun ya da sayfanin zemin renginden alir, sayfadaki tuvali okumaz.
-// Zemin durum cubugunun altinda duz bu renkte cizilir (cap), sayfa zemini ve acilis ekrani da bu renge boyanir: serit
-// kivrimlardan ayirt edilmez. Renk palet ve zemine bagli.
+// Zeminin ust kenarinin rengi. iOS 26 durum cubugunun altini ustteki tam genislikte sabit kutunun ya da sayfanin zemin
+// renginden alinan duz renkle boyayabilir (tuvali okumaz). Saydam serit (index.html #status-clear) bunu onler; tutmazsa
+// sayfa zemini ve acilis ekrani zeminin ust kenar renginde olsun ki boyanan yer kivrimlardan az ayrilsin.
 let edge = null;
 const edgeStyle = document.createElement('style');
 document.head.append(edgeStyle);
@@ -150,7 +147,7 @@ function build(gl) {
   const p = gl.getAttribLocation(program, 'p');
   gl.enableVertexAttribArray(p);
   gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0);
-  const uniforms = Object.fromEntries(['size', 'origin', 'flip', 'scale', 't', 'dark', 'lens', 'radius', 'cap', 'box', 'bg', 'c0', 'c1', 'c2', 'c3'].map((n) => [n, gl.getUniformLocation(program, n)]));
+  const uniforms = Object.fromEntries(['size', 'origin', 'flip', 'scale', 't', 'dark', 'lens', 'radius', 'box', 'bg', 'c0', 'c1', 'c2', 'c3'].map((n) => [n, gl.getUniformLocation(program, n)]));
   // Mercek tuvali saydam: kenardaki yari saydam noktalar onceden carpilmis renkle yazilir
   gl.enable(gl.BLEND);
   gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -195,18 +192,7 @@ const rgb = (color) => {
   return [1, 3, 5].map((i) => parseInt(probe.fillStyle.slice(i, i + 2), 16) / 255);
 };
 
-// Durum cubugunun yuksekligi (ana ekran uygulamasinda sayfa onun altina uzanir); tarayicida 0
-function statusBarHeight() {
-  const probe = document.createElement('div');
-  probe.style.cssText = 'position: fixed; top: 0; padding-top: env(safe-area-inset-top); visibility: hidden; pointer-events: none';
-  document.body.append(probe);
-  const h = parseFloat(getComputedStyle(probe).paddingTop) || 0;
-  probe.remove();
-  return h;
-}
-
 function paintSetup() {
-  const cap = statusBarHeight();
   const css = getComputedStyle(root);
   const dark = root.dataset.theme === 'dark';
   const colors = [1, 2, 3, 4].map((n) => {
@@ -237,7 +223,6 @@ function paintSetup() {
     gl.uniform2f(uniforms.origin, 0, origin);
     gl.uniform1f(uniforms.flip, flip);
     gl.uniform1f(uniforms.scale, scale);
-    gl.uniform1f(uniforms.cap, cap);
   }
   stale = true;
   drawn = '';
