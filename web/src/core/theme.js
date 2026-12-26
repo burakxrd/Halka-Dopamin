@@ -4,6 +4,7 @@
 // Cam efekti ayri bir anahtar: <html data-glass="on">. Yoksa duz tema: acik gri zeminde beyaz kutular / siyah (theme.css).
 import { useLayoutEffect, useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
+import { flowEdgeColor } from './flowGlow.js';
 
 const KEY = 'halka.theme';
 const GLASS_KEY = 'halka.glass'; // hesaptaki tercihin kopyasi, ilk boyama icin
@@ -22,7 +23,12 @@ function apply(pref) {
   const intro = document.documentElement.classList.contains('intro'); // animasyonun zemini duz koyu temada tam siyah degil (theme.css --intro-bg)
   const story = intro && document.documentElement.classList.contains('story') && !dark && !glass; // acik duz temada oturumsuz acilis siyah zeminde (introStory.css)
   const color = story ? '#111114' : inverseTop && !glass && !intro ? (dark ? '#ffffff' : '#111114') : glass ? (dark ? '#060a14' : '#eef3f8') : dark ? (intro ? '#0e0e10' : '#000000') : '#f0f0f4';
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color);
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) {
+    // Kivrimli zemin aciksa durum cubugu onun ust kenar renginde kalir (core/flowGlow.js); tema rengi geri donus icin saklanir
+    if (flowEdgeColor()) meta.dataset.base = color;
+    else meta.setAttribute('content', color);
+  }
   listeners.forEach((l) => l());
 }
 

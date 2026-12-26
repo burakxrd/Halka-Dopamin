@@ -102,6 +102,33 @@ let scale = 1;
 let lenses = []; // [{ el, radius }] ekrandaki mercek kutular
 let stale = true; // sayfaya kutu eklendi ya da cikti: listeyi yenile
 let drawn = ''; // son cizilen yerler; donukken degismediyse yeniden cizme
+// Zeminin ust kenarinin rengi. iPhone'da ana ekrandan acilan uygulamada sabit katmanlar ekranin bir kenarinda (durum
+// cubugu kadar) kesilebiliyor (WebKit hata kaydi 301108); orada sayfanin zemin rengi ve durum cubugu rengi gorunur.
+// Ikisi de bu renge boyanir ki kesilen yer zeminden ayirt edilmesin. Ust kenar duz tek renk: palet ve zemine bagli.
+let edge = null;
+const edgeStyle = document.createElement('style');
+document.head.append(edgeStyle);
+export const flowEdgeColor = () => edge;
+function setEdge(color) {
+  if (color === edge) return;
+  edge = color;
+  edgeStyle.textContent = color ? `html, html.intro { background: ${color}; }` : '';
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (color) {
+    if (!meta.dataset.base) meta.dataset.base = meta.content; // tema rengi (core/theme.js); akis durunca geri gelir
+    meta.content = color;
+  } else if (meta.dataset.base) {
+    meta.content = meta.dataset.base;
+    delete meta.dataset.base;
+  }
+}
+// Cizimden hemen sonra zemin tuvalinin sol ust noktasi okunur (tampon korunmaz, sonraki karede silinir)
+function readEdge() {
+  const { gl } = ground;
+  const px = new Uint8Array(4);
+  gl.readPixels(0, canvas.height - 1, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+  setEdge(`rgb(${px[0]}, ${px[1]}, ${px[2]})`);
+}
 
 function build(gl) {
   if (!gl) return null;
@@ -294,6 +321,7 @@ function update() {
   if (on && !bare) root.dataset.lenses = 'on';
   else delete root.dataset.lenses;
   if (!on) {
+    setEdge(null);
     clearLenses();
     canvas?.remove();
     layer?.remove();
@@ -309,6 +337,7 @@ function update() {
   still = reduced.matches || STILL_PATHS.some((p) => window.location.pathname.startsWith(p));
   paintSetup();
   draw();
+  readEdge();
   if (!document.hidden) frame = requestAnimationFrame(tick);
 }
 
