@@ -153,6 +153,12 @@
 html { background: var(--bg); }
 body { margin: 0; }
 html { margin: 0; }
+/* Ana ekrandan acilan uygulama (iOS 26): sayfa ekrandan kisaysa WebKit gorunum alanini durum cubugu kadar kisa verir
+   ve sabit katmanlari o kenarda keser; acilista altta duz serit kalir (WebKit hata kaydi 301108). Sayfa en az ekran boyu
+   olunca tam alan gelir. min(): durum cubugu saydam degilse ust bosluk 0, sayfa kaymaz */
+@media (display-mode: standalone) {
+  html { min-height: min(100lvh, calc(100% + env(safe-area-inset-top))); }
+}
 html { scrollbar-gutter: stable; } /* kaydirma cubugu cikip kaybolunca sayfa yana kaymasin */
 body {
   color: var(--text);
@@ -703,9 +709,6 @@ html.intro .intro-screen { visibility: visible; }
 .intro-screen { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--intro-bg); }
 .intro-screen { bottom: auto; height: 100vh; height: 100lvh; } /* adres cubugu oynasa da orta yeri degismez */
 :is(.intro-screen, .story-screen) .glow-bg { background: none; }
-/* Zemin acilis ekraninin kendi kutusunu doldurur (o 100lvh ile tam boy). Sabit ekranin icindeki sabit katman iPhone'da
-   ana ekrandan ilk acilista durum cubugu kadar kisa kaliyor, altta duz serit gorunuyordu */
-:is(.intro-screen, .story-screen) .glow-bg { position: absolute; inset: 0; height: auto; }
 /* Isiklar burada blur yerine ayni gorunen renk gecisi: blur her karede yeniden hesaplanip animasyonu takiltmasin */
 :is(.intro-screen, .story-screen) .glow-bg i { filter: none; transform: scale(1.6); background: radial-gradient(closest-side, var(--c), color-mix(in srgb, var(--c) 90%, transparent) 25%, color-mix(in srgb, var(--c) 72%, transparent) 42%, color-mix(in srgb, var(--c) 46%, transparent) 56%, color-mix(in srgb, var(--c) 22%, transparent) 70%, color-mix(in srgb, var(--c) 7%, transparent) 84%, transparent); }
 :is(.intro-screen, .story-screen) .g1 { --c: var(--glow-1); }
