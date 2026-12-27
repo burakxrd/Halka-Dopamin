@@ -25,6 +25,10 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-27 Pazar
 
+**Halka (Claude ile) — Tema seçimi sadeleşti**
+- Profil › Görünüm ve Ses'teki "Sistem varsayılanı" anahtarı kaldırıldı; açık ve koyu arasında tek anahtarla geçiliyor.
+- Hiç seçim yapmamış biri uygulamayı telefonunun açık/koyu ayarıyla açıyor ve telefon değişince uygulama da değişiyor. Bir kez seçince o seçim kalıyor.
+
 **Yiğit — Arka plan animasyonunu seçebiliyorsun**
 - Profil › Görünüm ve Ses'te "Sıvı cam ve hareketli zemin" açıkken altında yeni bir satır var: Arka plan animasyonu. Altı desen arasından seçiliyor: Kıvrım, Damla, Kutup ışığı, Su, Katman, İpek.
 - Seçim hemen arka planda görünüyor. Renkler seçili paletten geliyor, açık ve koyu temaya uyuyor. Seçim cihaza özel; seçmeyen herkes Kıvrım'da kalıyor.
