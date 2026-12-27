@@ -93,15 +93,16 @@ function AvatarPicker({ user, onSaved, toast }) {
   );
 }
 
-function Row({ icon, label, value, to, onClick, danger }) {
+// wrap: uzun ad iki satira iner, degerin tamami gorunur
+function Row({ icon, label, value, to, onClick, danger, wrap }) {
   const content = (
     <>
       <span className="row-icon" style={{ background: danger ? 'var(--red)' : 'var(--glass2)', color: danger ? '#fff' : 'var(--text)' }}>
         <Sf name={icon} size={16} stroke={2} />
       </span>
-      <span style={{ flex: value != null ? 'none' : 1, whiteSpace: 'nowrap', color: danger ? 'var(--red-text)' : undefined }}>{label}</span>
+      <span style={{ flex: wrap ? '0 1 auto' : value != null ? 'none' : 1, whiteSpace: wrap ? undefined : 'nowrap', color: danger ? 'var(--red-text)' : undefined }}>{label}</span>
       {value != null && (
-        <span className="sub" style={{ flex: 1, minWidth: 0, textAlign: 'right', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+        <span className="sub" style={{ flex: wrap ? '1 0 auto' : 1, minWidth: 0, textAlign: 'right', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           {value}
         </span>
       )}
@@ -376,7 +377,17 @@ export default function ProfilePage() {
           onChange={(v) => fadeScreen(() => setThemePref(v ? 'system' : dark ? 'dark' : 'light'))}
         />
         <SwitchRow icon="sun.max" label="Görünüm" name="Karanlık görünüm" off="sun.max" on="moon" tint={false} checked={dark} onChange={(v) => fadeScreen(() => setThemePref(v ? 'dark' : 'light'))} />
-        <SwitchRow icon="sparkles" label="Cam efekti" off="square" on="drop" checked={Boolean(prefs.glass)} onChange={(v) => fadeScreen(() => void update({ glass: v }))} />
+        <SwitchRow
+          icon="sparkles"
+          label="Cam efekti"
+          off="square"
+          on="drop"
+          checked={Boolean(prefs.glass)}
+          onChange={(v) => {
+            if (!v) setSheet(null); // palet ve animasyon penceresi yalnizca camda anlamli
+            fadeScreen(() => void update({ glass: v }));
+          }}
+        />
         {prefs.glass && <Row icon="paintpalette" label="Renk paleti" value={paletteLabel(prefs)} onClick={() => setSheet('palette')} />}
         {prefs.glass && (
           <SwitchRow
@@ -389,10 +400,11 @@ export default function ProfilePage() {
             onChange={(v) => {
               setFlow(v);
               setFlowOn(v);
+              if (!v && sheet === 'ground') setSheet(null);
             }}
           />
         )}
-        {prefs.glass && flow && <Row icon="wind" label="Arka plan animasyonu" value={groundLabel()} onClick={() => setSheet('ground')} />}
+        {prefs.glass && flow && <Row wrap icon="wind" label="Arka plan animasyonu" value={groundLabel()} onClick={() => setSheet('ground')} />}
         <SwitchRow
           icon={prefs.sounds === false ? 'speaker.slash' : 'speaker.wave.2'}
           label="Sesler"

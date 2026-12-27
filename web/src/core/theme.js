@@ -75,6 +75,9 @@ export function useTheme() {
 let fade = null;
 export function fadeScreen(change) {
   if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return change();
+  // Acik pencere varken gecis yok: gecis ekranin goruntusuyle yapilir, iPhone o goruntude bulanik cami cizmez ve
+  // alttaki sayfa pencerenin icinden gorunur; ayri katmandaki dugmeler de pencerenin ustune cikar
+  if (document.querySelector('.sheet-layer')) return change();
   // Alt menunun altina giren dugme ayri katmana alinmaz, yoksa gecis boyunca menunun ustunde gorunur
   const limit = document.querySelector('.glass-tabbar')?.getBoundingClientRect().top ?? window.innerHeight;
   const layered = [...document.querySelectorAll('.glass-switch')].filter((el) => el.getBoundingClientRect().bottom < limit);
