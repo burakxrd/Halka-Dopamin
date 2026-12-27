@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { getFlowStyle, paintFlowThumbs, setFlowStyle } from '../../core/flowGlow.js';
 import { GROUNDS } from '../../core/flowGrounds.js';
+import { useTheme } from '../../core/theme.js';
 import { Sheet } from '../../ui/components.jsx';
 
 // Zeminin adi (Profil'deki satir icin)
@@ -10,7 +11,8 @@ export const groundLabel = () => GROUNDS.find((g) => g.id === getFlowStyle()).na
 export default function GroundSheet({ onClose }) {
   const [style, setStyle] = useState(getFlowStyle);
   const thumbs = useRef({});
-  useEffect(() => paintFlowThumbs(thumbs.current), []);
+  const { dark } = useTheme(); // pencere acikken tema degisirse resimler de o temayla yeniden cizilir
+  useEffect(() => paintFlowThumbs(thumbs.current), [dark]);
   return (
     <Sheet title="Arka plan animasyonu" action="Kapat" dim={false} onClose={onClose}>
       <div className="sub" style={{ marginTop: -8 }}>
