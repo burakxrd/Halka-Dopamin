@@ -70,6 +70,7 @@ export const GROUNDS = [
     float k = float(i);
     float y = 1.42 - k * .44 + .13 * sin(u.x * 3.1 + t * .22 + k * 2.1) + .07 * sin(u.x * 6.7 - t * .17 + k) ;
     float d = u.y - y;
+    if (d < -.2) continue; // perdenin alti: isik sonmus, hesaplama
     float ray = .55 + .45 * noise(vec2(u.x * 9. + sin(u.y * 1.5 + k) * .8 + t * .12, k * 7. + t * .16));
     float glow = d > 0. ? exp(-d * (dark > .5 ? 3.4 : 2.6)) : exp(d * 34.);
     vec3 col = mix(pal(k * .25 + u.x * .18), pal(k * .25 + .3), clamp(d * 1.6, 0., 1.));

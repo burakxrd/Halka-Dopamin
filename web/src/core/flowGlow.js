@@ -13,6 +13,7 @@ const STYLE_KEY = 'halka.flowStyle'; // secilen zemin (flowGrounds.js); o da cih
 const FPS = 30; // yavas akista 60 ile fark gorunmez, pil yarisi
 const MAX_PIXELS = 900_000; // kenarlar net kalsin ama buyuk ekranda ekran karti yorulmasin
 const SPEED = 0.96;
+const EDGE_MS = 10_000; // desen yavas akar, ust kenarin rengi bu surede az degisir
 const LENS = '.glass, .card, .list-card, .banner, .mini-stat, .type-tile, .choice, .row-card, .tip, .stat, .game-tiles button';
 const OVERLAY = '.sheet, .sheet-layer, .reminder-layer, .menu, .glass-tabbar, .ring-float'; // yazinin ustune gelen katmanlar bulanik cam kalir
 const LENS_MARGIN = 160; // mercek tuvali ekranin ustune ve altina bu kadar tasar: hizli kaydirmada yeni gelen kutu bos kalmasin
@@ -43,6 +44,7 @@ export function setFlowStyle(id) {
   if (canvas) {
     ground = build(canvas.getContext('webgl'));
     glass = build(lensCanvas.getContext('webgl'));
+    setup = '';
     failed = !ground || !glass;
   }
   update();
@@ -106,6 +108,8 @@ let still = false; // zemin donuk; kutular yine de yerlerini izler
 let scale = 1;
 let lenses = []; // [{ el, radius }] ekrandaki mercek kutular
 let stale = true; // sayfaya kutu eklendi ya da cikti: listeyi yenile
+let setup = ''; // son kurulan boy, tema, palet ve desen; ayniysa tuval ve renkler yeniden kurulmaz
+let edgeAt = 0;
 let drawn = ''; // son cizilen yerler; donukken degismediyse yeniden cizme
 // Zeminin ust kenarinin rengi. iOS 26 durum cubugunun altini ustteki tam genislikte sabit kutunun ya da sayfanin zemin
 // renginden alinan duz renkle boyayabilir (tuvali okumaz). Saydam serit (index.html #status-clear) bunu onler; tutmazsa
@@ -129,16 +133,15 @@ function setEdge(color) {
 }
 // Cizimden hemen sonra zemin tuvalinin sol ust noktasi okunur (tampon korunmaz, sonraki karede silinir)
 function readEdge() {
+  edgeAt = performance.now();
   const { gl } = ground;
   const px = new Uint8Array(4);
   gl.readPixels(0, canvas.height - 1, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
   setEdge(`rgb(${px[0]}, ${px[1]}, ${px[2]})`);
 }
 
-// Tuvale zeminin programini kurar; zemin degisince ayni tuvalde oncekinin yerine gecer
-function build(gl, style = getFlowStyle()) {
-  if (!gl) return null;
-  const old = [gl.getParameter(gl.CURRENT_PROGRAM), gl.getParameter(gl.ARRAY_BUFFER_BINDING)];
+// Derlemeyi baslatir, bitmesini beklemez (ilk derleme desen basina yuzlerce ms surebilir)
+function compile(gl, style) {
   const FRAGMENT = fragment(GROUNDS.find((g) => g.id === style).code);
   const program = gl.createProgram();
   for (const [type, source] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]]) {
@@ -148,6 +151,13 @@ function build(gl, style = getFlowStyle()) {
     gl.attachShader(program, shader);
   }
   gl.linkProgram(program);
+  return program;
+}
+
+// Tuvale zeminin programini kurar; zemin degisince ayni tuvalde oncekinin yerine gecer
+function build(gl, style = getFlowStyle(), program = gl && compile(gl, style)) {
+  if (!gl) return null;
+  const old = [gl.getParameter(gl.CURRENT_PROGRAM), gl.getParameter(gl.ARRAY_BUFFER_BINDING)];
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
   gl.useProgram(program);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
@@ -189,6 +199,7 @@ function init() {
       lost.delete(c);
       if (c === canvas) ground = build(c.getContext('webgl'));
       else glass = build(c.getContext('webgl'));
+      setup = '';
       failed = lost.size > 0 || !ground || !glass;
       update();
     });
@@ -217,8 +228,14 @@ function setColors({ gl, uniforms }) {
   colors.forEach((v, i) => gl.uniform3fv(uniforms[`c${i}`], v));
 }
 
+// Bir sey degistiyse true doner
 function paintSetup() {
   const { clientWidth: w, clientHeight: h } = canvas;
+  stale = true;
+  drawn = '';
+  const key = [w, h, window.devicePixelRatio, root.dataset.theme, root.style.cssText].join();
+  if (key === setup) return false;
+  setup = key;
   scale = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(MAX_PIXELS / Math.max(w * h, 1)));
   const width = Math.max(1, Math.round(w * scale));
   if (canvas.width !== width) canvas.width = width; // ayni boyu yazmak da tuvali siler
@@ -241,19 +258,34 @@ function paintSetup() {
     gl.uniform1f(uniforms.flip, flip);
     gl.uniform1f(uniforms.scale, scale);
   }
-  stale = true;
-  drawn = '';
+  return true;
 }
 
 // Secim penceresinin kucuk resimleri: her zemin secili renklerle bir kez cizilir. canvases: { [id]: 2d canvas }
+// Ilk derleme desen basina yuzlerce ms surebilir; altisi birden ekrani kilitliyordu. Sirayla ve (destek varsa) arka planda
+// derlenir, biten cizilir. Donen islev yarida keser
 export function paintFlowThumbs(canvases) {
   const work = document.createElement('canvas');
   const gl = work.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' });
-  if (!gl) return;
-  for (const [id, out] of Object.entries(canvases)) {
+  if (!gl) return undefined;
+  const async = gl.getExtension('KHR_parallel_shader_compile');
+  const queue = Object.entries(canvases);
+  let program = null; // derlenmekte olan
+  let stopped = false;
+  const paint = () => {
+    if (program && async && !gl.getProgramParameter(program, async.COMPLETION_STATUS_KHR)) return void requestAnimationFrame(paint);
+    if (stopped || !queue.length) return void gl.getExtension('WEBGL_lose_context')?.loseContext(); // telefon ayni anda az sayida tuvale izin verir
+    requestAnimationFrame(paint);
+    const [id, out] = queue[0];
+    if (!program) {
+      program = compile(gl, id);
+      return;
+    }
+    const target = build(gl, id, program);
+    queue.shift();
+    program = null;
     Object.assign(work, { width: out.width, height: out.height });
-    const target = build(gl, id);
-    if (!target) continue;
+    if (!target) return;
     const { uniforms } = target;
     const wide = 375; // telefon genisliginde cizilip kucultulur
     setColors(target);
@@ -266,8 +298,11 @@ export function paintFlowThumbs(canvases) {
     gl.uniform1f(uniforms.lens, 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     out.getContext('2d').drawImage(work, 0, 0);
-  }
-  gl.getExtension('WEBGL_lose_context')?.loseContext(); // telefon ayni anda az sayida tuvale izin verir
+  };
+  requestAnimationFrame(paint);
+  return () => {
+    stopped = true;
+  };
 }
 
 const boxesChanged = new MutationObserver(() => (stale = true));
@@ -383,9 +418,10 @@ function update() {
     page.append(layer);
   }
   still = reduced.matches || STILL_PATHS.some((p) => window.location.pathname.startsWith(p));
-  paintSetup();
+  const changed = paintSetup();
   draw();
-  readEdge();
+  // Okumak ekran kartini bekletir: gorunum degismediyse en cok EDGE_MS'de bir
+  if (changed || !edge || performance.now() - edgeAt > EDGE_MS) readEdge();
   if (!document.hidden) frame = requestAnimationFrame(tick);
 }
 
@@ -405,7 +441,11 @@ export function attachFlow(host, cover = false) {
 
 new MutationObserver(update).observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-glass', 'style'] });
 document.addEventListener('visibilitychange', update);
-window.addEventListener('resize', update);
+// iPhone'da adres cubugu kayarken art arda gelir; zeminin boyu degismediyse yapacak is yok (kutular zaten her karede olculur)
+window.addEventListener('resize', () => {
+  if (!canvas?.isConnected || !setup.startsWith(`${canvas.clientWidth},${canvas.clientHeight},${window.devicePixelRatio},`)) update();
+  else stale = true;
+});
 window.addEventListener('scroll', () => (scrolled = true), { capture: true, passive: true });
 // Kutu eklenince, cikinca ya da rengi degisince (class) liste yenilenir
 boxesChanged.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
