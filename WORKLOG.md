@@ -25,6 +25,9 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ## 2026-12-27 Pazar
 
+**Halka (Claude ile) — Açılışta siyah an giderildi**
+- Cam tema açıkken açılış animasyonu kaybolurken logonun yanında bir an beliren siyah (açık temada beyaz) bloklar artık çıkmıyor; logo alttaki akan zeminin üstünde temizce sönüyor.
+
 **Halka (Claude ile) — Tema seçimi sadeleşti**
 - Profil › Görünüm ve Ses'teki "Sistem varsayılanı" anahtarı kaldırıldı; açık ve koyu arasında tek anahtarla geçiliyor.
 - Hiç seçim yapmamış biri uygulamayı telefonunun açık/koyu ayarıyla açıyor ve telefon değişince uygulama da değişiyor. Bir kez seçince o seçim kalıyor.
