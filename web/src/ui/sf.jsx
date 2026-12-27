@@ -57,6 +57,7 @@ const PATHS = {
   magnifyingglass: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
   square: '<rect x="5" y="5" width="14" height="14" rx="3.5"/>',
   'water.waves.slash': '<path d="M3 9.5c3-3 6 3 9 0s6 3 9 0M3 15c3-3 6 3 9 0s6 3 9 0M5 4l14 16"/>',
+  wind: '<path d="M3 9h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h7a2.5 2.5 0 1 1-2.5 2.5"/>',
   'water.waves': '<path d="M3 9.5c3-3 6 3 9 0s6 3 9 0M3 15c3-3 6 3 9 0s6 3 9 0"/>',
   target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>',
   dumbbell: '<path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>',

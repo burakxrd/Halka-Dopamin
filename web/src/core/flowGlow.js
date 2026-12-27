@@ -1,11 +1,14 @@
-// Cam temada kivrimli zemin ve sivi cam. Paletin renkleri yavasca kivrilir; kutular bu zemini kenarlarinda
+// Cam temada hareketli zemin ve sivi cam. Paletin renkleri secilen desende (core/flowGrounds.js) yavasca akar; kutular bu zemini kenarlarinda
 // mercek gibi buker. backdrop-filter ile bukme iPhone'da yok, bu yuzden kutular da WebGL ile cizilir:
 // kutunun yeri her karede olculur, cizgisi ve golgesi CSS'te kalir (theme.css [data-lens]).
 // Iki tuval var: zemin ekrana sabit, mercekler sayfayla birlikte kayan ikinci tuvalde (.lens-layer). Telefon
 // kaydirmayi JS'ten once kendisi yapar; mercekler sabit tuvalde olsaydi kutularin bir iki kare gerisinde kalirdi.
 // Ekran degisince tuvaller yeni ekranin zeminine tasinir, akis kaldigi yerden surer.
 // Cizilemiyorsa eski sabit isiklar ve bulanik cam gorunur.
+import { DEFAULT_GROUND, GROUNDS } from './flowGrounds.js';
+
 const KEY = 'halka.flow'; // cihaza ozel: pil ve ekran karti telefona gore degisir, hesaba yazilmaz
+const STYLE_KEY = 'halka.flowStyle'; // secilen zemin (flowGrounds.js); o da cihaza ozel
 const FPS = 30; // yavas akista 60 ile fark gorunmez, pil yarisi
 const MAX_PIXELS = 900_000; // kenarlar net kalsin ama buyuk ekranda ekran karti yorulmasin
 const SPEED = 0.96;
@@ -29,8 +32,23 @@ export function setFlow(on) {
   update();
 }
 
+// Secilen arka plan animasyonu
+export const getFlowStyle = () => {
+  const saved = localStorage.getItem(STYLE_KEY);
+  return GROUNDS.some((g) => g.id === saved) ? saved : DEFAULT_GROUND;
+};
+export function setFlowStyle(id) {
+  localStorage.setItem(STYLE_KEY, id);
+  if (canvas) {
+    ground = build(canvas.getContext('webgl'));
+    glass = build(lensCanvas.getContext('webgl'));
+    failed = !ground || !glass;
+  }
+  update();
+}
+
 const VERTEX = 'attribute vec2 p; void main() { gl_Position = vec4(p, 0., 1.); }';
-const FRAGMENT = `precision highp float;
+const fragment = (ground) => `precision highp float;
 uniform vec2 size, origin; uniform float flip, scale, t, dark, lens, radius; uniform vec4 box; uniform vec3 bg, c0, c1, c2, c3;
 float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p) {
@@ -45,24 +63,7 @@ vec3 readable(vec3 c) {
   if (dark > .5) return c * pow(min(1., .13 / max(l, .001)), 1. / 2.2);
   return mix(c, vec3(1), clamp((.46 - l) / max(1. - l, .001), 0., 1.));
 }
-// Zemin: ust uste dort kivrim, her birinin ust kenari isikli
-vec3 ground(vec2 x) {
-  vec2 u = vec2(x.x / size.x, (1. - x.y / size.y) * 1.89);
-  vec3 c = dark > .5 ? bg : mix(mix(bg, c2, .55), mix(bg, c0, .5), clamp(u.y * .55, 0., 1.));
-  for (int i = 0; i < 4; i++) {
-    float k = float(i);
-    float slope = k == 1. || k == 3. ? -.75 : .8;
-    float d = 1.75 - k * .52 + (u.x - .5) * slope + .2 * sin(u.x * 2.6 + t * .35 + k * 1.9) + .13 * sin(t * .27 + k * 2.4) - u.y;
-    if (d <= 0.) continue;
-    vec3 a = k < .5 ? c1 : k < 1.5 ? c2 : k < 2.5 ? c3 : c0;
-    vec3 b = k < .5 ? c0 : k < 1.5 ? c3 : k < 2.5 ? c1 : c2;
-    vec3 l = mix(a, b, .5 + .5 * sin(d * 5.5 + fbm(u * vec2(1.4, 2.2) + k * 3. + t * .12) * 4.2 - k));
-    l = mix(l, bg, (1. - smoothstep(0., .75, d)) * .12 + (dark > .5 ? .88 * smoothstep(.02, .5, d) : .22 * smoothstep(.3, 1.3, d)));
-    l += .38 * exp(-d * 170.) + .07 * exp(-d * 14.);
-    c = mix(c, l, smoothstep(0., .005, d) * .96);
-  }
-  return c;
-}
+${ground}
 float edge(vec2 p) { vec2 d = abs(p - box.xy - box.zw * .5) - box.zw * .5 + radius; return length(max(d, 0.)) + min(max(d.x, d.y), 0.) - radius; }
 void main() {
   vec2 x = origin + vec2(gl_FragCoord.x, flip - gl_FragCoord.y) / scale; // tuvalin noktasi -> zemin noktasi
@@ -130,8 +131,11 @@ function readEdge() {
   setEdge(`rgb(${px[0]}, ${px[1]}, ${px[2]})`);
 }
 
-function build(gl) {
+// Tuvale zeminin programini kurar; zemin degisince ayni tuvalde oncekinin yerine gecer
+function build(gl, style = getFlowStyle()) {
   if (!gl) return null;
+  const old = [gl.getParameter(gl.CURRENT_PROGRAM), gl.getParameter(gl.ARRAY_BUFFER_BINDING)];
+  const FRAGMENT = fragment(GROUNDS.find((g) => g.id === style).code);
   const program = gl.createProgram();
   for (const [type, source] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]]) {
     const shader = gl.createShader(type);
@@ -144,6 +148,8 @@ function build(gl) {
   gl.useProgram(program);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  gl.deleteProgram(old[0]);
+  gl.deleteBuffer(old[1]);
   const p = gl.getAttribLocation(program, 'p');
   gl.enableVertexAttribArray(p);
   gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0);
@@ -192,7 +198,8 @@ const rgb = (color) => {
   return [1, 3, 5].map((i) => parseInt(probe.fillStyle.slice(i, i + 2), 16) / 255);
 };
 
-function paintSetup() {
+// Secili temanin ve paletin renkleri programa yazilir
+function setColors({ gl, uniforms }) {
   const css = getComputedStyle(root);
   const dark = root.dataset.theme === 'dark';
   const colors = [1, 2, 3, 4].map((n) => {
@@ -201,7 +208,12 @@ function paintSetup() {
     const deep = dark ? c : rgb(css.getPropertyValue(`--glow-deep-${n}`));
     return c.map((v, i) => v * 0.62 + deep[i] * 0.38);
   });
-  const bg = rgb(css.getPropertyValue('--bg'));
+  gl.uniform1f(uniforms.dark, dark ? 1 : 0);
+  gl.uniform3fv(uniforms.bg, rgb(css.getPropertyValue('--bg')));
+  colors.forEach((v, i) => gl.uniform3fv(uniforms[`c${i}`], v));
+}
+
+function paintSetup() {
   const { clientWidth: w, clientHeight: h } = canvas;
   scale = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(MAX_PIXELS / Math.max(w * h, 1)));
   canvas.width = Math.max(1, Math.round(w * scale));
@@ -211,13 +223,12 @@ function paintSetup() {
   lensCanvas.style.height = `${h + LENS_MARGIN * 2}px`;
   lensCanvas.width = canvas.width;
   lensCanvas.height = Math.max(1, Math.round((h + LENS_MARGIN * 2) * scale));
-  for (const [{ gl, uniforms }, c, flip, origin] of [
+  for (const [target, c, flip, origin] of [
     [ground, canvas, h * scale, 0],
     [glass, lensCanvas, lensCanvas.height, -LENS_MARGIN],
   ]) {
-    gl.uniform1f(uniforms.dark, dark ? 1 : 0);
-    gl.uniform3fv(uniforms.bg, bg);
-    colors.forEach((v, i) => gl.uniform3fv(uniforms[`c${i}`], v));
+    const { gl, uniforms } = target;
+    setColors(target);
     gl.viewport(0, 0, c.width, c.height);
     gl.uniform2f(uniforms.size, w, h);
     gl.uniform2f(uniforms.origin, 0, origin);
@@ -226,6 +237,31 @@ function paintSetup() {
   }
   stale = true;
   drawn = '';
+}
+
+// Secim penceresinin kucuk resimleri: her zemin secili renklerle bir kez cizilir. canvases: { [id]: 2d canvas }
+export function paintFlowThumbs(canvases) {
+  const work = document.createElement('canvas');
+  const gl = work.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' });
+  if (!gl) return;
+  for (const [id, out] of Object.entries(canvases)) {
+    Object.assign(work, { width: out.width, height: out.height });
+    const target = build(gl, id);
+    if (!target) continue;
+    const { uniforms } = target;
+    const wide = 375; // telefon genisliginde cizilip kucultulur
+    setColors(target);
+    gl.viewport(0, 0, out.width, out.height);
+    gl.uniform2f(uniforms.size, wide, (wide * out.height) / out.width);
+    gl.uniform2f(uniforms.origin, 0, 0);
+    gl.uniform1f(uniforms.flip, out.height);
+    gl.uniform1f(uniforms.scale, out.width / wide);
+    gl.uniform1f(uniforms.t, 6);
+    gl.uniform1f(uniforms.lens, 0);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    out.getContext('2d').drawImage(work, 0, 0);
+  }
+  gl.getExtension('WEBGL_lose_context')?.loseContext(); // telefon ayni anda az sayida tuvale izin verir
 }
 
 const boxesChanged = new MutationObserver(() => (stale = true));

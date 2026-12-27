@@ -11,6 +11,7 @@ import { Alert, ConfirmSheet, Field, GlassSwitch, PasswordField, PasswordRule, S
 import { play } from '../../core/sound.js';
 import { Sf } from '../../ui/sf.jsx';
 import { PhotoCropper, PhotoViewer } from '../../ui/photo.jsx';
+import GroundSheet, { groundLabel } from '../appearance/GroundSheet.jsx';
 import PaletteSheet, { paletteLabel } from '../appearance/PaletteSheet.jsx';
 import { EmailCodeField, codeReady } from './EmailCodeField.jsx';
 import PageHeader from '../tabs/PageHeader.jsx';
@@ -391,6 +392,7 @@ export default function ProfilePage() {
             }}
           />
         )}
+        {prefs.glass && flow && <Row icon="wind" label="Arka plan animasyonu" value={groundLabel()} onClick={() => setSheet('ground')} />}
         <SwitchRow
           icon={prefs.sounds === false ? 'speaker.slash' : 'speaker.wave.2'}
           label="Sesler"
@@ -439,6 +441,7 @@ export default function ProfilePage() {
 
       {sheet === 'blocked' && <BlockedSheet onClose={() => setSheet(null)} />}
       {sheet === 'palette' && <PaletteSheet onClose={() => setSheet(null)} />}
+      {sheet === 'ground' && <GroundSheet onClose={() => setSheet(null)} />}
       {sheet === 'name' && (
         <NameSheet
           onClose={() => setSheet(null)}

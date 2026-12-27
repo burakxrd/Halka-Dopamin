@@ -42,7 +42,7 @@ export default function IntroStory({ onLeave, onDone }) {
 
   return (
     <div className="story-screen" data-phase={phase} role="status" aria-label="Halka açılıyor" onClick={() => setPhase('leave')}>
-      <GlowBackground />
+      <GlowBackground flow cover />
       <div className="story-mark">
         <IntroMark />
       </div>
