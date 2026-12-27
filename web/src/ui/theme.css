@@ -941,6 +941,7 @@ button.activity-card { width: 100%; border: 0; color: var(--text); font: inherit
 .lens-layer { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
 .lens-layer canvas { position: absolute; top: 0; left: 0; }
 .glow-bg.flowing i { display: none; }
+.glow-bg.flowing { background: none; } /* akan zemin sayfanin disindaki katmanda (flowGlow.js base), buradan gorunur */
 .glow-bg .g1 { background-color: var(--glow-1); top: -110px; left: -120px; }
 .glow-bg .g2 { background-color: var(--glow-2); width: 300px; height: 300px; top: 22%; right: -140px; }
 .glow-bg .g3 { background-color: var(--glow-3); width: 330px; height: 330px; bottom: 4%; left: -155px; }
