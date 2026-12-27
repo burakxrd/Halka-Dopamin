@@ -54,7 +54,7 @@ export default function AuthPage() {
 
   return (
     <div className="auth">
-      <GlowBackground />
+      <GlowBackground flow />
       <header className="auth-top">
         <div className="auth-head" ref={head}>
           <div className="auth-brand">

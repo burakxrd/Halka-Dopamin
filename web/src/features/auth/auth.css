@@ -23,6 +23,7 @@
 :root[data-theme="dark"] .auth-panel { --panel: #1c1c1e; --field: #2b2b2f; --hair: #3a3a40; --muted: #a9a6b2; --link: #6cb0ff; }
 .auth-panel { --solid: var(--panel); }
 :root[data-glass="on"] .auth-panel { --panel: transparent; --solid: var(--glass-solid); --field: var(--glass-base); --hair: var(--glass-border); --muted: var(--sub); background: var(--glass-fill); border: 1px solid var(--glass-border); border-bottom: 0; box-shadow: var(--glass-hi); -webkit-backdrop-filter: blur(24px) saturate(1.4); backdrop-filter: blur(24px) saturate(1.4); }
+:root[data-theme="light"][data-lenses="on"] .auth-panel { --link: #0a4aa8; } /* akan zeminde acik mavi soluk kaliyor */
 .auth-panel::after { content: ""; position: absolute; left: 0; right: 0; top: calc(100% - 1px); height: 50vh; background: var(--panel); } /* panel kayarken altinda bosluk gorunmesin */
 .auth-form { display: flex; flex-direction: column; gap: 14px; }
 .auth-panel .link { color: var(--link); font-weight: 600; }
