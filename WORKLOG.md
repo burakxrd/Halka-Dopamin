@@ -29,6 +29,7 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 - Profil › Görünüm ve Ses'te "Sıvı cam ve hareketli zemin" açıkken altında yeni bir satır var: Arka plan animasyonu. Altı desen arasından seçiliyor: Kıvrım, Damla, Kutup ışığı, Su, Katman, İpek.
 - Seçim hemen arka planda görünüyor. Renkler seçili paletten geliyor, açık ve koyu temaya uyuyor. Seçim cihaza özel; seçmeyen herkes Kıvrım'da kalıyor.
 - Açılış animasyonu da seçilen deseni ve temayı kullanıyor. Oturum kapalıyken oynayan uzun açılış, giriş ve kayıt ekranları da buna dahil.
+- Sayfalar arasında geçerken arka plan artık titremiyor: zemin yerinde kalıp akmaya devam ediyor, yalnızca içerik değişiyor.
 - iPhone uygulamasında bu değişiklik yeni bir uygulama sürümüyle gelir.
 - Yarım kalan: Gerçek telefonda denenmedi.
 

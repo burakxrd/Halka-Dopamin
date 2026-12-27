@@ -3,7 +3,8 @@
 // kutunun yeri her karede olculur, cizgisi ve golgesi CSS'te kalir (theme.css [data-lens]).
 // Iki tuval var: zemin ekrana sabit, mercekler sayfayla birlikte kayan ikinci tuvalde (.lens-layer). Telefon
 // kaydirmayi JS'ten once kendisi yapar; mercekler sabit tuvalde olsaydi kutularin bir iki kare gerisinde kalirdi.
-// Ekran degisince tuvaller yeni ekranin zeminine tasinir, akis kaldigi yerden surer.
+// Zemin tuvali sayfalarin disinda, body'nin basindaki sabit katmanda durur (base): sayfa degisince sokulmez ve sayfanin
+// belirme gecisiyle solmaz, yoksa her geciste ekran titrer. Mercek tuvali yeni sayfaya tasinir, akis kaldigi yerden surer.
 // Cizilemiyorsa eski sabit isiklar ve bulanik cam gorunur.
 import { DEFAULT_GROUND, GROUNDS } from './flowGrounds.js';
 
@@ -86,7 +87,10 @@ void main() {
   gl_FragColor = vec4(readable(c), clamp(.5 - d, 0., 1.));
 }`;
 
-const hosts = []; // ekrandaki zeminler; sonuncusu tuvali tasir
+const hosts = []; // ekrandaki zeminler; sonuncusunun sayfasinda mercekler durur
+const base = document.createElement('div'); // zemin tuvalinin sayfalardan bagimsiz yeri; ortu zemininde tuval ortuye gecer
+base.className = 'glow-bg';
+base.setAttribute('aria-hidden', 'true');
 const covers = new Set(); // sayfanin ustunu kapatan zeminler (acilis animasyonu): alttaki ekran sonradan kurulsa da tuval onlarda kalir
 let bare = false; // tuval ortu zemininde: alttaki ekranin kutulari gizli, mercek cizilmez
 let canvas = null; // zemin: ekrana sabit
@@ -216,8 +220,10 @@ function setColors({ gl, uniforms }) {
 function paintSetup() {
   const { clientWidth: w, clientHeight: h } = canvas;
   scale = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(MAX_PIXELS / Math.max(w * h, 1)));
-  canvas.width = Math.max(1, Math.round(w * scale));
-  canvas.height = Math.max(1, Math.round(h * scale));
+  const width = Math.max(1, Math.round(w * scale));
+  if (canvas.width !== width) canvas.width = width; // ayni boyu yazmak da tuvali siler
+  const height = Math.max(1, Math.round(h * scale));
+  if (canvas.height !== height) canvas.height = height;
   // Mercek tuvali zeminle ayni genislikte, ustten ve alttan LENS_MARGIN kadar uzun
   lensCanvas.style.width = `${w}px`;
   lensCanvas.style.height = `${h + LENS_MARGIN * 2}px`;
@@ -345,7 +351,9 @@ function tick(now) {
 }
 
 // Tema, palet, cam, tercih ya da ekran degisince: dogru zemine tasi, renkleri yenile, akisi baslat ya da durdur
+let leaving = false; // zemin kalkti, yenisi ayni anda gelebilir
 function update() {
+  leaving = false;
   cancelAnimationFrame(frame);
   const host = hosts.findLast((h) => covers.has(h)) ?? hosts.at(-1);
   const wanted = Boolean(host) && root.dataset.glass === 'on' && getFlow() && !opaque.matches;
@@ -360,10 +368,14 @@ function update() {
     setEdge(null);
     clearLenses();
     canvas?.remove();
+    base.remove();
     layer?.remove();
     return;
   }
-  if (canvas.parentNode !== host) host.append(canvas);
+  if (!bare && !base.isConnected) document.body.prepend(base); // merceklerden once: ayni katmanda (z -1) altta kalsin
+  const place = bare ? host : base;
+  if (canvas.parentNode !== place) place.append(canvas);
+  if (bare) base.remove();
   // Mercek kabi zeminin kardesi olur ve sayfanin boyunca uzanir; kap konumsuzsa ona gore yerlesemez
   const page = host.parentElement;
   if (layer.parentNode !== page) {
@@ -385,7 +397,9 @@ export function attachFlow(host, cover = false) {
   return () => {
     hosts.splice(hosts.indexOf(host), 1);
     covers.delete(host);
-    update();
+    // Sayfa degisirken yeni zemin hemen ardindan eklenir: arada tuvali sokup takma. Gelmezse boyamadan once kapanir
+    leaving = true;
+    queueMicrotask(() => leaving && update());
   };
 }
 
