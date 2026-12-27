@@ -21,7 +21,7 @@ const COLUMNS = [0, 1, 2].map((c) => SCREENS.filter((_, i) => i % 3 === c));
 export default function Welcome({ onStart }) {
   return (
     <div className="welcome">
-      <GlowBackground />
+      <GlowBackground flow />
       <div className="wl-fade" aria-hidden="true">
         <div className="wl-wall">
         {COLUMNS.map((list, c) => (

@@ -44,7 +44,7 @@ function lazyPage(load, fallback) {
 
 // Giris ekranlari yalnizca oturumsuz acilista gerekir; oturum acik kullanicinin ilk indirmesine girmez
 const loadLogin = () => import('./features/auth/AuthPage.jsx');
-const AuthPage = lazyPage(loadLogin, <GlowBackground />); // inerken yalnizca zemin durur, iskelet parlamasin
+const AuthPage = lazyPage(loadLogin, <GlowBackground flow />); // inerken yalnizca zemin durur, iskelet parlamasin
 const ForgotPasswordPage = lazyPage(() => import('./features/auth/ForgotPasswordPage.jsx'));
 const ResetPasswordPage = lazyPage(() => import('./features/auth/ResetPasswordPage.jsx'));
 // Oturumsuz acilista giris ekrani acilis animasyonu oynarken iner; ekran gelince bekletmez
