@@ -23,6 +23,15 @@ Herkes kendi gününde işini bitirince buraya kısa bir özet yazar. Yeni gün 
 
 ---
 
+## 2026-12-27 Pazar
+
+**Yiğit — Arka plan animasyonunu seçebiliyorsun**
+- Profil › Görünüm ve Ses'te "Sıvı cam ve hareketli zemin" açıkken altında yeni bir satır var: Arka plan animasyonu. Altı desen arasından seçiliyor: Kıvrım, Damla, Kutup ışığı, Su, Katman, İpek.
+- Seçim hemen arka planda görünüyor. Renkler seçili paletten geliyor, açık ve koyu temaya uyuyor. Seçim cihaza özel; seçmeyen herkes Kıvrım'da kalıyor.
+- Açılış animasyonu da seçilen deseni ve temayı kullanıyor. Oturum kapalıyken oynayan uzun açılış da buna dahil; giriş ekranı eskisi gibi sabit.
+- iPhone uygulamasında bu değişiklik yeni bir uygulama sürümüyle gelir.
+- Yarım kalan: Gerçek telefonda denenmedi.
+
 ## 2026-12-25 Cuma
 
 **Halka (Claude ile) — Açılış animasyonunda kıvrımlı zemin**
