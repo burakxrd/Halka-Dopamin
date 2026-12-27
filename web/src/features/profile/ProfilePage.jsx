@@ -293,7 +293,7 @@ export default function ProfilePage() {
       .then((r) => setTotp(r.totp))
       .catch((e) => setTotpError(e.message));
   };
-  const { pref: theme, dark } = useTheme();
+  const { dark } = useTheme();
   const [flow, setFlowOn] = useState(getFlow);
   const [sheet, setSheet] = useState(null);
   const [toast, toastView] = useToast();
@@ -367,15 +367,7 @@ export default function ProfilePage() {
 
       <div className="section-label">GÖRÜNÜM VE SES</div>
       <div className="list-card">
-        {/* Kapatinca ekrandaki tema oldugu gibi kalir; Gorunum'e dokunmak da elle secime gecirir */}
-        <SwitchRow
-          icon="iphone"
-          label="Sistem varsayılanı"
-          off="iphone.slash"
-          on="iphone.checkmark"
-          checked={theme === 'system'}
-          onChange={(v) => fadeScreen(() => setThemePref(v ? 'system' : dark ? 'dark' : 'light'))}
-        />
+        {/* Ilk acilista telefonun temasi kullanilir (theme.js); buradan secince elle secime gecer ve oyle kalir */}
         <SwitchRow icon="sun.max" label="Görünüm" name="Karanlık görünüm" off="sun.max" on="moon" tint={false} checked={dark} onChange={(v) => fadeScreen(() => setThemePref(v ? 'dark' : 'light'))} />
         <SwitchRow
           icon="sparkles"
