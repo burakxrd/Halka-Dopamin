@@ -732,7 +732,9 @@ html.intro .intro-screen { visibility: visible; }
 }
 .intro-screen.leaving { opacity: 0; transition: opacity 0.32s ease-in-out; pointer-events: none; }
 /* Kivrimli zemin alttaki ekrana gecti (core/flowGlow.js): kaybolurken zemin degismesin, yalnizca logo sonsun */
-:root[data-lenses="on"] .intro-screen.leaving { background: none; }
+/* Ekran kendi grubunu olusturur (sabit, z-index): zemini kalkinca logonun karisim modu (multiply/screen) bos zeminle karisir,
+   logo ve halkalar arasindaki bosluklar duz koyu gorunurdu. Kaybolurken karisimi butun ekran yapar: alttaki zeminle karisir */
+:root[data-lenses="on"] .intro-screen.leaving { background: none; mix-blend-mode: var(--intro-blend, normal); }
 :root[data-lenses="on"] .intro-screen.leaving .glow-bg { display: none; }
 /* Zemin kalkinca logonun karisim modu ekranin icindeki bos zemine karisir: halkalar arasindaki bosluk koyuda siyah,
    acikta beyaz bir blok olarak logoyla birlikte gorunur. Karisimi ekranin kendisine tasi, logo alttaki akan zeminle karissin */
